@@ -9,3 +9,6 @@ dist/
 
 # audit scratch output (react-audit)
 .react-audit/
+
+# evaluation fixtures, harness and results: kept locally, not versioned
+evals/

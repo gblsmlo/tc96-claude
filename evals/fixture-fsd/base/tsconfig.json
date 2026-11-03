@@ -1,5 +1,0 @@
-{
-  // JSONC on purpose: the probe must strip comments and trailing commas
-  "compilerOptions": { "strict": true, "jsx": "react-jsx", "module": "ESNext", "moduleResolution": "bundler", "skipLibCheck": true, "types": ["bun"], "paths": { "@/*": ["./src/*"], }, },
-  "include": ["src"]
-}
