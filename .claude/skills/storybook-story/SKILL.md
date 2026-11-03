@@ -1,7 +1,7 @@
 ---
 name: storybook-story
 description: Write or review a component story — file anatomy, typing with `satisfies`, `args` at the three levels, `argTypes` as an exception, tags and the docs page — citing `SB-CSF-*` and `SB-CTX-*` IDs, with an executable self-check — use when the task is creating a new story, deciding what is `args` and what is environment, composing a variation by spread, offering a control for a non-serializable value, naming the `title` in a design system, or turning on autodocs. Do not use for the test inside the story, which is storybook-test, nor to configure the project, which is storybook-setup.
-source: "[Storybook - Stories e Args](../../referencias/storybook-stories-e-args.md)"
+source: "[Storybook - Stories e Args](.claude/referencias/storybook-stories-e-args.md)"
 docs:
   - /storybookjs/storybook
 tags:
@@ -18,11 +18,11 @@ hooks:
 
 # storybook-story
 
-> **Source of this skill:** [Storybook - Stories e Args](../../referencias/storybook-stories-e-args.md), with the [Storybook](../../referencias/storybook.md) hub as the router.
+> **Source of this skill:** [Storybook - Stories e Args](.claude/referencias/storybook-stories-e-args.md), with the [Storybook](.claude/referencias/storybook.md) hub as the router.
 > This skill **does not contain** the text of the rules — it says what to decide and what to check.
 > **API surface:** resolve it through Context7 — `/storybookjs/storybook`. Signature, option and per-version behavior come from there; the rule and the ID come from the knowledge base.
 
-Contract this skill implements: [Storybook](../../referencias/storybook.md) § 7.
+Contract this skill implements: [Storybook](.claude/referencias/storybook.md) § 7.
 
 ---
 
@@ -53,22 +53,22 @@ Creating or reviewing `*.stories.tsx`.
 
 | Order | Load |
 | --- | --- |
-| 1 | [Storybook](../../referencias/storybook.md) § 2 (mental model) and § 6 |
-| 2 | [Storybook - Stories e Args](../../referencias/storybook-stories-e-args.md) |
-| 3 | [Storybook - Decorators e Contexto](../../referencias/storybook-decorators-e-contexto.md) when the story needs an environment |
+| 1 | [Storybook](.claude/referencias/storybook.md) § 2 (mental model) and § 6 |
+| 2 | [Storybook - Stories e Args](.claude/referencias/storybook-stories-e-args.md) |
+| 3 | [Storybook - Decorators e Contexto](.claude/referencias/storybook-decorators-e-contexto.md) when the story needs an environment |
 | 4 | the path note, **if** the story touches routing |
 
 References in this skill:
 
 | File | What for |
 | --- | --- |
-| `references/anatomia-e-tipagem.md` | the question that decides the file, `satisfies Meta`, `StoryObj<typeof meta>` |
-| `references/args-e-docs.md` | `args` at the three levels, `argTypes` as an exception, tags and the docs page |
-| `references/autoverificacao.md` | the 14 items |
-| `references/antipadroes.md` | the grid, with IDs |
-| `references/mapa-de-ids.md` | the 75 `SB-*` by satellite and section |
-| `references/exemplo.md` | worked case |
-| `scripts/autoverificar.sh` | runs the mechanical items and lists the ones that require reading |
+| `.claude/skills/storybook-story/references/anatomia-e-tipagem.md` | the question that decides the file, `satisfies Meta`, `StoryObj<typeof meta>` |
+| `.claude/skills/storybook-story/references/args-e-docs.md` | `args` at the three levels, `argTypes` as an exception, tags and the docs page |
+| `.claude/skills/storybook-story/references/autoverificacao.md` | the 14 items |
+| `.claude/skills/storybook-story/references/antipadroes.md` | the grid, with IDs |
+| `.claude/skills/storybook-story/references/mapa-de-ids.md` | the 75 `SB-*` by satellite and section |
+| `.claude/skills/storybook-story/references/exemplo.md` | worked case |
+| `.claude/skills/storybook-story/scripts/autoverificar.sh` | runs the mechanical items and lists the ones that require reading |
 
 ---
 
@@ -120,13 +120,13 @@ bash .claude/skills/storybook-story/scripts/autoverificar.sh src
 
 A `Button` story in a design system: an explicit `title`, `satisfies Meta`, four states named by `args`, the theme through a decorator, and the icon (non-serializable) exposed through `mapping`. What habit would produce: a "Playground" story with `argTypes` rewriting what docgen already infers.
 
-Full case: `references/exemplo.md`.
+Full case: `.claude/skills/storybook-story/references/exemplo.md`.
 
 ---
 
 ## Related
 
-- [Storybook - Stories e Args](../../referencias/storybook-stories-e-args.md) — source of this skill
-- [Storybook - Decorators e Contexto](../../referencias/storybook-decorators-e-contexto.md) — the environment that is not `args`
-- [Storybook - Docs e Autodocs](../../referencias/storybook-docs-e-autodocs.md) — the docs page
+- [Storybook - Stories e Args](.claude/referencias/storybook-stories-e-args.md) — source of this skill
+- [Storybook - Decorators e Contexto](.claude/referencias/storybook-decorators-e-contexto.md) — the environment that is not `args`
+- [Storybook - Docs e Autodocs](.claude/referencias/storybook-docs-e-autodocs.md) — the docs page
 - `storybook-setup` · `storybook-test` — the sibling skills

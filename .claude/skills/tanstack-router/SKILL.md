@@ -1,7 +1,7 @@
 ---
 name: tanstack-router
 description: Writes TanStack Router code: routes, Link, search params, loaders, guards, lazy
-source: "[TanStack Router](../../docs/tanstack/tanstack-router.md)"
+source: "[TanStack Router](.claude/docs/tanstack/tanstack-router.md)"
 docs:
   - /websites/tanstack_router
 tags:
@@ -18,7 +18,7 @@ hooks:
 
 # tanstack-router
 
-> **Source:** [TanStack Router](../../docs/tanstack/tanstack-router.md) (hub, § 5 decision trees, § 6.1 canonical IDs) and nine satellites. Rule bodies live only in the docs; this file routes and says what to check.
+> **Source:** [TanStack Router](.claude/docs/tanstack/tanstack-router.md) (hub, § 5 decision trees, § 6.1 canonical IDs) and nine satellites. Rule bodies live only in the docs; this file routes and says what to check.
 > **API surface:** Context7 `/websites/tanstack_router` for signatures in the installed version.
 
 Writes or changes routes, navigation, URL state and route loading.
@@ -37,13 +37,13 @@ Open only the row's doc. The project's convention (file-based or code-based, `ro
 
 | Task | Load | Check before calling it done |
 | --- | --- | --- |
-| Define or nest a route | [Routing Concepts](../../docs/tanstack/tanstack-router-routing-concepts.md); [File-Based Routing](../../docs/tanstack/tanstack-router-file-based-routing.md) § 2 for the file grammar | route type chosen from § 8's matrix (`TSR-ROUTE-*`); file name yields the intended path (`TSR-FILE-*`) |
-| Why a URL matches | [Route Matching](../../docs/tanstack/tanstack-router-route-matching.md) | specificity, never declaration order (`TSR-MATCH-*`) |
-| Tree outside the folder convention | [Virtual File Routes](../../docs/tanstack/tanstack-router-virtual-file-routes.md) · [Route Trees](../../docs/tanstack/tanstack-router-route-trees.md) | `TSR-VIRTUAL-*`, `TSR-TREE-*` |
-| Navigate | [Navigation](../../docs/tanstack/tanstack-router-navigation.md) § 2, § 5 | `to` is a route path, params in `params`, query in `search` (`TSR-NAV-01`); a destination known at render is `<Link>` (`-02`); relative `to` has `from` (`-03`) from `Route.fullPath` (`-04`); navigation that consumes the route (post-login, post-submit) uses `replace: true` (`-09`) |
-| Search params | [Search Params](../../docs/tanstack/tanstack-router-search-params.md) § 2-6 | `validateSearch` on every route that reads search (`TSR-SEARCH-01`); read with `useSearch` only (`-02`); every key defines absent **and** invalid (`-03`); one-key updates use the function form with a spread (`-07`); Zod v3 `.catch` needs `fallback` (`-05`) |
-| Load route data | [Data Loading](../../docs/tanstack/tanstack-router-data-loading.md) § 2-8 | first-render data from `loader`, never `useEffect` (`TSR-LOAD-01`); `loaderDeps` returns only the keys the loader reads (`-03`, `-04`); `beforeLoad` holds context, guard and redirect, never screen data (`-05`); `errorComponent` per loader route or a router default (`-09`); with Query: a cache-respecting read (`ensureQueryData`, or `queryClient.query({ ...opts, staleTime: 'static' })` where the installed types deprecate it) + shared `queryOptions` + `defaultPreloadStaleTime: 0` (`-14`, `-15`, `-16`) |
-| Guard a route | hub § 5.1 · [Route Context and Code Splitting](../../docs/tanstack/tanstack-router-route-context-and-code-splitting.md) § 2-4 | `throw redirect(...)` in `beforeLoad`, never `navigate` in an effect (`TSR-LOAD-06`); auth reaches `beforeLoad` through router context (`TSR-CTX-*`); the return target is validated as an internal path (Search Params § 9) |
+| Define or nest a route | [Routing Concepts](.claude/docs/tanstack/tanstack-router-routing-concepts.md); [File-Based Routing](.claude/docs/tanstack/tanstack-router-file-based-routing.md) § 2 for the file grammar | route type chosen from § 8's matrix (`TSR-ROUTE-*`); file name yields the intended path (`TSR-FILE-*`) |
+| Why a URL matches | [Route Matching](.claude/docs/tanstack/tanstack-router-route-matching.md) | specificity, never declaration order (`TSR-MATCH-*`) |
+| Tree outside the folder convention | [Virtual File Routes](.claude/docs/tanstack/tanstack-router-virtual-file-routes.md) · [Route Trees](.claude/docs/tanstack/tanstack-router-route-trees.md) | `TSR-VIRTUAL-*`, `TSR-TREE-*` |
+| Navigate | [Navigation](.claude/docs/tanstack/tanstack-router-navigation.md) § 2, § 5 | `to` is a route path, params in `params`, query in `search` (`TSR-NAV-01`); a destination known at render is `<Link>` (`-02`); relative `to` has `from` (`-03`) from `Route.fullPath` (`-04`); navigation that consumes the route (post-login, post-submit) uses `replace: true` (`-09`) |
+| Search params | [Search Params](.claude/docs/tanstack/tanstack-router-search-params.md) § 2-6 | `validateSearch` on every route that reads search (`TSR-SEARCH-01`); read with `useSearch` only (`-02`); every key defines absent **and** invalid (`-03`); one-key updates use the function form with a spread (`-07`); Zod v3 `.catch` needs `fallback` (`-05`) |
+| Load route data | [Data Loading](.claude/docs/tanstack/tanstack-router-data-loading.md) § 2-8 | first-render data from `loader`, never `useEffect` (`TSR-LOAD-01`); `loaderDeps` returns only the keys the loader reads (`-03`, `-04`); `beforeLoad` holds context, guard and redirect, never screen data (`-05`); `errorComponent` per loader route or a router default (`-09`); with Query: a cache-respecting read (`ensureQueryData`, or `queryClient.query({ ...opts, staleTime: 'static' })` where the installed types deprecate it) + shared `queryOptions` + `defaultPreloadStaleTime: 0` (`-14`, `-15`, `-16`) |
+| Guard a route | hub § 5.1 · [Route Context and Code Splitting](.claude/docs/tanstack/tanstack-router-route-context-and-code-splitting.md) § 2-4 | `throw redirect(...)` in `beforeLoad`, never `navigate` in an effect (`TSR-LOAD-06`); auth reaches `beforeLoad` through router context (`TSR-CTX-*`); the return target is validated as an internal path (Search Params § 9) |
 | Split the bundle | same doc § 6-9 | split the component, never the critical `loader`; the convention the project already uses (`TSR-SPLIT-*`) |
 
 Aliases: `TSR-LOAD-01` = `REACT-EFFECT-06`, `TSR-NAV-08` = `TSR-LOAD-14`. Cite the canonical one (hub § 6.1).

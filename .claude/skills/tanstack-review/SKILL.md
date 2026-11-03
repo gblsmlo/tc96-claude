@@ -1,7 +1,7 @@
 ---
 name: tanstack-review
 description: Reviews or debugs TanStack Query/Router code with probes, citing TSQ/TSR IDs
-source: "[TanStack Query](../../docs/tanstack/tanstack-query.md) § 5.1 · [TanStack Router](../../docs/tanstack/tanstack-router.md) § 6.1"
+source: "[TanStack Query](.claude/docs/tanstack/tanstack-query.md) § 5.1 · [TanStack Router](.claude/docs/tanstack/tanstack-router.md) § 6.1"
 docs:
   - /websites/tanstack_query
   - /websites/tanstack_router
@@ -14,7 +14,7 @@ tags:
 
 # tanstack-review
 
-> **Source:** the two hubs, [TanStack Query](../../docs/tanstack/tanstack-query.md) (§ 5.1 diagnosis by symptom) and [TanStack Router](../../docs/tanstack/tanstack-router.md) (§ 6.1 canonical IDs); one satellite per confirmed finding.
+> **Source:** the two hubs, [TanStack Query](.claude/docs/tanstack/tanstack-query.md) (§ 5.1 diagnosis by symptom) and [TanStack Router](.claude/docs/tanstack/tanstack-router.md) (§ 6.1 canonical IDs); one satellite per confirmed finding.
 > **API surface:** Context7 `/websites/tanstack_query`, `/websites/tanstack_router`.
 
 Reviews code that **already exists** (a PR, a diff, a file list) or finds why it misbehaves ("the list does not update", "too many requests", "the filter resets"). Writing new code is `tanstack-query` or `tanstack-router`; component interior findings are `react-review`.
@@ -29,11 +29,11 @@ Pass the narrowest directory the diff allows. Each line is `file:line` plus the 
 
 ## Step 2: debugging a symptom
 
-Walk the matching table in [TanStack Query](../../docs/tanstack/tanstack-query.md) § 5.1 **in its order of likelihood** and confirm each cause in code before moving on. Two causes often stack: fix all you confirm, not the first. Never ship a trigger switched off (`refetchOnWindowFocus: false`, `staleTime: 0` everywhere) as the cure: it hides the symptom and leaves a contradictory policy (`TSQ-CACHE-03`). If Query looks right and data is still stale after navigation, check the router's preload cache (`TSR-LOAD-14`).
+Walk the matching table in [TanStack Query](.claude/docs/tanstack/tanstack-query.md) § 5.1 **in its order of likelihood** and confirm each cause in code before moving on. Two causes often stack: fix all you confirm, not the first. Never ship a trigger switched off (`refetchOnWindowFocus: false`, `staleTime: 0` everywhere) as the cure: it hides the symptom and leaves a contradictory policy (`TSQ-CACHE-03`). If Query looks right and data is still stale after navigation, check the router's preload cache (`TSR-LOAD-14`).
 
 ## Step 3: confirm against one satellite
 
-`references/id-map.md` gives each ID's doc and section (157 IDs, about 2k tokens). Open that section only when the finding needs its text. Cite the canonical ID: Router hub § 6.1 lists the aliases (`TSR-NAV-08` → `TSR-LOAD-14`, `TSR-LOAD-01` → `REACT-EFFECT-06`, `TSQ-BASE-09` in a loader → `TSR-LOAD-15`). Never invent an ID; a defect with no ID goes under "Suggestions".
+`.claude/skills/tanstack-review/references/id-map.md` gives each ID's doc and section (157 IDs, about 2k tokens). Open that section only when the finding needs its text. Cite the canonical ID: Router hub § 6.1 lists the aliases (`TSR-NAV-08` → `TSR-LOAD-14`, `TSR-LOAD-01` → `REACT-EFFECT-06`, `TSQ-BASE-09` in a loader → `TSR-LOAD-15`). Never invent an ID; a defect with no ID goes under "Suggestions".
 
 ## Step 4: classify and report
 

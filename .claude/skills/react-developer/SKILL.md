@@ -1,7 +1,7 @@
 ---
 name: react-developer
 description: Writes new React code — a component, custom Hook or feature — by answering three structural questions before any JSX, choosing each API through the decision trees instead of habit, avoiding the reflexes that produce violations, and running an executable self-check before delivering, citing `REACT-*` IDs. Use when creating a component or Hook from scratch, rewriting one until its structure is back on the table, deciding who owns a piece of state, choosing between neighboring Hooks, extracting a custom Hook, placing Error Boundaries and Suspense, or composing instead of configuring. Not for reviewing existing code (react-review), file placement (react-structure), forms with validation (react-hook-form) or a component confirmed slow (react-component-performance).
-source: "[React - Patterns](../../docs/react/react-patterns.md)"
+source: "[React - Patterns](.claude/docs/react/react-patterns.md)"
 docs:
   - /reactjs/react.dev
 tags:
@@ -17,7 +17,7 @@ hooks:
 
 # react-developer
 
-> **Source:** [React - Patterns](../../docs/react/react-patterns.md) for structural decisions, [React - Rules of React](../../docs/react/react-rules-of-react.md) as the normative base, [React.js](../../docs/react/react-js.md) as the API router (§ 7 is the skill contract). This skill orders the decisions and says what to open; rule text lives only in the docs.
+> **Source:** [React - Patterns](.claude/docs/react/react-patterns.md) for structural decisions, [React - Rules of React](.claude/docs/react/react-rules-of-react.md) as the normative base, [React.js](.claude/docs/react/react-js.md) as the API router (§ 7 is the skill contract). This skill orders the decisions and says what to open; rule text lives only in the docs.
 > **API surface:** Context7 `/reactjs/react.dev`. The rule and its ID come from the family's docs.
 
 ## Scope
@@ -47,14 +47,14 @@ References, each opened only by the step that names it: `decision-trees.md`, `ai
 
 ## Step 0 — Two checks that change the code
 
-Run them before the first line, because they change what you write ([`self-check.md`](references/self-check.md) § *Before the first line*):
+Run them before the first line, because they change what you write ([`self-check.md`](.claude/skills/react-developer/references/self-check.md) § *Before the first line*):
 
 - **React Compiler active?** If yes, do not hand-write `memo`/`useMemo`/`useCallback` (`REACT-PERF-02`).
 - **Lint net present?** `eslint-plugin-react-hooks`, or Biome with `linter.domains.react` on. Without it, say so in the delivery.
 
 ## Step 1 — Three structural questions, in writing
 
-From [React - Patterns](../../docs/react/react-patterns.md) § 1. Order matters: choosing composition before data ownership produces prop drilling.
+From [React - Patterns](.claude/docs/react/react-patterns.md) § 1. Order matters: choosing composition before data ownership produces prop drilling.
 
 1. **Whose data is this?** → state placement (§ 2).
 2. **Who supplies the variable content?** → composition (§ 3).
@@ -65,7 +65,7 @@ One sentence each, before any JSX. If 1 has no answer, the data's origin is unde
 
 ## Step 2 — Choose the API through the trees
 
-Walk the tree in [React.js](../../docs/react/react-js.md) § 5; path mistakes and short exits are in `references/decision-trees.md`.
+Walk the tree in [React.js](.claude/docs/react/react-js.md) § 5; path mistakes and short exits are in `.claude/skills/react-developer/references/decision-trees.md`.
 
 | Symptom | Tree |
 | --- | --- |
@@ -74,13 +74,13 @@ Walk the tree in [React.js](../../docs/react/react-js.md) § 5; path mistakes an
 | "the UI freezes" | *The UI freezes during an update* — the order is normative and does **not** start with memoization |
 | "something async" | *I need to handle something asynchronous* |
 
-Then confirm the API's package ([React.js](../../docs/react/react-js.md) § 3) and open only its satellite (§ 4). Before reaching for a raw primitive, check § 8: remote data, cache, URL state, boundary validation and hot global state already have an owner in this stack.
+Then confirm the API's package ([React.js](.claude/docs/react/react-js.md) § 3) and open only its satellite (§ 4). Before reaching for a raw primitive, check § 8: remote data, cache, URL state, boundary validation and hot global state already have an owner in this stack.
 
 ## Step 3 — Write
 
-Three anchors decide nearly everything ([React.js](../../docs/react/react-js.md) § 2): a component is a pure function of its inputs; state is a snapshot, not a variable; an Effect synchronizes with an external system, it is not "code that runs afterwards". Write TypeScript by default.
+Three anchors decide nearly everything ([React.js](.claude/docs/react/react-js.md) § 2): a component is a pure function of its inputs; state is a snapshot, not a variable; an Effect synchronizes with an external system, it is not "code that runs afterwards". Write TypeScript by default.
 
-Avoid the reflexes in `references/ai-habits.md` (seven sections). The five in almost all generated code:
+Avoid the reflexes in `.claude/skills/react-developer/references/ai-habits.md` (seven sections). The five in almost all generated code:
 
 | Habit | Instead | Rule |
 | --- | --- | --- |
@@ -90,7 +90,7 @@ Avoid the reflexes in `references/ai-habits.md` (seven sections). The five in al
 | memoization "just in case" | measure first; check the Compiler | `REACT-PERF-01`, `REACT-PERF-02` |
 | one Error Boundary at the root | a boundary per feature, beside each data `<Suspense>` | `REACT-PAT-06`, `REACT-ASYNC-08` |
 
-Cite only canonical IDs; `references/id-map.md` lists the aliases that must not leave the docs.
+Cite only canonical IDs; `.claude/skills/react-developer/references/id-map.md` lists the aliases that must not leave the docs.
 
 ## Step 4 — Self-check before delivering
 
@@ -100,7 +100,7 @@ bash .claude/skills/react-developer/scripts/self-check.sh <dir-you-wrote>
 
 Any non-trivial derivation (a filter, a total, a status rule) lives in a pure function in the feature and gets a unit test, in the project's runner (`bun-test-build`). It is the cheapest proof the render logic is right, and it needs no DOM.
 
-Then the three passes in `references/self-check.md`: the normative checklist ([React - Rules of React](../../docs/react/react-rules-of-react.md) § 5), the habits table, and three questions — does every `useState` survive the state tree, does every `useEffect` sync with a **nameable** external system, does every memoization have a measurement? A "no" is fixed before delivery, never shipped with a caveat.
+Then the three passes in `.claude/skills/react-developer/references/self-check.md`: the normative checklist ([React - Rules of React](.claude/docs/react/react-rules-of-react.md) § 5), the habits table, and three questions — does every `useState` survive the state tree, does every `useEffect` sync with a **nameable** external system, does every memoization have a measurement? A "no" is fixed before delivery, never shipped with a caveat.
 
 Deliver with: the three Step 1 answers, the code, the self-check output pasted verbatim in a code block (a summary like "all clean" is not evidence), the test result, and anything left unverified.
 
@@ -118,6 +118,6 @@ Deliver with: the three Step 1 answers, the code, the self-check output pasted v
 
 ## Examples
 
-- `references/example-invoice-dashboard.md` — three owners (server, URL, panel), a derivable total: one `useState`, no `useEffect`, against four and two in the intuitive version.
-- `references/example-server-boundary.md` — writes, a Server Function, validation and boundaries.
-- `references/example-antipattern-fixed.md` — the same component before and after, defect by ID.
+- `.claude/skills/react-developer/references/example-invoice-dashboard.md` — three owners (server, URL, panel), a derivable total: one `useState`, no `useEffect`, against four and two in the intuitive version.
+- `.claude/skills/react-developer/references/example-server-boundary.md` — writes, a Server Function, validation and boundaries.
+- `.claude/skills/react-developer/references/example-antipattern-fixed.md` — the same component before and after, defect by ID.

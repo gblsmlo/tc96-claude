@@ -1,7 +1,7 @@
 ---
 name: fsd-build
 description: Use when deciding where code belongs, or when writing, changing or moving code, in a Feature-Sliced Design project (its source has shared/ plus pages/, entities/ or widgets/) — "where should this hook/component/file go", "should this be a feature or stay in the page", "should this go to shared", "add a page", "create a feature or entity", "extract this to a lower layer". Answers placement-only questions too. Decides the layer, slice and segment before any code, keeps code in pages/ until the extraction rule holds, exposes it through the slice's index.ts, imports only from lower layers, then runs the FSD probe on the changed files. Returns where each file went and why, plus the probe result, citing FSD-* IDs. Not for reviewing a diff (fsd-review), auditing the whole project (fsd-audit), or a features/ + shared/ layout without pages/ or entities/, which is Feature-Based Architecture (react-structure).
-source: "[Feature-Sliced Design v2.1](../../docs/fsd/feature-sliced-design.md)"
+source: "[Feature-Sliced Design v2.1](.claude/docs/fsd/feature-sliced-design.md)"
 hooks:
   PostToolUse:
     - matcher: "Edit|Write|MultiEdit"

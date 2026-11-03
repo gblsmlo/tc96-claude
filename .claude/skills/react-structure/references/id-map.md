@@ -5,7 +5,7 @@ generated-at: 2026-10-25
 
 # ID map `REACT-ARCH-*`
 
-> An index, not a copy: each rule's text lives in [Feature-Based Architecture](../../../docs/react/feature-based-architecture.md) § 4.
+> An index, not a copy: each rule's text lives in [Feature-Based Architecture](.claude/docs/react/feature-based-architecture.md) § 4.
 > The **Enforced by** column says whether lint catches it or it depends on human review — that is what decides
 > whether a finding comes back in the next PR. Regenerate with `bash skills/react/react-structure/scripts/generate-id-map.sh`.
 

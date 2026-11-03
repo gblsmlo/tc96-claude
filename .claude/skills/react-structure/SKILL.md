@@ -1,7 +1,7 @@
 ---
 name: react-structure
 description: Decides where React code lives and who may import whom in a feature-based architecture, citing `REACT-ARCH-*` IDs, with eight executable import probes, a scan in the order that fails most and a staged migration. Use when creating a feature, placing a new file, reviewing a PR's imports, layers or barrels, extracting code into the shared layer, or configuring and migrating a repository's folder structure, aliases and Biome boundary rules. In a PR it runs before react-review, because moving a file can erase an interior finding. Not for the inside of a component: writing is react-developer, reviewing is react-review, and a whole-codebase health audit is react-audit.
-source: "[Feature-Based Architecture](../../docs/react/feature-based-architecture.md)"
+source: "[Feature-Based Architecture](.claude/docs/react/feature-based-architecture.md)"
 docs:
   - /reactjs/react.dev
 tags:
@@ -12,7 +12,7 @@ tags:
 
 # react-structure
 
-> **Source:** [Feature-Based Architecture](../../docs/react/feature-based-architecture.md) (structure, rules, enforcement; § 10 is the skill contract), with [Architecture in React](../../docs/react/architecture-in-react.md) routing the other decision axes. This skill holds neither rule text nor Biome configuration; what the note says wins.
+> **Source:** [Feature-Based Architecture](.claude/docs/react/feature-based-architecture.md) (structure, rules, enforcement; § 10 is the skill contract), with [Architecture in React](.claude/docs/react/architecture-in-react.md) routing the other decision axes. This skill holds neither rule text nor Biome configuration; what the note says wins.
 > **API surface:** Context7 `/reactjs/react.dev`. The rule and its ID come from the family's docs.
 
 ## Scope
@@ -56,13 +56,13 @@ A placement finding comes from the Step 3 scan; Step 2 decides where new things 
 
 ## Step 1 — Five questions before creating a feature
 
-In writing, one sentence each, before the first `mkdir` (§ 10): is it a domain? does it exist already? is the data remote? is this public? who will import it? Stalled answers and the "capability born shared" exception: `references/placement-tree.md`.
+In writing, one sentence each, before the first `mkdir` (§ 10): is it a domain? does it exist already? is the data remote? is this public? who will import it? Stalled answers and the "capability born shared" exception: `.claude/skills/react-structure/references/placement-tree.md`.
 
 If question 1 has no clear answer, **stop**: the capability is undefined, and structuring now draws the wrong boundary (§ 9).
 
 ## Step 2 — The placement tree
 
-Walk `references/placement-tree.md`. Two questions decide it: **does it know product vocabulary?** and, if so, **how many capabilities consume it?** `REACT-ARCH-08` answers *when to create a shared module*, not *whether I may import*; importing, duplicating and extracting are three moves, and § 4 breaks the tie.
+Walk `.claude/skills/react-structure/references/placement-tree.md`. Two questions decide it: **does it know product vocabulary?** and, if so, **how many capabilities consume it?** `REACT-ARCH-08` answers *when to create a shared module*, not *whether I may import*; importing, duplicating and extracting are three moves, and § 4 breaks the tie.
 
 ## Step 3 — Scan imports, in the order that fails most
 
@@ -72,11 +72,11 @@ bash .claude/skills/react-structure/scripts/import-probes.sh <target>
 
 **Probe 0 is enforcement and runs first.** Without `biome.json` and the § 7 rules every finding below returns next PR, so the missing gate is the **first** finding.
 
-Then: inverted direction (`REACT-ARCH-06`, `-07`) → deep import (`-05`) → own alias (`-04`) → barrel (`-02`, `-03`) → bloated route (`-09`) → placement (`-01`, `-08`) → convention (`-11`, `-12`). False positives and blind spots: `references/import-scan.md`. If the layer is wrong, do not review its imports.
+Then: inverted direction (`REACT-ARCH-06`, `-07`) → deep import (`-05`) → own alias (`-04`) → barrel (`-02`, `-03`) → bloated route (`-09`) → placement (`-01`, `-08`) → convention (`-11`, `-12`). False positives and blind spots: `.claude/skills/react-structure/references/import-scan.md`. If the layer is wrong, do not review its imports.
 
 ## Step 4 — Report
 
-Severity comes from `references/id-map.md`, the normative § 4 column. **Do not reclassify.** Dependency direction beats aesthetics (§ 10, invariant 2).
+Severity comes from `.claude/skills/react-structure/references/id-map.md`, the normative § 4 column. **Do not reclassify.** Dependency direction beats aesthetics (§ 10, invariant 2).
 
 ```
 `RULE-ID` — file:line
@@ -121,4 +121,4 @@ The `api/` file's **placement** is this skill's; its freshness policy is `tansta
 
 ## Example
 
-`references/example-structure-review.md`: a PR that extracts formatting into `libs/` and creates a "billing" feature. The reading shows the feature came from a screen (`REACT-ARCH-01`), which erases two interior findings; one file carries both `REACT-ARCH-06` and `REACT-ARCH-08`; the missing `biome.json` closes the report as the highest-return item.
+`.claude/skills/react-structure/references/example-structure-review.md`: a PR that extracts formatting into `libs/` and creates a "billing" feature. The reading shows the feature came from a screen (`REACT-ARCH-01`), which erases two interior findings; one file carries both `REACT-ARCH-06` and `REACT-ARCH-08`; the missing `biome.json` closes the report as the highest-return item.

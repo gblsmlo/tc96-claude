@@ -1,7 +1,7 @@
 ---
 name: fsd-audit
 description: Use when the question is about the architecture of a whole Feature-Sliced Design codebase (its source has shared/ plus pages/, entities/ or widgets/), not one change — "audit our FSD structure", "do the layers still hold", "where do we start fixing", "do we need Steiger", before a large refactor or migration, or when onboarding onto an FSD project. Runs the FSD probe with consumer counts over the whole source, runs Steiger only if it is already installed, confirms hits by sampling and checks what only reading shows. Returns an inventory and a prioritized backlog that puts missing enforcement first, citing FSD-* IDs. Read-only. Not for a single diff (fsd-review), writing the fix (fsd-build), or Feature-Based Architecture projects (react-structure).
-source: "[Feature-Sliced Design v2.1](../../docs/fsd/feature-sliced-design.md)"
+source: "[Feature-Sliced Design v2.1](.claude/docs/fsd/feature-sliced-design.md)"
 ---
 
 # fsd-audit

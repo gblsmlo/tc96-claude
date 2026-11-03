@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | review#2 · rerender#8 · forms#9 | state set from other state in an Effect, or a `useState` mirroring a field | `REACT-PAT-01` |
 | review#6 · rerender#1 | memoization inventory | `REACT-PERF-01`, and only when the Compiler is off |
-| review#7 · forms#7 | `key={index}` | `RHF-ARRAY-01` when forms#7 also hits (it only scans files with `useFieldArray`); otherwise the index-key antipattern of [React - Patterns](../../../docs/react/react-patterns.md) § 8 |
+| review#7 · forms#7 | `key={index}` | `RHF-ARRAY-01` when forms#7 also hits (it only scans files with `useFieldArray`); otherwise the index-key antipattern of [React - Patterns](.claude/docs/react/react-patterns.md) § 8 |
 | review#1 · review#4 | an `async` Effect that fetches | `REACT-EFFECT-06` for the fetch, plus `REACT-EFFECT-12` for the async callback |
 
 ## Rows that fire outside their scope

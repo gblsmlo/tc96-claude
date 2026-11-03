@@ -17,7 +17,7 @@ verified-at: 2026-10-02
 >
 > **What it is not.** It does not replace the source. When they diverge, [tailwindcss.com/docs](https://tailwindcss.com/docs) wins, and this note must be corrected.
 >
-> **Where the notes live.** Each note lives inside the skill that owns it: this hub in `tailwind-review`, Installation and Theme in `tailwind-setup`, Utilities and Components in `tailwind-build`, Migration in `tailwind-migrate`. Every skill carries a generated `references/rules.md` with all 77 rules, so none needs a sibling's note to cite. Names in code spans — `Playwright - Locators`, `Storybook - Configuração e Builder`, `Monorepo com Bun - estrutura e tooling` — and IDs from other families (`PW-*`, `SB-*`, `REACT-*`) belong to the tc96 knowledge base: useful context when it is installed, never required to apply a `TW-*` rule.
+> **Where the notes live.** Each note lives inside the skill that owns it: this hub in `tailwind-review`, Installation and Theme in `tailwind-setup`, Utilities and Components in `tailwind-build`, Migration in `tailwind-migrate`. Every skill carries a generated `.claude/skills/tailwind-review/references/rules.md` with all 77 rules, so none needs a sibling's note to cite. Names in code spans — `Playwright - Locators`, `Storybook - Configuração e Builder`, `Monorepo com Bun - estrutura e tooling` — and IDs from other families (`PW-*`, `SB-*`, `REACT-*`) belong to the tc96 knowledge base: useful context when it is installed, never required to apply a `TW-*` rule.
 
 Inventory verified directly on tailwindcss.com on **2026-10-02**.
 See [Sources consulted](#sources-consulted).
@@ -59,7 +59,7 @@ Read § 2 (mental model) once — it is the difference between using Tailwind as
 
 ### For a coding agent
 
-Start from the skill, not from this note: `tailwind-setup` (configure, tokens, dark mode), `tailwind-migrate` (line 3 → 4), `tailwind-build` (write classes), `tailwind-split-variants` (variants in their own file), `tailwind-review` (audit). Each skill cites by grepping its `references/rules.md` and opens a note **section** only when it needs the reasoning behind a rule. Never load all the notes at once.
+Start from the skill, not from this note: `tailwind-setup` (configure, tokens, dark mode), `tailwind-migrate` (line 3 → 4), `tailwind-build` (write classes), `tailwind-split-variants` (variants in their own file), `tailwind-review` (audit). Each skill cites by grepping its `.claude/skills/tailwind-review/references/rules.md` and opens a note **section** only when it needs the reasoning behind a rule. Never load all the notes at once.
 
 ### Conventions and vocabulary
 

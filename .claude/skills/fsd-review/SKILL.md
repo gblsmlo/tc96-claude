@@ -1,7 +1,7 @@
 ---
 name: fsd-review
 description: Use when a diff, PR, branch or set of files in a Feature-Sliced Design project (its source has shared/ plus pages/, entities/ or widgets/) needs an FSD verdict — "review this", "can this merge", "does this respect the layers", "is this import allowed", "should this be a new slice". Runs the FSD probe on the changed files first (upward imports, same-layer cross-imports, imports past a public API, misused @x, structure), then reads what the probe cannot see (an extraction that was not earned, business logic in shared, a premature entity). Returns approve, request changes or block, with findings tied to file:line and FSD-* IDs. Judges only the diff. Not for writing the fix (fsd-build), problems that predate the diff (fsd-audit), React internals (react-review), or Feature-Based Architecture projects (react-structure).
-source: "[Feature-Sliced Design v2.1](../../docs/fsd/feature-sliced-design.md)"
+source: "[Feature-Sliced Design v2.1](.claude/docs/fsd/feature-sliced-design.md)"
 ---
 
 # fsd-review
