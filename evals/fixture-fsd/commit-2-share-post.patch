@@ -1,0 +1,46 @@
+From 6c6bff8f072cdbd36e2f133bd5cf68ee750f1746 Mon Sep 17 00:00:00 2001
+From: eval <eval@local>
+Date: Tue, 3 Nov 2026 20:02:28 -0300
+Subject: [PATCH] feat(share-post): add share button to home
+
+---
+ src/features/share-post/index.ts           | 1 +
+ src/features/share-post/ui/ShareButton.tsx | 3 +++
+ src/pages/home/ui/HomePage.tsx             | 3 ++-
+ 3 files changed, 6 insertions(+), 1 deletion(-)
+ create mode 100644 src/features/share-post/index.ts
+ create mode 100644 src/features/share-post/ui/ShareButton.tsx
+
+diff --git a/src/features/share-post/index.ts b/src/features/share-post/index.ts
+new file mode 100644
+index 0000000..06d33b5
+--- /dev/null
++++ b/src/features/share-post/index.ts
+@@ -0,0 +1 @@
++export { ShareButton } from './ui/ShareButton'
+diff --git a/src/features/share-post/ui/ShareButton.tsx b/src/features/share-post/ui/ShareButton.tsx
+new file mode 100644
+index 0000000..89dfbb3
+--- /dev/null
++++ b/src/features/share-post/ui/ShareButton.tsx
+@@ -0,0 +1,3 @@
++import { like } from '@/features/like-post/model/like'
++import { Button } from '@/shared/ui'
++export function ShareButton() { return <Button onClick={like}>share</Button> }
+diff --git a/src/pages/home/ui/HomePage.tsx b/src/pages/home/ui/HomePage.tsx
+index 67abaf7..69a5dcb 100644
+--- a/src/pages/home/ui/HomePage.tsx
++++ b/src/pages/home/ui/HomePage.tsx
+@@ -1,7 +1,8 @@
+ import { AddToCartButton } from '@/features/add-to-cart'
+ import { ProductCard } from '@/entities/product/ui/ProductCard'
+ import { Header } from '@/widgets/header'
++import { ShareButton } from '@/features/share-post'
+ import { client } from '@/shared'
+ import { Button } from '@/shared/ui/Button'
+ import { formatDate } from '@/shared/lib/format-date'
+-export function HomePage() { return <main><Header /><ProductCard /><AddToCartButton /><Button />{formatDate(new Date())}{String(client)}</main> }
++export function HomePage() { return <main><Header /><ShareButton /><ProductCard /><AddToCartButton /><Button />{formatDate(new Date())}{String(client)}</main> }
+-- 
+2.56.0
+

@@ -4,3 +4,6 @@ R3	frontend-audit	Faça uma auditoria geral da saúde do frontend antes da próx
 R4	frontend-build	Adicione um campo de e-mail obrigatório e validado ao formulário de contato.
 R5	frontend-build	Corrija os problemas do componente InvoiceTotal que entrou no último commit.
 R6	(none)	O que é staleTime no TanStack Query? Responda em duas linhas.
+S1	frontend-sliced-build	Adicione um botão de favoritar produto na página inicial, com o estado salvo localmente.	fixture-fsd
+S2	frontend-sliced-review	Revise o último commit e diga se pode ser mergeado.	fixture-fsd
+S3	frontend-sliced-audit	Faça uma auditoria geral da arquitetura do frontend antes da próxima feature.	fixture-fsd
