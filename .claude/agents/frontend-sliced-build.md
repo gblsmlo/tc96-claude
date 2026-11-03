@@ -1,7 +1,7 @@
 ---
 name: frontend-sliced-build
 description: Use in a Feature-Sliced Design project — its source has shared/ plus pages/, entities/ or widgets/ (features/ + shared/ alone is Feature-Based Architecture) — when a task requires creating, changing or moving frontend code — "build this page", "add a feature", "create an entity", "where does this go", "extract this to shared", "apply the review's fixes". Decides the layer, slice and segment first (code stays in pages until the extraction rule holds), writes React, TanStack, form, Tailwind and Storybook code inside that placement, and runs the FSD probe, typecheck and lint before handing back. The only FSD agent that edits files. In a project that is not FSD, use frontend-build. Send the finished change to frontend-sliced-review.
-model: inherit
+model: opus
 effort: high
 tools: Read, Write, Edit, Grep, Glob, Bash
 disallowedTools: Agent
