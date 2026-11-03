@@ -1,6 +1,6 @@
 ---
 name: doc-epic
-description: Writes an epic — a capability that spans several features or releases — from what the team already decided — who uses it, the problem it solves, the epic hypothesis with its leading indicators, what a person can do once it is ready, what is out of it, and its children — as a tracker-ready body or a file, with every missing fact marked as a gap. Use whenever someone asks to write, draft or rewrite an epic, "open an epic for X", turn a PRD theme or roadmap item into an epic, or describe a large capability for the board, in any tracker (GitHub, Linear, Jira, ClickUp). A writer only — it does not prioritize, size or research. Not for one shippable slice (doc-feature), a user story (doc-story), or the product's full requirements (doc-prd).
+description: Use when a capability that spans several features or releases needs an epic on the board — "open an epic for X", "turn this PRD theme into an epic", "describe this roadmap item as an epic", in GitHub, Linear, Jira or ClickUp. Writes, from what the team already decided, who uses it, the problem it solves, the epic hypothesis with its leading indicators, what a person can do once it is ready, what is out of it, and its children, as a tracker-ready body or a file, with every missing fact marked as a gap. A writer only — it does not prioritize, size or research. Not for one shippable slice (doc-feature), a user story (doc-story) or the product's full requirements (doc-prd).
 source: "[Template: Epic](.claude/skills/doc-epic/references/template.md)"
 model: haiku
 effort: medium
