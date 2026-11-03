@@ -1,0 +1,29 @@
+From 6e6f48e664becf5bb199382e8b17d6f9ad07d56f Mon Sep 17 00:00:00 2001
+From: eval <eval@local>
+Date: Tue, 3 Nov 2026 18:29:38 -0300
+Subject: [PATCH] feat(invoices): add InvoiceTotal
+
+---
+ src/features/invoices/components/InvoiceTotal.tsx | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+ create mode 100644 src/features/invoices/components/InvoiceTotal.tsx
+
+diff --git a/src/features/invoices/components/InvoiceTotal.tsx b/src/features/invoices/components/InvoiceTotal.tsx
+new file mode 100644
+index 0000000..441e383
+--- /dev/null
++++ b/src/features/invoices/components/InvoiceTotal.tsx
+@@ -0,0 +1,10 @@
++import { useEffect, useState } from 'react'
++
++export function InvoiceTotal({ items, show }: { items: { price: number; qty: number }[]; show: boolean }) {
++  if (!show) return null
++  const [total, setTotal] = useState(0)
++  useEffect(() => {
++    setTotal(items.reduce((sum, i) => sum + i.price * i.qty, 0))
++  }, [items])
++  return <strong>{total}</strong>
++}
+-- 
+2.56.0
+
