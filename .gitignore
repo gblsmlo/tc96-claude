@@ -1,0 +1,11 @@
+# dependencies and build output
+node_modules/
+dist/
+.output/
+
+# Claude Code: temporary worktrees of isolated subagents, personal settings
+.claude/worktrees/
+.claude/settings.local.json
+
+# audit scratch output (react-audit)
+.react-audit/
