@@ -1,6 +1,6 @@
 ---
 name: frontend-build
-description: Use when a task requires creating or changing frontend code — "build this screen", "add a route", "create a component", "wire this form", "fetch this data", "fix this UI bug", "apply the review's fixes". Writes React components and Hooks, TanStack Router routes, TanStack Query queries, React Hook Form + Zod forms, Tailwind/shadcn styles and Storybook stories, then runs typecheck and lint before handing back. The only frontend agent that edits files. If you only need to find code, use frontend-explore. Send the finished change to frontend-review.
+description: Use when a task requires creating or changing frontend code in a project that does not follow Feature-Sliced Design (for FSD projects, whose source has shared/ plus pages/, entities/ or widgets/, use frontend-sliced-build) — "build this screen", "add a route", "create a component", "wire this form", "fetch this data", "fix this UI bug", "apply the review's fixes". Writes React components and Hooks, TanStack Router routes, TanStack Query queries, React Hook Form + Zod forms, Tailwind/shadcn styles and Storybook stories, then runs typecheck and lint before handing back. The only frontend agent that edits files. If you only need to find code, use frontend-explore. Send the finished change to frontend-review.
 # inherit: follows the main session's model, so you choose the tier per task
 # (pin e.g. `claude-opus-5-5` here if builds must always run on one model).
 model: inherit

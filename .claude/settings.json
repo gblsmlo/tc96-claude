@@ -13,8 +13,13 @@
       "Skill(tailwind-review)",
       "Skill(tailwind-build)",
       "Skill(storybook-story)",
+      "Skill(fsd-build)",
+      "Skill(fsd-review)",
+      "Skill(fsd-audit)",
 
       "Bash(bash .claude/skills/*)",
+      "Bash(python3 -I .claude/skills/fsd-review/scripts/fsd_probes.py*)",
+      "Bash(node_modules/.bin/steiger*)",
 
       "Bash(git status*)",
       "Bash(git diff*)",
