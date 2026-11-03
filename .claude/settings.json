@@ -24,21 +24,11 @@
       "Bash(git ls-files*)",
       "Bash(gh pr diff*)",
       "Bash(gh pr view*)",
-      "Bash(rtk git status*)",
-      "Bash(rtk git diff*)",
-      "Bash(rtk git log*)",
-      "Bash(rtk git show*)",
-      "Bash(rtk git grep*)",
-      "Bash(rtk git ls-files*)",
-      "Bash(rtk gh pr diff*)",
-      "Bash(rtk gh pr view*)",
 
       "Bash(ls*)",
       "Bash(cat *)",
       "Bash(grep *)",
-      "Bash(rtk ls*)",
-      "Bash(rtk read *)",
-      "Bash(rtk grep *)",
+      "Bash(echo *)",
 
       "Bash(bunx tsc --noEmit*)",
       "Bash(bunx biome check*)",
@@ -46,23 +36,15 @@
       "Bash(bun test*)",
       "Bash(bun run typecheck*)",
       "Bash(bun run lint*)",
-      "Bash(bun run test*)",
-      "Bash(rtk bunx tsc --noEmit*)",
-      "Bash(rtk bunx biome check*)",
-      "Bash(rtk bunx biome lint*)",
-      "Bash(rtk bun test*)",
-      "Bash(rtk tsc --noEmit*)"
+      "Bash(bun run test*)"
     ],
     "deny": [
       "Bash(git push*)",
       "Bash(git reset --hard*)",
       "Bash(git clean*)",
       "Bash(git stash*)",
+
       "Bash(rm -rf*)",
-      "Bash(rtk git push*)",
-      "Bash(rtk git reset --hard*)",
-      "Bash(rtk git clean*)",
-      "Bash(rtk git stash*)",
 
       "Read(./.env)",
       "Read(./.env.*)"
