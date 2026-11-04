@@ -126,6 +126,18 @@ Twelve items, plus the three that are worth most: **break the code on purpose** 
 4. **If it turned out slow or fragile**, the question is about level — `test-design`.
 5. **Declare what you did not cover** (`TS-TIPO-02`).
 
+**Delivery block — end the response with it, every line filled.** A line you cannot fill says why; it is never dropped.
+
+```
+Changed: <each spec, page object, fixture and config file, and what it covers>
+Rules applied: <each ID written in full, e.g. `PW-LOC-01`, `PW-EXP-01`, with where it applies>
+Self-check, pasted: <the twelve lines of autoverificar.sh on the files you wrote; each ✗ that stays is justified here>
+Red on purpose: <what you broke in the app, which test went red, and that you reverted it>
+  $ playwright test <your files> --repeat-each=5 -> <the summary line>
+  $ playwright test                               -> <the summary line of the whole suite>
+Not verified: <what no run proved>
+```
+
 ---
 
 ## Example

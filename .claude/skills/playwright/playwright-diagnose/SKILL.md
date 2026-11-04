@@ -132,6 +132,17 @@ Seven fixes that make the red disappear without solving anything: `waitForTimeou
 5. **If the same test goes flaky again**, the root cause was not found (`TS-PROC-08`).
 6. **Declare what was not verified.**
 
+**Delivery block — end the response with it, every line filled.** A line you cannot fill says why; it is never dropped.
+
+```
+Cause: <the cause, and the trace evidence that shows it — the action, its time, the network or console line>
+Hypotheses eliminated: <each isolar.sh run, pasted, and what it ruled out>
+Rules applied: <each ID written in full, e.g. `PW-DBG-01`>
+Fix, not anesthetic: <the change, and why it is not a retry, --workers=1 or a fixed wait>
+Proof: <the run that failed before and passes after, with --repeat-each>
+Not verified: <what no run proved, e.g. the CI environment>
+```
+
 ---
 
 ## Example

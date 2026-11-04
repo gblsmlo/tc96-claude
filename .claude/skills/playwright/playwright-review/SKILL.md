@@ -106,6 +106,17 @@ For a probe, **the evidence is the command's output** — paste it, including th
 5. **Declare what was not verified.**
 6. **If the fix is writing a test**, the source becomes `playwright-build`.
 
+**Delivery block — the report ends with these parts, in this order.**
+
+1. **Findings,** one table ordered by severity (Blocking, High, Medium), never by file:
+
+   | Severity | file:line | Finding | ID | Smallest fix |
+   |---|---|---|---|---|
+
+   Every row has a `file:line` and an ID written in full (`PW-EXP-01`).
+2. **Probes,** the output of `sondas.sh` pasted, with the exit code where the exit code is the finding.
+3. **Not verified:** each probe or level of the scan that did not run, and why.
+
 ---
 
 ## Example
