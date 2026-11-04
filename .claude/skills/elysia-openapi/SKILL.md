@@ -53,7 +53,7 @@ hooks:
 | `.claude/skills/elysia-openapi/references/antipatterns.md` | the grid with IDs and doc sections |
 | `.claude/skills/elysia-openapi/references/id-map.md` | every `ELYSIA-*` ID and where its body lives |
 | `.claude/skills/elysia-openapi/scripts/self-check.sh` | the AST scan (groups `openapi` and `schema`) |
-| `scripts/spec-lint.mjs` | reads a spec JSON and lists operations without `operationId`, duplicates, missing summary/tags/responses/security |
+| `.claude/skills/elysia-openapi/scripts/spec-lint.mjs` | reads a spec JSON and lists operations without `operationId`, duplicates, missing summary/tags/responses/security |
 
 ---
 

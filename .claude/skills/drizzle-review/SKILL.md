@@ -53,7 +53,7 @@ Reviewing persistence that **already exists**: schema, migrations, repositories,
 | `.claude/skills/drizzle-review/references/closing.md` | turning a probe into a test, what requires a product decision |
 | `.claude/skills/drizzle-review/references/id-map.md` | generated: the `DRZ-*` IDs, where each is declared, and the section of its body |
 | `.claude/skills/drizzle-review/scripts/probes.sh` | runs P0–P7 |
-| `scripts/drizzle-scan.mjs` | the AST scan behind P1 and P4–P7 — the build skills' self-checks call it too |
+| `.claude/skills/drizzle-review/scripts/drizzle-scan.mjs` | the AST scan behind P1 and P4–P7 — the build skills' self-checks call it too |
 
 ---
 

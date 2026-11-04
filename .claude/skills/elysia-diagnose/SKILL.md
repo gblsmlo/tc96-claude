@@ -53,7 +53,7 @@ Elysia's lifecycle fails in the quietest possible way: nothing throws, nothing w
 | `.claude/skills/elysia-diagnose/references/example.md` | a whole diagnosis, from the probe to the finding |
 | `.claude/skills/elysia-diagnose/references/antipatterns.md` | the grid with IDs and doc sections |
 | `.claude/skills/elysia-diagnose/scripts/probes.sh` | version line, then the AST scan (groups `lifecycle` and `route`) |
-| `scripts/elysia-scan.mjs` | the AST scan itself, shared by the whole family |
+| `.claude/skills/elysia-diagnose/scripts/elysia-scan.mjs` | the AST scan itself, shared by the whole family |
 
 ---
 

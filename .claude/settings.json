@@ -34,6 +34,13 @@
       "Skill(elysia-eden)",
       "Skill(elysia-openapi)",
       "Skill(elysia-schema)",
+      "Skill(bun-workspace)",
+      "Skill(bun-runtime)",
+      "Skill(bun-test-build)",
+      "Skill(bun-test-review)",
+      "Skill(http-contract)",
+      "Skill(http-review)",
+      "Skill(http-diagnose)",
 
       "Bash(bash .claude/skills/*)",
       "Bash(python3 -I .claude/skills/fsd-review/scripts/fsd_probes.py*)",

@@ -1,6 +1,6 @@
 ---
 name: frontend-explore
-description: Use proactively when you need to find something in the frontend code before acting — "where is the X component", "what renders this page", "which routes call this query", "where is this Tailwind class used". Returns where things are with file:line, without judging or changing them. Works on any layout, Feature-Sliced Design included. Use it to gather context for the build and review agents (frontend-* or frontend-sliced-*). For quality questions, use frontend-audit or frontend-review instead.
+description: Use proactively when you need to find something in the code — frontend or backend — before acting — "where is the X component", "what renders this page", "which routes call this query", "where is this Tailwind class used", "which route serves /users", "where is the users table defined". Returns where things are with file:line, without judging or changing them. Works on any layout, Feature-Sliced Design included. Use it to gather context for the build and review agents (frontend-* or frontend-sliced-*). For quality questions, use frontend-audit or frontend-review instead.
 model: haiku
 effort: low
 tools: Read, Grep, Glob

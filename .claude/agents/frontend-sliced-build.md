@@ -16,6 +16,7 @@ skills:
   - react-hook-form
   - tailwind-build
   - storybook-story
+  - elysia-eden
 hooks:
   PostToolUse:
     - matcher: "Edit|Write|MultiEdit"
@@ -48,6 +49,7 @@ A task: the feature, the acceptance criteria, and any design or spec link.
 - **Open points:** assumptions, any `fsd-allow` you added and why, and anything you could not verify.
 
 ## Boundaries
+- In a monorepo, consume the API only through Eden with `import type { App }`; never import the API's or core's runtime, and never edit `packages/core` or `apps/api` — say what the backend must change and leave it to `backend-build`.
 - Do not treat your own review as final; `frontend-sliced-review` does that.
 - Do not add new dependencies without listing them in Open points.
 - Never stash, reset or clean the working tree to compare before and after. Use `git diff` instead.

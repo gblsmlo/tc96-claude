@@ -1,6 +1,6 @@
 # tc96-claude
 
-Agentes, skills e hooks do Claude Code para projetos frontend em React e backend em Bun com Elysia e Drizzle, mais escritores de design docs. Tudo fica em `.claude/` e vale para o projeto em que for instalado.
+Agentes, skills e hooks do Claude Code para monorepos TypeScript com Bun: backend em Elysia e Drizzle, clientes em React consumindo a API pelo Eden, mais escritores de design docs. Tudo fica em `.claude/` e vale para o projeto em que for instalado.
 
 ## Instalação
 
@@ -45,15 +45,28 @@ Depois, no `settings.json` do projeto, acrescente os blocos `permissions.allow` 
 
 | Agente | Use quando | Modelo · esforço | Edita? |
 |---|---|---|---|
-| `frontend-explore` | localizar código ("onde está…", "quem usa…") antes de agir | haiku · low | não |
+| `frontend-explore` | localizar código, de frontend ou de backend ("onde está…", "quem usa…"), antes de agir | haiku · low | não |
 | `frontend-build` | criar ou mudar código React (componente, rota, query, form, story) num projeto **Feature-Based** | opus · high | sim, num worktree |
 | `frontend-review` | dar veredito num diff ou PR frontend Feature-Based | sonnet · high | não |
 | `frontend-audit` | saúde do frontend inteiro, periódico ou antes de uma entrega grande | opus · xhigh | não |
 | `frontend-sliced-build` | o mesmo que `frontend-build`, num projeto **Feature-Sliced Design** | opus · high | sim, num worktree |
 | `frontend-sliced-review` | veredito num diff FSD (camadas, imports, APIs públicas) | sonnet · high | não |
 | `frontend-sliced-audit` | arquitetura FSD do projeto inteiro | opus · xhigh | não |
+| `backend-build` | criar ou mudar o backend: tabela, contrato e funções em `packages/core/<domínio>` e o módulo Elysia em `apps/api`, mantendo o `type App` exportado | opus · high | sim, num worktree |
+| `backend-review` | dar veredito num diff de backend: camadas, Drizzle, migrações, rotas e status HTTP, testes | sonnet · high | não |
+| `monorepo-audit` | as camadas do monorepo inteiro: direção das dependências, superfície pública dos pacotes, o que vaza para o navegador, o que o CI garante | opus · xhigh | não |
 | `doc-writer` | escrever ADR, epic, feature, story, tasks, bug report ou descrição de PR **já decididos** | haiku · medium | só o documento |
 | `doc-writer-deep` | escrever PRD ou spec técnica já decididos | sonnet · high | só o documento |
+
+**O fluxo que os agentes assumem num monorepo:**
+
+```
+database  ◄──  packages/core/<domínio>  ◄──  apps/api  ◄┈┈ type App ┈┈  apps/admin
+(Postgres)     tabela, contrato,            módulo Elysia     feature em TanStack Start
+               funções (db, input)          por domínio       consumindo a API pelo Eden
+```
+
+O `backend-build` escreve as duas camadas do meio, e o `frontend-build` (ou `frontend-sliced-build`) escreve o cliente. O cliente importa a API **só com `import type { App }`**. O `monorepo-audit` confere tudo isso. Se o repositório já decidiu outro layout, os agentes seguem o do repositório.
 
 **Feature-Based ou Feature-Sliced?** O Claude escolhe pelo layout: `shared/` junto com `pages/`, `entities/` ou `widgets/` é FSD (agentes `frontend-sliced-*`); `features/` + `shared/` sem essas camadas é Feature-Based (agentes `frontend-*`).
 
@@ -67,6 +80,8 @@ Depois, no `settings.json` do projeto, acrescente os blocos `permissions.allow` 
 | Feature-Sliced Design | `fsd-build`, `fsd-review`, `fsd-audit` | `.claude/docs/fsd/` |
 | Drizzle | `drizzle-query`, `drizzle-mutation`, `drizzle-zod`, `drizzle-review` | `.claude/docs/drizzle/` |
 | Elysia | `elysia-build`, `elysia-schema`, `elysia-eden`, `elysia-openapi`, `elysia-diagnose` | `.claude/docs/elysia/` |
+| Bun | `bun-workspace`, `bun-runtime`, `bun-test-build`, `bun-test-review` | `.claude/docs/bun/` |
+| HTTP | `http-contract`, `http-review`, `http-diagnose` | `.claude/referencias/http*.md` |
 | Design docs | `doc-prd`, `doc-spec`, `doc-adr`, `doc-epic`, `doc-feature`, `doc-story`, `doc-tasks`, `doc-bug`, `doc-pr` | `.claude/docs/design-docs/` |
 
 As skills são acionadas pela descrição, então basta pedir a tarefa. As de Drizzle e Elysia terminam com um **bloco de entrega**: arquivos alterados, IDs das regras aplicadas, saída do `tsc` e do `bun test`, e o que não foi verificado. As de design docs rodam dentro do agente escritor (`doc-writer` ou `doc-writer-deep`), num contexto limpo, sem busca e sem shell.
@@ -89,7 +104,14 @@ Liberadas sem pedir: as skills do pacote, os scripts delas, leitura do git (`sta
 3. O resultado fica num worktree em `.claude/worktrees/`. Revise e faça o merge da branch `worktree-agent-…`.
 4. "Revise esse diff" → `frontend-review` (ou `frontend-sliced-review`) dá `approve`, `request changes` ou `block`, com `file:line` e a regra violada.
 
-**Backend com Elysia e Drizzle:** peça a tarefa direto ("crie a rota de pedidos", "essa listagem faz uma query por item", "valide o body da tabela users"). A skill certa entra sozinha, e o hook `bun-verify` não deixa encerrar com teste ou tipo quebrado. Ainda não há agente de backend; isso está nos próximos passos.
+**Um domínio novo, do banco à tela:**
+
+1. "Crie o domínio users: GET, POST e DELETE…" → `backend-build` escreve a tabela, a migração, o contrato e as funções no core, e o módulo na API. Roda `tsc` e `bun test --randomize`, e o hook `bun-verify` não deixa encerrar com eles vermelhos.
+2. "Revise o backend" → `backend-review` dá o veredito, com as sondas do Drizzle e do HTTP coladas no relatório.
+3. "Crie a tela de usuários no admin" → `frontend-build` consome a API pelo Eden, só com `import type { App }`.
+4. Depois de uma entrega grande, ou a cada sprint → `monorepo-audit` confere as camadas e diz o que ainda não está protegido por CI.
+
+Tarefas pequenas de backend ("essa listagem faz uma query por item", "valide o body da tabela users") também funcionam sem agente: a skill certa entra sozinha.
 
 **Documentos:** decida o conteúdo na conversa e peça o documento ("registre o ADR: escolhemos Postgres para sessões porque…", "escreva o PRD com o que sabemos"). Se a decisão não foi tomada, o escritor devolve `blocked` com as perguntas, em vez de inventar.
 
@@ -97,18 +119,18 @@ Liberadas sem pedir: as skills do pacote, os scripts delas, leitura do git (`sta
 
 ## Evals
 
-As skills Drizzle e Elysia trazem casos de avaliação em `.claude/skills/<skill>/evals/` (2 por skill, no formato do `claude plugin eval`). Para rodar uma skill:
+As skills Drizzle, Elysia e Bun trazem casos de avaliação em `.claude/skills/<skill>/evals/` (2 por skill, no formato do `claude plugin eval`). Para rodar uma skill:
 
 ```bash
 claude plugin eval .claude/skills/elysia-build --scaffold --allow-tools Bash Write Edit --trust-plugin --no-publish --runs 1
 ```
 
-Resultado em 2026-11-04 (18 casos, sonnet, uma execução): **135/150 (90%) com as skills contra 108/150 (72%) sem**. O `--scaffold` executa o `place-files.sh` de cada caso, que copia o projeto de teste e roda `bun install`.
+Resultado em 2026-11-04 nas skills Drizzle e Elysia (18 casos, sonnet, uma execução): **135/150 (90%) com as skills contra 108/150 (72%) sem**. As skills `bun-*` trazem mais 8 casos. O `--scaffold` executa o `place-files.sh` de cada caso, que copia o projeto de teste e, exceto nos casos de `bun-workspace`, que testam a própria instalação, roda `bun install`.
 
 ## Limitações conhecidas
 
 - **Instalação por projeto:** instalar no `~/.claude` quebra os caminhos das skills.
-- **Skills citadas que não fazem parte do pacote:** `http-contract`, `http-diagnose`, `http-review`, `bun-test-build`, `bun-test-review` e `test-review`. As descrições dizem que esses assuntos não são cobertos.
+- **Assuntos citados que o pacote não cobre:** migração de Node para Bun (`bun-migrate`), política de cache HTTP (`http-cache`) e a escolha do nível de teste (`test-design`, `test-review`). As descrições dizem que não são cobertos aqui.
 - **Agentes de build e worktree:** sem git, ou num repositório sem nenhum commit, eles não iniciam.
 - **Agent teams:** não usados ainda. Há uma proposta de time para spec-driven development (baseada na `tlc-spec-driven`) aguardando um teste.
 
