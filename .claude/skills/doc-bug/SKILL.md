@@ -1,7 +1,7 @@
 ---
 name: doc-bug
 description: Use when a bug, defect, issue or incident needs to be written up from facts the reporter already has — "file this bug", "turn this stack trace into a ticket", "clean up this issue", or a pasted error, screenshot description or Slack complaint to turn into a proper report. Writes a specific title, summary, environment, numbered steps to reproduce, expected versus actual result, the behavior that must stay unchanged, frequency, severity and priority as separate fields, evidence copied verbatim and a workaround, as a tracker-ready body or a file, with every missing fact marked as a gap. A writer only — it does not reproduce the bug, read the code, find the root cause or propose a fix. Not for a new behavior (doc-story), the fix's task list (doc-tasks) or the fix's PR (doc-pr).
-source: "[Template: Bug](.claude/skills/doc-bug/references/template.md)"
+source: "[Template: Bug](references/template.md)"
 model: haiku
 effort: medium
 # Runs inside the writer agent: fresh context, Read/Write/Glob only, this skill's model and effort.
@@ -24,7 +24,7 @@ $ARGUMENTS
 
 This skill runs in a forked writer agent that does not see the conversation: the request above is all it gets. If it is empty, return `blocked` and ask the caller to invoke the skill again with the decided content, the input files and the target.
 
-> **A writer.** It follows the [writing contract](.claude/docs/design-docs/writing-contract.md): it reads the request, the files the request names (a log, a transcript, a screenshot) and `.claude/skills/doc-bug/references/template.md` — nothing else (`DD-CORE-01`, `DD-CORE-02`). It never runs the steps, opens the code or guesses a cause.
+> **A writer.** It follows the [writing contract](../../docs/design-docs/writing-contract.md): it reads the request, the files the request names (a log, a transcript, a screenshot) and `${CLAUDE_SKILL_DIR}/references/template.md` — nothing else (`DD-CORE-01`, `DD-CORE-02`). It never runs the steps, opens the code or guesses a cause.
 
 ## Scope
 
@@ -69,7 +69,7 @@ Copy the template from "Body" down.
 
 ## Step 4: Return
 
-The return block of the [writing contract](.claude/docs/design-docs/writing-contract.md) §5 — outcome (`complete`, `partial` or `blocked`), path or "inline", status, one sentence, then every gap and `(proposed)` item. With no path named, the body goes inline, ready to paste.
+The return block of the [writing contract](../../docs/design-docs/writing-contract.md) §5 — outcome (`complete`, `partial` or `blocked`), path or "inline", status, one sentence, then every gap and `(proposed)` item. With no path named, the body goes inline, ready to paste.
 
 ## Example
 

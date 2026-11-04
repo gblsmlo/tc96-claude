@@ -2,7 +2,7 @@
 
 | Antipattern | What happens | ID | Doc section |
 | --- | --- | --- | --- |
-| a hook, guard or `onError` after the routes | does not apply to them | `ELYSIA-CORE-01` | [Routing and Handler](.claude/docs/elysia/elysia-routing-and-handler.md) § 2 |
+| a hook, guard or `onError` after the routes | does not apply to them | `ELYSIA-CORE-01` | [Routing and Handler](../../../docs/elysia/elysia-routing-and-handler.md) § 2 |
 | an auth hook in a plugin with no scope | the consumer's routes are open | `ELYSIA-LIFE-01` | § 5 |
 | `as: 'scoped'` expected to cross two `.use()` levels | stops at the first parent | `ELYSIA-LIFE-01`, `-09` | § 5 |
 | `derive` deciding access | runs before validation | `ELYSIA-LIFE-02` | § 3 |
@@ -16,7 +16,7 @@
 | `throw` in a macro or hook to deny | 500 instead of 401/403 | `ELYSIA-LIFE-10` | § 6 |
 | anonymous hooks with OpenTelemetry | spans named `anonymous` | `ELYSIA-LIFE-11` | § 8 |
 | `cors()` with the default origin | any origin, with credentials | `ELYSIA-LIFE-12` | § 8 |
-| an app-level catch-all `onError` that answers every code | swallows the codes modules registered | `ELYSIA-CORE-07`, `-08` | [Routing and Handler](.claude/docs/elysia/elysia-routing-and-handler.md) § 5 |
-| an async plugin function, requests before it resolves | its route stays 404 for good | `ELYSIA-CORE-10` | [Routing and Handler](.claude/docs/elysia/elysia-routing-and-handler.md) § 6 |
+| an app-level catch-all `onError` that answers every code | swallows the codes modules registered | `ELYSIA-CORE-07`, `-08` | [Routing and Handler](../../../docs/elysia/elysia-routing-and-handler.md) § 5 |
+| an async plugin function, requests before it resolves | its route stays 404 for good | `ELYSIA-CORE-10` | [Routing and Handler](../../../docs/elysia/elysia-routing-and-handler.md) § 6 |
 
-Sections refer to [Elysia - Lifecycle and Plugins](.claude/docs/elysia/elysia-lifecycle-and-plugins.md) unless named.
+Sections refer to [Elysia - Lifecycle and Plugins](../../../docs/elysia/elysia-lifecycle-and-plugins.md) unless named.

@@ -10,7 +10,7 @@ Antes de o Claude encerrar, roda `tsc --noEmit` e `bun test` num projeto Bun com
 - **Onde está ligado** (frontmatter):
   - agente: `backend-build`;
   - skills: `drizzle-query`, `drizzle-mutation`, `drizzle-zod`, `elysia-build`, `elysia-schema`, `elysia-eden`, `elysia-openapi`, `elysia-diagnose`.
-- As skills resolvem o script pelo projeto (`$CLAUDE_PROJECT_DIR/.claude/hooks`) e, quando instaladas como plugin, por `$CLAUDE_PLUGIN_ROOT`. Se não acharem, saem com 0.
+- O comando procura o script, nesta ordem, em `$CLAUDE_PROJECT_DIR/.claude/hooks` (pacote no projeto), `~/.claude/hooks` (pacote na máquina) e `$CLAUDE_PLUGIN_ROOT/../../hooks` (pacote como plugin). Se não achar em nenhum, sai com 0.
 
 ## O que faz
 
@@ -63,7 +63,7 @@ hooks:
   Stop:
     - hooks:
         - type: command
-          command: '"$CLAUDE_PROJECT_DIR"/.claude/hooks/bun-verify.sh'
+          command: 'bash -c ''for d in "$CLAUDE_PROJECT_DIR/.claude/hooks" "$HOME/.claude/hooks" "${CLAUDE_PLUGIN_ROOT:-/nonexistent}/../../hooks"; do [ -x "$d/bun-verify.sh" ] && exec "$d/bun-verify.sh"; done; exit 0'''
           timeout: 900
 ```
 

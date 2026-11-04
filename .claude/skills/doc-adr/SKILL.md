@@ -1,7 +1,7 @@
 ---
 name: doc-adr
 description: Use when an architecture decision that was already made needs to be recorded, superseded or revised as an ADR — "write the ADR for this", "record that we chose X over Y", "document why we chose X", "supersede ADR 0003", or when a spec or review settles a choice other work will depend on. Writes the context, the decision in active voice, the axis that decided it, the real alternatives and why each lost, consequences with their cost, and verifiable invariants, numbered in sequence in `.specs/adr/NNNN-<slug>.md` as Proposed; an Accepted ADR is superseded by a new one, never edited. Returns the outcome, the path and the gaps. A decision still being debated is not ready for an ADR — do not write one, by this skill or any other way; ask which option was chosen and who decided. Not for one feature's design (doc-spec) or what to build (doc-prd).
-source: "[Rules of the ADR](.claude/skills/doc-adr/references/rules.md)"
+source: "[Rules of the ADR](references/rules.md)"
 model: haiku
 effort: medium
 # Runs inside the writer agent: fresh context, Read/Write/Glob only, this skill's model and effort.
@@ -24,7 +24,7 @@ $ARGUMENTS
 
 This skill runs in a forked writer agent that does not see the conversation: the request above is all it gets. If it is empty, return `blocked` and ask the caller to invoke the skill again with the decided content, the input files and the target.
 
-> **A writer.** It follows the [writing contract](.claude/docs/design-docs/writing-contract.md): it reads the request, the files the request names, `.claude/skills/doc-adr/references/template.md`, `.claude/skills/doc-adr/references/rules.md`, and the listing of the ADR folder to number the file — nothing else (`DD-CORE-01`, `DD-CORE-02`).
+> **A writer.** It follows the [writing contract](../../docs/design-docs/writing-contract.md): it reads the request, the files the request names, `${CLAUDE_SKILL_DIR}/references/template.md`, `${CLAUDE_SKILL_DIR}/references/rules.md`, and the listing of the ADR folder to number the file — nothing else (`DD-CORE-01`, `DD-CORE-02`).
 
 ## Scope
 
@@ -80,7 +80,7 @@ An `Accepted` ADR is never edited (`DOC-ADR-02`). When the decision changes:
 
 ## Step 5: Return
 
-The return block of the [writing contract](.claude/docs/design-docs/writing-contract.md) §5 — outcome (`complete`, `partial` or `blocked`), path or "inline", status, one sentence, then every gap and `(proposed)` item, with the one-sentence decision as the summary. The owner's explicit "accept" moves `Proposed` to `Accepted`; silence moves nothing.
+The return block of the [writing contract](../../docs/design-docs/writing-contract.md) §5 — outcome (`complete`, `partial` or `blocked`), path or "inline", status, one sentence, then every gap and `(proposed)` item, with the one-sentence decision as the summary. The owner's explicit "accept" moves `Proposed` to `Accepted`; silence moves nothing.
 
 ## Example
 

@@ -1,7 +1,7 @@
 ---
 name: drizzle-mutation
 description: Use when writing or fixing a Drizzle ORM write on PostgreSQL — creating, changing or deleting rows, a double submit or duplicate row, a negative balance or lost update, "No values to set", idempotency keys, a write that must be atomic, or a transaction that does not roll back as expected. Writes inserts with `returning`, upserts with `onConflictDoNothing` or `onConflictDoUpdate`, guarded updates, PATCH semantics (`null` clears, `undefined` is ignored), scoped deletes, batch inserts, transactions with `tx.rollback()` and savepoints, and maps constraint violations, citing `DRZ-QUERY-04`–`07` and `DRZ-TX-*` IDs, with an AST self-check. Not for reads, listings or relations (drizzle-query), validating the body with Zod (drizzle-zod), or auditing existing persistence (drizzle-review).
-source: "[Drizzle - Writes and Transactions](.claude/docs/drizzle/drizzle-writes-and-transactions.md)"
+source: "[Drizzle - Writes and Transactions](../../docs/drizzle/drizzle-writes-and-transactions.md)"
 docs:
   - /drizzle-team/drizzle-orm-docs
 tags:
@@ -13,13 +13,13 @@ hooks:
   Stop:
     - hooks:
         - type: command
-          command: 'bash -c ''for d in "$CLAUDE_PROJECT_DIR/.claude/hooks" "${CLAUDE_PLUGIN_ROOT:-/nonexistent}/../../hooks"; do [ -x "$d/bun-verify.sh" ] && exec "$d/bun-verify.sh"; done; exit 0'''
+          command: 'bash -c ''for d in "$CLAUDE_PROJECT_DIR/.claude/hooks" "$HOME/.claude/hooks" "${CLAUDE_PLUGIN_ROOT:-/nonexistent}/../../hooks"; do [ -x "$d/bun-verify.sh" ] && exec "$d/bun-verify.sh"; done; exit 0'''
           timeout: 900
 ---
 
 # drizzle-mutation
 
-> **Source of this skill:** [Drizzle - Writes and Transactions](.claude/docs/drizzle/drizzle-writes-and-transactions.md) — its § 0 holds the three decision trees, and every rule this skill cites has its body there.
+> **Source of this skill:** [Drizzle - Writes and Transactions](../../docs/drizzle/drizzle-writes-and-transactions.md) — its § 0 holds the three decision trees, and every rule this skill cites has its body there.
 > **API surface:** resolve it through Context7 — `/drizzle-team/drizzle-orm-docs`, topics `insert`, `update`, `delete`, `transactions`. Signatures come from there; the rule and the ID come from the family docs.
 
 A write in Drizzle touches exactly the rows its `where` names — and every row when there is no `where`, with no compiler warning. The other expensive failures are quieter: a check done in JavaScript between a read and a write, which two concurrent requests both pass; an `undefined` that silently leaves a column unchanged; a rollback the caller did not expect to be a rejection. This skill is the checklist that catches them while the code is being written.
@@ -33,7 +33,7 @@ A write in Drizzle touches exactly the rows its `where` names — and every row 
 | reading, listing, relations, pagination | `drizzle-query` |
 | validating the request body before the write | `drizzle-zod` |
 | reviewing persistence that already exists | `drizzle-review` |
-| a unique constraint or column the write needs | [Drizzle - Schema and Migrations](.claude/docs/drizzle/drizzle-schema-and-migrations.md) |
+| a unique constraint or column the write needs | [Drizzle - Schema and Migrations](../../docs/drizzle/drizzle-schema-and-migrations.md) |
 | the route's status codes and idempotency contract | `http-contract` |
 
 ---
@@ -42,18 +42,18 @@ A write in Drizzle touches exactly the rows its `where` names — and every row 
 
 | Order | Load | Why |
 | --- | --- | --- |
-| 1 | [Drizzle - Writes and Transactions](.claude/docs/drizzle/drizzle-writes-and-transactions.md) | the trees (§ 0), the rules and the verified behaviour — the one doc this skill needs |
-| 2 | [Drizzle - Schema and Migrations](.claude/docs/drizzle/drizzle-schema-and-migrations.md) § 1.3–1.4 | only when the write needs a new unique constraint, default or `$onUpdate` |
-| 3 | [Drizzle ORM](.claude/docs/drizzle/drizzle-orm.md) § 0 | only when `package.json` shows `drizzle-orm` 1.x |
+| 1 | [Drizzle - Writes and Transactions](../../docs/drizzle/drizzle-writes-and-transactions.md) | the trees (§ 0), the rules and the verified behaviour — the one doc this skill needs |
+| 2 | [Drizzle - Schema and Migrations](../../docs/drizzle/drizzle-schema-and-migrations.md) § 1.3–1.4 | only when the write needs a new unique constraint, default or `$onUpdate` |
+| 3 | [Drizzle ORM](../../docs/drizzle/drizzle-orm.md) § 0 | only when `package.json` shows `drizzle-orm` 1.x |
 
 **Never load the reads or Zod satellites for a write.**
 
 | File | What for |
 | --- | --- |
-| `.claude/skills/drizzle-mutation/references/patterns.md` | eight write shapes worth copying, each executed with a test: create, create-or-get, batch upsert, guarded update, transfer, PATCH, scoped delete, expected rollback |
-| `.claude/skills/drizzle-mutation/references/antipatterns.md` | the grid with IDs and doc sections |
-| `.claude/skills/drizzle-mutation/references/id-map.md` | the `DRZ-QUERY-04`–`07` and `DRZ-TX-*` IDs and where their bodies live |
-| `.claude/skills/drizzle-mutation/scripts/self-check.sh` | the version line and the mutation-group AST scan |
+| `${CLAUDE_SKILL_DIR}/references/patterns.md` | eight write shapes worth copying, each executed with a test: create, create-or-get, batch upsert, guarded update, transfer, PATCH, scoped delete, expected rollback |
+| `${CLAUDE_SKILL_DIR}/references/antipatterns.md` | the grid with IDs and doc sections |
+| `${CLAUDE_SKILL_DIR}/references/id-map.md` | the `DRZ-QUERY-04`–`07` and `DRZ-TX-*` IDs and where their bodies live |
+| `${CLAUDE_SKILL_DIR}/scripts/self-check.sh` | the version line and the mutation-group AST scan |
 
 ---
 
@@ -78,9 +78,9 @@ The write API barely differs between `0.x` and `1.0.0-rc`, but the behaviour mar
 
 ## Step 2 — Write it
 
-Start from the closest shape in `.claude/skills/drizzle-mutation/references/patterns.md`. The details that turn into bugs:
+Start from the closest shape in `${CLAUDE_SKILL_DIR}/references/patterns.md`. The details that turn into bugs:
 
-- **The function's shape:** `db: Database` first, then one typed input object whenever there are two or more inputs, an optional one, or two of the same type — `transfer(db, { idempotencyKey, fromAccountId, toAccountId, amount })`, never four positional values where two account ids can swap (`DRZ-CORE-03`, [Drizzle ORM](.claude/docs/drizzle/drizzle-orm.md) § 10).
+- **The function's shape:** `db: Database` first, then one typed input object whenever there are two or more inputs, an optional one, or two of the same type — `transfer(db, { idempotencyKey, fromAccountId, toAccountId, amount })`, never four positional values where two account ids can swap (`DRZ-CORE-03`, [Drizzle ORM](../../docs/drizzle/drizzle-orm.md) § 10).
 - **`undefined` means "leave it"; `null` means "clear it"** (`DRZ-QUERY-05`). A `set()` whose fields are all `undefined` throws `No values to set` — reject the empty PATCH before the query.
 - **`values([])` throws** — guard a list that can be empty (`DRZ-QUERY-07`); chunk a very large one (65,535 bind parameters per statement).
 - **`.returning()` can be empty** — after `onConflictDoNothing` on a collision, or an update whose `where` matched nothing. `const [row] = …` is then `undefined`; decide what that means.
@@ -91,10 +91,10 @@ Start from the closest shape in `.claude/skills/drizzle-mutation/references/patt
 
 ## Step 3 — Prove it
 
-Write the test that would have failed: the second identical request (idempotency), the debit larger than the balance (guard), the empty PATCH, the delete that must not touch another owner's rows. A fresh PGlite database per test runs real PostgreSQL in-process — the harness is in `.claude/skills/drizzle-mutation/references/patterns.md`. Then:
+Write the test that would have failed: the second identical request (idempotency), the debit larger than the balance (guard), the empty PATCH, the delete that must not touch another owner's rows. A fresh PGlite database per test runs real PostgreSQL in-process — the harness is in `${CLAUDE_SKILL_DIR}/references/patterns.md`. Then:
 
 ```bash
-bash .claude/skills/drizzle-mutation/scripts/self-check.sh .
+bash "${CLAUDE_SKILL_DIR}/scripts/self-check.sh" .
 bunx tsc --noEmit
 ```
 

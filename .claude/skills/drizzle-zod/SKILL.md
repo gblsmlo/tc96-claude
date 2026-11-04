@@ -1,7 +1,7 @@
 ---
 name: drizzle-zod
 description: Use when a Drizzle table needs Zod schemas at the route boundary — validating a request body, query string or response, replacing a hand-written Zod schema that repeats the columns, "expected date, received string", a user who can set their own `role` or `ownerId`, a password hash leaking in a response, a PATCH that accepts `{}`, or zod 3 versus 4 errors with drizzle-zod. Builds `createInsertSchema`, `createUpdateSchema`, `createSelectSchema` and `createSchemaFactory` (drizzle-zod, or `drizzle-orm/zod` on v1), narrows bodies against mass assignment, coerces dates and query strings, keeps nullability through refinements and types `jsonb`, citing `DRZ-ZOD-*` IDs, with an AST self-check. Not for the query itself (drizzle-query, drizzle-mutation), a shape that is not a table (plain Zod), or auditing existing code (drizzle-review).
-source: "[Drizzle - Zod](.claude/docs/drizzle/drizzle-zod.md)"
+source: "[Drizzle - Zod](../../docs/drizzle/drizzle-zod.md)"
 docs:
   - /drizzle-team/drizzle-orm-docs
   - /colinhacks/zod
@@ -15,13 +15,13 @@ hooks:
   Stop:
     - hooks:
         - type: command
-          command: 'bash -c ''for d in "$CLAUDE_PROJECT_DIR/.claude/hooks" "${CLAUDE_PLUGIN_ROOT:-/nonexistent}/../../hooks"; do [ -x "$d/bun-verify.sh" ] && exec "$d/bun-verify.sh"; done; exit 0'''
+          command: 'bash -c ''for d in "$CLAUDE_PROJECT_DIR/.claude/hooks" "$HOME/.claude/hooks" "${CLAUDE_PLUGIN_ROOT:-/nonexistent}/../../hooks"; do [ -x "$d/bun-verify.sh" ] && exec "$d/bun-verify.sh"; done; exit 0'''
           timeout: 900
 ---
 
 # drizzle-zod
 
-> **Source of this skill:** [Drizzle - Zod](.claude/docs/drizzle/drizzle-zod.md) — its § 0 holds the decision trees, § 1 the table of what each generator produces, and every rule this skill cites has its body there.
+> **Source of this skill:** [Drizzle - Zod](../../docs/drizzle/drizzle-zod.md) — its § 0 holds the decision trees, § 1 the table of what each generator produces, and every rule this skill cites has its body there.
 > **API surface:** resolve it through Context7 — `/drizzle-team/drizzle-orm-docs` (topic `zod`) for the generators, `/colinhacks/zod` for the Zod API (`pick`, `strict`, `refine`, `coerce`, `toJSONSchema`).
 
 Generating a schema from the table removes the drift between the database and the validator — that is the whole point, and the reason a hand-written duplicate is a defect (`DRZ-ZOD-01`). But a generated schema describes **what a row can hold**, not **what a caller may send**, and it validates TypeScript types, not what travels over HTTP. Every rule in this skill is about that gap: narrowing, coercing, and refining without losing what the generator got right.
@@ -44,16 +44,16 @@ Generating a schema from the table removes the drift between the database and th
 
 | Order | Load | Why |
 | --- | --- | --- |
-| 1 | [Drizzle - Zod](.claude/docs/drizzle/drizzle-zod.md) | the trees, the generated-schema table, the rules — the one doc this skill needs |
-| 2 | [Drizzle - Writes and Transactions](.claude/docs/drizzle/drizzle-writes-and-transactions.md) § 4.1 | only when the schema feeds a PATCH — what `set()` does with `null`, absent keys and `{}` |
-| 3 | [Drizzle ORM](.claude/docs/drizzle/drizzle-orm.md) § 0 | only when `package.json` shows `drizzle-orm` 1.x |
+| 1 | [Drizzle - Zod](../../docs/drizzle/drizzle-zod.md) | the trees, the generated-schema table, the rules — the one doc this skill needs |
+| 2 | [Drizzle - Writes and Transactions](../../docs/drizzle/drizzle-writes-and-transactions.md) § 4.1 | only when the schema feeds a PATCH — what `set()` does with `null`, absent keys and `{}` |
+| 3 | [Drizzle ORM](../../docs/drizzle/drizzle-orm.md) § 0 | only when `package.json` shows `drizzle-orm` 1.x |
 
 | File | What for |
 | --- | --- |
-| `.claude/skills/drizzle-zod/references/recipes.md` | seven schemas for one feature, each executed: the coercing factory, create body, PATCH body, response, sign-up, `jsonb`, query string — and the handler that wires them |
-| `.claude/skills/drizzle-zod/references/antipatterns.md` | the grid with IDs and doc sections |
-| `.claude/skills/drizzle-zod/references/id-map.md` | the `DRZ-ZOD-*` IDs and where their bodies live |
-| `.claude/skills/drizzle-zod/scripts/self-check.sh` | versions (drizzle-zod, zod 3 × 4) and the zod-group AST scan |
+| `${CLAUDE_SKILL_DIR}/references/recipes.md` | seven schemas for one feature, each executed: the coercing factory, create body, PATCH body, response, sign-up, `jsonb`, query string — and the handler that wires them |
+| `${CLAUDE_SKILL_DIR}/references/antipatterns.md` | the grid with IDs and doc sections |
+| `${CLAUDE_SKILL_DIR}/references/id-map.md` | the `DRZ-ZOD-*` IDs and where their bodies live |
+| `${CLAUDE_SKILL_DIR}/scripts/self-check.sh` | versions (drizzle-zod, zod 3 × 4) and the zod-group AST scan |
 
 ---
 
@@ -79,14 +79,14 @@ grep -E '"drizzle-(orm|zod)"|"zod"' package.json
 
 ## Step 2 — Write it
 
-Start from `.claude/skills/drizzle-zod/references/recipes.md`. The refinement argument has one trap worth knowing by heart:
+Start from `${CLAUDE_SKILL_DIR}/references/recipes.md`. The refinement argument has one trap worth knowing by heart:
 
 - **A callback extends and keeps nullability** — `bio: (s) => s.max(280)` is still optional and still accepts `null`.
 - **A plain schema replaces and drops it** — `bio: z.string().max(280)` becomes required and non-null. Restate it (`.nullish()`/`.nullable()`) or use the callback (`DRZ-ZOD-05`).
 
 And the PATCH trap: `createUpdateSchema` accepts `{}`, which then makes `set()` throw `No values to set`. Add `.refine((v) => Object.keys(v).length > 0)` (`DRZ-ZOD-06`). `null` stays the explicit "clear this field".
 
-The handler that parses the body follows the same shape as any data-access function: `createPost(db, { body, session })` — `db: Database` first, then one request object (`DRZ-CORE-03`, [Drizzle ORM](.claude/docs/drizzle/drizzle-orm.md) § 10).
+The handler that parses the body follows the same shape as any data-access function: `createPost(db, { body, session })` — `db: Database` first, then one request object (`DRZ-CORE-03`, [Drizzle ORM](../../docs/drizzle/drizzle-orm.md) § 10).
 
 Use `.extend()` only for fields that are **not columns** (a plaintext `password` the server hashes). Re-declaring a column there bypasses the generator — that is what `DRZ-ZOD-02` forbids.
 
@@ -97,7 +97,7 @@ Use `.extend()` only for fields that are **not columns** (a plaintext `password`
 Each rule above is one assertion. Test the schema directly, no database needed: the server-owned field rejected, `{}` rejected, `null` accepted where it clears, the date string coerced, the response without the secret, the bad `jsonb` shape rejected. Then:
 
 ```bash
-bash .claude/skills/drizzle-zod/scripts/self-check.sh .
+bash "${CLAUDE_SKILL_DIR}/scripts/self-check.sh" .
 bunx tsc --noEmit
 ```
 

@@ -1,7 +1,7 @@
 ---
 name: doc-tasks
 description: Use when specified work needs an ordered task list for an implementer — "break this into tasks", "write the tasks.md", "turn these acceptance criteria into ordered work", for a story, feature, spec or plan. Writes small verb-first tasks (T1, T2…), each tracing the acceptance criteria it enables, with its surface, its dependencies, a parallel marker and a done-when line, grouped in phases (setup, foundation, one per story or criterion, polish) and ordered by the dependencies the input states; an order it derives is marked proposed. A writer only — it does not read the code to find files, estimate or decide the design. Not for the story or feature itself (doc-story, doc-feature), the technical design (doc-spec) or a PR description (doc-pr).
-source: "[Template: Tasks](.claude/skills/doc-tasks/references/template.md)"
+source: "[Template: Tasks](references/template.md)"
 model: haiku
 effort: medium
 # Runs inside the writer agent: fresh context, Read/Write/Glob only, this skill's model and effort.
@@ -24,7 +24,7 @@ $ARGUMENTS
 
 This skill runs in a forked writer agent that does not see the conversation: the request above is all it gets. If it is empty, return `blocked` and ask the caller to invoke the skill again with the decided content, the input files and the target.
 
-> **A writer.** It follows the [writing contract](.claude/docs/design-docs/writing-contract.md): it reads the request, the files the request names (the story, feature or spec being broken down) and `.claude/skills/doc-tasks/references/template.md` — nothing else (`DD-CORE-01`, `DD-CORE-02`). A file path in a task comes from the input; the writer never searches for one, and never opens a path the source cites to check it.
+> **A writer.** It follows the [writing contract](../../docs/design-docs/writing-contract.md): it reads the request, the files the request names (the story, feature or spec being broken down) and `${CLAUDE_SKILL_DIR}/references/template.md` — nothing else (`DD-CORE-01`, `DD-CORE-02`). A file path in a task comes from the input; the writer never searches for one, and never opens a path the source cites to check it.
 
 ## Scope
 
@@ -72,7 +72,7 @@ Copy the template from "Body" down.
 
 ## Step 4: Return
 
-The return block of the [writing contract](.claude/docs/design-docs/writing-contract.md) §5 — outcome (`complete`, `partial` or `blocked`), path or "inline", status, one sentence, then every gap and `(proposed)` item, plus the phases in one line each.
+The return block of the [writing contract](../../docs/design-docs/writing-contract.md) §5 — outcome (`complete`, `partial` or `blocked`), path or "inline", status, one sentence, then every gap and `(proposed)` item, plus the phases in one line each.
 
 ## Example
 

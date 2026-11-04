@@ -1,7 +1,7 @@
 ---
 name: tailwind-review
 description: Review Tailwind CSS config and markup: probes, TW-* findings, severity
-source: "[Tailwind CSS](.claude/skills/tailwind-review/docs/tailwindcss.md)"
+source: "[Tailwind CSS](docs/tailwindcss.md)"
 docs:
   - /tailwindlabs/tailwindcss.com
   - /websites/v3_tailwindcss
@@ -20,10 +20,10 @@ Audits Tailwind that already exists: a PR, a component, a directory, a repositor
 ## 1. Probe before reading
 
 ```bash
-bash .claude/skills/tailwind-review/scripts/probes.sh <src-dir> <project-root>
+bash "${CLAUDE_SKILL_DIR}/scripts/probes.sh" <src-dir> <project-root>
 ```
 
-Probes S1–S11 print the ID next to each hit (`.claude/skills/tailwind-review/references/probes.md` explains each one and its false positives). In a PR, read only the diff's files but run S1 on the whole project.
+Probes S1–S11 print the ID next to each hit (`${CLAUDE_SKILL_DIR}/references/probes.md` explains each one and its false positives). In a PR, read only the diff's files but run S1 on the whole project.
 
 Three mandatory stops in S1:
 
@@ -35,7 +35,7 @@ Three mandatory stops in S1:
 
 ## 2. Read what no probe reads
 
-Icon-only controls without a name (`TW-A11Y-03`); `sm:` meant as "mobile" (`TW-VAR-01`); content reachable only on `hover:` (`TW-A11Y-08`); design variation passed through `className` at call sites (`TW-COMP-06`); a real list with `list-none` and no `role="list"` (`TW-A11Y-07`). For anything else, scan in the order of `.claude/skills/tailwind-review/references/scan-order.md`.
+Icon-only controls without a name (`TW-A11Y-03`); `sm:` meant as "mobile" (`TW-VAR-01`); content reachable only on `hover:` (`TW-A11Y-08`); design variation passed through `className` at call sites (`TW-COMP-06`); a real list with `list-none` and no `role="list"` (`TW-A11Y-07`). For anything else, scan in the order of `${CLAUDE_SKILL_DIR}/references/scan-order.md`.
 
 ## 3. Classify
 
@@ -62,7 +62,7 @@ Evidence: S10 → button.tsx:4
 [Medium] `TW-COMP-03` — button.tsx:14 — cn(className, button(…)) → cn(button(…), className).
 ```
 
-Close with "Not verified": always the rendered result light and dark (`TW-CORE-04`) and contrast. Full worked audit: `.claude/skills/tailwind-review/references/example-audit.md`.
+Close with "Not verified": always the rendered result light and dark (`TW-CORE-04`) and contrast. Full worked audit: `${CLAUDE_SKILL_DIR}/references/example-audit.md`.
 
 ## Lookups
 

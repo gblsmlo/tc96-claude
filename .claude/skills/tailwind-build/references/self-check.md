@@ -1,7 +1,7 @@
 # Self-check before delivering
 
 ```bash
-bash .claude/skills/tailwind-build/scripts/self-check.sh <file-or-dir>
+bash <skill-dir>/scripts/self-check.sh <file-or-dir>
 ```
 
 | # | Check | Rule |

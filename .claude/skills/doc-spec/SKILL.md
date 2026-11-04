@@ -1,7 +1,7 @@
 ---
 name: doc-spec
 description: Use when one feature's technical design needs to be written down from decisions already made — "write the spec", "write the design doc", "turn these decided interfaces and data shapes into a spec.md", "draft an RFC-style design". Writes a Draft spec with summary, goals and non-goals, what it consumes and from whom, what it provides with an exact shape, invariants and errors a consumer can code against, the code facts the caller supplied, boundary decisions, alternatives, cross-cutting concerns, an optional UX section and open gaps. A writer only — it does not read the codebase, explore options or choose the design; a spec the input only mentions is a gap, not a file to find. Not for the product's requirements (doc-prd), a decision that outlives the feature (doc-adr) or the build steps (doc-tasks).
-source: "[Template: Spec](.claude/skills/doc-spec/references/template.md)"
+source: "[Template: Spec](references/template.md)"
 model: sonnet
 effort: high
 # Runs inside the writer agent: fresh context, Read/Write/Glob only, this skill's model and effort.
@@ -24,7 +24,7 @@ $ARGUMENTS
 
 This skill runs in a forked writer agent that does not see the conversation: the request above is all it gets. If it is empty, return `blocked` and ask the caller to invoke the skill again with the decided content, the input files and the target.
 
-> **A writer.** It follows the [writing contract](.claude/docs/design-docs/writing-contract.md): it reads the request, the files the request names (the PRD, the providers' specs, repo-search facts someone else gathered) and `.claude/skills/doc-spec/references/template.md` — nothing else (`DD-CORE-01`, `DD-CORE-02`). Facts about existing code arrive in the input with their `file:line`; the writer never looks them up, and never opens a cited file to check it — a citation is copied as given.
+> **A writer.** It follows the [writing contract](../../docs/design-docs/writing-contract.md): it reads the request, the files the request names (the PRD, the providers' specs, repo-search facts someone else gathered) and `${CLAUDE_SKILL_DIR}/references/template.md` — nothing else (`DD-CORE-01`, `DD-CORE-02`). Facts about existing code arrive in the input with their `file:line`; the writer never looks them up, and never opens a cited file to check it — a citation is copied as given.
 
 ## Scope
 
@@ -73,7 +73,7 @@ Copy the template from "Body" down.
 
 ## Step 4: Return
 
-The return block of the [writing contract](.claude/docs/design-docs/writing-contract.md) §5 — outcome (`complete`, `partial` or `blocked`), path or "inline", status, one sentence, then every gap and `(proposed)` item, plus every decision flagged "→ ADR".
+The return block of the [writing contract](../../docs/design-docs/writing-contract.md) §5 — outcome (`complete`, `partial` or `blocked`), path or "inline", status, one sentence, then every gap and `(proposed)` item, plus every decision flagged "→ ADR".
 
 ## Example
 

@@ -1,7 +1,7 @@
 # The five probes
 
 ```bash
-bash .claude/skills/http-diagnose/scripts/sondas-cors.sh https://api.local/invoices http://localhost:5173
+bash <skill-dir>/scripts/sondas-cors.sh https://api.local/invoices http://localhost:5173
 ```
 
 What separates this skill from trial and error. `curl` **does not do CORS** — and that is exactly why it is useful: it shows what the server answers, without the browser in the way.

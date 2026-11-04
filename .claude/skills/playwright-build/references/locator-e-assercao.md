@@ -1,7 +1,7 @@
 # Locator and assertion — the inseparable pair
 
-> Steps 2 and 3. The full trees are § 5.1 of the [Playwright](.claude/referencias/playwright.md) hub,
-> [Playwright - Locators](.claude/referencias/playwright-locators.md) and [Playwright - Assertions](.claude/referencias/playwright-assertions.md).
+> Steps 2 and 3. The full trees are § 5.1 of the [Playwright](../../../referencias/playwright.md) hub,
+> [Playwright - Locators](../../../referencias/playwright-locators.md) and [Playwright - Assertions](../../../referencias/playwright-assertions.md).
 
 ---
 
@@ -56,6 +56,6 @@ Assert the expected positive state (`PW-EXP-06`).
 
 ## Related
 
-- [Playwright - Locators](.claude/referencias/playwright-locators.md) · [Playwright - Assertions](.claude/referencias/playwright-assertions.md) — this skill's two sources
+- [Playwright - Locators](../../../referencias/playwright-locators.md) · [Playwright - Assertions](../../../referencias/playwright-assertions.md) — this skill's two sources
 - `ambiente-e-estrutura.md` — what to replace, and how to organize
 - `mapa-de-ids.md` — where each `PW-*` is declared

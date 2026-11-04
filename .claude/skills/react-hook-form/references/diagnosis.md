@@ -53,4 +53,4 @@ and `REACT-PERF-01`. The order in § 5.6 is mandatory and **does not start with 
 
 - `tasks.md` — the task corresponding to each cause
 - `id-map.md` — where each `RHF-*` is declared, and what is an alias
-- [React Hook Form - State and Performance](.claude/docs/react/react-hook-form-state-and-performance.md) — the satellite that closes most of these cases
+- [React Hook Form - State and Performance](../../../docs/react/react-hook-form-state-and-performance.md) — the satellite that closes most of these cases

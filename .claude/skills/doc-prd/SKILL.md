@@ -1,7 +1,7 @@
 ---
 name: doc-prd
 description: Use when a product's requirements need to be written, revised or amended from product decisions already made — "write the PRD", "draft a product spec", "amend the PRD with this capability", "turn 'we want X, here is what we know' into stories and criteria". Writes a Draft `.specs/PRD.md` with summary, sourced problem, audience, objectives with metric and target, user stories with PRD-wide Given/When/Then acceptance criteria, capabilities with the criteria each satisfies and its priority, out of scope and two-way traceability; anything it derives is marked proposed and every missing fact becomes a gap, never an invented number. A writer only — it does not research users, read the code, decide scope or cut the delivery. Not for a technical design (doc-spec), a lasting technical decision (doc-adr) or tracker items (doc-epic, doc-feature, doc-story).
-source: "[Rules of the PRD](.claude/skills/doc-prd/references/rules.md)"
+source: "[Rules of the PRD](references/rules.md)"
 model: sonnet
 effort: high
 # Runs inside the writer agent: fresh context, Read/Write/Glob only, this skill's model and effort.
@@ -24,7 +24,7 @@ $ARGUMENTS
 
 This skill runs in a forked writer agent that does not see the conversation: the request above is all it gets. If it is empty, return `blocked` and ask the caller to invoke the skill again with the decided content, the input files and the target.
 
-> **A writer.** It follows the [writing contract](.claude/docs/design-docs/writing-contract.md): it reads the request, the files the request names, `.claude/skills/doc-prd/references/template.md`, `.claude/skills/doc-prd/references/rules.md` and `.specs/PRD.md` when it exists — nothing else (`DD-CORE-01`, `DD-CORE-02`). A fact the PRD needs and the input does not hold becomes a gap.
+> **A writer.** It follows the [writing contract](../../docs/design-docs/writing-contract.md): it reads the request, the files the request names, `${CLAUDE_SKILL_DIR}/references/template.md`, `${CLAUDE_SKILL_DIR}/references/rules.md` and `.specs/PRD.md` when it exists — nothing else (`DD-CORE-01`, `DD-CORE-02`). A fact the PRD needs and the input does not hold becomes a gap.
 
 ## Scope
 
@@ -46,7 +46,7 @@ Read only the status line of `.specs/PRD.md` (or the path the caller named) and 
 
 | The file... | Write |
 | --- | --- |
-| does not exist | the file, from `.claude/skills/doc-prd/references/template.md` |
+| does not exist | the file, from `${CLAUDE_SKILL_DIR}/references/template.md` |
 | is `Draft` or `In review` | a revision of that draft |
 | is `Approved` | a dated amendment at the end; the approved text is never rewritten (`SDD-PRD-06`) |
 
@@ -88,7 +88,7 @@ Copy the template from "Body" down. Rules for the writer:
 
 ## Step 5: Return
 
-The return block of the [writing contract](.claude/docs/design-docs/writing-contract.md) §5 — outcome, path, status, one sentence, open gaps and `(proposed)` items — plus the capabilities in one line each, and any order or dependency the input stated, for the delivery plan. Not the file's content. The owner's explicit "approve" moves `Draft` to `Approved` in one field edit; "change" means a revision from the owner's words; silence moves nothing.
+The return block of the [writing contract](../../docs/design-docs/writing-contract.md) §5 — outcome, path, status, one sentence, open gaps and `(proposed)` items — plus the capabilities in one line each, and any order or dependency the input stated, for the delivery plan. Not the file's content. The owner's explicit "approve" moves `Draft` to `Approved` in one field edit; "change" means a revision from the owner's words; silence moves nothing.
 
 ## Example
 

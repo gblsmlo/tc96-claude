@@ -31,5 +31,5 @@ failure and lengthens every run.
 
 ## Related
 
-- [Playwright - Execução, Retries e CI](.claude/referencias/playwright-execucao-retries-e-ci.md) · [Playwright - Snapshots e Visual](.claude/referencias/playwright-snapshots-e-visual.md) · [Playwright - Autenticação e Isolamento](.claude/referencias/playwright-autenticacao-e-isolamento.md)
+- [Playwright - Execução, Retries e CI](../../../referencias/playwright-execucao-retries-e-ci.md) · [Playwright - Snapshots e Visual](../../../referencias/playwright-snapshots-e-visual.md) · [Playwright - Autenticação e Isolamento](../../../referencias/playwright-autenticacao-e-isolamento.md)
 - `arvore-de-hipoteses.md` — where this branch comes from

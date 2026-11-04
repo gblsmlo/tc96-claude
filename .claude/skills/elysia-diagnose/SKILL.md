@@ -1,7 +1,7 @@
 ---
 name: elysia-diagnose
 description: Use when an Elysia hook, plugin, guard or onError does not affect a route, or state behaves strangely — "the auth plugin does not protect the app routes", a hook that runs for some routes and not others or runs twice, `onRequest` reading undefined, a route that is 404 only in tests, a stale `store` value, or spans named anonymous. Finds the cause in registration order, `local`/`scoped`/`global` scope and `as()`, plugin `name` and dedup, `derive` versus `resolve`, the PreContext of `onRequest`, `store` and `decorate`, macros, async plugins and `cors` defaults, and proves it with an AST probe and a scope test, citing `ELYSIA-LIFE-*` and `ELYSIA-CORE-01` IDs. Not for writing new routes or plugins (elysia-build), schema or typed-client problems (elysia-schema, elysia-eden), or a request the browser blocks (CORS and network diagnosis, not covered by these skills).
-source: "[Elysia - Lifecycle and Plugins](.claude/docs/elysia/elysia-lifecycle-and-plugins.md)"
+source: "[Elysia - Lifecycle and Plugins](../../docs/elysia/elysia-lifecycle-and-plugins.md)"
 docs:
   - /websites/elysiajs
 tags:
@@ -13,13 +13,13 @@ hooks:
   Stop:
     - hooks:
         - type: command
-          command: 'bash -c ''for d in "$CLAUDE_PROJECT_DIR/.claude/hooks" "${CLAUDE_PLUGIN_ROOT:-/nonexistent}/../../hooks"; do [ -x "$d/bun-verify.sh" ] && exec "$d/bun-verify.sh"; done; exit 0'''
+          command: 'bash -c ''for d in "$CLAUDE_PROJECT_DIR/.claude/hooks" "$HOME/.claude/hooks" "${CLAUDE_PLUGIN_ROOT:-/nonexistent}/../../hooks"; do [ -x "$d/bun-verify.sh" ] && exec "$d/bun-verify.sh"; done; exit 0'''
           timeout: 900
 ---
 
 # elysia-diagnose
 
-> **Source of this skill:** [Elysia - Lifecycle and Plugins](.claude/docs/elysia/elysia-lifecycle-and-plugins.md) — § 0.3 is the "why does my plugin not affect this route" tree, and every `ELYSIA-LIFE-*` rule has its body there.
+> **Source of this skill:** [Elysia - Lifecycle and Plugins](../../docs/elysia/elysia-lifecycle-and-plugins.md) — § 0.3 is the "why does my plugin not affect this route" tree, and every `ELYSIA-LIFE-*` rule has its body there.
 > **API surface:** resolve it through Context7 — `/websites/elysiajs`, topics `lifecycle`, `plugin`, `scope`, `macro`. Signatures come from there; the rule and the ID come from the family docs.
 
 Elysia's lifecycle fails in the quietest possible way: nothing throws, nothing warns, the route simply does not pass through the hook. Reading the plugin rarely settles it, because `local` and `scoped` produce identical code inside the plugin — the difference only exists in the instance that consumes it. This skill eliminates hypotheses in the order they fail, and closes each one with evidence: a probe that points, then a test that proves.
@@ -43,24 +43,24 @@ Elysia's lifecycle fails in the quietest possible way: nothing throws, nothing w
 
 | Order | Load | Why |
 | --- | --- | --- |
-| 1 | `.claude/skills/elysia-diagnose/references/id-map.md` | which doc and section holds each rule the probe names |
-| 2 | [Elysia - Lifecycle and Plugins](.claude/docs/elysia/elysia-lifecycle-and-plugins.md) § 0, § 2, § 5 | only when the probe points at scope, order or a hook phase |
-| 3 | [Elysia - Routing and Handler](.claude/docs/elysia/elysia-routing-and-handler.md) § 5, § 6 | only when the symptom is `onError`, a 404 in tests, or `app.modules` |
+| 1 | `${CLAUDE_SKILL_DIR}/references/id-map.md` | which doc and section holds each rule the probe names |
+| 2 | [Elysia - Lifecycle and Plugins](../../docs/elysia/elysia-lifecycle-and-plugins.md) § 0, § 2, § 5 | only when the probe points at scope, order or a hook phase |
+| 3 | [Elysia - Routing and Handler](../../docs/elysia/elysia-routing-and-handler.md) § 5, § 6 | only when the symptom is `onError`, a 404 in tests, or `app.modules` |
 
 | File | What for |
 | --- | --- |
-| `.claude/skills/elysia-diagnose/references/probes-and-proof.md` | what each probe means, the scope test that proves `local` × `scoped`, and the symptoms that are not lifecycle |
-| `.claude/skills/elysia-diagnose/references/example.md` | a whole diagnosis, from the probe to the finding |
-| `.claude/skills/elysia-diagnose/references/antipatterns.md` | the grid with IDs and doc sections |
-| `.claude/skills/elysia-diagnose/scripts/probes.sh` | version line, then the AST scan (groups `lifecycle` and `route`) |
-| `.claude/skills/elysia-diagnose/scripts/elysia-scan.mjs` | the AST scan itself, shared by the whole family |
+| `${CLAUDE_SKILL_DIR}/references/probes-and-proof.md` | what each probe means, the scope test that proves `local` × `scoped`, and the symptoms that are not lifecycle |
+| `${CLAUDE_SKILL_DIR}/references/example.md` | a whole diagnosis, from the probe to the finding |
+| `${CLAUDE_SKILL_DIR}/references/antipatterns.md` | the grid with IDs and doc sections |
+| `${CLAUDE_SKILL_DIR}/scripts/probes.sh` | version line, then the AST scan (groups `lifecycle` and `route`) |
+| `${CLAUDE_SKILL_DIR}/scripts/elysia-scan.mjs` | the AST scan itself, shared by the whole family |
 
 ---
 
 ## Step 1 — Probe before reading
 
 ```bash
-bash .claude/skills/elysia-diagnose/scripts/probes.sh .
+bash "${CLAUDE_SKILL_DIR}/scripts/probes.sh" .
 ```
 
 It prints findings with `file:line` and a confidence. `high` is the shape of the defect; `candidate` needs reading. It never proves absence.
@@ -79,7 +79,7 @@ The tree with every branch is § 0.3 of the doc.
 
 ## Step 3 — Prove it
 
-The probe points; a test proves. For scope, the only assertion that separates `local` from `scoped` hits a route of the **consuming** instance (`ELYSIA-LIFE-08`) — the template is in `.claude/skills/elysia-diagnose/references/probes-and-proof.md`. Use `http://localhost/...` in `app.handle`: a one-label host such as `http://x/` answers 404 for every route and fakes a "the route does not exist" symptom.
+The probe points; a test proves. For scope, the only assertion that separates `local` from `scoped` hits a route of the **consuming** instance (`ELYSIA-LIFE-08`) — the template is in `${CLAUDE_SKILL_DIR}/references/probes-and-proof.md`. Use `http://localhost/...` in `app.handle`: a one-label host such as `http://x/` answers 404 for every route and fakes a "the route does not exist" symptom.
 
 ## Step 4 — Report
 
@@ -110,4 +110,4 @@ Not verified: <what no command proved>
 
 ## Example
 
-"Our auth plugin works in its own tests, but `PATCH /profile/rename` on the server answers without a token." The probe shows `.onBeforeHandle(verify)` in `packages/auth` with no scope (`ELYSIA-LIFE-01`, high) and no order problem. A test on the consuming app hits `PATCH /profile/rename` without a token: **200**. With `.resolve({ as: 'scoped' }, …)` returning `status(401, …)`: 401 — and the hook's `throw new Error` (a 500) became a typed 401 (`ELYSIA-LIFE-10`). Full trace: `.claude/skills/elysia-diagnose/references/example.md`.
+"Our auth plugin works in its own tests, but `PATCH /profile/rename` on the server answers without a token." The probe shows `.onBeforeHandle(verify)` in `packages/auth` with no scope (`ELYSIA-LIFE-01`, high) and no order problem. A test on the consuming app hits `PATCH /profile/rename` without a token: **200**. With `.resolve({ as: 'scoped' }, …)` returning `status(401, …)`: 401 — and the hook's `throw new Error` (a 500) became a typed 401 (`ELYSIA-LIFE-10`). Full trace: `${CLAUDE_SKILL_DIR}/references/example.md`.

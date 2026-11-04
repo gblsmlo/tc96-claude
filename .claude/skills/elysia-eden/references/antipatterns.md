@@ -17,4 +17,4 @@
 | `http://x` as the test origin; asserting abort on `treaty(app)` | 404 everywhere; the instance form ignores the signal | — | § 7 |
 | `edenTreaty(...)` | Treaty 1, legacy | — | § 9 |
 
-Sections refer to [Elysia - Eden](.claude/docs/elysia/elysia-eden.md).
+Sections refer to [Elysia - Eden](../../../docs/elysia/elysia-eden.md).

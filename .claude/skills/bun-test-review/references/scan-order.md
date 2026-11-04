@@ -25,11 +25,11 @@ The full tree is § 5.1 of the hub. The reading of the probes:
 | Fails only with `--parallel`, and it is setup that starts something | preload hooks wrap **each file** | `BUN-TEST-24` |
 | Fails within the same file, depending on order | concurrency with mutable state | `BUN-TEST-23` |
 | A component finds an element from another test | shared `document` without cleanup | `BUN-TEST-26` |
-| Intermittent failure with no order pattern | a missing `await`, or a real timer | [Bun - Tests - DOM and Components](.claude/docs/bun/bun-tests-dom-and-components.md) § 3 |
+| Intermittent failure with no order pattern | a missing `await`, or a real timer | [Bun - Tests - DOM and Components](../../../docs/bun/bun-tests-dom-and-components.md) § 3 |
 | Snapshot fails on every run | a non-deterministic field | `BUN-TEST-19` |
 | A test "disappeared" from the report | `.skip`, or a file outside the pattern | `BUN-TEST-11`, `BUN-TEST-01` |
-| All tests green and exit ≠ 0 | an unhandled error outside a test | [Bun - Tests - Execution and Configuration](.claude/docs/bun/bun-tests-execution-and-configuration.md) § 6 |
-| `beforeAll` failed and the report shows "skip" | a hook error skips the whole scope | [Bun - Tests - Lifecycle and Isolation](.claude/docs/bun/bun-tests-lifecycle-and-isolation.md) § 2 |
+| All tests green and exit ≠ 0 | an unhandled error outside a test | [Bun - Tests - Execution and Configuration](../../../docs/bun/bun-tests-execution-and-configuration.md) § 6 |
+| `beforeAll` failed and the report shows "skip" | a hook error skips the whole scope | [Bun - Tests - Lifecycle and Isolation](../../../docs/bun/bun-tests-lifecycle-and-isolation.md) § 2 |
 
 **`test.serial` never resolves a dependency between files** — it sequences within the file. If the fix proposed by someone (or by you) is `test.serial` for a test that depends on another file, it is wrong: `BUN-TEST-09`.
 
@@ -39,6 +39,6 @@ The full tree is § 5.1 of the hub. The reading of the probes:
 
 ## Related
 
-- [Bun - Tests](.claude/docs/bun/bun-tests.md) § 5.1 — the full flakiness tree
+- [Bun - Tests](../../../docs/bun/bun-tests.md) § 5.1 — the full flakiness tree
 - `probes.md` — what to run first
 - `severity-and-report.md` — classify and report

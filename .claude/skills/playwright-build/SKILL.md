@@ -1,7 +1,7 @@
 ---
 name: playwright-build
 description: "Use when an end-to-end test with Playwright needs to be written or changed \u2014 \"write an E2E test for this journey\", \"cover the checkout flow\", \"add a page object or fixture\", \"prepare the state through the API\", \"mock the network, the clock or the session in a test\", or editing a *.spec.ts. Uses locators in priority order and web-first assertions by the PW-* rules, and runs an executable 12-item self-check before delivering. Not for reviewing an existing suite (playwright-review), a test that already fails (playwright-diagnose), unit or integration tests (bun-test-build), or deciding whether the case belongs in E2E at all (decide that first; not covered here)."
-source: "[Playwright - Locators](.claude/referencias/playwright-locators.md)"
+source: "[Playwright - Locators](../../referencias/playwright-locators.md)"
 docs:
   - /microsoft/playwright
 tags:
@@ -15,16 +15,16 @@ hooks:
     - matcher: "Edit|Write|MultiEdit"
       hooks:
         - type: command
-          command: 'bash -c ''for d in "$CLAUDE_PROJECT_DIR/.claude/hooks" "${CLAUDE_PLUGIN_ROOT:-/nonexistent}/../../hooks"; do [ -x "$d/playwright-check.sh" ] && exec "$d/playwright-check.sh"; done; exit 0'''
+          command: 'bash -c ''for d in "$CLAUDE_PROJECT_DIR/.claude/hooks" "$HOME/.claude/hooks" "${CLAUDE_PLUGIN_ROOT:-/nonexistent}/../../hooks"; do [ -x "$d/playwright-check.sh" ] && exec "$d/playwright-check.sh"; done; exit 0'''
 ---
 
 # playwright-build
 
-> **Source of this skill:** [Playwright - Locators](.claude/referencias/playwright-locators.md) and [Playwright - Assertions](.claude/referencias/playwright-assertions.md), with the [Playwright](.claude/referencias/playwright.md) hub as the router. The 85 rules of the `PW-*` family live in § 6 of the hub, with the full body in the satellite that owns each ID.
+> **Source of this skill:** [Playwright - Locators](../../referencias/playwright-locators.md) and [Playwright - Assertions](../../referencias/playwright-assertions.md), with the [Playwright](../../referencias/playwright.md) hub as the router. The 85 rules of the `PW-*` family live in § 6 of the hub, with the full body in the satellite that owns each ID.
 > This skill **does not contain** the text of the rules — it says what to load, in what order to decide and what to check before delivering.
 > **API surface:** resolve it through Context7 — `/microsoft/playwright`. Signature, option and per-version behavior come from there; the rule and the ID come from the knowledge base.
 
-Contract this skill implements: [Playwright](.claude/referencias/playwright.md) § 7 ("Contrato de skill").
+Contract this skill implements: [Playwright](../../referencias/playwright.md) § 7 ("Contrato de skill").
 Structure verified against playwright.dev on **2026-08-20**, over `@playwright/test` 1.62.1.
 
 ---
@@ -40,7 +40,7 @@ Writing or editing a test that **will exist**: a new `*.spec.ts`, one more case,
 | deciding **whether** this should be E2E | `test-design` — and the answer is usually "no" |
 | a unit or integration test under Bun | `bun-test-build` |
 | a component's visual state | `storybook-story` · `storybook-test` |
-| wiring test agents into the repository | [Playwright - Agents, CLI e MCP](.claude/referencias/playwright-agents-cli-e-mcp.md) |
+| wiring test agents into the repository | [Playwright - Agents, CLI e MCP](../../referencias/playwright-agents-cli-e-mcp.md) |
 
 **The cut this skill applies before anything:** if what can go wrong is a **business rule**, the test is not E2E (`TS-CORE-02`). E2E covers critical journeys; a rule goes to the cheapest layer.
 
@@ -50,11 +50,11 @@ Writing or editing a test that **will exist**: a new `*.spec.ts`, one more case,
 
 | Order | Load | Why |
 | --- | --- | --- |
-| 1 | [Playwright](.claude/referencias/playwright.md) § 0 | the Node floor and the timeout table — `actionTimeout` is `0`, not 30 s |
-| 2 | [Playwright](.claude/referencias/playwright.md) § 2 | a locator is a lazy query; the waiting belongs to the tool |
-| 3 | [Playwright](.claude/referencias/playwright.md) § 6 and § 6.1 | the inviolable rules and the satellites' critical ones |
-| 4 | [Playwright - Locators](.claude/referencias/playwright-locators.md) | no test exists without a locator |
-| 5 | [Playwright - Assertions](.claude/referencias/playwright-assertions.md) | the inseparable pair of step 4 |
+| 1 | [Playwright](../../referencias/playwright.md) § 0 | the Node floor and the timeout table — `actionTimeout` is `0`, not 30 s |
+| 2 | [Playwright](../../referencias/playwright.md) § 2 | a locator is a lazy query; the waiting belongs to the tool |
+| 3 | [Playwright](../../referencias/playwright.md) § 6 and § 6.1 | the inviolable rules and the satellites' critical ones |
+| 4 | [Playwright - Locators](../../referencias/playwright-locators.md) | no test exists without a locator |
+| 5 | [Playwright - Assertions](../../referencias/playwright-assertions.md) | the inseparable pair of step 4 |
 | 6 | the satellite for the surface touched | via § 4 of the hub — network, auth, fixtures, snapshots |
 
 **Never load all twelve satellites.** A simple flow test needs 1–5.
@@ -63,13 +63,13 @@ References in this skill:
 
 | File | What for |
 | --- | --- |
-| `.claude/skills/playwright-build/references/locator-e-assercao.md` | the priority order, what to do with ambiguity, the assertion table |
-| `.claude/skills/playwright-build/references/ambiente-e-estrutura.md` | what to replace, page objects, fixtures, the three invariants |
-| `.claude/skills/playwright-build/references/autoverificacao.md` | the 12 items and the three checks that are worth most |
-| `.claude/skills/playwright-build/references/antipadroes.md` | 30 antipatterns with ID and satellite |
-| `.claude/skills/playwright-build/references/mapa-de-ids.md` | the 85 `PW-*` by satellite and section, and the two aliases |
-| `.claude/skills/playwright-build/references/exemplo-pedido-na-lista.md` | worked case, from the three questions to the self-check |
-| `.claude/skills/playwright-build/scripts/autoverificar.sh` | runs the 12 items over the file you just wrote |
+| `${CLAUDE_SKILL_DIR}/references/locator-e-assercao.md` | the priority order, what to do with ambiguity, the assertion table |
+| `${CLAUDE_SKILL_DIR}/references/ambiente-e-estrutura.md` | what to replace, page objects, fixtures, the three invariants |
+| `${CLAUDE_SKILL_DIR}/references/autoverificacao.md` | the 12 items and the three checks that are worth most |
+| `${CLAUDE_SKILL_DIR}/references/antipadroes.md` | 30 antipatterns with ID and satellite |
+| `${CLAUDE_SKILL_DIR}/references/mapa-de-ids.md` | the 85 `PW-*` by satellite and section, and the two aliases |
+| `${CLAUDE_SKILL_DIR}/references/exemplo-pedido-na-lista.md` | worked case, from the three questions to the self-check |
+| `${CLAUDE_SKILL_DIR}/scripts/autoverificar.sh` | runs the 12 items over the file you just wrote |
 
 ---
 
@@ -89,7 +89,7 @@ References in this skill:
 
 **Ambiguity is not resolved with `.first`** (`PW-LOC-02`): `filter({ hasText })`, a container, `filter({ has })`. If `getByRole` cannot reach it, the finding is usually about the **component**.
 
-Detail: `.claude/skills/playwright-build/references/locator-e-assercao.md`.
+Detail: `${CLAUDE_SKILL_DIR}/references/locator-e-assercao.md`.
 
 ---
 
@@ -105,7 +105,7 @@ Never assert absence on its own (`PW-EXP-06`). `toPass` without a `timeout` is a
 
 > **If the real dependency diverged, should this test break?** Yes → do not replace it.
 
-Third-party network, browser APIs, the clock and the session get replaced; **server state gets created for real** through `request` (`PW-NET-06`). The mock's shape derives from the server's type (`PW-NET-04`). Table: `.claude/skills/playwright-build/references/ambiente-e-estrutura.md`.
+Third-party network, browser APIs, the clock and the session get replaced; **server state gets created for real** through `request` (`PW-NET-06`). The mock's shape derives from the server's type (`PW-NET-04`). Table: `${CLAUDE_SKILL_DIR}/references/ambiente-e-estrutura.md`.
 
 ---
 
@@ -118,7 +118,7 @@ A page object for a sequence of actions; a fixture for setup with a lifecycle; a
 ## Step 6 — Self-check before delivering
 
 ```bash
-bash .claude/skills/playwright-build/scripts/autoverificar.sh e2e/orders.spec.ts
+bash "${CLAUDE_SKILL_DIR}/scripts/autoverificar.sh" e2e/orders.spec.ts
 ```
 
 Twelve items, plus the three that are worth most: **break the code on purpose** and watch the test go red (`TS-TEC-08`), `--repeat-each=5`, and running the whole suite.
@@ -151,15 +151,15 @@ Not verified: <what no run proved>
 
 *"The created order appears in the list."* The third question in Step 1 swaps twelve clicks for one `POST`, and the test starts failing for **one** reason. The locator is `getByRole('row').filter({ hasText })` — not `.nth(1)`; the assertion is web-first; the navigation is relative.
 
-Full case: `.claude/skills/playwright-build/references/exemplo-pedido-na-lista.md`.
+Full case: `${CLAUDE_SKILL_DIR}/references/exemplo-pedido-na-lista.md`.
 
 ---
 
 ## Related
 
-- [Playwright - Locators](.claude/referencias/playwright-locators.md) — source of this skill
-- [Playwright - Assertions](.claude/referencias/playwright-assertions.md) — the second source, inseparable from the first
-- [Playwright](.claude/referencias/playwright.md) — the hub: § 0, § 2, § 5, § 6, § 7
+- [Playwright - Locators](../../referencias/playwright-locators.md) — source of this skill
+- [Playwright - Assertions](../../referencias/playwright-assertions.md) — the second source, inseparable from the first
+- [Playwright](../../referencias/playwright.md) — the hub: § 0, § 2, § 5, § 6, § 7
 - `playwright-review` · `playwright-diagnose` — the sibling skills
 - `test-design` — decides **whether** the test is E2E, before this skill starts
 - `bun-test-build` · `storybook-test` — the other levels

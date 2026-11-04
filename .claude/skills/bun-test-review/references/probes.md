@@ -5,8 +5,8 @@
 > or the suite only passes in today's order.
 
 ```bash
-bash .claude/skills/bun-test-review/scripts/probes.sh # mechanical ones only
-bash .claude/skills/bun-test-review/scripts/probes.sh --run # + the ones needing the suite up
+bash <skill-dir>/scripts/probes.sh # mechanical ones only
+bash <skill-dir>/scripts/probes.sh --run # + the ones needing the suite up
 ```
 
 | Probe | How | What it reveals |

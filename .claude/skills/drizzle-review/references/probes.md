@@ -5,7 +5,7 @@
 > generator is diffing from a stale snapshot, or a body schema lets the caller set their own role.
 
 ```bash
-bash .claude/skills/drizzle-review/scripts/probes.sh .
+bash <skill-dir>/scripts/probes.sh .
 ```
 
 | Probe | How | What it reveals |

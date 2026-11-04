@@ -3,7 +3,7 @@
 The rule text this skill enforces, copied here so the skill needs no other file. IDs match the
 repository's notes (`DOC-*` from the decision-documents note, `SDD-*` from the delivery-flow
 note), so a citation resolves either way. `DD-*` rules are the family's
-[writing contract](.claude/docs/design-docs/writing-contract.md).
+[writing contract](../../../docs/design-docs/writing-contract.md).
 
 ## Contents
 

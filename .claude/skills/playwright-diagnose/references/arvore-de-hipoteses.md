@@ -1,6 +1,6 @@
 # The tree, and the bisection
 
-> Steps 3 and 4. The full tree is § 5.2 of the [Playwright](.claude/referencias/playwright.md) hub — the most detailed one in the knowledge base.
+> Steps 3 and 4. The full tree is § 5.2 of the [Playwright](../../../referencias/playwright.md) hub — the most detailed one in the knowledge base.
 
 ---
 
@@ -28,7 +28,7 @@ diagnosable defect into a permanent CI cost.
 Script: `scripts/isolar.sh <file[:line]> [repetitions]`.
 
 ```bash
-bash .claude/skills/playwright-diagnose/scripts/isolar.sh e2e/checkout.spec.ts:52 20
+bash <skill-dir>/scripts/isolar.sh e2e/checkout.spec.ts:52 20
 ```
 
 | Command | If the behavior changes, the cause is |
@@ -49,6 +49,6 @@ bash .claude/skills/playwright-diagnose/scripts/isolar.sh e2e/checkout.spec.ts:5
 
 ## Related
 
-- [Playwright](.claude/referencias/playwright.md) § 5.2 — the full tree
+- [Playwright](../../../referencias/playwright.md) § 5.2 — the full tree
 - `falha-so-em-ci.md` — branch 6
 - `conserto-x-anestesico.md` — what **not** to propose

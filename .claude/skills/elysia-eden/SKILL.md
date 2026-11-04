@@ -1,7 +1,7 @@
 ---
 name: elysia-eden
 description: Use when TypeScript code calls an Elysia API through Eden — a frontend or another service consuming the backend, a `queryFn` or `mutationFn` over Eden, an error the UI must show per status, a query that never reaches `isError`, a list that re-renders on every refetch, or Eden types that degraded to `any`. Exports and imports the app type, configures `treaty` (auth headers, `parseDate`, `throwHttpError`, `onResponse`), narrows errors by status (422 and the untyped 503 included), wires TanStack Query (unwrap and throw, retry only 5xx, typed mutation errors in forms), handles the paginated envelope, files and SSE, and tests with `treaty(app)`, citing `ELYSIA-TYPE-*` IDs, with an AST self-check and a workspace parity check. Not for declaring the server schemas (elysia-schema), documenting the API for non-TypeScript clients (elysia-openapi), or cache policy in general (tanstack-query).
-source: "[Elysia - Eden](.claude/docs/elysia/elysia-eden.md)"
+source: "[Elysia - Eden](../../docs/elysia/elysia-eden.md)"
 docs:
   - /websites/elysiajs
 tags:
@@ -14,13 +14,13 @@ hooks:
   Stop:
     - hooks:
         - type: command
-          command: 'bash -c ''for d in "$CLAUDE_PROJECT_DIR/.claude/hooks" "${CLAUDE_PLUGIN_ROOT:-/nonexistent}/../../hooks"; do [ -x "$d/bun-verify.sh" ] && exec "$d/bun-verify.sh"; done; exit 0'''
+          command: 'bash -c ''for d in "$CLAUDE_PROJECT_DIR/.claude/hooks" "$HOME/.claude/hooks" "${CLAUDE_PLUGIN_ROOT:-/nonexistent}/../../hooks"; do [ -x "$d/bun-verify.sh" ] && exec "$d/bun-verify.sh"; done; exit 0'''
           timeout: 900
 ---
 
 # elysia-eden
 
-> **Source of this skill:** [Elysia - Eden](.claude/docs/elysia/elysia-eden.md) — § 0 is the decision tree, and every Eden rule (`ELYSIA-TYPE-08`–`11`, `13`–`17`) has its body there.
+> **Source of this skill:** [Elysia - Eden](../../docs/elysia/elysia-eden.md) — § 0 is the decision tree, and every Eden rule (`ELYSIA-TYPE-08`–`11`, `13`–`17`) has its body there.
 > **API surface:** resolve it through Context7 — `/websites/elysiajs`, topics `eden treaty`, `eden config`, `eden response`, `eden fetch`, `eden unit test`. Signatures come from there; the rule and the ID come from the family docs.
 
 Eden's promise is that the server's type is the client's type, with no code generation. The promise holds — and its defaults quietly work against a React app: errors resolve instead of throwing, so TanStack Query reports success on a 404; date strings become `Date` at runtime while the type still says `string`, so every refetch re-renders; a thrown error is retried even when it is a 401. This skill wires the client so the type, the runtime and the cache agree, and proves it with a forced error.
@@ -43,18 +43,18 @@ Eden's promise is that the server's type is the client's type, with no code gene
 
 | Order | Load | Why |
 | --- | --- | --- |
-| 1 | [Elysia - Eden](.claude/docs/elysia/elysia-eden.md) | config, the return union, the Query bridge, tests, the `any` table — the one doc this skill needs |
-| 2 | [Elysia - Schema and Validation](.claude/docs/elysia/elysia-schema-and-validation.md) § 5 | only when the server's `response` map must change for the client to see a status |
+| 1 | [Elysia - Eden](../../docs/elysia/elysia-eden.md) | config, the return union, the Query bridge, tests, the `any` table — the one doc this skill needs |
+| 2 | [Elysia - Schema and Validation](../../docs/elysia/elysia-schema-and-validation.md) § 5 | only when the server's `response` map must change for the client to see a status |
 
 **Never load the routing, lifecycle or OpenAPI docs for client work.**
 
 | File | What for |
 | --- | --- |
-| `.claude/skills/elysia-eden/references/patterns.md` | shapes that passed a test: the client module, `unwrap`, narrowing, `queryOptions` with retry, a typed mutation error, pagination, both test forms |
-| `.claude/skills/elysia-eden/references/any-and-drift.md` | when the client turns `any` or loses a route: causes, commands, the monorepo alias trap |
-| `.claude/skills/elysia-eden/references/antipatterns.md` | the grid with IDs and doc sections |
-| `.claude/skills/elysia-eden/references/id-map.md` | every `ELYSIA-*` ID and where its body lives |
-| `.claude/skills/elysia-eden/scripts/self-check.sh` | the AST scan (group `eden`), `strict` in every tsconfig, one `elysia` version across the workspace |
+| `${CLAUDE_SKILL_DIR}/references/patterns.md` | shapes that passed a test: the client module, `unwrap`, narrowing, `queryOptions` with retry, a typed mutation error, pagination, both test forms |
+| `${CLAUDE_SKILL_DIR}/references/any-and-drift.md` | when the client turns `any` or loses a route: causes, commands, the monorepo alias trap |
+| `${CLAUDE_SKILL_DIR}/references/antipatterns.md` | the grid with IDs and doc sections |
+| `${CLAUDE_SKILL_DIR}/references/id-map.md` | every `ELYSIA-*` ID and where its body lives |
+| `${CLAUDE_SKILL_DIR}/scripts/self-check.sh` | the AST scan (group `eden`), `strict` in every tsconfig, one `elysia` version across the workspace |
 
 ---
 
@@ -79,7 +79,7 @@ Unwrap once — `if (error) throw error; return data` — in every `queryFn`/`mu
 Force the failure the UI depends on: a 404 must end in `isError` without a retry, a 409 must reach the form with its typed body. Tests use `treaty(app)` (server-side, no network) or the production client with a `fetcher` that calls `app.handle(new Request(input, init))` — origin `http://localhost`, since a one-label host answers 404.
 
 ```bash
-bash .claude/skills/elysia-eden/scripts/self-check.sh .
+bash "${CLAUDE_SKILL_DIR}/scripts/self-check.sh" .
 bunx tsc --noEmit        # in the server AND the client package — the only contract check Eden has
 bun test
 ```

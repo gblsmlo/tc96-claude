@@ -41,7 +41,7 @@ Three parts, always, and the third is the one that usually goes missing:
 ## Script
 
 ```bash
-bash .claude/skills/bun-test-build/scripts/self-check.sh test/session.test.ts
+bash <skill-dir>/scripts/self-check.sh test/session.test.ts
 ```
 
 It covers the mechanical items and marks as **heuristic** the four that require reading
