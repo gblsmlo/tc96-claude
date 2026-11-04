@@ -9,6 +9,13 @@ tags:
   - elysia
   - frontend
   - backend
+# Before finishing, run bunx tsc --noEmit and bun test; the result goes into the Delivery block.
+hooks:
+  Stop:
+    - hooks:
+        - type: command
+          command: 'bash -c ''for d in "$CLAUDE_PROJECT_DIR/.claude/hooks" "${CLAUDE_PLUGIN_ROOT:-/nonexistent}/../../hooks"; do [ -x "$d/bun-verify.sh" ] && exec "$d/bun-verify.sh"; done; exit 0'''
+          timeout: 900
 ---
 
 # elysia-eden
@@ -80,6 +87,19 @@ bun test
 ## Step 6 — Report
 
 The client config and why, each error status the UI handles, every rule ID written out in full (`ELYSIA-TYPE-09`, never `-09`), the test that forces a failure and its result, the IDs behind each choice, and what you did not verify — a client package on another `elysia` version shows up only at its next upgrade.
+
+**Delivery block — end the response with it, every line filled.** A line you cannot fill says why; it is never dropped.
+
+```
+Changed: <each file, and what it does now>
+Rules applied: <each ID written in full, e.g. `ELYSIA-TYPE-01`, with where it applies>
+Statuses narrowed: <each status the client reads, with the field it reads>
+Checks run:
+  $ bunx tsc --noEmit   -> <"clean", or the errors verbatim>
+  $ bun test            -> <the summary line verbatim, e.g. "12 pass, 0 fail">
+  $ <the skill's self-check, when it ran> -> <its summary>
+Not verified: <what no command proved>
+```
 
 ---
 

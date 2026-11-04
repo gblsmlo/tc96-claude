@@ -8,6 +8,13 @@ tags:
   - skill
   - elysia
   - backend
+# Before finishing, run bunx tsc --noEmit and bun test; the result goes into the Delivery block.
+hooks:
+  Stop:
+    - hooks:
+        - type: command
+          command: 'bash -c ''for d in "$CLAUDE_PROJECT_DIR/.claude/hooks" "${CLAUDE_PLUGIN_ROOT:-/nonexistent}/../../hooks"; do [ -x "$d/bun-verify.sh" ] && exec "$d/bun-verify.sh"; done; exit 0'''
+          timeout: 900
 ---
 
 # elysia-diagnose
@@ -85,6 +92,19 @@ Fix: <the concrete change>
 ```
 
 Evidence is a test result or the registration order, not an impression. Write every rule ID in full (`ELYSIA-LIFE-01`, never `-01`). Say what you did not verify.
+
+**Delivery block — end the response with it, every line filled.** A line you cannot fill says why; it is never dropped.
+
+```
+Changed: <each file, and what it does now>
+Rules applied: <each ID written in full, e.g. `ELYSIA-LIFE-01`, with where it applies>
+Cause: <the cause, and the test that fails before the fix and passes after>
+Checks run:
+  $ bunx tsc --noEmit   -> <"clean", or the errors verbatim>
+  $ bun test            -> <the summary line verbatim, e.g. "12 pass, 0 fail">
+  $ <the skill's self-check, when it ran> -> <its summary>
+Not verified: <what no command proved>
+```
 
 ---
 

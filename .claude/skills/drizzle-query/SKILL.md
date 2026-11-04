@@ -8,6 +8,13 @@ tags:
   - skill
   - drizzle
   - database
+# Before finishing, run bunx tsc --noEmit and bun test; the result goes into the Delivery block.
+hooks:
+  Stop:
+    - hooks:
+        - type: command
+          command: 'bash -c ''for d in "$CLAUDE_PROJECT_DIR/.claude/hooks" "${CLAUDE_PLUGIN_ROOT:-/nonexistent}/../../hooks"; do [ -x "$d/bun-verify.sh" ] && exec "$d/bun-verify.sh"; done; exit 0'''
+          timeout: 900
 ---
 
 # drizzle-query
@@ -99,6 +106,19 @@ The self-check flags reads inside loops, a non-callback RQB `where`, a nested `o
 ## Step 4 — Report
 
 Say what the read does now, the statement count before and after (with the test output), the IDs behind each change, and what you did not verify — a real database's query plan, an index the read now depends on.
+
+**Delivery block — end the response with it, every line filled.** A line you cannot fill says why; it is never dropped.
+
+```
+Changed: <each file, and what it does now>
+Rules applied: <each ID written in full, e.g. `DRZ-RQB-01`, with where it applies>
+Statements: <before> -> <after>, from the counting test
+Checks run:
+  $ bunx tsc --noEmit   -> <"clean", or the errors verbatim>
+  $ bun test            -> <the summary line verbatim, e.g. "12 pass, 0 fail">
+  $ <the skill's self-check, when it ran> -> <its summary>
+Not verified: <what no command proved>
+```
 
 ---
 

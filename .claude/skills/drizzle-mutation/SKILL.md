@@ -8,6 +8,13 @@ tags:
   - skill
   - drizzle
   - database
+# Before finishing, run bunx tsc --noEmit and bun test; the result goes into the Delivery block.
+hooks:
+  Stop:
+    - hooks:
+        - type: command
+          command: 'bash -c ''for d in "$CLAUDE_PROJECT_DIR/.claude/hooks" "${CLAUDE_PLUGIN_ROOT:-/nonexistent}/../../hooks"; do [ -x "$d/bun-verify.sh" ] && exec "$d/bun-verify.sh"; done; exit 0'''
+          timeout: 900
 ---
 
 # drizzle-mutation
@@ -98,6 +105,19 @@ The self-check flags writes without `where`, filters that can collapse, `undefin
 ## Step 4 — Report
 
 Say what each write now guarantees — which rows, atomic or not, idempotent or not — the tests that prove it with their output, the IDs behind each change, and what you did not verify. A race between two connections cannot be reproduced on single-connection PGlite: say so rather than claiming it was tested.
+
+**Delivery block — end the response with it, every line filled.** A line you cannot fill says why; it is never dropped.
+
+```
+Changed: <each file, and what it does now>
+Rules applied: <each ID written in full, e.g. `DRZ-TX-01`, with where it applies>
+Atomicity: <which test proves the write cannot half-apply or double-apply>
+Checks run:
+  $ bunx tsc --noEmit   -> <"clean", or the errors verbatim>
+  $ bun test            -> <the summary line verbatim, e.g. "12 pass, 0 fail">
+  $ <the skill's self-check, when it ran> -> <its summary>
+Not verified: <what no command proved>
+```
 
 ---
 

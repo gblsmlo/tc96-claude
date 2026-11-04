@@ -8,6 +8,13 @@ tags:
   - skill
   - elysia
   - backend
+# Before finishing, run bunx tsc --noEmit and bun test; the result goes into the Delivery block.
+hooks:
+  Stop:
+    - hooks:
+        - type: command
+          command: 'bash -c ''for d in "$CLAUDE_PROJECT_DIR/.claude/hooks" "${CLAUDE_PLUGIN_ROOT:-/nonexistent}/../../hooks"; do [ -x "$d/bun-verify.sh" ] && exec "$d/bun-verify.sh"; done; exit 0'''
+          timeout: 900
 ---
 
 # elysia-build
@@ -100,6 +107,19 @@ bun test
 ## Step 6 — Report
 
 What the route does now, each status it can answer, the IDs behind each decision written out in full (`ELYSIA-CORE-03`, never `-03`), the commands you ran with their output, and what you did not verify — the unexpected-error path is rarely exercised, and protocol choices (which status, `Retry-After`) belong to `http-contract`.
+
+**Delivery block — end the response with it, every line filled.** A line you cannot fill says why; it is never dropped.
+
+```
+Changed: <each file, and what it does now>
+Rules applied: <each ID written in full, e.g. `ELYSIA-CORE-03`, with where it applies>
+Statuses: <each route and every status it answers>
+Checks run:
+  $ bunx tsc --noEmit   -> <"clean", or the errors verbatim>
+  $ bun test            -> <the summary line verbatim, e.g. "12 pass, 0 fail">
+  $ <the skill's self-check, when it ran> -> <its summary>
+Not verified: <what no command proved>
+```
 
 ---
 

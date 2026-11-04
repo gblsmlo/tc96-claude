@@ -9,6 +9,13 @@ tags:
   - elysia
   - backend
   - openapi
+# Before finishing, run bunx tsc --noEmit and bun test; the result goes into the Delivery block.
+hooks:
+  Stop:
+    - hooks:
+        - type: command
+          command: 'bash -c ''for d in "$CLAUDE_PROJECT_DIR/.claude/hooks" "${CLAUDE_PLUGIN_ROOT:-/nonexistent}/../../hooks"; do [ -x "$d/bun-verify.sh" ] && exec "$d/bun-verify.sh"; done; exit 0'''
+          timeout: 900
 ---
 
 # elysia-openapi
@@ -82,6 +89,19 @@ bun test
 ## Step 6 — Report
 
 What the spec now documents, the lint output before and after, the exposure decision per environment, the IDs behind each change written out in full, and what you did not verify — a code generator's own quirks, or statuses produced by middleware the routes do not declare.
+
+**Delivery block — end the response with it, every line filled.** A line you cannot fill says why; it is never dropped.
+
+```
+Changed: <each file, and what it does now>
+Rules applied: <each ID written in full, e.g. `ELYSIA-TYPE-06`, with where it applies>
+Spec check: <the test or linter over /openapi/json, and its result>
+Checks run:
+  $ bunx tsc --noEmit   -> <"clean", or the errors verbatim>
+  $ bun test            -> <the summary line verbatim, e.g. "12 pass, 0 fail">
+  $ <the skill's self-check, when it ran> -> <its summary>
+Not verified: <what no command proved>
+```
 
 ---
 

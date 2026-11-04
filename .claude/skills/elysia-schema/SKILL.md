@@ -8,6 +8,13 @@ tags:
   - skill
   - elysia
   - backend
+# Before finishing, run bunx tsc --noEmit and bun test; the result goes into the Delivery block.
+hooks:
+  Stop:
+    - hooks:
+        - type: command
+          command: 'bash -c ''for d in "$CLAUDE_PROJECT_DIR/.claude/hooks" "${CLAUDE_PLUGIN_ROOT:-/nonexistent}/../../hooks"; do [ -x "$d/bun-verify.sh" ] && exec "$d/bun-verify.sh"; done; exit 0'''
+          timeout: 900
 ---
 
 # elysia-schema
@@ -85,6 +92,19 @@ bun test
 ## Step 6 — Report
 
 Each schema you declared, the requests you sent with their status, the IDs behind each choice written out in full, and what you did not verify — for instance a client package on a different `elysia` version, which only shows up in Eden (`elysia-eden`).
+
+**Delivery block — end the response with it, every line filled.** A line you cannot fill says why; it is never dropped.
+
+```
+Changed: <each file, and what it does now>
+Rules applied: <each ID written in full, e.g. `ELYSIA-TYPE-02`, with where it applies>
+Declared: <each route, its request sources and every response status>
+Checks run:
+  $ bunx tsc --noEmit   -> <"clean", or the errors verbatim>
+  $ bun test            -> <the summary line verbatim, e.g. "12 pass, 0 fail">
+  $ <the skill's self-check, when it ran> -> <its summary>
+Not verified: <what no command proved>
+```
 
 ---
 

@@ -99,6 +99,17 @@ Four-part format, with `file:line` (`.claude/skills/drizzle-review/references/re
 4. **Order by severity**, not by file.
 5. **Declare what was not verified** — a probe that did not run is "not verified", never "no findings".
 
+**Delivery block — the report ends with these three parts, in this order.**
+
+1. Findings, one table ordered by severity (Blocking, High, Medium, Low), never by file:
+
+   | Severity | file:line | Finding | ID | Smallest fix |
+   |---|---|---|---|---|
+
+   Every row has a `file:line` and an ID written in full (`DRZ-QUERY-04`), or the doc section when no rule exists.
+2. Probe output, pasted verbatim for each probe or scan you ran.
+3. Not verified: each probe that did not run, and why.
+
 ---
 
 ## Example
