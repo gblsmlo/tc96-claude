@@ -31,6 +31,8 @@ Depois, no `settings.json` do projeto, acrescente os blocos `permissions.allow` 
 }
 ```
 
+**Links simbólicos:** as skills do Playwright ficam juntas em `.claude/skills/playwright/`, e `.claude/skills/playwright-build` (e as outras duas) são links simbólicos para lá, porque o Claude Code só descobre skills no primeiro nível de `.claude/skills/`. O `cp -r` e o `rsync -a` preservam os links. No Windows, o git só cria os links com `core.symlinks=true`; sem isso, eles viram arquivos de texto e as três skills não carregam.
+
 **Depois de instalar:**
 
 1. Abra o Claude Code na raiz do projeto e **aceite o diálogo de confiança**. Sem isso, os hooks declarados nos agentes e nas skills não rodam.
@@ -49,6 +51,7 @@ Depois, no `settings.json` do projeto, acrescente os blocos `permissions.allow` 
 | `python3` | sonda FSD (`fsd_probes.py`) e checagens estáticas | a skill FSD só lê o código |
 | `jq` | hooks | os hooks não conseguem ler a entrada |
 | `rg` (ripgrep) | sondas das skills React, TanStack e Tailwind | as sondas pulam essas buscas |
+| `@playwright/test` no projeto, com os navegadores instalados (`bunx playwright install`) | skills `playwright-*` | as sondas e o autocheck não conseguem rodar a suíte |
 | Google Chrome, Node ≥ 20.19 e o servidor `chrome-devtools` no `.mcp.json` | skill `chrome-devtools` (depurar, inspecionar e medir páginas num Chrome isolado) | a skill avisa que o servidor não está conectado |
 
 ## O que vem no pacote
@@ -95,6 +98,7 @@ O `backend-build` escreve as duas camadas do meio, e o `frontend-build` (ou `fro
 | Elysia | `elysia-build`, `elysia-schema`, `elysia-eden`, `elysia-openapi`, `elysia-diagnose` | `.claude/docs/elysia/` |
 | Bun | `bun-workspace`, `bun-runtime`, `bun-test-build`, `bun-test-review` | `.claude/docs/bun/` |
 | HTTP | `http-contract`, `http-review`, `http-diagnose` | `.claude/referencias/http*.md` |
+| Playwright (E2E) | `playwright-build`, `playwright-review`, `playwright-diagnose`, agrupadas em `.claude/skills/playwright/` | `.claude/referencias/playwright*.md` |
 | Navegador (Chrome DevTools) | `chrome-devtools` | dentro da skill; origem em `.claude/docs/chrome-devtools/` |
 | Spec-driven (Tech Lead's Club) | `tlc-spec-driven` | dentro da skill; origem em `.claude/docs/tlc/` |
 | Design docs | `doc-prd`, `doc-spec`, `doc-adr`, `doc-epic`, `doc-feature`, `doc-story`, `doc-tasks`, `doc-bug`, `doc-pr` | `.claude/docs/design-docs/` |
@@ -192,7 +196,7 @@ O autoteste da skill (`scripts/selftest.py`) passa: as gates mataram os 24 mutan
 ## Limitações conhecidas
 
 - **Instalação por projeto:** instalar no `~/.claude` quebra os caminhos das skills.
-- **Assuntos citados que o pacote não cobre:** migração de Node para Bun (`bun-migrate`), política de cache HTTP (`http-cache`) e a escolha do nível de teste (`test-design`, `test-review`). As descrições dizem que não são cobertos aqui.
+- **Assuntos citados que o pacote não cobre:** migração de Node para Bun (`bun-migrate`), política de cache HTTP (`http-cache`), e a escolha do nível de teste e a saúde da suíte como sistema (`test-design`, `test-review`, `test-diagnose`). As descrições dizem que não são cobertos aqui.
 - **Agentes de build e worktree:** sem git, ou num repositório sem nenhum commit, eles não iniciam.
 - **Agent teams:** não usados ainda. A `tlc-spec-driven` roda em sessão única, com subagents; a versão em time (pesquisadores em paralelo no Design, juízes em paralelo na verificação) aguarda um teste.
 

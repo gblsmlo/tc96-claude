@@ -44,6 +44,9 @@
       "Skill(http-diagnose)",
       "Skill(tlc-spec-driven)",
       "Skill(chrome-devtools)",
+      "Skill(playwright-build)",
+      "Skill(playwright-diagnose)",
+      "Skill(playwright-review)",
 
       "mcp__chrome-devtools__list_pages",
       "mcp__chrome-devtools__take_snapshot",
