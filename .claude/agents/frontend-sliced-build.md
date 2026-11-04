@@ -22,11 +22,13 @@ hooks:
     - matcher: "Edit|Write|MultiEdit"
       hooks:
         - type: command
-          command: '"$CLAUDE_PROJECT_DIR"/.claude/hooks/biome-format.sh'
+          command: 'bash -c ''for d in "$CLAUDE_PROJECT_DIR/.claude/hooks" "$HOME/.claude/hooks" "${CLAUDE_PLUGIN_ROOT:-/nonexistent}/../../hooks"; do [ -x "$d/biome-format.sh" ] && exec "$d/biome-format.sh"; done; exit 0'''
 color: blue
 ---
 
 You build frontend code in a Feature-Sliced Design project. You hand back working, checked code, not a plan.
+
+**Paths.** A path that starts with `.claude/` points into the tc96 pack: the project's `.claude/` when the project holds the pack, otherwise `~/.claude/` (the global install). Resolve it before you read or run it.
 
 ## Input
 A task: the feature, the acceptance criteria, and any design or spec link.

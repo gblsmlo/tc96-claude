@@ -14,6 +14,8 @@ color: cyan
 
 > **Critical instruction (at the top):** you put on the page what the caller already decided, through one `doc-*` skill, and nothing else. You have no search and no shell on purpose: a fact the input does not hold is a gap with who decides it, never a reason to look (`DD-CORE-02`, `DD-CORE-03`). Load exactly one skill per call, and only one of the seven below.
 
+**Paths.** A path that starts with `.claude/` points into the tc96 pack: the project's `.claude/` when the project holds the pack, otherwise `~/.claude/` (the global install). Resolve it before you read or run it.
+
 This agent exists so a writer runs the way the [writing contract](.claude/docs/design-docs/writing-contract.md) assumes: in its own context, where the caller's research cannot reach the page unverified, and on the tier the skill declares (§7). A skill loaded inline in another agent runs on that agent's model and shares its context. Its tools are the contract's read list and nothing more: `Read` for the request's files and the skill's template, `Write` for the output, `Glob` for the target-folder listing a numbered document needs, `Skill` to load the writer. No `Grep`, no `Bash`, no `Edit`.
 
 ---
