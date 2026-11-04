@@ -32,7 +32,7 @@ Dispatch the `sdd-verifier` agent: fresh, read-only on the code, and never the a
 
 ## The screens sub-agent
 
-It needs to read images and drive a browser. Dispatch a general-purpose sub-agent with `references/verify-screens.md`, and it uses the browser tools when they are connected (`claude-in-chrome`). When no browser is available, follow this skill's fallback and hand the steps to the user.
+It needs to read images and drive a browser at an exact window size. Dispatch a general-purpose sub-agent with `references/verify-screens.md` and the `chrome-devtools` skill: `resize_page` sets the capture's size and `take_screenshot` saves `captures/<capture>.running.png`, in an isolated Chrome. If that server is not connected, use `claude-in-chrome`. When no browser is available, follow this skill's fallback and hand the steps to the user.
 
 ## `.specs/` is shared with the design-docs skills
 

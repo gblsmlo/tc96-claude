@@ -1,5 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "enabledMcpjsonServers": ["chrome-devtools"],
   "permissions": {
     "allow": [
       "Skill(react-audit)",
@@ -42,6 +43,18 @@
       "Skill(http-review)",
       "Skill(http-diagnose)",
       "Skill(tlc-spec-driven)",
+      "Skill(chrome-devtools)",
+
+      "mcp__chrome-devtools__list_pages",
+      "mcp__chrome-devtools__take_snapshot",
+      "mcp__chrome-devtools__take_screenshot",
+      "mcp__chrome-devtools__list_console_messages",
+      "mcp__chrome-devtools__get_console_message",
+      "mcp__chrome-devtools__list_network_requests",
+      "mcp__chrome-devtools__get_network_request",
+      "mcp__chrome-devtools__performance_start_trace",
+      "mcp__chrome-devtools__performance_stop_trace",
+      "mcp__chrome-devtools__performance_analyze_insight",
 
       "Bash(bash .claude/skills/*)",
       "Bash(python3 -I .claude/skills/fsd-review/scripts/fsd_probes.py*)",

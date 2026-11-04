@@ -38,6 +38,7 @@ Depois, no `settings.json` do projeto, acrescente os blocos `permissions.allow` 
 | `python3` | sonda FSD (`fsd_probes.py`) e checagens estáticas | a skill FSD só lê o código |
 | `jq` | hooks | os hooks não conseguem ler a entrada |
 | `rg` (ripgrep) | sondas das skills React, TanStack e Tailwind | as sondas pulam essas buscas |
+| Google Chrome, Node ≥ 20.19 e o servidor `chrome-devtools` no `.mcp.json` | skill `chrome-devtools` (depurar, inspecionar e medir páginas num Chrome isolado) | a skill avisa que o servidor não está conectado |
 
 ## O que vem no pacote
 
@@ -83,6 +84,7 @@ O `backend-build` escreve as duas camadas do meio, e o `frontend-build` (ou `fro
 | Elysia | `elysia-build`, `elysia-schema`, `elysia-eden`, `elysia-openapi`, `elysia-diagnose` | `.claude/docs/elysia/` |
 | Bun | `bun-workspace`, `bun-runtime`, `bun-test-build`, `bun-test-review` | `.claude/docs/bun/` |
 | HTTP | `http-contract`, `http-review`, `http-diagnose` | `.claude/referencias/http*.md` |
+| Navegador (Chrome DevTools) | `chrome-devtools` | dentro da skill; origem em `.claude/docs/chrome-devtools/` |
 | Spec-driven (Tech Lead's Club) | `tlc-spec-driven` | dentro da skill; origem em `.claude/docs/tlc/` |
 | Design docs | `doc-prd`, `doc-spec`, `doc-adr`, `doc-epic`, `doc-feature`, `doc-story`, `doc-tasks`, `doc-bug`, `doc-pr` | `.claude/docs/design-docs/` |
 
