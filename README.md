@@ -71,6 +71,7 @@ Depois, no `settings.json` do projeto, acrescente os blocos `permissions.allow` 
 | `sdd-verifier` | o verificador independente do fluxo `tlc-spec-driven`: julga se cada teste prova o seu critério; chamado pela skill, não por você | opus · high | só o `verification.md` |
 | `doc-writer` | escrever ADR, epic, feature, story, tasks, bug report ou descrição de PR **já decididos** | haiku · medium | só o documento |
 | `doc-writer-deep` | escrever PRD ou spec técnica já decididos | sonnet · high | só o documento |
+| `git-ship` | levar o trabalho pronto para o GitHub: commits por intenção (Conventional Commits), push das próprias branches, PR com corpo da `doc-pr`, PRs empilhados (um por camada: core, api, cliente) e release (versão SemVer, `CHANGELOG.md`, PR de release, release no GitHub) | sonnet · medium | só git, `CHANGELOG.md` e a versão |
 
 **O fluxo que os agentes assumem num monorepo:**
 
@@ -100,6 +101,7 @@ O `backend-build` escreve as duas camadas do meio, e o `frontend-build` (ou `fro
 | Navegador (Chrome DevTools) | `chrome-devtools` | dentro da skill; origem em `.claude/docs/chrome-devtools/` |
 | Spec-driven (Tech Lead's Club) | `tlc-spec-driven` | dentro da skill; origem em `.claude/docs/tlc/` |
 | Design docs | `doc-prd`, `doc-spec`, `doc-adr`, `doc-epic`, `doc-feature`, `doc-story`, `doc-tasks`, `doc-bug`, `doc-pr` | `.claude/docs/design-docs/` |
+| Git e GitHub | `conventional-commit` (mensagem, validador e `release_notes.py` para versão e changelog), `gh-cli` (PR, stack, release e CI pelo `gh`, sem modo interativo) | dentro das skills; origem em `.claude/docs/conventional-commit/` e `.claude/docs/gh-cli/` |
 
 As skills são acionadas pela descrição, então basta pedir a tarefa. As de Drizzle e Elysia terminam com um **bloco de entrega**: arquivos alterados, IDs das regras aplicadas, saída do `tsc` e do `bun test`, e o que não foi verificado. As de design docs rodam dentro do agente escritor (`doc-writer` ou `doc-writer-deep`), num contexto limpo, sem busca e sem shell.
 
@@ -113,7 +115,17 @@ Cada hook tem uma explicação própria em `.claude/docs/hooks/<hook>/README.md`
 
 ### Permissões (`.claude/settings.json`)
 
-Liberadas sem pedir: as skills do pacote, os scripts delas, leitura do git (`status`, `diff`, `log`, `show`, `grep`, `ls-files`), `gh pr diff` e `gh pr view`, e as checagens (`tsc`, `biome`, `bun test`). Bloqueados: `git push`, `git reset --hard`, `git clean`, `git stash`, `rm -rf`, leitura de `.env` e `playwright test -u`/`--update-snapshots` (regravar as imagens de referência é o jeito mais silencioso de fazer um teste visual errado passar). Esses bloqueios valem também para você dentro do Claude Code; quando precisar, rode o comando com `!` no prompt.
+Liberadas sem pedir: as skills do pacote, os scripts delas, leitura do git (`status`, `diff`, `log`, `show`, `grep`, `ls-files`), leitura do `gh` (`pr diff`, `pr view`, `pr list`, `pr checks`, `auth status`, `repo view`, `release view`, `run list`) e as checagens (`tsc`, `biome`, `bun test`).
+
+**Push:** `git push -u origin <branch>` e `--force-with-lease` numa branch são permitidos, com confirmação a cada vez, para o `git-ship` abrir PRs. Bloqueados:
+- push sem branch explícita (`git push`, `git push origin`, `HEAD`);
+- push para `main` ou `master`, incluindo `x:main`;
+- `--force`, `-f` e `+refspec`;
+- apagar no remoto (`--delete`, `-d`, `:branch`);
+- `--all`, `--mirror`, `--prune`, `--tags` e `--no-verify`;
+- `gh pr merge --admin`, `gh repo delete` e `gh release delete`.
+
+Também bloqueados: `git reset --hard`, `git clean`, `git stash`, `rm -rf`, leitura de `.env` e `playwright test -u`/`--update-snapshots` (regravar as imagens de referência é o jeito mais silencioso de fazer um teste visual errado passar). Esses bloqueios valem também para você dentro do Claude Code; quando precisar, rode o comando com `!` no prompt.
 
 ## Sugestões de uso
 
@@ -203,4 +215,4 @@ O autoteste da skill (`scripts/selftest.py`) passa: as gates mataram os 24 mutan
 
 ## Origem e licenças
 
-Adaptado de [tc96-marketplace](https://github.com/gblsmlo/tc96-marketplace) (v0.16.0, MIT), da skill oficial [feature-sliced-design](https://github.com/feature-sliced/skills) (MIT) e da [tlc-spec-driven](https://github.com/tech-leads-club/agent-skills) do Tech Lead's Club (CC-BY-4.0, de Felipe Rodrigues). Cada base de conhecimento em `.claude/docs/` tem um `README.md` com a origem, o commit e o que foi alterado.
+Adaptado de [tc96-marketplace](https://github.com/gblsmlo/tc96-marketplace) (v0.16.0, MIT), da skill oficial [feature-sliced-design](https://github.com/feature-sliced/skills) (MIT) da [tlc-spec-driven](https://github.com/tech-leads-club/agent-skills) do Tech Lead's Club (CC-BY-4.0, de Felipe Rodrigues) e das skills `conventional-commit` e `gh-cli` do [GitHub Awesome Copilot](https://github.com/github/awesome-copilot) (MIT). Cada base de conhecimento em `.claude/docs/` tem um `README.md` com a origem, o commit e o que foi alterado.
