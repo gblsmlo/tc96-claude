@@ -4,13 +4,14 @@ Agentes, skills e hooks do Claude Code para monorepos TypeScript com Bun: backen
 
 ## Instalação
 
-O pacote vai no `.claude/` **do projeto**, não no `~/.claude` do usuário. As skills apontam para os próprios arquivos por caminhos a partir da raiz do projeto (`.claude/skills/…`, `.claude/docs/…`), então só funcionam quando `.claude/` está na raiz do repositório em que o Claude Code roda.
+O pacote tem duas partes: a pasta `.claude/` e o arquivo `.mcp.json`, que declara o servidor MCP da skill `chrome-devtools`. As duas vão na **raiz do projeto**, não no `~/.claude` do usuário. As skills apontam para os próprios arquivos por caminhos a partir da raiz do projeto (`.claude/skills/…`, `.claude/docs/…`), então só funcionam quando `.claude/` está na raiz do repositório em que o Claude Code roda.
 
 **Projeto sem `.claude/`:**
 
 ```bash
 git clone git@github.com:gblsmlo/tc96-claude.git /tmp/tc96-claude
 cp -r /tmp/tc96-claude/.claude /caminho/do/seu-projeto/
+cp /tmp/tc96-claude/.mcp.json /caminho/do/seu-projeto/   # se o projeto ainda não tem um
 ```
 
 **Projeto que já tem `.claude/`:** copie tudo, menos o `settings.json`, e junte as permissões à mão.
@@ -19,13 +20,23 @@ cp -r /tmp/tc96-claude/.claude /caminho/do/seu-projeto/
 rsync -a --exclude settings.json /tmp/tc96-claude/.claude/ /caminho/do/seu-projeto/.claude/
 ```
 
-Depois, no `settings.json` do projeto, acrescente os blocos `permissions.allow` e `permissions.deny` de `/tmp/tc96-claude/.claude/settings.json`.
+Depois, no `settings.json` do projeto, acrescente os blocos `permissions.allow` e `permissions.deny` e a chave `enabledMcpjsonServers` de `/tmp/tc96-claude/.claude/settings.json`.
+
+**O `.mcp.json`:** se o projeto não tem um, copie o do pacote. Se já tem, acrescente a entrada `chrome-devtools` dentro de `mcpServers`:
+
+```json
+"chrome-devtools": {
+  "command": "npx",
+  "args": ["-y", "chrome-devtools-mcp@1.11.0", "--isolated", "--no-usage-statistics"]
+}
+```
 
 **Depois de instalar:**
 
 1. Abra o Claude Code na raiz do projeto e **aceite o diálogo de confiança**. Sem isso, os hooks declarados nos agentes e nas skills não rodam.
 2. Confira se os agentes e as skills carregaram: pergunte "quais agentes e skills você tem?" (o comando `/agents` foi removido do Claude Code).
-3. Commite o `.claude/` no projeto, para o time inteiro usar o mesmo pacote.
+3. Confira o servidor MCP: `claude mcp get chrome-devtools` deve mostrar `Status: ✔ Connected`. Ele precisa do Google Chrome e do Node 20.19 ou mais recente.
+4. Commite o `.claude/` e o `.mcp.json` no projeto, para o time inteiro usar o mesmo pacote.
 
 ### Pré-requisitos
 
