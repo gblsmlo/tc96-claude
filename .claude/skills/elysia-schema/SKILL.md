@@ -1,7 +1,7 @@
 ---
 name: elysia-schema
 description: Use when an Elysia route needs its request or response validated or typed — a body, query string, params, headers, cookie or upload to validate, what a route returns per status, a schema shared between routes, a header that "is never sent", a number that fails validation, or a field that silently disappears from a response. Declares `t` (TypeBox) or Zod and Valibot through Standard Schema, coercion by source, `response` as a map by status, a standalone `guard`, reference models, `normalize`, upload validation with `fileType`, and a 422 body that is JSON and echoes no input, citing `ELYSIA-TYPE-*` IDs, with an AST self-check. Not for the route and handler themselves (elysia-build), the Eden client (elysia-eden), the documentation output (elysia-openapi), or a Drizzle table schema (drizzle-zod).
-source: "[Elysia - Schema and Validation](.claude/docs/elysia/elysia-schema-and-validation.md)"
+source: "[Elysia - Schema and Validation](../../docs/elysia/elysia-schema-and-validation.md)"
 docs:
   - /websites/elysiajs
 tags:
@@ -13,13 +13,13 @@ hooks:
   Stop:
     - hooks:
         - type: command
-          command: 'bash -c ''for d in "$CLAUDE_PROJECT_DIR/.claude/hooks" "${CLAUDE_PLUGIN_ROOT:-/nonexistent}/../../hooks"; do [ -x "$d/bun-verify.sh" ] && exec "$d/bun-verify.sh"; done; exit 0'''
+          command: 'bash -c ''for d in "$CLAUDE_PROJECT_DIR/.claude/hooks" "$HOME/.claude/hooks" "${CLAUDE_PLUGIN_ROOT:-/nonexistent}/../../hooks"; do [ -x "$d/bun-verify.sh" ] && exec "$d/bun-verify.sh"; done; exit 0'''
           timeout: 900
 ---
 
 # elysia-schema
 
-> **Source of this skill:** [Elysia - Schema and Validation](.claude/docs/elysia/elysia-schema-and-validation.md) — every `ELYSIA-TYPE-01`–`06` and `-12` rule has its body there.
+> **Source of this skill:** [Elysia - Schema and Validation](../../docs/elysia/elysia-schema-and-validation.md) — every `ELYSIA-TYPE-01`–`06` and `-12` rule has its body there.
 > **API surface:** resolve it through Context7 — `/websites/elysiajs`, topics `validation`, `typebox`, `standard schema`, `reference model`. Signatures come from there; the rule and the ID come from the family docs.
 
 One schema declaration in Elysia does four jobs at once: it validates at runtime, types the handler, documents the route in OpenAPI and types the Eden client. A wrong declaration is therefore wrong four times, and most of the ways it goes wrong pass the build: a capitalised header that never matches, a guard silently replaced by the route's schema, a status the client cannot see. This skill decides each declaration on purpose and proves the edge cases with a request.
@@ -42,18 +42,18 @@ One schema declaration in Elysia does four jobs at once: it validates at runtime
 
 | Order | Load | Why |
 | --- | --- | --- |
-| 1 | [Elysia - Schema and Validation](.claude/docs/elysia/elysia-schema-and-validation.md) | coercion, guard, models, response map, validation error — the one doc this skill needs |
-| 2 | [Elysia](.claude/docs/elysia/elysia.md) § 4 (`t` table) | only when you need a type Elysia adds to TypeBox (`t.Numeric`, `t.File`, `t.Cookie`, `t.UnionEnum`…) |
+| 1 | [Elysia - Schema and Validation](../../docs/elysia/elysia-schema-and-validation.md) | coercion, guard, models, response map, validation error — the one doc this skill needs |
+| 2 | [Elysia](../../docs/elysia/elysia.md) § 4 (`t` table) | only when you need a type Elysia adds to TypeBox (`t.Numeric`, `t.File`, `t.Cookie`, `t.UnionEnum`…) |
 
 **Never load the routing, lifecycle, Eden or OpenAPI docs to write a schema.**
 
 | File | What for |
 | --- | --- |
-| `.claude/skills/elysia-schema/references/patterns.md` | six shapes that passed a test: derived type, coercing query, models + envelope, standalone guard, Zod upload with `fileType`, a central validation handler |
-| `.claude/skills/elysia-schema/references/decisions.md` | coercion by source, `t` × Zod, guard precedence, what 422 contains — the tables to decide with |
-| `.claude/skills/elysia-schema/references/antipatterns.md` | the grid with IDs and doc sections |
-| `.claude/skills/elysia-schema/references/id-map.md` | every `ELYSIA-*` ID and where its body lives |
-| `.claude/skills/elysia-schema/scripts/self-check.sh` | the AST scan, group `schema` |
+| `${CLAUDE_SKILL_DIR}/references/patterns.md` | six shapes that passed a test: derived type, coercing query, models + envelope, standalone guard, Zod upload with `fileType`, a central validation handler |
+| `${CLAUDE_SKILL_DIR}/references/decisions.md` | coercion by source, `t` × Zod, guard precedence, what 422 contains — the tables to decide with |
+| `${CLAUDE_SKILL_DIR}/references/antipatterns.md` | the grid with IDs and doc sections |
+| `${CLAUDE_SKILL_DIR}/references/id-map.md` | every `ELYSIA-*` ID and where its body lives |
+| `${CLAUDE_SKILL_DIR}/scripts/self-check.sh` | the AST scan, group `schema` |
 
 ---
 
@@ -78,14 +78,14 @@ A route that can answer more than one status declares `response` **as a map by s
 
 ## Step 4 — The validation error
 
-422 is the default, with no `onError`. A per-field `error: '...'` in the schema replaces the whole 422 body with that bare string — sent as JSON, not valid JSON — so pair field messages with a central `VALIDATION` handler that answers JSON and keeps the input out (`.claude/skills/elysia-schema/references/patterns.md` pattern 6). With an async Zod refine, `error.all` is empty. In production the detail is trimmed but the body still echoes the raw input in `found`; `allowUnsafeValidationDetails: true` publishes the whole schema shape and is never on in production (`ELYSIA-TYPE-12`). A required `body` on a GET is silently skipped.
+422 is the default, with no `onError`. A per-field `error: '...'` in the schema replaces the whole 422 body with that bare string — sent as JSON, not valid JSON — so pair field messages with a central `VALIDATION` handler that answers JSON and keeps the input out (`${CLAUDE_SKILL_DIR}/references/patterns.md` pattern 6). With an async Zod refine, `error.all` is empty. In production the detail is trimmed but the body still echoes the raw input in `found`; `allowUnsafeValidationDetails: true` publishes the whole schema shape and is never on in production (`ELYSIA-TYPE-12`). A required `body` on a GET is silently skipped.
 
 ## Step 5 — Prove it
 
 Send the requests that the schema is supposed to stop, through `app.handle(new Request('http://localhost/...'))`: the string number in the body, the missing lowercase header, the extra field, the forged upload.
 
 ```bash
-bash .claude/skills/elysia-schema/scripts/self-check.sh .
+bash "${CLAUDE_SKILL_DIR}/scripts/self-check.sh" .
 bunx tsc --noEmit
 bun test
 ```

@@ -10,7 +10,7 @@ tags:
 # conventional-commit
 
 > **Source:** the [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/) specification. `CC-*` IDs below are this skill's; the numbers in parentheses are the specification's items.
-> Adapted from `github/awesome-copilot` (`skills/conventional-commit`, MIT). Origin and changes: `.claude/docs/conventional-commit/README.md`.
+> Adapted from `github/awesome-copilot` (`skills/conventional-commit`, MIT). Origin and changes: `${CLAUDE_SKILL_DIR}/../../docs/conventional-commit/README.md`.
 
 ## The format
 
@@ -85,9 +85,9 @@ tags:
 `scripts/release_notes.py` reads the Conventional Commits since the last `v*` tag:
 
 ```bash
-python3 -I .claude/skills/conventional-commit/scripts/release_notes.py --print-version     # 1.4.0
-python3 -I .claude/skills/conventional-commit/scripts/release_notes.py --write CHANGELOG.md
-python3 -I .claude/skills/conventional-commit/scripts/release_notes.py --notes > "$TMPDIR/notes.md"
+python3 -I "${CLAUDE_SKILL_DIR}/scripts/release_notes.py" --print-version     # 1.4.0
+python3 -I "${CLAUDE_SKILL_DIR}/scripts/release_notes.py" --write CHANGELOG.md
+python3 -I "${CLAUDE_SKILL_DIR}/scripts/release_notes.py" --notes > "$TMPDIR/notes.md"
 ```
 
 **How it picks the version:**
@@ -104,9 +104,9 @@ python3 -I .claude/skills/conventional-commit/scripts/release_notes.py --notes >
 ### The checker
 
 ```bash
-python3 -I .claude/skills/conventional-commit/scripts/check_message.py --file <message-file>
-python3 -I .claude/skills/conventional-commit/scripts/check_message.py --message "feat(api): add user deletion"
-python3 -I .claude/skills/conventional-commit/scripts/check_message.py --types feat,fix,chore --file <file>   # the repository's own list
+python3 -I "${CLAUDE_SKILL_DIR}/scripts/check_message.py" --file <message-file>
+python3 -I "${CLAUDE_SKILL_DIR}/scripts/check_message.py" --message "feat(api): add user deletion"
+python3 -I "${CLAUDE_SKILL_DIR}/scripts/check_message.py" --types feat,fix,chore --file <file>   # the repository's own list
 ```
 
 It checks:

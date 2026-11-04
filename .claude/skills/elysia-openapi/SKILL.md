@@ -1,7 +1,7 @@
 ---
 name: elysia-openapi
 description: Use when an Elysia API needs documentation that matches what the server answers — "add Swagger or Scalar docs", "generate a client for another language from the spec", a route missing or wrong in `/openapi/json`, protecting the docs in production, or migrating off `@elysiajs/swagger`. Sets up `@elysia/openapi` and its options, `detail` per route and module, models as components, every status in the response map, security schemes, explicit `operationId` for code generators, Zod 4 and other Standard Schema libraries, `fromTypes()`, `withHeaders`, `hide` and `exclude`, and checks the result with a test and a linter over `/openapi/json`, citing `ELYSIA-TYPE-*` IDs. Not for declaring the schemas themselves (elysia-schema), the TypeScript client that needs no spec (elysia-eden), or which status to return (HTTP semantics, not covered by these skills).
-source: "[Elysia - OpenAPI](.claude/docs/elysia/elysia-openapi.md)"
+source: "[Elysia - OpenAPI](../../docs/elysia/elysia-openapi.md)"
 docs:
   - /websites/elysiajs
 tags:
@@ -14,13 +14,13 @@ hooks:
   Stop:
     - hooks:
         - type: command
-          command: 'bash -c ''for d in "$CLAUDE_PROJECT_DIR/.claude/hooks" "${CLAUDE_PLUGIN_ROOT:-/nonexistent}/../../hooks"; do [ -x "$d/bun-verify.sh" ] && exec "$d/bun-verify.sh"; done; exit 0'''
+          command: 'bash -c ''for d in "$CLAUDE_PROJECT_DIR/.claude/hooks" "$HOME/.claude/hooks" "${CLAUDE_PLUGIN_ROOT:-/nonexistent}/../../hooks"; do [ -x "$d/bun-verify.sh" ] && exec "$d/bun-verify.sh"; done; exit 0'''
           timeout: 900
 ---
 
 # elysia-openapi
 
-> **Source of this skill:** [Elysia - OpenAPI](.claude/docs/elysia/elysia-openapi.md) — § 0 is the decision tree, and `ELYSIA-TYPE-07`, `-18`, `-19`, `-20` have their bodies there.
+> **Source of this skill:** [Elysia - OpenAPI](../../docs/elysia/elysia-openapi.md) — § 0 is the decision tree, and `ELYSIA-TYPE-07`, `-18`, `-19`, `-20` have their bodies there.
 > **API surface:** resolve it through Context7 — `/websites/elysiajs`, topics `openapi plugin`, `openapi patterns`, `fromTypes`, `detail`. Signatures come from there; the rule and the ID come from the family docs.
 
 `@elysia/openapi` builds the spec from what routes *declare*, so the spec is exactly as honest as the declarations. The usual gaps are invisible in the rendered page: a 404 the handler returns but the map omits, the 422 Elysia sends on its own, generated `operationId`s that collide in a code generator, protected routes described as public, and docs served to the internet by default. This skill closes those gaps and keeps them closed with a test over `/openapi/json`.
@@ -42,18 +42,18 @@ hooks:
 
 | Order | Load | Why |
 | --- | --- | --- |
-| 1 | [Elysia - OpenAPI](.claude/docs/elysia/elysia-openapi.md) | options, what reaches the spec, `detail` merging, ids, security, Zod, exposure — the one doc this skill needs |
-| 2 | [Elysia - Schema and Validation](.claude/docs/elysia/elysia-schema-and-validation.md) § 4, § 5 | only when routes need models or a `response` map they do not have yet |
+| 1 | [Elysia - OpenAPI](../../docs/elysia/elysia-openapi.md) | options, what reaches the spec, `detail` merging, ids, security, Zod, exposure — the one doc this skill needs |
+| 2 | [Elysia - Schema and Validation](../../docs/elysia/elysia-schema-and-validation.md) § 4, § 5 | only when routes need models or a `response` map they do not have yet |
 
 **Never load the routing, lifecycle or Eden docs to document an API.**
 
 | File | What for |
 | --- | --- |
-| `.claude/skills/elysia-openapi/references/patterns.md` | shapes that passed a test: plugin setup, models, a module with default `detail`, explicit ids, public routes, docs behind a token, the spec test |
-| `.claude/skills/elysia-openapi/references/antipatterns.md` | the grid with IDs and doc sections |
-| `.claude/skills/elysia-openapi/references/id-map.md` | every `ELYSIA-*` ID and where its body lives |
-| `.claude/skills/elysia-openapi/scripts/self-check.sh` | the AST scan (groups `openapi` and `schema`) |
-| `.claude/skills/elysia-openapi/scripts/spec-lint.mjs` | reads a spec JSON and lists operations without `operationId`, duplicates, missing summary/tags/responses/security |
+| `${CLAUDE_SKILL_DIR}/references/patterns.md` | shapes that passed a test: plugin setup, models, a module with default `detail`, explicit ids, public routes, docs behind a token, the spec test |
+| `${CLAUDE_SKILL_DIR}/references/antipatterns.md` | the grid with IDs and doc sections |
+| `${CLAUDE_SKILL_DIR}/references/id-map.md` | every `ELYSIA-*` ID and where its body lives |
+| `${CLAUDE_SKILL_DIR}/scripts/self-check.sh` | the AST scan (groups `openapi` and `schema`) |
+| `${CLAUDE_SKILL_DIR}/scripts/spec-lint.mjs` | reads a spec JSON and lists operations without `operationId`, duplicates, missing summary/tags/responses/security |
 
 ---
 
@@ -75,12 +75,12 @@ The spec lists only the statuses in a route's `response` map, and **no 422** unl
 
 ## Step 5 — Prove it
 
-Fetch the spec through `app.handle` in a test and assert what consumers rely on (pattern 6 in `.claude/skills/elysia-openapi/references/patterns.md`), then lint the JSON:
+Fetch the spec through `app.handle` in a test and assert what consumers rely on (pattern 6 in `${CLAUDE_SKILL_DIR}/references/patterns.md`), then lint the JSON:
 
 ```bash
-bash .claude/skills/elysia-openapi/scripts/self-check.sh .
+bash "${CLAUDE_SKILL_DIR}/scripts/self-check.sh" .
 bun -e "import { app } from './src/app'; const r = await app.handle(new Request('http://localhost/openapi/json')); await Bun.write('openapi.json', await r.text())"
-node .claude/skills/elysia-openapi/scripts/spec-lint.mjs openapi.json
+node ${CLAUDE_SKILL_DIR}/scripts/spec-lint.mjs openapi.json
 bun test
 ```
 

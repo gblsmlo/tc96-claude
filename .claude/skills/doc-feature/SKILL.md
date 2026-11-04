@@ -1,7 +1,7 @@
 ---
 name: doc-feature
 description: Use when the next shippable slice needs a feature written — "write the feature for CAP-2", "break this epic line into a feature", "write a feature brief or card for the implementer". Writes, from what was already decided, what the slice delivers, its benefit hypothesis, Given/When/Then acceptance criteria, what it provides to and consumes from other features, what is out of it and its dependencies, as a tracker-ready body or a file, with every missing fact marked as a gap. A writer only — it does not size, prioritize or design the solution. Not for the capability above it (doc-epic), a single user story (doc-story), the technical design (doc-spec) or the implementation steps (doc-tasks).
-source: "[Template: Feature](.claude/skills/doc-feature/references/template.md)"
+source: "[Template: Feature](references/template.md)"
 model: haiku
 effort: medium
 # Runs inside the writer agent: fresh context, Read/Write/Glob only, this skill's model and effort.
@@ -24,7 +24,7 @@ $ARGUMENTS
 
 This skill runs in a forked writer agent that does not see the conversation: the request above is all it gets. If it is empty, return `blocked` and ask the caller to invoke the skill again with the decided content, the input files and the target.
 
-> **A writer.** It follows the [writing contract](.claude/docs/design-docs/writing-contract.md): it reads the request, the files the request names (a PRD, an epic) and `.claude/skills/doc-feature/references/template.md` — nothing else (`DD-CORE-01`, `DD-CORE-02`).
+> **A writer.** It follows the [writing contract](../../docs/design-docs/writing-contract.md): it reads the request, the files the request names (a PRD, an epic) and `${CLAUDE_SKILL_DIR}/references/template.md` — nothing else (`DD-CORE-01`, `DD-CORE-02`).
 
 ## Scope
 
@@ -69,7 +69,7 @@ Copy the template from "Body" down.
 
 ## Step 4: Return
 
-The return block of the [writing contract](.claude/docs/design-docs/writing-contract.md) §5 — outcome (`complete`, `partial` or `blocked`), path or "inline", status, one sentence, then every gap and `(proposed)` item. With no path named, the body goes inline.
+The return block of the [writing contract](../../docs/design-docs/writing-contract.md) §5 — outcome (`complete`, `partial` or `blocked`), path or "inline", status, one sentence, then every gap and `(proposed)` item. With no path named, the body goes inline.
 
 ## Example
 

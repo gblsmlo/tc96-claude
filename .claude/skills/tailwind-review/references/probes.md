@@ -1,7 +1,7 @@
 # The eleven probes
 
 ```bash
-bash .claude/skills/tailwind-review/scripts/probes.sh [src-dir] [project-root]
+bash <skill-dir>/scripts/probes.sh [src-dir] [project-root]
 ```
 
 | Probe | Looks for | IDs | Reading the output |

@@ -1,7 +1,7 @@
 ---
 name: elysia-build
 description: Use when creating or changing an Elysia endpoint, handler or feature module — "add a route", "create the orders module", returning an error the client must see typed, adding a session cookie or an auth guard, streaming with SSE, or testing a route without starting a server. Writes the instance chain with destructured context, `return status(...)` for expected errors, `.error()` codes and a narrow `onError`, signed `httpOnly` session cookies, auth plugins with a declared scope, and tests through `app.handle`, citing `ELYSIA-APP-*`, `ELYSIA-CORE-*` and `ELYSIA-LIFE-*` IDs, with an AST self-check. Not for request and response schemas or coercion (elysia-schema), the typed client (elysia-eden), the API documentation (elysia-openapi), a hook that does not run (elysia-diagnose), or which status or header the protocol requires (HTTP semantics, not covered by these skills).
-source: "[Elysia - Routing and Handler](.claude/docs/elysia/elysia-routing-and-handler.md)"
+source: "[Elysia - Routing and Handler](../../docs/elysia/elysia-routing-and-handler.md)"
 docs:
   - /websites/elysiajs
 tags:
@@ -13,13 +13,13 @@ hooks:
   Stop:
     - hooks:
         - type: command
-          command: 'bash -c ''for d in "$CLAUDE_PROJECT_DIR/.claude/hooks" "${CLAUDE_PLUGIN_ROOT:-/nonexistent}/../../hooks"; do [ -x "$d/bun-verify.sh" ] && exec "$d/bun-verify.sh"; done; exit 0'''
+          command: 'bash -c ''for d in "$CLAUDE_PROJECT_DIR/.claude/hooks" "$HOME/.claude/hooks" "${CLAUDE_PLUGIN_ROOT:-/nonexistent}/../../hooks"; do [ -x "$d/bun-verify.sh" ] && exec "$d/bun-verify.sh"; done; exit 0'''
           timeout: 900
 ---
 
 # elysia-build
 
-> **Source of this skill:** [Elysia - Routing and Handler](.claude/docs/elysia/elysia-routing-and-handler.md) — § 0 is the error tree, and every `ELYSIA-CORE-*` rule has its body there. Plugins and auth: [Elysia - Lifecycle and Plugins](.claude/docs/elysia/elysia-lifecycle-and-plugins.md).
+> **Source of this skill:** [Elysia - Routing and Handler](../../docs/elysia/elysia-routing-and-handler.md) — § 0 is the error tree, and every `ELYSIA-CORE-*` rule has its body there. Plugins and auth: [Elysia - Lifecycle and Plugins](../../docs/elysia/elysia-lifecycle-and-plugins.md).
 > **API surface:** resolve it through Context7 — `/websites/elysiajs`, topics `route`, `handler`, `error handling`, `cookie`, `plugin`, `unit test`. Signatures come from there; the rule and the ID come from the family docs.
 
 Elysia's type is built by the chain itself: every `.get()`, `.use()` and `.error()` returns a new type, and that type is what the handler, the schema and the Eden client see. Most Elysia bugs are therefore silent — a hook registered one line too late, an error thrown instead of returned, a chain split into statements — and the code still compiles and runs. This skill writes the shape that keeps the type and the behaviour honest, then proves it with a test.
@@ -44,18 +44,18 @@ Elysia's type is built by the chain itself: every `.get()`, `.use()` and `.error
 
 | Order | Load | Why |
 | --- | --- | --- |
-| 1 | [Elysia - Routing and Handler](.claude/docs/elysia/elysia-routing-and-handler.md) | the error tree (§ 0), context, responses, errors, cookies, SSE, tests — the one doc this skill needs |
-| 2 | [Elysia - Lifecycle and Plugins](.claude/docs/elysia/elysia-lifecycle-and-plugins.md) § 0, § 3, § 5, § 6 | only when the task writes a plugin, a hook, `derive`/`resolve`, a macro or auth |
-| 3 | [Elysia](.claude/docs/elysia/elysia.md) § 3, § 6 | only when you need the import map, the runtime limits, or an `ELYSIA-APP-*` rule's text |
+| 1 | [Elysia - Routing and Handler](../../docs/elysia/elysia-routing-and-handler.md) | the error tree (§ 0), context, responses, errors, cookies, SSE, tests — the one doc this skill needs |
+| 2 | [Elysia - Lifecycle and Plugins](../../docs/elysia/elysia-lifecycle-and-plugins.md) § 0, § 3, § 5, § 6 | only when the task writes a plugin, a hook, `derive`/`resolve`, a macro or auth |
+| 3 | [Elysia](../../docs/elysia/elysia.md) § 3, § 6 | only when you need the import map, the runtime limits, or an `ELYSIA-APP-*` rule's text |
 
 **Never load the schema, Eden or OpenAPI docs to write a route.**
 
 | File | What for |
 | --- | --- |
-| `.claude/skills/elysia-build/references/patterns.md` | five shapes that passed a test: feature module, app-level `onError`, signed session, SSE, lazy module — plus the scoped auth plugin |
-| `.claude/skills/elysia-build/references/antipatterns.md` | the grid with IDs and doc sections |
-| `.claude/skills/elysia-build/references/id-map.md` | every `ELYSIA-*` ID and where its body lives |
-| `.claude/skills/elysia-build/scripts/self-check.sh` | the AST scan, groups `route` and `lifecycle` |
+| `${CLAUDE_SKILL_DIR}/references/patterns.md` | five shapes that passed a test: feature module, app-level `onError`, signed session, SSE, lazy module — plus the scoped auth plugin |
+| `${CLAUDE_SKILL_DIR}/references/antipatterns.md` | the grid with IDs and doc sections |
+| `${CLAUDE_SKILL_DIR}/references/id-map.md` | every `ELYSIA-*` ID and where its body lives |
+| `${CLAUDE_SKILL_DIR}/scripts/self-check.sh` | the AST scan, groups `route` and `lifecycle` |
 
 ---
 
@@ -79,7 +79,7 @@ Check the installed line before writing: `grep -E '"(elysia|@elysia/[a-z-]+)"' p
 
 - **Expected and part of the contract → `return status(code, body)`** (`ELYSIA-CORE-03`), declared in the route's `response` map, so the client sees that status typed. A thrown status skips the type.
 - **A recurring domain failure → a class registered with `.error({ CODE: Class })`** (`ELYSIA-CORE-08`); `status = 409` on the class is its default, `onError` narrows by `code`.
-- **Unexpected → let it throw.** The app-level `onError` logs and answers generically, never `error.message` (`ELYSIA-CORE-07`). Registered first, it runs first for every module below it, so it must answer only `UNKNOWN`/`INTERNAL_SERVER_ERROR` and return nothing for codes a module owns — otherwise it swallows them (verified, `.claude/skills/elysia-build/references/patterns.md` pattern 2).
+- **Unexpected → let it throw.** The app-level `onError` logs and answers generically, never `error.message` (`ELYSIA-CORE-07`). Registered first, it runs first for every module below it, so it must answer only `UNKNOWN`/`INTERNAL_SERVER_ERROR` and return nothing for codes a module owns — otherwise it swallows them (verified, `${CLAUDE_SKILL_DIR}/references/patterns.md` pattern 2).
 - Validation failures are **422** by default, with no `onError` at all.
 
 ## Step 3 — Cookies, streaming, secrets
@@ -99,7 +99,7 @@ Test through `app.handle(new Request('http://localhost/...'))`, never a server o
 **Isolate state.** Bun runs every test file in one process, so module-level state — an in-memory `Map`, a stock counter, a singleton store — is shared between files, and a suite that passes in one order fails in another. Reset it in a `beforeEach` (export a `reset()` beside the store, or build the app from a factory that receives its store), and prove the suite does not depend on order with `bun test --randomize`.
 
 ```bash
-bash .claude/skills/elysia-build/scripts/self-check.sh .
+bash "${CLAUDE_SKILL_DIR}/scripts/self-check.sh" .
 bunx tsc --noEmit        # Bun runs TypeScript without type-checking
 bun test --randomize     # the suite must not depend on test order
 ```

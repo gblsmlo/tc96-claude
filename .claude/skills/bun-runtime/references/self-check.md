@@ -1,7 +1,7 @@
 # Self-check before delivering
 
 ```bash
-bash .claude/skills/bun-runtime/scripts/self-check.sh src
+bash <skill-dir>/scripts/self-check.sh src
 ```
 
 | # | Check | Rule |

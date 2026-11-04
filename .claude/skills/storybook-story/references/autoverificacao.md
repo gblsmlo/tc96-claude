@@ -1,7 +1,7 @@
 # Self-check before delivering
 
 ```bash
-bash .claude/skills/storybook-story/scripts/autoverificar.sh src
+bash <skill-dir>/scripts/autoverificar.sh src
 ```
 
 | # | Check | Rule |

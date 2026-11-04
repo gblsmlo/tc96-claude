@@ -1,7 +1,7 @@
 ---
 name: doc-pr
 description: Use when a change that already exists needs a pull request title and description — "write the PR description", "describe this branch for review", "fill the PR body", "improve this MR summary". Reads the diff or commit range the caller names (as a diff file when no shell is available) and writes a Conventional Commits title, what changed and why, the changes grouped by intent, linked work items and acceptance criteria, how to test, risk and rollout, and open questions. The why comes from the caller; the writer never investigates it, reviews the code or runs the tests. Not for a commit message alone, a code review (frontend-review, frontend-sliced-review) or the task list behind the change (doc-tasks).
-source: "[Template: Pull Request](.claude/skills/doc-pr/references/template.md)"
+source: "[Template: Pull Request](references/template.md)"
 model: haiku
 effort: medium
 # Runs inside the writer agent: fresh context, Read/Write/Glob only, this skill's model and effort.
@@ -24,7 +24,7 @@ $ARGUMENTS
 
 This skill runs in a forked writer agent that does not see the conversation: the request above is all it gets. If it is empty, return `blocked` and ask the caller to invoke the skill again with the decided content, the input files and the target.
 
-> **A writer.** It follows the [writing contract](.claude/docs/design-docs/writing-contract.md): it reads the request, the files the request names (a task list, a contract, a state file) and `.claude/skills/doc-pr/references/template.md`. The one command it may run reads the diff the caller named — `git log --oneline <base>..<head>` and `git diff --stat <base>..<head>`, plus `git diff` of that range when the stat is not enough to say what changed (`DD-CORE-01`). It never runs tests, opens other files or guesses a reason.
+> **A writer.** It follows the [writing contract](../../docs/design-docs/writing-contract.md): it reads the request, the files the request names (a task list, a contract, a state file) and `${CLAUDE_SKILL_DIR}/references/template.md`. The one command it may run reads the diff the caller named — `git log --oneline <base>..<head>` and `git diff --stat <base>..<head>`, plus `git diff` of that range when the stat is not enough to say what changed (`DD-CORE-01`). It never runs tests, opens other files or guesses a reason.
 
 ## Scope
 
@@ -71,7 +71,7 @@ Copy the template from "Body" down.
 
 ## Step 4: Return
 
-The return block of the [writing contract](.claude/docs/design-docs/writing-contract.md) §5 — outcome (`complete`, `partial` or `blocked`), path or "inline", status, one sentence, then every gap and `(proposed)` item, then the title and the body inline, ready to paste. A file only when the caller names a path.
+The return block of the [writing contract](../../docs/design-docs/writing-contract.md) §5 — outcome (`complete`, `partial` or `blocked`), path or "inline", status, one sentence, then every gap and `(proposed)` item, then the title and the body inline, ready to paste. A file only when the caller names a path.
 
 ## Example
 

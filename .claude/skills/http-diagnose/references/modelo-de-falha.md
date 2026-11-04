@@ -59,7 +59,7 @@ Does the call use a cookie, Authorization, or credentials: 'include'?
  (HTTP-CORS-03)
 ```
 
-**Hono's default is `origin: '*'`**, which is invalid with `credentials: true` — `HONO-MW-08` in [Hono - Middleware e Ciclo de Vida](.claude/referencias/hono-middleware-e-ciclo-de-vida.md). It is the most common concrete case of this branch in this stack.
+**Hono's default is `origin: '*'`**, which is invalid with `credentials: true` — `HONO-MW-08` in [Hono - Middleware e Ciclo de Vida](../../../referencias/hono-middleware-e-ciclo-de-vida.md). It is the most common concrete case of this branch in this stack.
 
 ### 2.3 A header that arrives `undefined`
 

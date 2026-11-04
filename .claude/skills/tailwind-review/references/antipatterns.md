@@ -2,8 +2,8 @@
 
 | Antipattern | ID | Satellite |
 | --- | --- | --- |
-| prescribing v4 syntax in a v3 project | `TW-CORE-01` | [Tailwind CSS](.claude/skills/tailwind-review/docs/tailwindcss.md) |
-| "the build is green, so the CSS is right" | `TW-CORE-04` | [Tailwind CSS](.claude/skills/tailwind-review/docs/tailwindcss.md) |
+| prescribing v4 syntax in a v3 project | `TW-CORE-01` | [Tailwind CSS](../docs/tailwindcss.md) |
+| "the build is green, so the CSS is right" | `TW-CORE-04` | [Tailwind CSS](../docs/tailwindcss.md) |
 | PostCSS plugin in a Vite project | `TW-CFG-01` | `Tailwind CSS - Installation and Detection` |
 | `tailwind.config.ts` loaded by nothing | `TW-CFG-08` | `Tailwind CSS - Installation and Detection` |
 | `@import "tailwindcss"` in every CSS module | `TW-CFG-06` | `Tailwind CSS - Installation and Detection` |

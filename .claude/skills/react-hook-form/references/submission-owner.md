@@ -25,6 +25,6 @@ looks for exactly the `||` that appears when it was not made.
 
 ## Related
 
-- [React Hook Form](.claude/docs/react/react-hook-form.md) § 5.4 and § 8 — the submission trees and the bridges
+- [React Hook Form](../../../docs/react/react-hook-form.md) § 5.4 and § 8 — the submission trees and the bridges
 - `tanstack-query` — what the write made stale in the cache
 - `tasks.md` § 5 — submitting

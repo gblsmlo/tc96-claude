@@ -1,6 +1,6 @@
 # Decisions — the tables to choose with
 
-Verified on elysia 1.4.30. The doc is [Elysia - Schema and Validation](.claude/docs/elysia/elysia-schema-and-validation.md).
+Verified on elysia 1.4.30. The doc is [Elysia - Schema and Validation](../../../docs/elysia/elysia-schema-and-validation.md).
 
 ## Does a string become a number?
 

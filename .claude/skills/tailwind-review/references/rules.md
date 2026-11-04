@@ -11,10 +11,10 @@ generated-at: 2026-10-25
 
 | ID | Rule | Source |
 | --- | --- | --- |
-| `TW-CORE-01` | Before prescribing configuration or a class, the project's line **MUST** be discovered — `package.json` **and** entry stylesheet. Prescribing line 4 syntax in a line 3 project, or the reverse, **NEVER**. † | [Tailwind CSS](.claude/skills/tailwind-review/docs/tailwindcss.md) § 6 |
-| `TW-CORE-02` | New code **MUST** be written for line 4: configuration in CSS, 4.x names and syntax. Line 3 syntax in new code **NEVER**. | [Tailwind CSS](.claude/skills/tailwind-review/docs/tailwindcss.md) § 6 |
-| `TW-CORE-03` | Component styling **MUST** be utilities in the markup. Custom CSS is a named exception (`@utility`, `@apply` on third-party code, `@layer base`), never the default path. † | [Tailwind CSS](.claude/skills/tailwind-review/docs/tailwindcss.md) § 6 |
-| `TW-CORE-04` | A style change **MUST** be verified by rendering — story, snapshot or the screen. A green build as evidence of correct styling **NEVER**. † | [Tailwind CSS](.claude/skills/tailwind-review/docs/tailwindcss.md) § 6 |
+| `TW-CORE-01` | Before prescribing configuration or a class, the project's line **MUST** be discovered — `package.json` **and** entry stylesheet. Prescribing line 4 syntax in a line 3 project, or the reverse, **NEVER**. † | [Tailwind CSS](../docs/tailwindcss.md) § 6 |
+| `TW-CORE-02` | New code **MUST** be written for line 4: configuration in CSS, 4.x names and syntax. Line 3 syntax in new code **NEVER**. | [Tailwind CSS](../docs/tailwindcss.md) § 6 |
+| `TW-CORE-03` | Component styling **MUST** be utilities in the markup. Custom CSS is a named exception (`@utility`, `@apply` on third-party code, `@layer base`), never the default path. † | [Tailwind CSS](../docs/tailwindcss.md) § 6 |
+| `TW-CORE-04` | A style change **MUST** be verified by rendering — story, snapshot or the screen. A green build as evidence of correct styling **NEVER**. † | [Tailwind CSS](../docs/tailwindcss.md) § 6 |
 | `TW-CFG-01` | A project that runs Vite **MUST** integrate Tailwind through `@tailwindcss/vite`. PostCSS **NEVER** when there is Vite. | `Tailwind CSS - Installation and Detection` § 1 (tailwind-setup) |
 | `TW-CFG-02` | `postcss-import` and `autoprefixer` **NEVER** coexist with v4 — import and prefixing are built in. | `Tailwind CSS - Installation and Detection` § 1 (tailwind-setup) |
 | `TW-CFG-03` | `tailwindcss` and every `@tailwindcss/*` package **MUST** be on the same version. † | `Tailwind CSS - Installation and Detection` § 1 (tailwind-setup) |

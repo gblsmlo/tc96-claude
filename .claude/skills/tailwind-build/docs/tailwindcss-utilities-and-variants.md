@@ -33,7 +33,7 @@ The order in the attribute is irrelevant; the order in the generated CSS belongs
 <div className={isGrid ? 'grid' : 'flex'} />
 ```
 
-The case where the conflict is **wanted** — a component with internal defaults that accepts a `className` from outside — has its own tool, and is in [Tailwind CSS - Components and Composition](.claude/skills/tailwind-build/docs/tailwindcss-components-and-composition.md) § 2.
+The case where the conflict is **wanted** — a component with internal defaults that accepts a `className` from outside — has its own tool, and is in [Tailwind CSS - Components and Composition](tailwindcss-components-and-composition.md) § 2.
 
 ### 1.1 `!important`
 
@@ -94,7 +94,7 @@ A value that comes from the database, the API or the user **cannot** be a class 
 
 ## 3. Your own CSS: `@utility`, `@layer components`, `@apply`
 
-The source presents the ways out of duplication **in this order**, and the order is the recommendation: loop → multi-cursor editing → **component** → your own CSS. For anything "more complicated than just a single HTML element", it recommends the component. (The component detail is in [Tailwind CSS - Components and Composition](.claude/skills/tailwind-build/docs/tailwindcss-components-and-composition.md).)
+The source presents the ways out of duplication **in this order**, and the order is the recommendation: loop → multi-cursor editing → **component** → your own CSS. For anything "more complicated than just a single HTML element", it recommends the component. (The component detail is in [Tailwind CSS - Components and Composition](tailwindcss-components-and-composition.md).)
 
 | Need… | Tool | Example |
 | --- | --- | --- |
@@ -274,7 +274,7 @@ It does not open on touch — in v4, by the tool's design (`TW-A11Y-08`).
 
 - `Tailwind CSS` — hub
 - `Tailwind CSS - Theme and Tokens` — where the value the utility constrains comes from
-- [Tailwind CSS - Components and Composition](.claude/skills/tailwind-build/docs/tailwindcss-components-and-composition.md) — when the conflict is wanted, and how to compose
+- [Tailwind CSS - Components and Composition](tailwindcss-components-and-composition.md) — when the conflict is wanted, and how to compose
 - `Tailwind CSS - Installation and Detection` — why a runtime value cannot be a class
 - `Playwright - Locators` — why a class is not a selector
 - `Storybook - Testes e Interações` — the a11y scan, which catches part of § 6

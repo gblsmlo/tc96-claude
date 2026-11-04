@@ -5,7 +5,7 @@
 > or the suite only passes because a `test.only` is reducing everything to one case.
 
 ```bash
-bash .claude/skills/playwright-review/scripts/sondas.sh e2e
+bash <skill-dir>/scripts/sondas.sh e2e
 ```
 
 | Probe | What it measures | What it reveals |
@@ -52,4 +52,4 @@ may be any number of assertions that assert nothing, and none shows up as a fail
 
 - `ordem-da-varredura.md` — what to do with what the probes pointed at
 - `severidade-e-relatorio.md` — classify and write
-- [Playwright - Configuração e Projects](.claude/referencias/playwright-configuracao-e-projects.md) · [Playwright - Debug e Trace](.claude/referencias/playwright-debug-e-trace.md)
+- [Playwright - Configuração e Projects](../../../referencias/playwright-configuracao-e-projects.md) · [Playwright - Debug e Trace](../../../referencias/playwright-debug-e-trace.md)

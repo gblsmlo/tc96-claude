@@ -1,7 +1,7 @@
 # Self-check before delivering
 
 ```bash
-bash .claude/skills/bun-workspace/scripts/probes.sh .
+bash <skill-dir>/scripts/probes.sh .
 ```
 
 | # | Check | Rule |

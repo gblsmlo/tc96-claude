@@ -1,7 +1,7 @@
 ---
 name: drizzle-query
 description: Use when writing or fixing a Drizzle ORM read on PostgreSQL — a new or slow listing, feed, search or detail endpoint, "this page runs hundreds of queries" (N+1), "with throws" or "db.query is undefined", paginating with offset or keyset, a many-to-many through a junction table, or an aggregation with joins and groupBy. Chooses between the query builder and Relational Queries, declares and registers `relations()`, folds per-item lookups into one query and proves the statement count in a test, citing `DRZ-QUERY-*`, `DRZ-REL-*` and `DRZ-RQB-*` IDs, with an AST self-check. Not for insert, update, delete, upsert or transactions (drizzle-mutation), request or response validation with Zod (drizzle-zod), or auditing existing persistence (drizzle-review).
-source: "[Drizzle - Reads and Relations](.claude/docs/drizzle/drizzle-reads-and-relations.md)"
+source: "[Drizzle - Reads and Relations](../../docs/drizzle/drizzle-reads-and-relations.md)"
 docs:
   - /drizzle-team/drizzle-orm-docs
 tags:
@@ -13,13 +13,13 @@ hooks:
   Stop:
     - hooks:
         - type: command
-          command: 'bash -c ''for d in "$CLAUDE_PROJECT_DIR/.claude/hooks" "${CLAUDE_PLUGIN_ROOT:-/nonexistent}/../../hooks"; do [ -x "$d/bun-verify.sh" ] && exec "$d/bun-verify.sh"; done; exit 0'''
+          command: 'bash -c ''for d in "$CLAUDE_PROJECT_DIR/.claude/hooks" "$HOME/.claude/hooks" "${CLAUDE_PLUGIN_ROOT:-/nonexistent}/../../hooks"; do [ -x "$d/bun-verify.sh" ] && exec "$d/bun-verify.sh"; done; exit 0'''
           timeout: 900
 ---
 
 # drizzle-query
 
-> **Source of this skill:** [Drizzle - Reads and Relations](.claude/docs/drizzle/drizzle-reads-and-relations.md) — its § 0 holds the three decision trees, and every rule this skill cites has its body there.
+> **Source of this skill:** [Drizzle - Reads and Relations](../../docs/drizzle/drizzle-reads-and-relations.md) — its § 0 holds the three decision trees, and every rule this skill cites has its body there.
 > **API surface:** resolve it through Context7 — `/drizzle-team/drizzle-orm-docs`, topics `select`, `rqb`, `relations`, `joins`. Signatures come from there; the rule and the ID come from the family docs.
 
 A read in Drizzle does exactly what its code says and nothing more: no lazy loading, no hidden join. That makes it predictable, and it also means the two expensive mistakes — a query per item, and a list with no ceiling — are written by hand, one line at a time. This skill exists to catch them before they ship.
@@ -33,7 +33,7 @@ A read in Drizzle does exactly what its code says and nothing more: no lazy load
 | insert, update, delete, upsert, transaction | `drizzle-mutation` |
 | validating a request body, query string or response with Zod | `drizzle-zod` |
 | reviewing a persistence layer that already exists | `drizzle-review` |
-| declaring a table, index or foreign key; `drizzle-kit` | [Drizzle - Schema and Migrations](.claude/docs/drizzle/drizzle-schema-and-migrations.md) |
+| declaring a table, index or foreign key; `drizzle-kit` | [Drizzle - Schema and Migrations](../../docs/drizzle/drizzle-schema-and-migrations.md) |
 | the route that calls the read | `elysia-build` |
 
 ---
@@ -42,18 +42,18 @@ A read in Drizzle does exactly what its code says and nothing more: no lazy load
 
 | Order | Load | Why |
 | --- | --- | --- |
-| 1 | [Drizzle - Reads and Relations](.claude/docs/drizzle/drizzle-reads-and-relations.md) | the trees (§ 0), the rules and the verified behaviour — the one doc this skill needs |
-| 2 | [Drizzle ORM](.claude/docs/drizzle/drizzle-orm.md) § 0 | only when `package.json` shows `drizzle-orm` 1.x — relations and RQB filters differ there |
-| 3 | [Drizzle - Schema and Migrations](.claude/docs/drizzle/drizzle-schema-and-migrations.md) | only when the read needs a new table, index or foreign key |
+| 1 | [Drizzle - Reads and Relations](../../docs/drizzle/drizzle-reads-and-relations.md) | the trees (§ 0), the rules and the verified behaviour — the one doc this skill needs |
+| 2 | [Drizzle ORM](../../docs/drizzle/drizzle-orm.md) § 0 | only when `package.json` shows `drizzle-orm` 1.x — relations and RQB filters differ there |
+| 3 | [Drizzle - Schema and Migrations](../../docs/drizzle/drizzle-schema-and-migrations.md) | only when the read needs a new table, index or foreign key |
 
 **Never load the writes or Zod satellites for a read.**
 
 | File | What for |
 | --- | --- |
-| `.claude/skills/drizzle-query/references/patterns.md` | seven read shapes worth copying: detail, feed with keyset, many-to-many, parent filtered by child, per-row aggregate, optional filters, the statement-count test |
-| `.claude/skills/drizzle-query/references/antipatterns.md` | the grid with IDs and doc sections |
-| `.claude/skills/drizzle-query/references/id-map.md` | the `DRZ-QUERY-01`–`03`, `DRZ-REL-*`, `DRZ-RQB-*` IDs and where their bodies live |
-| `.claude/skills/drizzle-query/scripts/self-check.sh` | the version line and the query-group AST scan |
+| `${CLAUDE_SKILL_DIR}/references/patterns.md` | seven read shapes worth copying: detail, feed with keyset, many-to-many, parent filtered by child, per-row aggregate, optional filters, the statement-count test |
+| `${CLAUDE_SKILL_DIR}/references/antipatterns.md` | the grid with IDs and doc sections |
+| `${CLAUDE_SKILL_DIR}/references/id-map.md` | the `DRZ-QUERY-01`–`03`, `DRZ-REL-*`, `DRZ-RQB-*` IDs and where their bodies live |
+| `${CLAUDE_SKILL_DIR}/scripts/self-check.sh` | the version line and the query-group AST scan |
 
 ---
 
@@ -81,9 +81,9 @@ Relations must be declared on **both** sides (`DRZ-REL-01`) and **registered in 
 
 ## Step 2 — Write it
 
-Start from the closest shape in `.claude/skills/drizzle-query/references/patterns.md`. Four traps the patterns already avoid:
+Start from the closest shape in `${CLAUDE_SKILL_DIR}/references/patterns.md`. Four traps the patterns already avoid:
 
-- **The function's shape:** `db: Database` first, then one typed input object whenever there are two or more inputs, an optional one, or two of the same type — `feed(db, { cursor, pageSize })`, never `feed(db, cursor, pageSize)` (`DRZ-CORE-03`, [Drizzle ORM](.claude/docs/drizzle/drizzle-orm.md) § 10).
+- **The function's shape:** `db: Database` first, then one typed input object whenever there are two or more inputs, an optional one, or two of the same type — `feed(db, { cursor, pageSize })`, never `feed(db, cursor, pageSize)` (`DRZ-CORE-03`, [Drizzle ORM](../../docs/drizzle/drizzle-orm.md) § 10).
 - The RQB `where` is a callback — `(posts, { eq }) => eq(posts.id, id)` — and the operators come from its second argument (`DRZ-RQB-03`).
 - `offset` exists only at the root of an RQB call; a nested `with` takes `limit` only (`DRZ-RQB-02`).
 - A many-to-many read goes through the junction table in `with` and is flattened afterwards (`DRZ-REL-03`). Filtering the parent by the far side is a join or a subquery in the root `where`, not a `where` inside `with` — that one filters the children.
@@ -92,10 +92,10 @@ Start from the closest shape in `.claude/skills/drizzle-query/references/pattern
 
 ## Step 3 — Prove it
 
-"One query" is a measurable claim, so measure it. Wrap the client's logger to count statements in a test (pattern 7 in `.claude/skills/drizzle-query/references/patterns.md`) and assert the count stays flat as the list grows — 1 for an RQB read, 2 for a page plus an `inArray` batch. Then:
+"One query" is a measurable claim, so measure it. Wrap the client's logger to count statements in a test (pattern 7 in `${CLAUDE_SKILL_DIR}/references/patterns.md`) and assert the count stays flat as the list grows — 1 for an RQB read, 2 for a page plus an `inArray` batch. Then:
 
 ```bash
-bash .claude/skills/drizzle-query/scripts/self-check.sh .
+bash "${CLAUDE_SKILL_DIR}/scripts/self-check.sh" .
 bunx tsc --noEmit
 ```
 

@@ -1,7 +1,7 @@
 ---
 name: doc-epic
 description: Use when a capability that spans several features or releases needs an epic on the board — "open an epic for X", "turn this PRD theme into an epic", "describe this roadmap item as an epic", in GitHub, Linear, Jira or ClickUp. Writes, from what the team already decided, who uses it, the problem it solves, the epic hypothesis with its leading indicators, what a person can do once it is ready, what is out of it, and its children, as a tracker-ready body or a file, with every missing fact marked as a gap. A writer only — it does not prioritize, size or research. Not for one shippable slice (doc-feature), a user story (doc-story) or the product's full requirements (doc-prd).
-source: "[Template: Epic](.claude/skills/doc-epic/references/template.md)"
+source: "[Template: Epic](references/template.md)"
 model: haiku
 effort: medium
 # Runs inside the writer agent: fresh context, Read/Write/Glob only, this skill's model and effort.
@@ -24,7 +24,7 @@ $ARGUMENTS
 
 This skill runs in a forked writer agent that does not see the conversation: the request above is all it gets. If it is empty, return `blocked` and ask the caller to invoke the skill again with the decided content, the input files and the target.
 
-> **A writer.** It follows the [writing contract](.claude/docs/design-docs/writing-contract.md): it reads the request, the files the request names and `.claude/skills/doc-epic/references/template.md` — nothing else (`DD-CORE-01`, `DD-CORE-02`).
+> **A writer.** It follows the [writing contract](../../docs/design-docs/writing-contract.md): it reads the request, the files the request names and `${CLAUDE_SKILL_DIR}/references/template.md` — nothing else (`DD-CORE-01`, `DD-CORE-02`).
 
 ## Scope
 
@@ -68,7 +68,7 @@ Copy the template from "Body" down.
 
 ## Step 4: Return
 
-The return block of the [writing contract](.claude/docs/design-docs/writing-contract.md) §5 — outcome (`complete`, `partial` or `blocked`), path or "inline", status, one sentence, then every gap and `(proposed)` item. With no path named, the body goes inline, ready to paste into the tracker.
+The return block of the [writing contract](../../docs/design-docs/writing-contract.md) §5 — outcome (`complete`, `partial` or `blocked`), path or "inline", status, one sentence, then every gap and `(proposed)` item. With no path named, the body goes inline, ready to paste into the tracker.
 
 ## Example
 

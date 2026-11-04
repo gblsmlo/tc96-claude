@@ -1,7 +1,7 @@
 # The eight probes
 
 ```bash
-bash .claude/skills/http-review/scripts/sondas.sh https://api.local /invoices/42 /invoices/42
+bash <skill-dir>/scripts/sondas.sh https://api.local /invoices/42 /invoices/42
 ```
 
 An HTTP contract is **invisible in the code**: the handler looks right, the test passes, and the missing header only breaks behind a CDN or in another browser. Run these eight probes against the running service, **before** opening the code.
@@ -19,7 +19,7 @@ An HTTP contract is **invisible in the code**: the handler looks right, the test
 
 **S5 is the gravest and the least run.** If the write is applied, the service has silent data loss under concurrency — that is not a style finding.
 
-**S3 is the most likely to light up in this stack:** in Hono, without the `methodNotAllowed` middleware, an unsupported method returns `404` ([Hono - Middleware e Ciclo de Vida](.claude/referencias/hono-middleware-e-ciclo-de-vida.md) § 5).
+**S3 is the most likely to light up in this stack:** in Hono, without the `methodNotAllowed` middleware, an unsupported method returns `404` ([Hono - Middleware e Ciclo de Vida](../../../referencias/hono-middleware-e-ciclo-de-vida.md) § 5).
 
 **If S8 shows two error formats, report before continuing** — that is an inconsistent public contract, and every new route widens the problem.
 

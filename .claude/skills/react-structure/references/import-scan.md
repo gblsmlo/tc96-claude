@@ -1,13 +1,13 @@
 # Import scan — in the order that fails most
 
-> Order from [Feature-Based Architecture](.claude/docs/react/feature-based-architecture.md) § 6 and § 4. Stop detailing a file when a
+> Order from [Feature-Based Architecture](../../../docs/react/feature-based-architecture.md) § 6 and § 4. Stop detailing a file when a
 > finding invalidates the next one: if the **layer** is wrong, do not review its imports —
 > report the layer change.
 
 Script: `scripts/import-probes.sh [target]`, which runs the eight probes in the same order.
 
 ```bash
-bash .claude/skills/react-structure/scripts/import-probes.sh src
+bash <skill-dir>/scripts/import-probes.sh src
 ```
 
 ---
@@ -77,6 +77,6 @@ rule)", separately. Never invent a `REACT-ARCH-*`.
 
 ## Related
 
-- [Feature-Based Architecture](.claude/docs/react/feature-based-architecture.md) § 4, § 6, § 7 — the source
+- [Feature-Based Architecture](../../../docs/react/feature-based-architecture.md) § 4, § 6, § 7 — the source
 - `placement-tree.md` — deciding where to place, before auditing what is placed
 - `id-map.md` — severity and enforcement per ID

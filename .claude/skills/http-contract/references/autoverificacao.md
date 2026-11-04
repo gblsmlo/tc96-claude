@@ -1,7 +1,7 @@
 # Self-check before delivering
 
 ```bash
-bash .claude/skills/http-contract/scripts/conferir.sh https://api.local /orders/42 /orders
+bash <skill-dir>/scripts/conferir.sh https://api.local /orders/42 /orders
 ```
 
 | # | Check | Rule |

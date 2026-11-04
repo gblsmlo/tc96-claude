@@ -152,7 +152,7 @@ An open `className` lets the consumer override anything — including the focus 
 | `prettier-plugin-tailwindcss` 0.8.1 | official reference | on v4 it **requires** `tailwindStylesheet` pointing to the entry stylesheet; `tailwindFunctions: ['cn', 'cva', 'tv', 'clsx']` to sort inside the helpers; **last** in the plugin list |
 | Biome `useSortedClasses` | **nursery**, **unsafe** fix, "partially implemented" | does not know v4's `@theme`, does not sort screen variants, does not know prefixes |
 
-**This house's bridge:** the formatter is Biome (`scaffold-02-biome`), not Prettier. With Biome alone, class order is applied **partially** — and a nursery rule is not a CI gate. Class order is **readability**, not correctness: it does not change the result (§ 1 of [Tailwind CSS - Utilities and Variants](.claude/skills/tailwind-build/docs/tailwindcss-utilities-and-variants.md) — the generated stylesheet decides).
+**This house's bridge:** the formatter is Biome (`scaffold-02-biome`), not Prettier. With Biome alone, class order is applied **partially** — and a nursery rule is not a CI gate. Class order is **readability**, not correctness: it does not change the result (§ 1 of [Tailwind CSS - Utilities and Variants](tailwindcss-utilities-and-variants.md) — the generated stylesheet decides).
 
 ### 4.2 IntelliSense
 
@@ -202,7 +202,7 @@ One in `lib/utils.ts` with `twMerge(clsx())` and another from the `cn` package, 
 ## Related
 
 - `Tailwind CSS` — hub
-- [Tailwind CSS - Utilities and Variants](.claude/skills/tailwind-build/docs/tailwindcss-utilities-and-variants.md) — the conflict the merge resolves, and why it should not exist inside the component
+- [Tailwind CSS - Utilities and Variants](tailwindcss-utilities-and-variants.md) — the conflict the merge resolves, and why it should not exist inside the component
 - `Tailwind CSS - Theme and Tokens` — the semantic tokens the variants use
 - `React - Refs e DOM` — `ref` as a prop (`REACT-REF-03`)
 - `React - Patterns` — composition instead of configuration

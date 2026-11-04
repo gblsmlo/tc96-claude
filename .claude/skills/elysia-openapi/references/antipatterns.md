@@ -2,7 +2,7 @@
 
 | Antipattern | What happens | ID | Doc section |
 | --- | --- | --- | --- |
-| `@elysiajs/swagger` | discontinued | `ELYSIA-APP-07` | [Elysia](.claude/docs/elysia/elysia.md) § 3 |
+| `@elysiajs/swagger` | discontinued | `ELYSIA-APP-07` | [Elysia](../../../docs/elysia/elysia.md) § 3 |
 | a route with no `response` | no `responses` in the spec | `ELYSIA-TYPE-06` | § 2 |
 | statuses the route answers but does not declare (401 from a hook, 404, 422) | consumers and generators do not know them | `ELYSIA-TYPE-06` | § 2 |
 | `response: { 201 }` with `return value` | documented 201, sent 200 | `ELYSIA-CORE-04` | § 2 |
@@ -17,4 +17,4 @@
 | `withHeader` | does not exist; `withHeaders` documents only | — | § 7 |
 | `.post('/')` in a prefixed module | documented as `/orders/` | — | § 9 |
 
-Sections refer to [Elysia - OpenAPI](.claude/docs/elysia/elysia-openapi.md) unless named.
+Sections refer to [Elysia - OpenAPI](../../../docs/elysia/elysia-openapi.md) unless named.

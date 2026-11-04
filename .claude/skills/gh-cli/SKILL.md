@@ -10,7 +10,7 @@ tags:
 
 # gh-cli
 
-> **Source:** the [GitHub CLI manual](https://cli.github.com/manual/). It was cut down from the `gh-cli` skill of `github/awesome-copilot` (MIT), which upstream removed in 2026-05 as redundant with what the model already knows. This version keeps only what the `git-ship` agent uses, plus the rules that keep those uses safe. Origin and changes: `.claude/docs/gh-cli/README.md`.
+> **Source:** the [GitHub CLI manual](https://cli.github.com/manual/). It was cut down from the `gh-cli` skill of `github/awesome-copilot` (MIT), which upstream removed in 2026-05 as redundant with what the model already knows. This version keeps only what the `git-ship` agent uses, plus the rules that keep those uses safe. Origin and changes: `${CLAUDE_SKILL_DIR}/../../docs/gh-cli/README.md`.
 > For a flag not listed here: `gh <command> <subcommand> --help`. Never guess one.
 
 ## Rules

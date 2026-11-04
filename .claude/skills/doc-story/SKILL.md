@@ -1,7 +1,7 @@
 ---
 name: doc-story
 description: Use when decided behavior needs user stories — "write the stories for this", "split this story", "turn US-1 or this feature into stories", "add acceptance criteria to this ticket". Writes "As a / I want / so that" stories (or job stories, "When / I want to / so I can", when the input is about a situation) with context, three to eight observable Given/When/Then criteria, notes, out of scope and a definition of done, checked against INVEST, as tracker-ready bodies or a file, with every missing fact marked as a gap. A writer only — it does not discover needs, estimate or read the code. Not for the capability (doc-epic), a shippable slice with a benefit hypothesis (doc-feature), the implementation steps (doc-tasks) or a defect (doc-bug).
-source: "[Template: Story](.claude/skills/doc-story/references/template.md)"
+source: "[Template: Story](references/template.md)"
 model: haiku
 effort: medium
 # Runs inside the writer agent: fresh context, Read/Write/Glob only, this skill's model and effort.
@@ -24,7 +24,7 @@ $ARGUMENTS
 
 This skill runs in a forked writer agent that does not see the conversation: the request above is all it gets. If it is empty, return `blocked` and ask the caller to invoke the skill again with the decided content, the input files and the target.
 
-> **A writer.** It follows the [writing contract](.claude/docs/design-docs/writing-contract.md): it reads the request, the files the request names (a PRD, a feature) and `.claude/skills/doc-story/references/template.md` — nothing else (`DD-CORE-01`, `DD-CORE-02`).
+> **A writer.** It follows the [writing contract](../../docs/design-docs/writing-contract.md): it reads the request, the files the request names (a PRD, a feature) and `${CLAUDE_SKILL_DIR}/references/template.md` — nothing else (`DD-CORE-01`, `DD-CORE-02`).
 
 ## Scope
 
@@ -84,7 +84,7 @@ Read each story once against INVEST. A failure is **reported**, not fixed by inv
 
 ## Step 5: Return
 
-The return block of the [writing contract](.claude/docs/design-docs/writing-contract.md) §5 — outcome (`complete`, `partial` or `blocked`), path or "inline", status, one sentence, then every gap and `(proposed)` item, one line per story. With no path named, the bodies go inline.
+The return block of the [writing contract](../../docs/design-docs/writing-contract.md) §5 — outcome (`complete`, `partial` or `blocked`), path or "inline", status, one sentence, then every gap and `(proposed)` item, one line per story. With no path named, the bodies go inline.
 
 ## Example
 

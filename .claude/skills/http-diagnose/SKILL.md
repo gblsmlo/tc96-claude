@@ -1,7 +1,7 @@
 ---
 name: http-diagnose
 description: Use when a request fails between a client and the server — a CORS error in the console, a failing preflight, a header that arrives undefined in JavaScript, a request that works in curl but fails in the browser, broken accents, or a body in the wrong format (415 versus 406). Explains the CORS failure model and content negotiation with HTTP-CORS-* and HTTP-NEG-* IDs, and proves the cause with five executable curl probes. Not for designing method and status (http-contract), freshness policy (not covered here), or auditing the whole API (http-review).
-source: "[HTTP - CORS](.claude/referencias/http-cors.md)"
+source: "[HTTP - CORS](../../referencias/http-cors.md)"
 tags:
   - skill
   - http
@@ -10,10 +10,10 @@ tags:
 
 # http-diagnose
 
-> **Source of this skill:** [HTTP - CORS](.claude/referencias/http-cors.md) and [HTTP - Negociação de Conteúdo e Range](.claude/referencias/http-negociacao-de-conteudo-e-range.md), with the [HTTP](.claude/referencias/http.md) hub as the router.
+> **Source of this skill:** [HTTP - CORS](../../referencias/http-cors.md) and [HTTP - Negociação de Conteúdo e Range](../../referencias/http-negociacao-de-conteudo-e-range.md), with the [HTTP](../../referencias/http.md) hub as the router.
 > This skill **does not contain** the text of the rules — it says what to probe, in what order to eliminate hypotheses, and what is **not** CORS.
 
-Contract this skill implements: [HTTP](.claude/referencias/http.md) § 7 ("Contrato de skill").
+Contract this skill implements: [HTTP](../../referencias/http.md) § 7 ("Contrato de skill").
 
 ---
 
@@ -34,22 +34,22 @@ A request does not arrive, or arrives and the format is wrong.
 
 | Order | Load | Why |
 | --- | --- | --- |
-| 1 | [HTTP](.claude/referencias/http.md) § 5.4 and § 5.5 | this skill's two trees |
-| 2 | [HTTP](.claude/referencias/http.md) § 6 + § 6.2 | rules and canonical IDs |
-| 3 | [HTTP - CORS](.claude/referencias/http-cors.md) | the source |
-| 4 | [HTTP - Negociação de Conteúdo e Range](.claude/referencias/http-negociacao-de-conteudo-e-range.md) | when the symptom is format, not blocking |
+| 1 | [HTTP](../../referencias/http.md) § 5.4 and § 5.5 | this skill's two trees |
+| 2 | [HTTP](../../referencias/http.md) § 6 + § 6.2 | rules and canonical IDs |
+| 3 | [HTTP - CORS](../../referencias/http-cors.md) | the source |
+| 4 | [HTTP - Negociação de Conteúdo e Range](../../referencias/http-negociacao-de-conteudo-e-range.md) | when the symptom is format, not blocking |
 
 References in this skill:
 
 | File | What for |
 | --- | --- |
-| `.claude/skills/http-diagnose/references/modelo-de-falha.md` | "is it really CORS?" and the failure model, branch by branch |
-| `.claude/skills/http-diagnose/references/formato-e-encoding.md` | `415` × `406`, language, charset |
-| `.claude/skills/http-diagnose/references/sondas.md` | the five probes, and how to read each result |
-| `.claude/skills/http-diagnose/references/relatorio-e-corte.md` | finding format, and what is **not** CORS |
-| `.claude/skills/http-diagnose/references/antipadroes.md` | the grid, with IDs |
-| `.claude/skills/http-diagnose/references/mapa-de-ids.md` | the 74 `HTTP-*` by satellite and section |
-| `.claude/skills/http-diagnose/scripts/sondas-cors.sh` | runs all five and prints the reading of each |
+| `${CLAUDE_SKILL_DIR}/references/modelo-de-falha.md` | "is it really CORS?" and the failure model, branch by branch |
+| `${CLAUDE_SKILL_DIR}/references/formato-e-encoding.md` | `415` × `406`, language, charset |
+| `${CLAUDE_SKILL_DIR}/references/sondas.md` | the five probes, and how to read each result |
+| `${CLAUDE_SKILL_DIR}/references/relatorio-e-corte.md` | finding format, and what is **not** CORS |
+| `${CLAUDE_SKILL_DIR}/references/antipadroes.md` | the grid, with IDs |
+| `${CLAUDE_SKILL_DIR}/references/mapa-de-ids.md` | the 74 `HTTP-*` by satellite and section |
+| `${CLAUDE_SKILL_DIR}/scripts/sondas-cors.sh` | runs all five and prints the reading of each |
 
 ---
 
@@ -62,10 +62,10 @@ References in this skill:
 
 ## Step 1 — Is it really CORS?
 
-`.claude/skills/http-diagnose/references/modelo-de-falha.md`. Half of all "CORS errors" are the server not responding: the browser's message is the same.
+`${CLAUDE_SKILL_DIR}/references/modelo-de-falha.md`. Half of all "CORS errors" are the server not responding: the browser's message is the same.
 
 ```bash
-bash .claude/skills/http-diagnose/scripts/sondas-cors.sh https://api.local/invoices http://localhost:5173
+bash "${CLAUDE_SKILL_DIR}/scripts/sondas-cors.sh" https://api.local/invoices http://localhost:5173
 ```
 
 **Probe 2 pays most:** if the preflight returns `401`, `404` or `405`, the problem is the **preflight**, not the real call — and the handler is correct.
@@ -84,7 +84,7 @@ Origin not allowed · preflight not handled · request header not listed · resp
 
 ## Step 3 — Format, language, encoding
 
-`.claude/skills/http-diagnose/references/formato-e-encoding.md`. `415` is about what **comes in**; `406` about what **goes out** — swapping the two is the most common mistake. And `text/*` without `charset` is a broken accent waiting to happen (`HTTP-CORE-03`).
+`${CLAUDE_SKILL_DIR}/references/formato-e-encoding.md`. `415` is about what **comes in**; `406` about what **goes out** — swapping the two is the most common mistake. And `text/*` without `charset` is a broken accent waiting to happen (`HTTP-CORE-03`).
 
 ---
 
@@ -105,7 +105,7 @@ See the corresponding satellite.
 
 ## Step 5 — The cut: what is not CORS
 
-An error that `curl` also reproduces, a legitimate `401`, a header the server never sent, mixed content, and a cookie that does not travel because of `SameSite` — **none of these is CORS**, and treating them as such leads to loosening the policy without solving anything. Table in `.claude/skills/http-diagnose/references/relatorio-e-corte.md`.
+An error that `curl` also reproduces, a legitimate `401`, a header the server never sent, mixed content, and a cookie that does not travel because of `SameSite` — **none of these is CORS**, and treating them as such leads to loosening the policy without solving anything. Table in `${CLAUDE_SKILL_DIR}/references/relatorio-e-corte.md`.
 
 ---
 
@@ -120,7 +120,7 @@ An error that `curl` also reproduces, a legitimate `401`, a header the server ne
 
 ## Related
 
-- [HTTP - CORS](.claude/referencias/http-cors.md) — source of this skill
-- [HTTP - Negociação de Conteúdo e Range](.claude/referencias/http-negociacao-de-conteudo-e-range.md) — the second source
+- [HTTP - CORS](../../referencias/http-cors.md) — source of this skill
+- [HTTP - Negociação de Conteúdo e Range](../../referencias/http-negociacao-de-conteudo-e-range.md) — the second source
 - `http-contract` · `http-cache` · `http-review` — the sibling skills
 - `elysia-diagnose` — the same finding from the plugin side

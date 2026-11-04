@@ -1,6 +1,6 @@
 # Environment and structure
 
-> Steps 4 and 5. The trees are § 5.4 of the [Playwright](.claude/referencias/playwright.md) hub.
+> Steps 4 and 5. The trees are § 5.4 of the [Playwright](../../../referencias/playwright.md) hub.
 
 ---
 
@@ -21,7 +21,7 @@ One question decides it:
 | **none of the above: server state** | create it for real through `request` | `PW-NET-06` |
 
 A mock that reproduces the shape of a response **derives from the type exported by the server**, never
-retyped by hand (`PW-NET-04`) — `elysia-schema`, [Hono - Validação e RPC](.claude/referencias/hono-validacao-e-rpc.md).
+retyped by hand (`PW-NET-04`) — `elysia-schema`, [Hono - Validação e RPC](../../../referencias/hono-validacao-e-rpc.md).
 
 ---
 
@@ -52,5 +52,5 @@ A test with more than one business step gets `test.step` (`PW-DBG-03`) — that 
 
 ## Related
 
-- [Playwright - Rede e Mocking](.claude/referencias/playwright-rede-e-mocking.md) · [Playwright - Autenticação e Isolamento](.claude/referencias/playwright-autenticacao-e-isolamento.md) · [Playwright - Fixtures](.claude/referencias/playwright-fixtures.md) · [Playwright - Estrutura de Testes](.claude/referencias/playwright-estrutura-de-testes.md)
+- [Playwright - Rede e Mocking](../../../referencias/playwright-rede-e-mocking.md) · [Playwright - Autenticação e Isolamento](../../../referencias/playwright-autenticacao-e-isolamento.md) · [Playwright - Fixtures](../../../referencias/playwright-fixtures.md) · [Playwright - Estrutura de Testes](../../../referencias/playwright-estrutura-de-testes.md)
 - `autoverificacao.md` — what to check after writing

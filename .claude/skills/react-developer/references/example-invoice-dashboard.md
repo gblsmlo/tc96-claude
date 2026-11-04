@@ -27,7 +27,7 @@ Question 1 alone already eliminated two `useState` calls that habit would have c
 
 ## Step 2 — the trees, one owner at a time
 
-| Owner | Path in [React.js](.claude/docs/react/react-js.md) § 5 | Exit | Rule |
+| Owner | Path in [React.js](../../../docs/react/react-js.md) § 5 | Exit | Rule |
 | --- | --- | --- | --- |
 | invoices | "does the data come from the server?" → yes | `tanstack-query`, not `useState` + `useEffect` | `REACT-PAT-03`, `REACT-EFFECT-06` |
 | filter | it survives a refresh, is shareable by link, respects the back button | `tanstack-router` search params | `REACT-PAT-10` |
@@ -98,7 +98,7 @@ And the boundary, one level above — a waiting **and** an error boundary, at th
 | `setSelected(new Set(selected))` without the updater | `REACT-STATE-01` |
 | `showTotal` / `hideActions` instead of `children` | `REACT-PAT-04` |
 | a `useMemo` on the `total` with no measurement | `REACT-PERF-01` |
-| `key={i}` in the list | antipattern from [React - Patterns](.claude/docs/react/react-patterns.md) § 8 |
+| `key={i}` in the list | antipattern from [React - Patterns](../../../docs/react/react-patterns.md) § 8 |
 | an Error Boundary only at the root | `REACT-PAT-06` |
 
 ## Step 5 — self-check

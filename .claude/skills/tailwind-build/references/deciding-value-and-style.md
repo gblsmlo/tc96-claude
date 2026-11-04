@@ -1,6 +1,6 @@
 # Deciding the value and the style
 
-Source: `Tailwind CSS` § 5.2–5.3 · bodies in [Tailwind CSS - Utilities and Variants](.claude/skills/tailwind-build/docs/tailwindcss-utilities-and-variants.md) § 2–3 and `Tailwind CSS - Theme and Tokens`.
+Source: `Tailwind CSS` § 5.2–5.3 · bodies in [Tailwind CSS - Utilities and Variants](../docs/tailwindcss-utilities-and-variants.md) § 2–3 and `Tailwind CSS - Theme and Tokens`.
 
 ## Per value
 
