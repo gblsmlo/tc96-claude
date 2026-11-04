@@ -21,6 +21,9 @@ command -v node >/dev/null 2>&1 && RUN=node
 [ -z "$RUN" ] && command -v bun >/dev/null 2>&1 && RUN=bun
 if [ -z "$RUN" ]; then echo "SKIPPED: the AST scan needs node or bun on PATH"; exit 0; fi
 echo
-"$RUN" "$HERE/../../drizzle-review/scripts/drizzle-scan.mjs" "$DIR" --only zod
+SCAN="$HERE/../../drizzle-review/scripts/drizzle-scan.mjs"
+if [ ! -f "$SCAN" ]; then echo "SKIPPED: the AST scan lives in another skill (drizzle-review) that is not reachable here — read the code by hand"; else
+"$RUN" "$SCAN" "$DIR" --only zod
+fi
 echo
 echo "Next: one assertion per rule on the schemas themselves, and tsc --noEmit — refinement keys are only checked by the compiler."

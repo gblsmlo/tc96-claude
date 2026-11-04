@@ -18,6 +18,9 @@ command -v node >/dev/null 2>&1 && RUN=node
 [ -z "$RUN" ] && command -v bun >/dev/null 2>&1 && RUN=bun
 if [ -z "$RUN" ]; then echo "SKIPPED: the AST scan needs node or bun on PATH"; exit 0; fi
 echo
-"$RUN" "$HERE/../../drizzle-review/scripts/drizzle-scan.mjs" "$DIR" --only query,schema
+SCAN="$HERE/../../drizzle-review/scripts/drizzle-scan.mjs"
+if [ ! -f "$SCAN" ]; then echo "SKIPPED: the AST scan lives in another skill (drizzle-review) that is not reachable here — read the code by hand"; else
+"$RUN" "$SCAN" "$DIR" --only query,schema
+fi
 echo
 echo "Next: count statements in a test (references/patterns.md, pattern 7) — the scan sees shapes, not query counts."

@@ -100,7 +100,7 @@ Each schema you declared, the requests you sent with their status, the IDs behin
 Changed: <each file, and what it does now>
 Rules applied: <each ID written in full, e.g. `ELYSIA-TYPE-02`, with where it applies>
 Declared: <each route, its request sources and every response status>
-Manual parsing left: <"none" after searching the handlers for Number(, parseInt(, ?? and as string on request values — or each line and why it stays>
+Manual parsing left: <the "Manual parsing" section of the self-check, pasted: "none", or each line and why it stays>
 Checks run:
   $ bunx tsc --noEmit   -> <"clean", or the errors verbatim>
   $ bun test            -> <the summary line verbatim, e.g. "12 pass, 0 fail">

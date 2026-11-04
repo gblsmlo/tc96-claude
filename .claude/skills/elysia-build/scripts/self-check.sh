@@ -17,7 +17,10 @@ command -v node >/dev/null 2>&1 && RUN=node
 [ -z "$RUN" ] && command -v bun >/dev/null 2>&1 && RUN=bun
 if [ -z "$RUN" ]; then echo "SKIPPED: the AST scan needs node or bun on PATH"; exit 0; fi
 echo
-"$RUN" "$HERE/../../elysia-diagnose/scripts/elysia-scan.mjs" "$DIR" --only route,lifecycle
+SCAN="$HERE/../../elysia-diagnose/scripts/elysia-scan.mjs"
+if [ ! -f "$SCAN" ]; then echo "SKIPPED: the AST scan lives in another skill (elysia-diagnose) that is not reachable here — read the code by hand"; else
+"$RUN" "$SCAN" "$DIR" --only route,lifecycle
+fi
 cat <<'NEXT'
 
 Not decided by the scan — read for these:
