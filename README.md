@@ -136,7 +136,45 @@ As skills Drizzle, Elysia e Bun trazem casos de avaliação em `.claude/skills/<
 claude plugin eval .claude/skills/elysia-build --scaffold --allow-tools Bash Write Edit --trust-plugin --no-publish --runs 1
 ```
 
-Resultado em 2026-11-04 nas skills Drizzle e Elysia (18 casos, sonnet, uma execução): **135/150 (90%) com as skills contra 108/150 (72%) sem**. As skills `bun-*` trazem mais 8 casos. O `--scaffold` executa o `place-files.sh` de cada caso, que copia o projeto de teste e, exceto nos casos de `bun-workspace`, que testam a própria instalação, roda `bun install`.
+O `--scaffold` executa o `place-files.sh` de cada caso, que copia o projeto de teste e roda `bun install`. A exceção são os casos de `bun-workspace`, que testam a própria instalação. As skills `bun-*` trazem mais 8 casos, que ainda não foram medidos.
+
+### Resultados das skills (2026-11-04)
+
+18 casos das skills Drizzle e Elysia, em sonnet, uma execução por caso:
+
+| Rodada | Critérios atendidos |
+|---|---|
+| Sem as skills | 108/150 (72%) |
+| Com as skills | 128/150 (85%) |
+| Com o bloco de entrega | **135/150 (90%)** |
+| Com o bloco de entrega e o hook `bun-verify` | 135/150 (90%) |
+
+O bloco de entrega zerou duas falhas de relato: não mostrar a saída do `bun test` e do `tsc`, e entregar o review fora de formato. O hook não mudou a nota. Ele fica porque, no uso real, ninguém encerra uma sessão com testes ou tipos quebrados sem saber.
+
+Três falhas se repetiram em todas as rodadas. Cada uma foi corrigida na skill e medida de novo em 3 execuções do seu caso:
+
+| Skill | Falha | Antes | Depois |
+|---|---|---|---|
+| `drizzle-zod` | o corpo da criação aceitava `published` | 0 de 3 | 3 de 3 |
+| `elysia-schema` | parsing manual (`Number(query.page)`) ficava no handler | 1 de 3 | 3 de 3 |
+| `elysia-build` | a suíte dependia da ordem dos testes | 0 de 3 | 3 de 3 |
+
+### Resultados dos agentes de backend (2026-11-04)
+
+Medidos num monorepo de teste com o mesmo fluxo que os agentes assumem (`packages/core` ← `apps/api` ◄┈ `type App` ┈ `apps/admin`). O teste trazia uma violação plantada: o admin importava a API como valor. A tarefa foi um CRUD de usuários: `GET`, `POST` (201, 409, 422) e `DELETE` (204, 404).
+
+| Etapa | Agente | Resultado |
+|---|---|---|
+| Build, 1ª rodada | `backend-build` | Seguiu as camadas: tabela, migração gerada, contrato `drizzle-zod` e `onConflictDoNothing` no e-mail. 29 testes passando com `--randomize`. US$ 2,35 |
+| Review | `backend-review` | **request changes**. High: o ponto de entrada do `@acme/api` abria a conexão no import. Low: e-mail sem diferenciar maiúsculas só no contrato; 400 e 500 não declarados. US$ 0,39 |
+| Auditoria | `monorepo-audit` | Achou a violação plantada (S0), o mesmo efeito colateral (S4), o Elysia sem `overrides` (MONO-04), a falta de CI (MONO-11) e o `createSelectSchema` publicando a tabela inteira (S8). US$ 1,16 |
+| Build, 2ª rodada | `backend-build` | Com duas regras novas: entrada de pacote sem efeito colateral e `.pick` no contrato de resposta. O `@acme/api` passou a importar **sem** `DATABASE_URL`, o bootstrap foi para `server.ts` e a resposta virou um `.pick`. 33 testes passando. US$ 2,82 |
+
+Roteamento: os pedidos de criar e de auditar foram para o agente certo. Outros três a sessão principal resolveu sozinha, porque o projeto de teste não tinha o que o pedido supunha. Num deles, a rota a corrigir ainda não existia. Em nenhum caso houve troca de agente.
+
+### `tlc-spec-driven`
+
+O autoteste da skill (`scripts/selftest.py`) passa: as gates mataram os 24 mutantes, e os testes de controle e de ferramentas passaram. O fluxo completo ainda não foi testado numa feature real.
 
 ## Limitações conhecidas
 
