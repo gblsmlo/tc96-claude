@@ -10,7 +10,7 @@ Depois de cada edição de um teste Playwright, roda naquele arquivo o autocheck
 
 - **Evento:** `PostToolUse`, com o matcher `Edit|Write|MultiEdit`.
 - **Onde está ligado** (frontmatter): skills `playwright-build` e `playwright-diagnose`. A `playwright-review` é só leitura e não precisa dele.
-- O comando no frontmatter procura o script em `$CLAUDE_PROJECT_DIR/.claude/hooks` e, quando o pacote é instalado como plugin, em `$CLAUDE_PLUGIN_ROOT/../../hooks`. Se não achar em nenhum, sai com 0.
+- O comando no frontmatter procura o script, nesta ordem, em `$CLAUDE_PROJECT_DIR/.claude/hooks` (pacote no projeto), `~/.claude/hooks` (pacote na máquina) e `$CLAUDE_PLUGIN_ROOT/../../hooks` (pacote como plugin). Se não achar em nenhum, sai com 0.
 
 ## O que faz
 

@@ -10,6 +10,7 @@ Formata com o Biome e aplica as correções seguras de lint **só no arquivo que
 - **Onde está ligado** (frontmatter):
   - agentes: `frontend-build`, `frontend-sliced-build`, `backend-build`;
   - skills: `react-developer`, `react-hook-form`, `tanstack-router`, `tanstack-query`, `tailwind-build`, `storybook-story`, `fsd-build`.
+- O comando procura o script, nesta ordem, em `$CLAUDE_PROJECT_DIR/.claude/hooks` (pacote no projeto), `~/.claude/hooks` (pacote na máquina) e `$CLAUDE_PLUGIN_ROOT/../../hooks` (pacote como plugin). Se não achar em nenhum, sai com 0.
 - O hook de uma skill continua ativo até o fim da sessão depois que ela é carregada. Por isso toda saída "não fazer nada" é barata.
 
 ## O que faz
@@ -51,7 +52,7 @@ hooks:
     - matcher: "Edit|Write|MultiEdit"
       hooks:
         - type: command
-          command: '"$CLAUDE_PROJECT_DIR"/.claude/hooks/biome-format.sh'
+          command: 'bash -c ''for d in "$CLAUDE_PROJECT_DIR/.claude/hooks" "$HOME/.claude/hooks" "${CLAUDE_PLUGIN_ROOT:-/nonexistent}/../../hooks"; do [ -x "$d/biome-format.sh" ] && exec "$d/biome-format.sh"; done; exit 0'''
 ```
 
 ## Limitações
