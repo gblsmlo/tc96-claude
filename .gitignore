@@ -11,4 +11,4 @@ dist/
 .react-audit/
 
 # evaluation fixtures, harness and results: kept locally, not versioned
-evals/
+/evals/
