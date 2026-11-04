@@ -107,6 +107,8 @@ As skills são acionadas pela descrição, então basta pedir a tarefa. As de Dr
 
 ### Hooks (`.claude/hooks/`)
 
+Cada hook tem uma explicação própria em `.claude/docs/hooks/<hook>/README.md` (índice em [`.claude/hooks/README.md`](.claude/hooks/README.md)).
+
 - **`biome-format.sh`** (PostToolUse, ligado no `frontend-build` e nas skills que escrevem frontend): formata e aplica correções seguras só no arquivo editado, e devolve ao Claude os diagnósticos que sobrarem.
 - **`bun-verify.sh`** (Stop, ligado nas skills Drizzle e Elysia que escrevem código): antes de encerrar, roda `tsc --noEmit` e `bun test`. Se falhar, impede o encerramento e devolve a saída (no máximo 3 vezes seguidas); se passar, entrega o resumo uma vez para o bloco de entrega.
 - **`playwright-check.sh`** (PostToolUse, ligado na `playwright-build` e na `playwright-diagnose`): depois de cada edição de um teste Playwright, roda o autocheck de 12 itens da `playwright-build` naquele arquivo e devolve ao Claude cada item ✗, com o ID `PW-*` e as linhas. Só age em arquivos de teste (`.spec`, `.test`, `.e2e` ou que importem `@playwright/test`) de um projeto com `playwright.config.*`, e não repete o aviso para o mesmo conteúdo.
