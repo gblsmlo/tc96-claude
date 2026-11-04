@@ -96,10 +96,12 @@ An auth plugin's hook is **`local` by default and does not reach the routes of t
 
 Test through `app.handle(new Request('http://localhost/...'))`, never a server on a port (`ELYSIA-CORE-09`); `await app.modules` first when a plugin is lazy or async (`ELYSIA-CORE-10`). Use a real host such as `localhost`: a one-label host like `http://x/path` returns 404 in Elysia 1.4.30. For an auth plugin, the test that counts hits a route of the **consuming** instance without credentials and expects 401 (`ELYSIA-LIFE-08`).
 
+**Isolate state.** Bun runs every test file in one process, so module-level state — an in-memory `Map`, a stock counter, a singleton store — is shared between files, and a suite that passes in one order fails in another. Reset it in a `beforeEach` (export a `reset()` beside the store, or build the app from a factory that receives its store), and prove the suite does not depend on order with `bun test --randomize`.
+
 ```bash
 bash .claude/skills/elysia-build/scripts/self-check.sh .
 bunx tsc --noEmit        # Bun runs TypeScript without type-checking
-bun test
+bun test --randomize     # the suite must not depend on test order
 ```
 
 `high` findings are the defect; `candidate` ones need reading.

@@ -107,7 +107,10 @@ new Elysia().get('/progress', function* progress({ set }) {
 ## 5. Tests through app.handle
 
 ```ts
-import { test, expect } from 'bun:test'
+import { beforeEach, test, expect } from 'bun:test'
+import { resetStores } from '../src/db'   // module-level Maps are shared by every test file
+
+beforeEach(() => resetStores())                // so each test starts from the same state, in any order
 
 const req = (path: string, init?: RequestInit) => app.handle(new Request(`http://localhost${path}`, init))
 const json = (body: unknown) => ({ method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
