@@ -18,6 +18,7 @@ Depois de cada edição de um teste Playwright, roda naquele arquivo o autocheck
 2. Age só em um **teste Playwright**:
    - extensão `.ts`, `.tsx`, `.js` ou `.mjs`, fora de `node_modules` e `.git`;
    - nome terminando em `.spec`, `.test` ou `.e2e`, **ou** conteúdo que importa `@playwright/test`. Por isso fixtures e page objects também entram;
+   - o próprio `playwright.config.*` fica de fora: não tem código de teste;
    - e um `playwright.config.ts`, `.js` ou `.mjs` numa pasta acima. Um `*.spec.ts` de `bun test` num projeto sem Playwright fica de fora.
 3. Se o conteúdo é igual ao da última verificação desse arquivo, não faz nada. Os hashes ficam em `${TMPDIR:-/tmp}/claude-playwright-check/`.
 4. Roda o `autoverificar.sh` no arquivo, a partir da pasta do `playwright.config`. Tira as cores e pega só os itens ✗, com as linhas de detalhe.
@@ -57,6 +58,8 @@ Para repetir a verificação sem editar o arquivo, apague a entrada dele em `${T
 - page object com `waitForTimeout` → `PW-CORE-05`;
 - JSON malformado → silêncio;
 - arquivo reeditado → reportado de novo.
+
+**Falsos positivos corrigidos depois da medição:** na primeira execução com o hook, o item 12 (`PW-FIX-05`) acusou o `playwright.config.ts` (`import { defineConfig }`) e o módulo `e2e/fixtures.ts`. Esses dois têm que importar de `@playwright/test`. A causa: o `rg` ignora o filtro `-g` quando recebe o arquivo pelo caminho. Agora o item 12 só vale para arquivos `.spec`, `.test` e `.e2e`, e o hook pula o config.
 
 ## Regra irmã: snapshots não são regravados
 

@@ -20,6 +20,7 @@ case "$file" in */node_modules/*|*/.git/*) log "skip: vendored $file"; exit 0 ;;
 case "$file" in *.ts|*.tsx|*.js|*.mjs) ;; *) log "skip: not code $file"; exit 0 ;; esac
 
 name=$(basename "$file")
+case "$name" in playwright.config.*) log "skip: config $file"; exit 0 ;; esac
 if ! printf '%s' "$name" | grep -qE '\.(spec|test|e2e)\.(ts|tsx|js|mjs)$' && ! grep -q "@playwright/test" "$file"; then
   log "skip: not a Playwright test $file"; exit 0
 fi

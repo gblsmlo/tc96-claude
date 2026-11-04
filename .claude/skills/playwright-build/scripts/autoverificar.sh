@@ -29,9 +29,12 @@ check 8 "toPass with an explicit timeout"             PW-EXP-03  'toPass\(\s*\)'
 check 9 "no ElementHandle"                            PW-LOC-03  '\$\$?\(|elementHandle'
 check 10 "no dispatchEvent in place of click"         PW-ACT-06  'dispatchEvent\('
 check 11 "skip/fixme with a reason"                   PW-STR-05  '\.(skip|fixme)\(\s*\)'
-# Only test files: the fixture module itself must import from the package. Type-only imports carry no `test`.
-check 12 "test/expect come from the project module"   PW-FIX-05  "^(?!import\s+type\b).*from\s+['\"]@playwright/test['\"]" \
-  -P -g '*.{spec,test}.{ts,tsx,js}'
+# Only test files: the fixture module, page objects and playwright.config must import from the package.
+# Type-only imports carry no `test`. rg ignores -g for a file given by path, so a single file is matched by name here.
+P12="^(?!import\s+type\b).*from\s+['\"]@playwright/test['\"]"
+[ -f "$ALVO" ] && ! [[ "$ALVO" =~ \.(spec|test|e2e)\.(ts|tsx|js|mjs)$ ]] && P12='(?!)'
+check 12 "test/expect come from the project module"   PW-FIX-05  "$P12" \
+  -P -g '*.{spec,test,e2e}.{ts,tsx,js,mjs}'
 
 cat <<'FIM'
 
