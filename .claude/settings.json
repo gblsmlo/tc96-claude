@@ -41,10 +41,13 @@
       "Skill(http-contract)",
       "Skill(http-review)",
       "Skill(http-diagnose)",
+      "Skill(tlc-spec-driven)",
 
       "Bash(bash .claude/skills/*)",
       "Bash(python3 -I .claude/skills/fsd-review/scripts/fsd_probes.py*)",
       "Bash(node_modules/.bin/steiger*)",
+      "Bash(python3 .claude/skills/tlc-spec-driven/scripts/*)",
+      "Bash(python3 */.claude/skills/tlc-spec-driven/scripts/*)",
 
       "Bash(git status*)",
       "Bash(git diff*)",
