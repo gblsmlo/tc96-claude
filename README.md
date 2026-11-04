@@ -1,0 +1,117 @@
+# tc96-claude
+
+Agentes, skills e hooks do Claude Code para projetos frontend em React e backend em Bun com Elysia e Drizzle, mais escritores de design docs. Tudo fica em `.claude/` e vale para o projeto em que for instalado.
+
+## Instalação
+
+O pacote vai no `.claude/` **do projeto**, não no `~/.claude` do usuário. As skills apontam para os próprios arquivos por caminhos a partir da raiz do projeto (`.claude/skills/…`, `.claude/docs/…`), então só funcionam quando `.claude/` está na raiz do repositório em que o Claude Code roda.
+
+**Projeto sem `.claude/`:**
+
+```bash
+git clone git@github.com:gblsmlo/tc96-claude.git /tmp/tc96-claude
+cp -r /tmp/tc96-claude/.claude /caminho/do/seu-projeto/
+```
+
+**Projeto que já tem `.claude/`:** copie tudo, menos o `settings.json`, e junte as permissões à mão.
+
+```bash
+rsync -a --exclude settings.json /tmp/tc96-claude/.claude/ /caminho/do/seu-projeto/.claude/
+```
+
+Depois, no `settings.json` do projeto, acrescente os blocos `permissions.allow` e `permissions.deny` de `/tmp/tc96-claude/.claude/settings.json`.
+
+**Depois de instalar:**
+
+1. Abra o Claude Code na raiz do projeto e **aceite o diálogo de confiança**. Sem isso, os hooks declarados nos agentes e nas skills não rodam.
+2. Confira se os agentes e as skills carregaram: pergunte "quais agentes e skills você tem?" (o comando `/agents` foi removido do Claude Code).
+3. Commite o `.claude/` no projeto, para o time inteiro usar o mesmo pacote.
+
+### Pré-requisitos
+
+| Ferramenta | Para quê | Sem ela |
+|---|---|---|
+| Claude Code (testado na 2.1.318) | tudo | — |
+| `git` | `frontend-build` e `frontend-sliced-build` rodam num worktree temporário (`isolation: worktree`), e o repositório precisa de pelo menos um commit | o agente de build não inicia |
+| `bun` e `typescript` no projeto | hook `bun-verify` (roda `tsc --noEmit` e `bun test` ao encerrar) e os scanners das skills | o hook sai em silêncio; os scanners avisam que pularam |
+| `biome.json` e `@biomejs/biome` no projeto | hook `biome-format` (formata só o arquivo editado) | o hook não faz nada; sem config, ele não impõe estilo |
+| `python3` | sonda FSD (`fsd_probes.py`) e checagens estáticas | a skill FSD só lê o código |
+| `jq` | hooks | os hooks não conseguem ler a entrada |
+| `rg` (ripgrep) | sondas das skills React, TanStack e Tailwind | as sondas pulam essas buscas |
+
+## O que vem no pacote
+
+### Agentes (`.claude/agents/`)
+
+| Agente | Use quando | Modelo · esforço | Edita? |
+|---|---|---|---|
+| `frontend-explore` | localizar código ("onde está…", "quem usa…") antes de agir | haiku · low | não |
+| `frontend-build` | criar ou mudar código React (componente, rota, query, form, story) num projeto **Feature-Based** | opus · high | sim, num worktree |
+| `frontend-review` | dar veredito num diff ou PR frontend Feature-Based | sonnet · high | não |
+| `frontend-audit` | saúde do frontend inteiro, periódico ou antes de uma entrega grande | opus · xhigh | não |
+| `frontend-sliced-build` | o mesmo que `frontend-build`, num projeto **Feature-Sliced Design** | opus · high | sim, num worktree |
+| `frontend-sliced-review` | veredito num diff FSD (camadas, imports, APIs públicas) | sonnet · high | não |
+| `frontend-sliced-audit` | arquitetura FSD do projeto inteiro | opus · xhigh | não |
+| `doc-writer` | escrever ADR, epic, feature, story, tasks, bug report ou descrição de PR **já decididos** | haiku · medium | só o documento |
+| `doc-writer-deep` | escrever PRD ou spec técnica já decididos | sonnet · high | só o documento |
+
+**Feature-Based ou Feature-Sliced?** O Claude escolhe pelo layout: `shared/` junto com `pages/`, `entities/` ou `widgets/` é FSD (agentes `frontend-sliced-*`); `features/` + `shared/` sem essas camadas é Feature-Based (agentes `frontend-*`).
+
+### Skills (`.claude/skills/`)
+
+| Família | Skills | Base de conhecimento |
+|---|---|---|
+| React | `react-developer`, `react-structure`, `react-review`, `react-audit`, `react-hook-form` | `.claude/docs/react/` |
+| TanStack | `tanstack-router`, `tanstack-query`, `tanstack-review` | `.claude/docs/tanstack/` |
+| Tailwind e Storybook | `tailwind-build`, `tailwind-review`, `storybook-story` | dentro de cada skill e `.claude/referencias/` |
+| Feature-Sliced Design | `fsd-build`, `fsd-review`, `fsd-audit` | `.claude/docs/fsd/` |
+| Drizzle | `drizzle-query`, `drizzle-mutation`, `drizzle-zod`, `drizzle-review` | `.claude/docs/drizzle/` |
+| Elysia | `elysia-build`, `elysia-schema`, `elysia-eden`, `elysia-openapi`, `elysia-diagnose` | `.claude/docs/elysia/` |
+| Design docs | `doc-prd`, `doc-spec`, `doc-adr`, `doc-epic`, `doc-feature`, `doc-story`, `doc-tasks`, `doc-bug`, `doc-pr` | `.claude/docs/design-docs/` |
+
+As skills são acionadas pela descrição, então basta pedir a tarefa. As de Drizzle e Elysia terminam com um **bloco de entrega**: arquivos alterados, IDs das regras aplicadas, saída do `tsc` e do `bun test`, e o que não foi verificado. As de design docs rodam dentro do agente escritor (`doc-writer` ou `doc-writer-deep`), num contexto limpo, sem busca e sem shell.
+
+### Hooks (`.claude/hooks/`)
+
+- **`biome-format.sh`** (PostToolUse, ligado no `frontend-build` e nas skills que escrevem frontend): formata e aplica correções seguras só no arquivo editado, e devolve ao Claude os diagnósticos que sobrarem.
+- **`bun-verify.sh`** (Stop, ligado nas skills Drizzle e Elysia que escrevem código): antes de encerrar, roda `tsc --noEmit` e `bun test`. Se falhar, impede o encerramento e devolve a saída (no máximo 3 vezes seguidas); se passar, entrega o resumo uma vez para o bloco de entrega.
+
+### Permissões (`.claude/settings.json`)
+
+Liberadas sem pedir: as skills do pacote, os scripts delas, leitura do git (`status`, `diff`, `log`, `show`, `grep`, `ls-files`), `gh pr diff` e `gh pr view`, e as checagens (`tsc`, `biome`, `bun test`). Bloqueados: `git push`, `git reset --hard`, `git clean`, `git stash`, `rm -rf` e leitura de `.env`. Esses bloqueios valem também para você dentro do Claude Code; quando precisar, rode o comando com `!` no prompt.
+
+## Sugestões de uso
+
+**Uma feature frontend, do começo ao fim:**
+
+1. "Onde fica X e quem usa?" → `frontend-explore` levanta o contexto.
+2. "Crie a tela Y com o formulário Z" → `frontend-build` (ou `frontend-sliced-build`) decide onde o código vive, escreve, formata pelo hook e roda as checagens.
+3. O resultado fica num worktree em `.claude/worktrees/`. Revise e faça o merge da branch `worktree-agent-…`.
+4. "Revise esse diff" → `frontend-review` (ou `frontend-sliced-review`) dá `approve`, `request changes` ou `block`, com `file:line` e a regra violada.
+
+**Backend com Elysia e Drizzle:** peça a tarefa direto ("crie a rota de pedidos", "essa listagem faz uma query por item", "valide o body da tabela users"). A skill certa entra sozinha, e o hook `bun-verify` não deixa encerrar com teste ou tipo quebrado. Ainda não há agente de backend; isso está nos próximos passos.
+
+**Documentos:** decida o conteúdo na conversa e peça o documento ("registre o ADR: escolhemos Postgres para sessões porque…", "escreva o PRD com o que sabemos"). Se a decisão não foi tomada, o escritor devolve `blocked` com as perguntas, em vez de inventar.
+
+**Saúde do projeto:** rode `frontend-audit` (ou `frontend-sliced-audit`) antes de uma entrega grande ou a cada sprint. Ele guarda as auditorias anteriores na memória do projeto e mostra a tendência: o que é novo, o que foi corrigido e o que segue aberto.
+
+## Evals
+
+As skills Drizzle e Elysia trazem casos de avaliação em `.claude/skills/<skill>/evals/` (2 por skill, no formato do `claude plugin eval`). Para rodar uma skill:
+
+```bash
+claude plugin eval .claude/skills/elysia-build --scaffold --allow-tools Bash Write Edit --trust-plugin --no-publish --runs 1
+```
+
+Resultado em 2026-11-04 (18 casos, sonnet, uma execução): **135/150 (90%) com as skills contra 108/150 (72%) sem**. O `--scaffold` executa o `place-files.sh` de cada caso, que copia o projeto de teste e roda `bun install`.
+
+## Limitações conhecidas
+
+- **Instalação por projeto:** instalar no `~/.claude` quebra os caminhos das skills.
+- **Skills citadas que não fazem parte do pacote:** `http-contract`, `http-diagnose`, `http-review`, `bun-test-build`, `bun-test-review` e `test-review`. As descrições dizem que esses assuntos não são cobertos.
+- **Agentes de build e worktree:** sem git, ou num repositório sem nenhum commit, eles não iniciam.
+- **Agent teams:** não usados ainda. Há uma proposta de time para spec-driven development (baseada na `tlc-spec-driven`) aguardando um teste.
+
+## Origem e licenças
+
+Adaptado de [tc96-marketplace](https://github.com/gblsmlo/tc96-marketplace) (v0.16.0, MIT) e da skill oficial [feature-sliced-design](https://github.com/feature-sliced/skills) (MIT). Cada base de conhecimento em `.claude/docs/` tem um `README.md` com a origem, o commit e o que foi alterado.
