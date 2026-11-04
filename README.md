@@ -4,7 +4,11 @@ Agentes, skills e hooks do Claude Code para monorepos TypeScript com Bun: backen
 
 ## Instalação
 
-O pacote tem duas partes: a pasta `.claude/` e o arquivo `.mcp.json`, que declara o servidor MCP da skill `chrome-devtools`. As duas vão na **raiz do projeto**, não no `~/.claude` do usuário. As skills apontam para os próprios arquivos por caminhos a partir da raiz do projeto (`.claude/skills/…`, `.claude/docs/…`), então só funcionam quando `.claude/` está na raiz do repositório em que o Claude Code roda.
+O pacote tem duas partes: a pasta `.claude/` e o arquivo `.mcp.json`, que declara o servidor MCP da skill `chrome-devtools`. Ele pode ser instalado num projeto (o time inteiro usa o mesmo pacote) ou no `~/.claude` da máquina (vale em todos os projetos).
+
+As skills acham os próprios arquivos pela pasta delas (`${CLAUDE_SKILL_DIR}`), e os links entre arquivos são relativos, então os dois jeitos funcionam. Os hooks procuram o script em `.claude/hooks` do projeto e depois em `~/.claude/hooks`. Os agentes resolvem `.claude/…` do mesmo jeito.
+
+### No projeto
 
 **Projeto sem `.claude/`:**
 
@@ -37,6 +41,27 @@ Depois, no `settings.json` do projeto, acrescente os blocos `permissions.allow` 
 2. Confira se os agentes e as skills carregaram: pergunte "quais agentes e skills você tem?" (o comando `/agents` foi removido do Claude Code).
 3. Confira o servidor MCP: `claude mcp get chrome-devtools` deve mostrar `Status: ✔ Connected`. Ele precisa do Google Chrome e do Node 20.19 ou mais recente.
 4. Commite o `.claude/` e o `.mcp.json` no projeto, para o time inteiro usar o mesmo pacote.
+
+### Na máquina (`~/.claude`)
+
+Symlinks para um clone do repositório, para um `git pull` atualizar tudo. Nada é sobrescrito: um nome que já existe no `~/.claude` é pulado.
+
+```bash
+git clone git@github.com:gblsmlo/tc96-claude.git ~/www/tc96-claude
+R=~/www/tc96-claude/.claude
+mkdir -p ~/.claude/skills ~/.claude/agents
+for s in "$R"/skills/*/; do n=$(basename "$s"); [ -e ~/.claude/skills/$n ] || ln -s "${s%/}" ~/.claude/skills/$n; done
+for a in "$R"/agents/*.md; do n=$(basename "$a"); [ -e ~/.claude/agents/$n ] || ln -s "$a" ~/.claude/agents/$n; done
+for d in hooks docs referencias; do [ -e ~/.claude/$d ] || ln -s "$R/$d" ~/.claude/$d; done
+```
+
+Para desinstalar: `find ~/.claude/skills ~/.claude/agents -maxdepth 1 -type l -lname "$R/*" -delete` e `unlink` em `~/.claude/hooks`, `~/.claude/docs` e `~/.claude/referencias`.
+
+O que a instalação na máquina não leva:
+- **as permissões do `settings.json`:** os bloqueios de push, `rm -rf` e snapshots só valem nos projetos que têm o `settings.json` do pacote. Para valer em todo lugar, junte os blocos `permissions` ao `~/.claude/settings.json`;
+- **o `.mcp.json`:** o servidor `chrome-devtools` continua por projeto, ou vai para o escopo do usuário com `claude mcp add --scope user`.
+
+Num projeto que também tem o pacote em `.claude/`, a skill da máquina tem precedência quando o nome é igual. Se os dois apontam para o mesmo clone, não há diferença.
 
 ### Pré-requisitos
 
@@ -208,7 +233,6 @@ O autoteste da skill (`scripts/selftest.py`) passa: as gates mataram os 24 mutan
 
 ## Limitações conhecidas
 
-- **Instalação por projeto:** instalar no `~/.claude` quebra os caminhos das skills.
 - **Assuntos citados que o pacote não cobre:** migração de Node para Bun (`bun-migrate`), política de cache HTTP (`http-cache`), e a escolha do nível de teste e a saúde da suíte como sistema (`test-design`, `test-review`, `test-diagnose`). As descrições dizem que não são cobertos aqui.
 - **Agentes de build e worktree:** sem git, ou num repositório sem nenhum commit, eles não iniciam.
 - **Agent teams:** não usados ainda. A `tlc-spec-driven` roda em sessão única, com subagents; a versão em time (pesquisadores em paralelo no Design, juízes em paralelo na verificação) aguarda um teste.
