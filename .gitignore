@@ -12,3 +12,6 @@ dist/
 
 # evaluation fixtures, harness and results: kept locally, not versioned
 /evals/
+
+# Python bytecode from the skills' scripts
+__pycache__/

@@ -55,6 +55,7 @@ Depois, no `settings.json` do projeto, acrescente os blocos `permissions.allow` 
 | `backend-build` | criar ou mudar o backend: tabela, contrato e funções em `packages/core/<domínio>` e o módulo Elysia em `apps/api`, mantendo o `type App` exportado | opus · high | sim, num worktree |
 | `backend-review` | dar veredito num diff de backend: camadas, Drizzle, migrações, rotas e status HTTP, testes | sonnet · high | não |
 | `monorepo-audit` | as camadas do monorepo inteiro: direção das dependências, superfície pública dos pacotes, o que vaza para o navegador, o que o CI garante | opus · xhigh | não |
+| `sdd-verifier` | o verificador independente do fluxo `tlc-spec-driven`: julga se cada teste prova o seu critério; chamado pela skill, não por você | opus · high | só o `verification.md` |
 | `doc-writer` | escrever ADR, epic, feature, story, tasks, bug report ou descrição de PR **já decididos** | haiku · medium | só o documento |
 | `doc-writer-deep` | escrever PRD ou spec técnica já decididos | sonnet · high | só o documento |
 
@@ -82,6 +83,7 @@ O `backend-build` escreve as duas camadas do meio, e o `frontend-build` (ou `fro
 | Elysia | `elysia-build`, `elysia-schema`, `elysia-eden`, `elysia-openapi`, `elysia-diagnose` | `.claude/docs/elysia/` |
 | Bun | `bun-workspace`, `bun-runtime`, `bun-test-build`, `bun-test-review` | `.claude/docs/bun/` |
 | HTTP | `http-contract`, `http-review`, `http-diagnose` | `.claude/referencias/http*.md` |
+| Spec-driven (Tech Lead's Club) | `tlc-spec-driven` | dentro da skill; origem em `.claude/docs/tlc/` |
 | Design docs | `doc-prd`, `doc-spec`, `doc-adr`, `doc-epic`, `doc-feature`, `doc-story`, `doc-tasks`, `doc-bug`, `doc-pr` | `.claude/docs/design-docs/` |
 
 As skills são acionadas pela descrição, então basta pedir a tarefa. As de Drizzle e Elysia terminam com um **bloco de entrega**: arquivos alterados, IDs das regras aplicadas, saída do `tsc` e do `bun test`, e o que não foi verificado. As de design docs rodam dentro do agente escritor (`doc-writer` ou `doc-writer-deep`), num contexto limpo, sem busca e sem shell.
@@ -113,6 +115,15 @@ Liberadas sem pedir: as skills do pacote, os scripts delas, leitura do git (`sta
 
 Tarefas pequenas de backend ("essa listagem faz uma query por item", "valide o body da tabela users") também funcionam sem agente: a skill certa entra sozinha.
 
+**Uma feature com spec e gates (fluxo Tech Lead's Club):** para features médias e grandes, em que você quer as decisões registradas antes do código.
+
+1. "Especifique a feature de pedidos" → a `tlc-spec-driven` pergunta o que é decisão sua, escreve `.specs/features/<feature>/spec.md` com critérios EARS e **para para a sua aprovação**.
+2. "Quebre em tarefas" → tarefas atômicas, cada uma com teste e gate, e **outra parada para aprovação**.
+3. "Implemente as tarefas" → um commit por tarefa. Acima de ~8 tarefas, ela oferece lotes: `backend-build` para core e API, `frontend-build` (ou `frontend-sliced-build`) para os clientes, com merge do worktree depois de cada lote.
+4. No fim, os testes rodam uma vez (`check_proofs.py`) e o `sdd-verifier`, que não escreveu nada, julga cada critério.
+
+Os scripts Python da skill decidem as gates; precisam de `python3`. Como a skill e os agentes se encaixam está em `.claude/skills/tlc-spec-driven/references/tc96-integration.md`.
+
 **Documentos:** decida o conteúdo na conversa e peça o documento ("registre o ADR: escolhemos Postgres para sessões porque…", "escreva o PRD com o que sabemos"). Se a decisão não foi tomada, o escritor devolve `blocked` com as perguntas, em vez de inventar.
 
 **Saúde do projeto:** rode `frontend-audit` (ou `frontend-sliced-audit`) antes de uma entrega grande ou a cada sprint. Ele guarda as auditorias anteriores na memória do projeto e mostra a tendência: o que é novo, o que foi corrigido e o que segue aberto.
@@ -132,8 +143,8 @@ Resultado em 2026-11-04 nas skills Drizzle e Elysia (18 casos, sonnet, uma execu
 - **Instalação por projeto:** instalar no `~/.claude` quebra os caminhos das skills.
 - **Assuntos citados que o pacote não cobre:** migração de Node para Bun (`bun-migrate`), política de cache HTTP (`http-cache`) e a escolha do nível de teste (`test-design`, `test-review`). As descrições dizem que não são cobertos aqui.
 - **Agentes de build e worktree:** sem git, ou num repositório sem nenhum commit, eles não iniciam.
-- **Agent teams:** não usados ainda. Há uma proposta de time para spec-driven development (baseada na `tlc-spec-driven`) aguardando um teste.
+- **Agent teams:** não usados ainda. A `tlc-spec-driven` roda em sessão única, com subagents; a versão em time (pesquisadores em paralelo no Design, juízes em paralelo na verificação) aguarda um teste.
 
 ## Origem e licenças
 
-Adaptado de [tc96-marketplace](https://github.com/gblsmlo/tc96-marketplace) (v0.16.0, MIT) e da skill oficial [feature-sliced-design](https://github.com/feature-sliced/skills) (MIT). Cada base de conhecimento em `.claude/docs/` tem um `README.md` com a origem, o commit e o que foi alterado.
+Adaptado de [tc96-marketplace](https://github.com/gblsmlo/tc96-marketplace) (v0.16.0, MIT), da skill oficial [feature-sliced-design](https://github.com/feature-sliced/skills) (MIT) e da [tlc-spec-driven](https://github.com/tech-leads-club/agent-skills) do Tech Lead's Club (CC-BY-4.0, de Felipe Rodrigues). Cada base de conhecimento em `.claude/docs/` tem um `README.md` com a origem, o commit e o que foi alterado.
