@@ -15,7 +15,7 @@ hooks:
     - matcher: "Edit|Write|MultiEdit"
       hooks:
         - type: command
-          command: 'bash -c ''for d in "$CLAUDE_PROJECT_DIR/.claude/hooks" "${CLAUDE_PLUGIN_ROOT:-/nonexistent}/../../hooks" "${CLAUDE_PLUGIN_ROOT:-/nonexistent}/../../../hooks"; do [ -x "$d/playwright-check.sh" ] && exec "$d/playwright-check.sh"; done; exit 0'''
+          command: 'bash -c ''for d in "$CLAUDE_PROJECT_DIR/.claude/hooks" "${CLAUDE_PLUGIN_ROOT:-/nonexistent}/../../hooks"; do [ -x "$d/playwright-check.sh" ] && exec "$d/playwright-check.sh"; done; exit 0'''
 ---
 
 # playwright-diagnose
@@ -51,20 +51,20 @@ One concrete test fails, or fails sometimes.
 | 1 | [Playwright](.claude/referencias/playwright.md) § 0 | the timeout table — which one blew, and which |
 | 2 | [Playwright](.claude/referencias/playwright.md) § 5.2 | the diagnostic tree |
 | 3 | [Playwright - Debug e Trace](.claude/referencias/playwright-debug-e-trace.md) § 3 | reading the trace in four steps |
-| 4 | `.claude/skills/playwright/playwright-diagnose/references/mapa-de-ids.md` | before citing — two IDs are aliases |
+| 4 | `.claude/skills/playwright-diagnose/references/mapa-de-ids.md` | before citing — two IDs are aliases |
 | 5 | the satellite for the cause | only **after** you have the cause |
 
 References in this skill:
 
 | File | What for |
 | --- | --- |
-| `.claude/skills/playwright/playwright-diagnose/references/leitura-do-trace.md` | how to obtain the trace and the four tabs, with the Log message table |
-| `.claude/skills/playwright/playwright-diagnose/references/arvore-de-hipoteses.md` | the eight items of the tree and the bisection |
-| `.claude/skills/playwright/playwright-diagnose/references/falha-so-em-ci.md` | the four CI causes, and the two traps that look like flakiness |
-| `.claude/skills/playwright/playwright-diagnose/references/conserto-x-anestesico.md` | the seven anesthetics, the finding format and the closing |
-| `.claude/skills/playwright/playwright-diagnose/references/mapa-de-ids.md` | the 85 `PW-*` by satellite and section |
-| `.claude/skills/playwright/playwright-diagnose/references/exemplo-diagnostico.md` | a whole diagnosis, from the trace to the finding |
-| `.claude/skills/playwright/playwright-diagnose/scripts/isolar.sh` | runs the bisection battery and prints the hypothesis each run eliminates |
+| `.claude/skills/playwright-diagnose/references/leitura-do-trace.md` | how to obtain the trace and the four tabs, with the Log message table |
+| `.claude/skills/playwright-diagnose/references/arvore-de-hipoteses.md` | the eight items of the tree and the bisection |
+| `.claude/skills/playwright-diagnose/references/falha-so-em-ci.md` | the four CI causes, and the two traps that look like flakiness |
+| `.claude/skills/playwright-diagnose/references/conserto-x-anestesico.md` | the seven anesthetics, the finding format and the closing |
+| `.claude/skills/playwright-diagnose/references/mapa-de-ids.md` | the 85 `PW-*` by satellite and section |
+| `.claude/skills/playwright-diagnose/references/exemplo-diagnostico.md` | a whole diagnosis, from the trace to the finding |
+| `.claude/skills/playwright-diagnose/scripts/isolar.sh` | runs the bisection battery and prints the hypothesis each run eliminates |
 
 ---
 
@@ -82,7 +82,7 @@ Without a configured trace, every CI failure is guesswork — and if `trace` is 
 
 > **Never** use `--debug` to decide whether it is flakiness: it forces `timeout=0` and `workers=1`, so it **always passes** (`PW-DBG-02`).
 
-Commands per situation: `.claude/skills/playwright/playwright-diagnose/references/leitura-do-trace.md`.
+Commands per situation: `.claude/skills/playwright-diagnose/references/leitura-do-trace.md`.
 
 ---
 
@@ -96,14 +96,14 @@ Step 2 is what no `console.log` gives, and it is where the cause appears: `eleme
 
 ## Step 3 — Walk the tree, in order
 
-`.claude/skills/playwright/playwright-diagnose/references/arvore-de-hipoteses.md`, eight items, **without skipping**. **What is never the answer:** raising `retries` (`PW-RUN-03`).
+`.claude/skills/playwright-diagnose/references/arvore-de-hipoteses.md`, eight items, **without skipping**. **What is never the answer:** raising `retries` (`PW-RUN-03`).
 
 ---
 
 ## Step 4 — Isolate by bisection
 
 ```bash
-bash .claude/skills/playwright/playwright-diagnose/scripts/isolar.sh e2e/checkout.spec.ts:52 20
+bash .claude/skills/playwright-diagnose/scripts/isolar.sh e2e/checkout.spec.ts:52 20
 ```
 
 `--repeat-each` confirms intermittency; `--workers=1` points at shared state; the case alone points at order dependence; the CI container points at environment parity.
@@ -114,13 +114,13 @@ bash .claude/skills/playwright/playwright-diagnose/scripts/isolar.sh e2e/checkou
 
 ## Step 5 — A failure that only happens in CI
 
-`.claude/skills/playwright/playwright-diagnose/references/falha-so-em-ci.md`: a slower CI, environment parity, server state, setup that did not run. Plus two traps that look like flakiness — a Service Worker intercepting before the `route` (`PW-NET-03`) and blocked images in a suite with screenshots (`PW-SNAP-06`).
+`.claude/skills/playwright-diagnose/references/falha-so-em-ci.md`: a slower CI, environment parity, server state, setup that did not run. Plus two traps that look like flakiness — a Service Worker intercepting before the `route` (`PW-NET-03`) and blocked images in a suite with screenshots (`PW-SNAP-06`).
 
 ---
 
 ## Step 6 — Report
 
-Five parts, with **evidence from the trace and the tab**. "Looks like timing" is not evidence. If the cause is a product defect, the fix is in the product — saying so explicitly is this skill's main value. Format and example: `.claude/skills/playwright/playwright-diagnose/references/conserto-x-anestesico.md`.
+Five parts, with **evidence from the trace and the tab**. "Looks like timing" is not evidence. If the cause is a product defect, the fix is in the product — saying so explicitly is this skill's main value. Format and example: `.claude/skills/playwright-diagnose/references/conserto-x-anestesico.md`.
 
 ---
 
@@ -156,7 +156,7 @@ Not verified: <what no run proved, e.g. the CI environment>
 
 A click that fails ~25% in CI and passes locally. The **Log** tab gives the cause in one line — `element intercepts pointer events` — and the Snapshot Before shows the toast over the button. `force: true` is explicitly discarded: the defect belongs to the product, because the user cannot click either.
 
-Full diagnosis: `.claude/skills/playwright/playwright-diagnose/references/exemplo-diagnostico.md`.
+Full diagnosis: `.claude/skills/playwright-diagnose/references/exemplo-diagnostico.md`.
 
 ---
 

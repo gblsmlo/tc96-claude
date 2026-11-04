@@ -28,7 +28,7 @@ diagnosable defect into a permanent CI cost.
 Script: `scripts/isolar.sh <file[:line]> [repetitions]`.
 
 ```bash
-bash .claude/skills/playwright/playwright-diagnose/scripts/isolar.sh e2e/checkout.spec.ts:52 20
+bash .claude/skills/playwright-diagnose/scripts/isolar.sh e2e/checkout.spec.ts:52 20
 ```
 
 | Command | If the behavior changes, the cause is |

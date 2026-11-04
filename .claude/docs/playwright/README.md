@@ -1,13 +1,13 @@
 # Playwright skills — the E2E triad
 
-Three skills, one directory each. The split is **write · audit · diagnose**, and in
+Three skills, one directory each, side by side in `.claude/skills/` (Claude Code only discovers skills at that first level). The split is **write · audit · diagnose**, and in
 Playwright it is deliberate: diagnosis starts **outside the code**, in the trace.
 
 | Skill | The question it answers | Source | Internal support |
 | --- | --- | --- | --- |
-| `playwright-build` | how do I write this E2E test? | [Playwright - Locators](.claude/referencias/playwright-locators.md) | 5 references + 1 example + 1 script |
-| `playwright-review` | does this suite have defects? | [Playwright](.claude/referencias/playwright.md) | 5 references + 1 audit + 2 scripts |
-| `playwright-diagnose` | why does **this** test fail? | [Playwright - Debug e Trace](.claude/referencias/playwright-debug-e-trace.md) | 5 references + 1 diagnosis + 1 script |
+| `playwright-build` | how do I write this E2E test? | [Playwright - Locators](../../referencias/playwright-locators.md) | 5 references + 1 example + 1 script |
+| `playwright-review` | does this suite have defects? | [Playwright](../../referencias/playwright.md) | 5 references + 1 audit + 2 scripts |
+| `playwright-diagnose` | why does **this** test fail? | [Playwright - Debug e Trace](../../referencias/playwright-debug-e-trace.md) | 5 references + 1 diagnosis + 1 script |
 
 **Before all three comes the choice of test level** (not covered by a skill in this pack): if what can go wrong is a business rule, the
 test **is not E2E** (`TS-CORE-02`).
@@ -16,9 +16,9 @@ test **is not E2E** (`TS-CORE-02`).
 
 | Skill | Gained | Gap it closed |
 | --- | --- | --- |
-| `playwright-build` | **`.claude/skills/playwright/playwright-build/scripts/autoverificar.sh`** — the 12 items of Step 6, executable | the checklist existed; running it was manual |
-| `playwright-review` | **`.claude/skills/playwright/playwright-review/scripts/sondas.sh`** — S1 to S8, executable | the eight probes were loose commands in a table |
-| `playwright-diagnose` | **`.claude/skills/playwright/playwright-diagnose/scripts/isolar.sh`** — the whole bisection, with the reading of each result | the battery was described, but assembling it was the reader's job |
+| `playwright-build` | **`.claude/skills/playwright-build/scripts/autoverificar.sh`** — the 12 items of Step 6, executable | the checklist existed; running it was manual |
+| `playwright-review` | **`.claude/skills/playwright-review/scripts/sondas.sh`** — S1 to S8, executable | the eight probes were loose commands in a table |
+| `playwright-diagnose` | **`.claude/skills/playwright-diagnose/scripts/isolar.sh`** — the whole bisection, with the reading of each result | the battery was described, but assembling it was the reader's job |
 
 `isolar.sh` prints, for each run, **the hypothesis it eliminates** — and repeats the
 warning the skill makes twice: `--workers=1` **diagnoses, it does not fix**.
@@ -31,8 +31,7 @@ section — the number the skill itself declares — plus the whole of § 6.2: t
 (`PW-ACT-07`, `PW-LOC-07`) **and** the four rules that *look* like aliases and remain citable.
 
 ```bash
-bash plugins/tc96-e2e/skills/playwright-review/scripts/gerar-mapa-de-ids.sh
-bash scripts/instalar.sh
+bash .claude/skills/playwright-review/scripts/gerar-mapa-de-ids.sh
 ```
 
 <!-- tokens:inicio -->
@@ -51,11 +50,10 @@ References load on demand, one at a time.
 Loading all 3 skills in this group at once would cost **4.855 tokens** in `SKILL.md` alone,
 and **30.623** with every reference. That is why each skill declares what it must **never** load.
 
-Regenerate: `bash scripts/medir.sh`
 <!-- tokens:fim -->
 
 ## Related
 
-- Skills index · [Playwright](.claude/referencias/playwright.md) § 7 — the contract
+- Skills index · [Playwright](../../referencias/playwright.md) § 7 — the contract
 - `tc96-core: test family` — the concept layer, which comes first
 - `tc96-backend: bun family` — unit and integration

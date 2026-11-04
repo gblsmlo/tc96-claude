@@ -5,7 +5,7 @@
 > or the suite only passes because a `test.only` is reducing everything to one case.
 
 ```bash
-bash .claude/skills/playwright/playwright-review/scripts/sondas.sh e2e
+bash .claude/skills/playwright-review/scripts/sondas.sh e2e
 ```
 
 | Probe | What it measures | What it reveals |

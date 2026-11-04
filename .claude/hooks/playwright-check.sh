@@ -37,7 +37,7 @@ done
 
 # The self-check script, next to this hook in the pack.
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-check="$here/../skills/playwright/playwright-build/scripts/autoverificar.sh"
+check="$here/../skills/playwright-build/scripts/autoverificar.sh"
 [ -f "$check" ] || { log "skip: self-check script not found ($check)"; exit 0; }
 command -v rg >/dev/null 2>&1 || { log "skip: rg not installed"; exit 0; }
 

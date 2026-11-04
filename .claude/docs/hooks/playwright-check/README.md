@@ -2,7 +2,7 @@
 
 Script: [`.claude/hooks/playwright-check.sh`](../../../hooks/playwright-check.sh)
 
-Depois de cada edição de um teste Playwright, roda naquele arquivo o autocheck de 12 itens da `playwright-build` ([`autoverificar.sh`](../../../skills/playwright/playwright-build/scripts/autoverificar.sh)). Cada item ✗ volta para o Claude com o ID `PW-*` e as linhas, enquanto o arquivo ainda está aberto, e não só depois da entrega.
+Depois de cada edição de um teste Playwright, roda naquele arquivo o autocheck de 12 itens da `playwright-build` ([`autoverificar.sh`](../../../skills/playwright-build/scripts/autoverificar.sh)). Cada item ✗ volta para o Claude com o ID `PW-*` e as linhas, enquanto o arquivo ainda está aberto, e não só depois da entrega.
 
 **Por que existe:** no teste da `playwright-build` no monorepo, a primeira execução entregou sem rodar o autocheck. Quando ele foi rodado depois, deu 11/12, com o `PW-EXP-01` falhando. Com o bloco de entrega, o agente passou a rodar o autocheck, mas ainda não citava os IDs. O hook tira essa etapa da memória do agente.
 
@@ -10,12 +10,7 @@ Depois de cada edição de um teste Playwright, roda naquele arquivo o autocheck
 
 - **Evento:** `PostToolUse`, com o matcher `Edit|Write|MultiEdit`.
 - **Onde está ligado** (frontmatter): skills `playwright-build` e `playwright-diagnose`. A `playwright-review` é só leitura e não precisa dele.
-- O comando no frontmatter procura o script em três lugares, nesta ordem:
-  1. `$CLAUDE_PROJECT_DIR/.claude/hooks`;
-  2. `$CLAUDE_PLUGIN_ROOT/../../hooks`, pelo symlink da skill;
-  3. `$CLAUDE_PLUGIN_ROOT/../../../hooks`, pela pasta física do grupo `playwright/`.
-  
-  Se não achar em nenhum, sai com 0.
+- O comando no frontmatter procura o script em `$CLAUDE_PROJECT_DIR/.claude/hooks` e, quando o pacote é instalado como plugin, em `$CLAUDE_PLUGIN_ROOT/../../hooks`. Se não achar em nenhum, sai com 0.
 
 ## O que faz
 

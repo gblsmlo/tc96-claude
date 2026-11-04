@@ -1,9 +1,9 @@
 # Self-check before delivering
 
-> It is the same scan `playwright-review` would apply. Script: `.claude/skills/playwright/playwright-build/scripts/autoverificar.sh`.
+> It is the same scan `playwright-review` would apply. Script: `.claude/skills/playwright-build/scripts/autoverificar.sh`.
 
 ```bash
-bash .claude/skills/playwright/playwright-build/scripts/autoverificar.sh e2e/orders.spec.ts
+bash .claude/skills/playwright-build/scripts/autoverificar.sh e2e/orders.spec.ts
 ```
 
 | # | Check | Rule |

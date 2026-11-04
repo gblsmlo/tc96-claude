@@ -15,7 +15,7 @@ hooks:
     - matcher: "Edit|Write|MultiEdit"
       hooks:
         - type: command
-          command: 'bash -c ''for d in "$CLAUDE_PROJECT_DIR/.claude/hooks" "${CLAUDE_PLUGIN_ROOT:-/nonexistent}/../../hooks" "${CLAUDE_PLUGIN_ROOT:-/nonexistent}/../../../hooks"; do [ -x "$d/playwright-check.sh" ] && exec "$d/playwright-check.sh"; done; exit 0'''
+          command: 'bash -c ''for d in "$CLAUDE_PROJECT_DIR/.claude/hooks" "${CLAUDE_PLUGIN_ROOT:-/nonexistent}/../../hooks"; do [ -x "$d/playwright-check.sh" ] && exec "$d/playwright-check.sh"; done; exit 0'''
 ---
 
 # playwright-build
@@ -63,13 +63,13 @@ References in this skill:
 
 | File | What for |
 | --- | --- |
-| `.claude/skills/playwright/playwright-build/references/locator-e-assercao.md` | the priority order, what to do with ambiguity, the assertion table |
-| `.claude/skills/playwright/playwright-build/references/ambiente-e-estrutura.md` | what to replace, page objects, fixtures, the three invariants |
-| `.claude/skills/playwright/playwright-build/references/autoverificacao.md` | the 12 items and the three checks that are worth most |
-| `.claude/skills/playwright/playwright-build/references/antipadroes.md` | 30 antipatterns with ID and satellite |
-| `.claude/skills/playwright/playwright-build/references/mapa-de-ids.md` | the 85 `PW-*` by satellite and section, and the two aliases |
-| `.claude/skills/playwright/playwright-build/references/exemplo-pedido-na-lista.md` | worked case, from the three questions to the self-check |
-| `.claude/skills/playwright/playwright-build/scripts/autoverificar.sh` | runs the 12 items over the file you just wrote |
+| `.claude/skills/playwright-build/references/locator-e-assercao.md` | the priority order, what to do with ambiguity, the assertion table |
+| `.claude/skills/playwright-build/references/ambiente-e-estrutura.md` | what to replace, page objects, fixtures, the three invariants |
+| `.claude/skills/playwright-build/references/autoverificacao.md` | the 12 items and the three checks that are worth most |
+| `.claude/skills/playwright-build/references/antipadroes.md` | 30 antipatterns with ID and satellite |
+| `.claude/skills/playwright-build/references/mapa-de-ids.md` | the 85 `PW-*` by satellite and section, and the two aliases |
+| `.claude/skills/playwright-build/references/exemplo-pedido-na-lista.md` | worked case, from the three questions to the self-check |
+| `.claude/skills/playwright-build/scripts/autoverificar.sh` | runs the 12 items over the file you just wrote |
 
 ---
 
@@ -89,7 +89,7 @@ References in this skill:
 
 **Ambiguity is not resolved with `.first`** (`PW-LOC-02`): `filter({ hasText })`, a container, `filter({ has })`. If `getByRole` cannot reach it, the finding is usually about the **component**.
 
-Detail: `.claude/skills/playwright/playwright-build/references/locator-e-assercao.md`.
+Detail: `.claude/skills/playwright-build/references/locator-e-assercao.md`.
 
 ---
 
@@ -105,7 +105,7 @@ Never assert absence on its own (`PW-EXP-06`). `toPass` without a `timeout` is a
 
 > **If the real dependency diverged, should this test break?** Yes → do not replace it.
 
-Third-party network, browser APIs, the clock and the session get replaced; **server state gets created for real** through `request` (`PW-NET-06`). The mock's shape derives from the server's type (`PW-NET-04`). Table: `.claude/skills/playwright/playwright-build/references/ambiente-e-estrutura.md`.
+Third-party network, browser APIs, the clock and the session get replaced; **server state gets created for real** through `request` (`PW-NET-06`). The mock's shape derives from the server's type (`PW-NET-04`). Table: `.claude/skills/playwright-build/references/ambiente-e-estrutura.md`.
 
 ---
 
@@ -118,7 +118,7 @@ A page object for a sequence of actions; a fixture for setup with a lifecycle; a
 ## Step 6 — Self-check before delivering
 
 ```bash
-bash .claude/skills/playwright/playwright-build/scripts/autoverificar.sh e2e/orders.spec.ts
+bash .claude/skills/playwright-build/scripts/autoverificar.sh e2e/orders.spec.ts
 ```
 
 Twelve items, plus the three that are worth most: **break the code on purpose** and watch the test go red (`TS-TEC-08`), `--repeat-each=5`, and running the whole suite.
@@ -151,7 +151,7 @@ Not verified: <what no run proved>
 
 *"The created order appears in the list."* The third question in Step 1 swaps twelve clicks for one `POST`, and the test starts failing for **one** reason. The locator is `getByRole('row').filter({ hasText })` — not `.nth(1)`; the assertion is web-first; the navigation is relative.
 
-Full case: `.claude/skills/playwright/playwright-build/references/exemplo-pedido-na-lista.md`.
+Full case: `.claude/skills/playwright-build/references/exemplo-pedido-na-lista.md`.
 
 ---
 

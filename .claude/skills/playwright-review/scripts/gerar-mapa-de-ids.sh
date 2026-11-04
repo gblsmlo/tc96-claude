@@ -3,7 +3,7 @@
 # An index, not a copy: ID -> satellite -> section. The rule's text stays in the note.
 set -euo pipefail
 
-BASE="${1:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)/referencias}"
+BASE="${1:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)/referencias}"
 # The map is generated at authoring time and committed: source and destination are
 # both this repository (pass another knowledge-base path as $1 if you need to).
 FAMILIA="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -49,14 +49,14 @@ scan() {
 TMP="$(mktemp)"
 {
   echo "---"
-  echo "gerado-por: skills/playwright/playwright-review/scripts/gerar-mapa-de-ids.sh"
+  echo "gerado-por: skills/playwright-review/scripts/gerar-mapa-de-ids.sh"
   echo "gerado-em: $(date +%F)"
   echo "---"
   echo
   echo "# ID map \`PW-*\`"
   echo
   echo "> An index, not a copy: it says **where** the rule is declared, never what it says."
-  echo "> Regenerate with \`bash skills/playwright/playwright-review/scripts/gerar-mapa-de-ids.sh\` —"
+  echo "> Regenerate with \`bash skills/playwright-review/scripts/gerar-mapa-de-ids.sh\` —"
   echo "> the same file is written into all three Playwright skills."
   echo
   echo "## Aliases and near-aliases"

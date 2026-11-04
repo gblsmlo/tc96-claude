@@ -31,8 +31,6 @@ Depois, no `settings.json` do projeto, acrescente os blocos `permissions.allow` 
 }
 ```
 
-**Links simbólicos:** as skills do Playwright ficam juntas em `.claude/skills/playwright/`, e `.claude/skills/playwright-build` (e as outras duas) são links simbólicos para lá, porque o Claude Code só descobre skills no primeiro nível de `.claude/skills/`. O `cp -r` e o `rsync -a` preservam os links. No Windows, o git só cria os links com `core.symlinks=true`; sem isso, eles viram arquivos de texto e as três skills não carregam.
-
 **Depois de instalar:**
 
 1. Abra o Claude Code na raiz do projeto e **aceite o diálogo de confiança**. Sem isso, os hooks declarados nos agentes e nas skills não rodam.
@@ -98,7 +96,7 @@ O `backend-build` escreve as duas camadas do meio, e o `frontend-build` (ou `fro
 | Elysia | `elysia-build`, `elysia-schema`, `elysia-eden`, `elysia-openapi`, `elysia-diagnose` | `.claude/docs/elysia/` |
 | Bun | `bun-workspace`, `bun-runtime`, `bun-test-build`, `bun-test-review` | `.claude/docs/bun/` |
 | HTTP | `http-contract`, `http-review`, `http-diagnose` | `.claude/referencias/http*.md` |
-| Playwright (E2E) | `playwright-build`, `playwright-review`, `playwright-diagnose`, agrupadas em `.claude/skills/playwright/` | `.claude/referencias/playwright*.md` |
+| Playwright (E2E) | `playwright-build`, `playwright-review`, `playwright-diagnose` (visão geral em `.claude/docs/playwright/README.md`) | `.claude/referencias/playwright*.md` |
 | Navegador (Chrome DevTools) | `chrome-devtools` | dentro da skill; origem em `.claude/docs/chrome-devtools/` |
 | Spec-driven (Tech Lead's Club) | `tlc-spec-driven` | dentro da skill; origem em `.claude/docs/tlc/` |
 | Design docs | `doc-prd`, `doc-spec`, `doc-adr`, `doc-epic`, `doc-feature`, `doc-story`, `doc-tasks`, `doc-bug`, `doc-pr` | `.claude/docs/design-docs/` |
