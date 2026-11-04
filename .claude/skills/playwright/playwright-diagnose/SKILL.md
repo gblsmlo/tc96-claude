@@ -9,6 +9,13 @@ tags:
   - playwright
   - testing
   - flaky-tests
+# After each edit of a Playwright test, run the self-check on that file and hand back every ✗ with its PW-* ID.
+hooks:
+  PostToolUse:
+    - matcher: "Edit|Write|MultiEdit"
+      hooks:
+        - type: command
+          command: 'bash -c ''for d in "$CLAUDE_PROJECT_DIR/.claude/hooks" "${CLAUDE_PLUGIN_ROOT:-/nonexistent}/../../hooks" "${CLAUDE_PLUGIN_ROOT:-/nonexistent}/../../../hooks"; do [ -x "$d/playwright-check.sh" ] && exec "$d/playwright-check.sh"; done; exit 0'''
 ---
 
 # playwright-diagnose

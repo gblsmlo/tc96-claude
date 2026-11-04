@@ -95,6 +95,9 @@
 
       "Bash(rm -rf*)",
 
+      "Bash(*--update-snapshots*)",
+      "Bash(*playwright test* -u*)",
+
       "Read(./.env)",
       "Read(./.env.*)"
     ]
