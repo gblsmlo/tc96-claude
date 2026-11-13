@@ -97,6 +97,7 @@ Num projeto que também tem o pacote em `.claude/`, a skill da máquina tem prec
 | `doc-writer` | escrever ADR, epic, feature, story, tasks, bug report ou descrição de PR **já decididos** | haiku · medium | só o documento |
 | `doc-writer-deep` | escrever PRD ou spec técnica já decididos | sonnet · high | só o documento |
 | `git-ship` | levar o trabalho pronto para o GitHub: commits por intenção (Conventional Commits), push das próprias branches, PR com corpo da `doc-pr`, PRs empilhados (um por camada: core, api, cliente) e release (versão SemVer, `CHANGELOG.md`, PR de release, release no GitHub) | sonnet · medium | só git, `CHANGELOG.md` e a versão |
+| `tooling-build` | criar ou mudar o tooling interno de um projeto Bun: script, CLI, gerador de código ou executável único, em `scripts/` ou num workspace `tools/<nome>`, ligado aos scripts do `package.json`, ao `bun run --filter`/`--parallel`, ao `bun test` e ao `bun build --compile`. Antes de construir, confere a versão do Bun instalado e as páginas atuais de bun.com/docs; cada entrega traz os comandos de aceite, os códigos de saída e as medições (tempo, tamanho, testes, dependências) com o comando que gerou cada uma | opus · high | sim, num worktree |
 
 **O fluxo que os agentes assumem num monorepo:**
 
@@ -120,7 +121,7 @@ O `backend-build` escreve as duas camadas do meio, e o `frontend-build` (ou `fro
 | Feature-Sliced Design | `fsd-build`, `fsd-review`, `fsd-audit` | `.claude/docs/fsd/` |
 | Drizzle | `drizzle-query`, `drizzle-mutation`, `drizzle-zod`, `drizzle-review` | `.claude/docs/drizzle/` |
 | Elysia | `elysia-build`, `elysia-schema`, `elysia-eden`, `elysia-openapi`, `elysia-diagnose` | `.claude/docs/elysia/` |
-| Bun | `bun-workspace`, `bun-runtime`, `bun-test-build`, `bun-test-review` | `.claude/docs/bun/` |
+| Bun | `bun-workspace`, `bun-runtime`, `bun-test-build`, `bun-test-review` | `.claude/docs/bun/` (tooling, com as regras `BUN-TOOL-*` verificadas no Bun 1.4.4: `bun-tooling.md`) |
 | HTTP | `http-contract`, `http-review`, `http-diagnose` | `.claude/referencias/http*.md` |
 | Playwright (E2E) | `playwright-build`, `playwright-review`, `playwright-diagnose` (visão geral em `.claude/docs/playwright/README.md`) | `.claude/referencias/playwright*.md` |
 | Navegador (Chrome DevTools) | `chrome-devtools` | dentro da skill; origem em `.claude/docs/chrome-devtools/` |

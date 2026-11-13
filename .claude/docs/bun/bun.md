@@ -39,6 +39,7 @@ Load in this order, stopping as soon as you have enough:
 | 3 | [Bun - Runtime and APIs](bun-runtime-and-apis.md) | Execution, files, env, processes, module resolution |
 | 4 | [Bun - Shell, FFI and Node Compat](bun-shell-ffi-and-node-compat.md) § 5 (compatibility matrix) | Whenever you are porting code from Node.js |
 | 5 | [Bun - Package Manager](bun-package-manager.md) | Installation, lockfile, monorepo, CI |
+| 6 | [Bun - Tooling](bun-tooling.md) | Scripts, CLIs, codegen, `bun run --filter`/`--parallel`, single-file executables. Verified on Bun 1.4.4 (2026-11-13); on a 1.4 change it overrides the older notes |
 
 **Context economy rule:** never load all the satellites.
 
