@@ -46,7 +46,7 @@ Preloaded: `bun-runtime` (files, env, `Bun.spawn`, `BUN-RT-*`) and `bun-workspac
 
 Before you design anything, establish what is true on this machine today:
 
-1. `bun --revision` and `git log -1 --format=%cs`. Compare the revision with the version the knowledge base was verified against (§ 0 of `bun-tooling.md`).
+1. `bun --revision` and `git log -1 --format=%cs`. Then read the Bun version the project pins: `.bun-version`, `packageManager` and `engines.bun` in `package.json`, and the version the CI installs (for example `bun-version` in a setup-bun step). Compare all of them with each other and with the version the knowledge base was verified against (§ 0 of `bun-tooling.md`). **A pinned version that differs from the installed one is a finding of the Grounding table, not a footnote** (`BUN-TOOL-14`): the tool must run on the version CI uses. Run it there with `bunx bun@<pinned> <entry>` (it downloads that version into the cache and leaves the global Bun alone), and run every acceptance command on both versions.
 2. List every Bun flag, command and API the tool will depend on. For each one:
    - **in the knowledge base and the same minor version:** cite the note's section;
    - **otherwise:** read the current page. Docs are served as Markdown at `https://bun.com/docs/<path>.md`, indexed by `https://bun.com/docs/llms.txt`. A path that 404s has moved: find it in `https://bun.com/sitemap.xml`. Release notes come from `gh release view bun-v<x.y.z> -R oven-sh/bun` and the blog post they link.

@@ -200,6 +200,7 @@ A number without its command, run count and Bun revision is not a measurement. B
 | `BUN-TOOL-11` | A new dependency **MUST** be justified against § 7 and declared in the package that imports it. |
 | `BUN-TOOL-12` | Tool tests **MUST** cover the CLI as a process (spawn the entry, assert exit code and stdout/stderr) in addition to unit tests of the pure functions. |
 | `BUN-TOOL-13` | A measurement **MUST** carry its command, run count and Bun revision. An unmeasured claim goes under "Not verified". |
+| `BUN-TOOL-14` | When the project pins a Bun version (`.bun-version`, `packageManager`, `engines.bun`, the CI's setup step) that differs from the installed one, the tool's acceptance commands **MUST** also pass on the pinned version, run with `bunx bun@<pinned>`. The mismatch is reported as a finding. |
 
 ---
 
@@ -219,5 +220,6 @@ A number without its command, run count and Bun revision is not a measurement. B
 | `parseArgs` strict rejects unknown flags | `parseArgs({ args: ["--nope"], strict: true })` | `ERR_PARSE_ARGS_UNKNOWN_OPTION` |
 | § 7 built-ins exist | `typeof Bun.Glob`, `Bun.TOML.stringify`, `Bun.JSONC`, `Bun.JSON5`, `Bun.JSONL`, `Bun.YAML`, `Bun.XML`, `Bun.Archive`, `Bun.stringWidth`, `Bun.wrapAnsi`, `Bun.sliceAnsi`, `Bun.Terminal`, `Bun.cron` | all defined |
 | `bun pm diff`, `bun pm licenses` exist | `bun pm` | both listed |
+| a pinned older Bun runs without touching the global one | `bunx bun@1.3.5 --revision` | `1.3.5+1e86cebd7` (downloaded into the cache) |
 
 Not run: cross-compilation to non-host targets (it downloads a runtime per target), `--asset`, `--bytecode`, `Bun.Terminal` and `Bun.cron` behavior beyond their existence.
