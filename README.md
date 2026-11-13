@@ -21,10 +21,10 @@ cp /tmp/tc96-claude/.mcp.json /caminho/do/seu-projeto/   # se o projeto ainda n�
 **Projeto que já tem `.claude/`:** copie tudo, menos o `settings.json`, e junte as permissões à mão.
 
 ```bash
-rsync -a --exclude settings.json /tmp/tc96-claude/.claude/ /caminho/do/seu-projeto/.claude/
+rsync -a --exclude settings.json --exclude CLAUDE.md /tmp/tc96-claude/.claude/ /caminho/do/seu-projeto/.claude/
 ```
 
-Depois, no `settings.json` do projeto, acrescente os blocos `permissions.allow` e `permissions.deny` e a chave `enabledMcpjsonServers` de `/tmp/tc96-claude/.claude/settings.json`.
+Depois, no `settings.json` do projeto, acrescente os blocos `permissions.allow` e `permissions.deny` e a chave `enabledMcpjsonServers` de `/tmp/tc96-claude/.claude/settings.json`. Se o projeto não tem `.claude/CLAUDE.md`, copie o do pacote. Se já tem, acrescente a ele as regras de roteamento de `/tmp/tc96-claude/.claude/CLAUDE.md`. Sem elas, o `tooling-build` não é chamado (veja "Roteamento do `tooling-build`").
 
 **O `.mcp.json`:** se o projeto não tem um, copie o do pacote. Se já tem, acrescente a entrada `chrome-devtools` dentro de `mcpServers`:
 
@@ -52,10 +52,10 @@ R=~/www/tc96-claude/.claude
 mkdir -p ~/.claude/skills ~/.claude/agents
 for s in "$R"/skills/*/; do n=$(basename "$s"); [ -e ~/.claude/skills/$n ] || ln -s "${s%/}" ~/.claude/skills/$n; done
 for a in "$R"/agents/*.md; do n=$(basename "$a"); [ -e ~/.claude/agents/$n ] || ln -s "$a" ~/.claude/agents/$n; done
-for d in hooks docs referencias; do [ -e ~/.claude/$d ] || ln -s "$R/$d" ~/.claude/$d; done
+for d in hooks docs referencias CLAUDE.md; do [ -e ~/.claude/$d ] || ln -s "$R/$d" ~/.claude/$d; done
 ```
 
-Para desinstalar: `find ~/.claude/skills ~/.claude/agents -maxdepth 1 -type l -lname "$R/*" -delete` e `unlink` em `~/.claude/hooks`, `~/.claude/docs` e `~/.claude/referencias`.
+Para desinstalar: `find ~/.claude/skills ~/.claude/agents -maxdepth 1 -type l -lname "$R/*" -delete` e `unlink` em `~/.claude/hooks`, `~/.claude/docs`, `~/.claude/referencias` e `~/.claude/CLAUDE.md`. Se o seu `~/.claude/CLAUDE.md` já existia, o laço o pula: acrescente a ele as regras de `$R/CLAUDE.md`.
 
 O que a instalação na máquina não leva:
 - **as permissões do `settings.json`:** os bloqueios de push, `rm -rf` e snapshots só valem nos projetos que têm o `settings.json` do pacote. Para valer em todo lugar, junte os blocos `permissions` ao `~/.claude/settings.json`;
@@ -214,6 +214,21 @@ Três falhas se repetiram em todas as rodadas. Cada uma foi corrigida na skill e
 | `drizzle-zod` | o corpo da criação aceitava `published` | 0 de 3 | 3 de 3 |
 | `elysia-schema` | parsing manual (`Number(query.page)`) ficava no handler | 1 de 3 | 3 de 3 |
 | `elysia-build` | a suíte dependia da ordem dos testes | 0 de 3 | 3 de 3 |
+
+### Roteamento do `tooling-build` (2026-11-13)
+
+Medido no projeto `bai-web` (Bun, monorepo com catalog), com Claude Code 2.1.323 e opus. O pedido, em português e sem citar o agente, foi: transformar o `scripts/regen-routes.mjs` órfão num script do `package.json` com um modo `--check` para o CI. Cada tentativa parou na primeira decisão da sessão principal: delegar (`Agent`) ou escrever sozinha (`Write`).
+
+| Variante | Delegou ao `tooling-build` |
+|---|---|
+| Descrição original | 0 de 4 |
+| Descrição reescrita ("Use proactively", exemplos com o vocabulário do pedido) | 0 de 3 |
+| Descrição reescrita + skill com `context: fork` e `agent: tooling-build` | 0 de 3 |
+| Descrição reescrita + regra em `CLAUDE.md` na raiz (com a skill) | 3 de 3 |
+| Descrição reescrita + regra em `CLAUDE.md` na raiz (sem a skill) | 3 de 3 |
+| Descrição reescrita + regra em `.claude/CLAUDE.md` (sem a skill) | 6 de 6, na primeira chamada, em ~15 s (3 com só a regra, 3 com o arquivo do pacote como entregue) |
+
+O agente e a skill estavam carregados em todas as variantes. Nesse pedido, o que roteou foi a regra de projeto, não a descrição. Por isso o pacote traz `.claude/CLAUDE.md`. A regra em `~/.claude/CLAUDE.md` (instalação na máquina) não foi medida.
 
 ### Resultados dos agentes de backend (2026-11-04)
 
