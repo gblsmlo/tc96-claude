@@ -96,6 +96,7 @@
       "Bash(bunx biome lint*)",
       "Bash(bun test*)",
       "Bash(bun run typecheck*)",
+      "Bash(bun run check*)",
       "Bash(bun run lint*)",
       "Bash(bun run test*)"
     ],

@@ -84,6 +84,42 @@ claude mcp get chrome-devtools        # Status: ✔ Connected
 
 No Claude Code, pergunte "quais agentes e skills você tem?".
 
+## Como usar
+
+### No CLAUDE.md ou AGENTS.md
+
+Cole este bloco no `CLAUDE.md` ou `AGENTS.md` do projeto (ou no `~/.claude/CLAUDE.md`, na instalação global). Ele diz ao Claude qual agente chamar em cada etapa:
+
+```markdown
+## Agents (tc96-claude)
+
+- Find code before acting with `frontend-explore`.
+- Create or change code through a builder: `backend-build` for `packages/core`
+  and `apps/api`; `frontend-build` for clients, or `frontend-sliced-build` in a
+  Feature-Sliced Design project.
+- After each builder, get a verdict in a fresh context from the matching review
+  agent (`backend-review`, `frontend-review`, `frontend-sliced-review`). Apply
+  the fixes through the builder.
+- Commit and open PRs through `git-ship`: it runs the project's `check` and
+  `test` scripts before pushing, the title is a Conventional Commits header and
+  the body follows `doc-pr`. Do not look for a template in `.github/`.
+- Write a decided document through `doc-writer` (ADR, epic, feature, story,
+  tasks, bug, PR) or `doc-writer-deep` (PRD, spec). Decide the content in the
+  conversation first.
+- Validate a UI change that has stories with `storybook-check`.
+- Before a large delivery, audit with `monorepo-audit`, `frontend-audit` or
+  `frontend-sliced-audit`.
+```
+
+### Fluxos
+
+- Feature frontend: `frontend-explore` levanta o contexto, `frontend-build` escreve num worktree, `frontend-review` dá o veredito.
+- Domínio novo: `backend-build` escreve core e API, `backend-review` revisa, `frontend-build` consome com `import type { App }`.
+- Do código ao PR: peça o review a quem não escreveu o código, depois "commite e abra o PR" para o `git-ship`. Sem veredito, o PR abre como rascunho.
+- Storybook: "confira o Button no Storybook, claro e escuro". Um Storybook seu já aberto é reaproveitado e não é derrubado.
+- Documentos: decida na conversa e peça o documento. Sem decisão, o escritor devolve `blocked` com as perguntas.
+- Saúde: `frontend-audit`, `frontend-sliced-audit` ou `monorepo-audit` antes de uma entrega grande ou a cada sprint.
+
 ## O que vem no pacote
 
 ### Agentes
@@ -102,7 +138,7 @@ No Claude Code, pergunte "quais agentes e skills você tem?".
 | `monorepo-audit` | camadas do monorepo inteiro e o que o CI garante | opus · xhigh | não |
 | `doc-writer` | ADR, epic, feature, story, tasks, bug ou PR já decididos | haiku · medium | só o documento |
 | `doc-writer-deep` | PRD ou spec técnica já decididos | sonnet · high | só o documento |
-| `git-ship` | commits, push da própria branch, PR (empilhado ou não) e release | sonnet · medium | só git, `CHANGELOG.md` e versão |
+| `git-ship` | commits, `check` e `test` do projeto antes do push, push da própria branch, PR (empilhado ou não) e release | sonnet · medium | só git, `CHANGELOG.md` e versão |
 | `storybook-check` | validar UI no Storybook, subindo o servidor só quando precisa | sonnet · medium | não |
 
 FSD ou Feature-Based: `shared/` junto com `pages/`, `entities/` ou `widgets/` é FSD (`frontend-sliced-*`); `features/` + `shared/` é Feature-Based (`frontend-*`).
@@ -138,19 +174,10 @@ Detalhes em [`.claude/hooks/README.md`](.claude/hooks/README.md).
 
 ### Permissões
 
-- Liberadas: as skills e os scripts delas, leitura do git e do `gh`, `tsc`, `biome` e `bun test`.
+- Liberadas: as skills e os scripts delas, leitura do git e do `gh`, `tsc`, `biome`, `bun test` e `bun run check`/`lint`/`test`.
 - Push só com branch explícita e com confirmação.
 - Bloqueados: push para `main`/`master`, `--force`, apagar no remoto, `git reset --hard`, `git clean`, `git stash`, `rm -rf`, leitura de `.env` e regravar snapshots do Playwright.
 - Os bloqueios valem também para você no Claude Code. Quando precisar, rode o comando com `!` no prompt.
-
-## Uso
-
-- Feature frontend: `frontend-explore` levanta o contexto, `frontend-build` escreve num worktree, `frontend-review` dá o veredito.
-- Domínio novo: `backend-build` escreve core e API, `backend-review` revisa, `frontend-build` consome com `import type { App }`.
-- Do código ao PR: peça o review a quem não escreveu o código, depois "commite e abra o PR" para o `git-ship`. Sem veredito, o PR abre como rascunho.
-- Storybook: "confira o Button no Storybook, claro e escuro". Um Storybook seu já aberto é reaproveitado e não é derrubado.
-- Documentos: decida na conversa e peça o documento. Sem decisão, o escritor devolve `blocked` com as perguntas.
-- Saúde: `frontend-audit`, `frontend-sliced-audit` ou `monorepo-audit` antes de uma entrega grande ou a cada sprint.
 
 ## Evals
 

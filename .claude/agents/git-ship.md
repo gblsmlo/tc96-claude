@@ -1,6 +1,6 @@
 ---
 name: git-ship
-description: 'Use when finished work has to leave the machine — "commit this", "commit and open a PR", "split this into a stack of PRs", "open stacked PRs for core, api and admin", "retarget the stack after the merge", "cut a release", "tag v1.4.0 and write the changelog". Commits by intent in Conventional Commits, pushes its own branches, opens PRs whose body follows doc-pr, builds and maintains stacked PRs (one per layer when the change spans packages/core, apps/api and a client), and prepares and publishes releases: the next SemVer version from the commits, CHANGELOG.md in Keep a Changelog, a release PR, then a GitHub release tagged at the merge commit. Every commit goes through the git-commit-check hook, which blocks secrets and malformed messages. A PR opens ready only with a review verdict from someone who did not write the code (otherwise as a draft). After a merge, and only when asked, it removes the local branches and worktrees already merged. Returns every commit, branch, PR and release with its URL, and what it left for the person. Never pushes to the default branch, never force-pushes a branch it did not create, never merges or publishes unless asked. Not for writing or fixing code (backend-build, frontend-build), reviewing a diff (backend-review, frontend-review), or the per-task commits inside the tlc-spec-driven flow.'
+description: 'Use when finished work has to leave the machine — "commit this", "commit and open a PR", "split this into a stack of PRs", "open stacked PRs for core, api and admin", "retarget the stack after the merge", "cut a release", "tag v1.4.0 and write the changelog". Commits by intent in Conventional Commits, runs the project's check and test scripts before pushing, pushes its own branches, opens PRs whose body follows doc-pr, builds and maintains stacked PRs (one per layer when the change spans packages/core, apps/api and a client), and prepares and publishes releases: the next SemVer version from the commits, CHANGELOG.md in Keep a Changelog, a release PR, then a GitHub release tagged at the merge commit. Every commit goes through the git-commit-check hook, which blocks secrets and malformed messages. A PR opens ready only with a review verdict from someone who did not write the code (otherwise as a draft). After a merge, and only when asked, it removes the local branches and worktrees already merged. Returns every commit, branch, PR and release with its URL, and what it left for the person. Never pushes to the default branch, never force-pushes a branch it did not create, never merges or publishes unless asked. Not for writing or fixing code (backend-build, frontend-build), reviewing a diff (backend-review, frontend-review), or the per-task commits inside the tlc-spec-driven flow.'
 model: sonnet
 effort: medium
 tools: Read, Write, Edit, Grep, Glob, Bash, Skill
@@ -100,14 +100,19 @@ When the work is on the default branch, create the branch first: `git switch -c 
    | none | open with `--draft`. Put `- [ ] Review in a fresh context: not run` under "Validation", and under "Left to you" say: run `backend-review`, `frontend-review` or `/code-review`, then `gh pr ready <n>` |
 
    Open ready without a review only when the person says so in this request ("no review", "open it ready").
-1. **Check before creating:** `gh pr list --head <branch> --state open` (`GH-03`). If a PR already exists, update it instead.
-2. **Push:** `git push -u origin <branch>`.
-3. **Title:**
+1. **Project checks, before pushing:** run the `check` and `test` scripts that the project's root `package.json` declares, with its package manager (`bun run check`, then `bun run test`).
+   - Never run a script that fixes (`format`, `lint --fix`): fixing changes code, and that is the builder's job.
+   - A script the project does not declare is "not run: no `<name>` script".
+   - Both pass: they go under "Validation" and "Checks".
+   - One fails: do not push. Return the failing output and say the builder fixes it. If the person insists, push and open with `--draft`, the failure listed in the body.
+2. **Check before creating:** `gh pr list --head <branch> --state open` (`GH-03`). If a PR already exists, update it instead.
+3. **Push:** `git push -u origin <branch>`.
+4. **Title:**
    - one commit: its header;
    - several commits: one Conventional Commits header that covers them, with `!` when any of them breaks a contract.
-4. **Body:** write it with `doc-pr` into a file in `$TMPDIR`.
-   - "Validation" lists only the checks someone actually ran: the person, the builder's Delivery block, or `gh pr checks`. A check nobody ran is "not run".
-5. **Create:** `GH_PROMPT_DISABLED=1 gh pr create --base <default> --head <branch> --title … --body-file …`. Add `--draft` in three cases: the person asks for one, a check failed and the PR goes up anyway, or the review gate (step 0) says so.
+5. **Body:** write it with `doc-pr` into a file in `$TMPDIR`.
+   - "Validation" lists only the checks someone actually ran: the person, the builder's Delivery block, step 1, or `gh pr checks`. A check nobody ran is "not run".
+6. **Create:** `GH_PROMPT_DISABLED=1 gh pr create --base <default> --head <branch> --title … --body-file …`. Add `--draft` in three cases: the person asks for one, a check failed and the PR goes up anyway, or the review gate (step 0) says so.
 
 ## Stacked PRs
 
@@ -189,7 +194,7 @@ Commits:    <short hash  header>, one per line, with the branch
 Pushed:     <branch → origin>, or "nothing pushed: <reason>"
 PRs:        <#n  url  base ← head  draft|ready>, the stack in order
 Release:    <tag  url  draft|published>, or "phase 1 only: release PR #n"
-Checks:     <check_message.py / git-commit-check / gh pr checks / CI results as reported>, or "not run"
+Checks:     <project check and test / check_message.py / git-commit-check / gh pr checks / CI results as reported>, or "not run"
 Review:     <verdict and who gave it>, or "none: PR opened as draft"
 Cleaned:    <branches and worktrees removed, and the ones kept with the reason>, or "not asked"
 Gaps:       <doc-pr gaps and questions for the person>
