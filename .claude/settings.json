@@ -104,7 +104,7 @@
       "Bash(git push -u origin)",
       "Bash(git push* HEAD)",
       "Bash(git push* HEAD *)",
-      "Bash(git push* HEAD*)",
+      "Bash(git push* HEAD:**)",
       "Bash(git push*--force)",
       "Bash(git push*--force *)",
       "Bash(git push* -f)",
