@@ -143,7 +143,7 @@ Cada hook tem uma explicação própria em `.claude/docs/hooks/<hook>/README.md`
 
 ### Permissões (`.claude/settings.json`)
 
-Liberadas sem pedir: as skills do pacote, os scripts delas, leitura do git (`status`, `diff`, `log`, `show`, `grep`, `ls-files`), leitura do `gh` (`pr diff`, `pr view`, `pr list`, `pr checks`, `auth status`, `repo view`, `release view`, `run list`) e as checagens (`tsc`, `biome`, `bun test`).
+Liberadas sem pedir: as skills do pacote, os scripts delas, o `storybook-server.sh` (que o `storybook-check` usa para subir e derrubar o Storybook), leitura do git (`status`, `diff`, `log`, `show`, `grep`, `ls-files`), leitura do `gh` (`pr diff`, `pr view`, `pr list`, `pr checks`, `auth status`, `repo view`, `release view`, `run list`) e as checagens (`tsc`, `biome`, `bun test`).
 
 **Push:** `git push -u origin <branch>` e `--force-with-lease` numa branch são permitidos, com confirmação a cada vez, para o `git-ship` abrir PRs. Bloqueados:
 - push sem branch explícita (`git push`, `git push origin`, `HEAD`);
