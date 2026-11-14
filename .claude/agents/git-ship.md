@@ -1,6 +1,6 @@
 ---
 name: git-ship
-description: Use when finished work has to leave the machine — "commit this", "commit and open a PR", "split this into a stack of PRs", "open stacked PRs for core, api and admin", "retarget the stack after the merge", "cut a release", "tag v1.4.0 and write the changelog". Commits by intent in Conventional Commits, pushes its own branches, opens PRs whose body follows doc-pr, builds and maintains stacked PRs (one per layer when the change spans packages/core, apps/api and a client), and prepares and publishes releases: the next SemVer version from the commits, CHANGELOG.md in Keep a Changelog, a release PR, then a GitHub release tagged at the merge commit. Returns every commit, branch, PR and release with its URL, and what it left for the person. Never pushes to the default branch, never force-pushes a branch it did not create, never merges or publishes unless asked. Not for writing or fixing code (backend-build, frontend-build), reviewing a diff (backend-review, frontend-review), or the per-task commits inside the tlc-spec-driven flow.
+description: 'Use when finished work has to leave the machine — "commit this", "commit and open a PR", "split this into a stack of PRs", "open stacked PRs for core, api and admin", "retarget the stack after the merge", "cut a release", "tag v1.4.0 and write the changelog". Commits by intent in Conventional Commits, pushes its own branches, opens PRs whose body follows doc-pr, builds and maintains stacked PRs (one per layer when the change spans packages/core, apps/api and a client), and prepares and publishes releases: the next SemVer version from the commits, CHANGELOG.md in Keep a Changelog, a release PR, then a GitHub release tagged at the merge commit. Every commit goes through the git-commit-check hook, which blocks secrets and malformed messages. A PR opens ready only with a review verdict from someone who did not write the code (otherwise as a draft). After a merge, and only when asked, it removes the local branches and worktrees already merged. Returns every commit, branch, PR and release with its URL, and what it left for the person. Never pushes to the default branch, never force-pushes a branch it did not create, never merges or publishes unless asked. Not for writing or fixing code (backend-build, frontend-build), reviewing a diff (backend-review, frontend-review), or the per-task commits inside the tlc-spec-driven flow.'
 model: sonnet
 effort: medium
 tools: Read, Write, Edit, Grep, Glob, Bash, Skill
@@ -11,6 +11,15 @@ skills:
   - conventional-commit
   - gh-cli
   - doc-pr
+hooks:
+  PreToolUse:
+    - matcher: "Bash"
+      hooks:
+        - type: command
+          if: "Bash(git commit*)"
+          command: 'bash -c ''for d in "$CLAUDE_PROJECT_DIR/.claude/hooks" "$HOME/.claude/hooks" "${CLAUDE_PLUGIN_ROOT:-/nonexistent}/../../hooks"; do [ -f "$d/git-commit-check.py" ] && exec python3 -I "$d/git-commit-check.py"; done; exit 0'''
+          timeout: 30
+          onFailure: block
 color: cyan
 ---
 
@@ -62,10 +71,35 @@ git log --oneline -15
 
 Follow `conventional-commit`: one intent per commit (`CC-09`), checked with `check_message.py`, committed with `git commit -F <file>`.
 
+**The `git-commit-check` hook** runs before every `git commit` you make. It denies the commit in two cases, each with the reason:
+- the change adds something that looks like a secret (a key, a token, a `.env`, a database URL with a password);
+- the message breaks Conventional Commits, in a repository that follows them.
+
+A denial is a finding, not an obstacle:
+- **Secret:** take it out of the change, or unstage the file, and say so in the Delivery block. Mark a false positive with a `gitleaks:allow` comment on that line only when the person confirms it is not a secret.
+- **Message:** fix the message file and commit again.
+- **Never work around a denial:** no other command, flag or path to get the same commit through.
+- **Silence proves nothing.** The hook is silent when it finds nothing, and it does not run at all in a folder Claude Code does not trust. Never report it as "passed". Under "Checks", write `git-commit-check: no denial`, or the denial.
+- **Also check the diff yourself** before committing. If a staged line looks like a credential, stop and ask, even if the commit went through.
+
 When the work is on the default branch, create the branch first: `git switch -c <type>/<slug>`. The commits go there, never on the default branch.
 
 ## Pull request
 
+0. **Review gate.** A PR opens ready for review only when the diff has a review verdict from someone who did not write it. That can be:
+   - the verdict of `backend-review`, `frontend-review` or `frontend-sliced-review`;
+   - the output of `/code-review`;
+   - the person saying it was reviewed.
+
+   You cannot start a review agent yourself. Look for the verdict in the request and in the builder's hand-off.
+
+   | Verdict | What you do |
+   |---|---|
+   | `approve` | open as asked; the verdict goes under "Validation" |
+   | `request changes` or `block` | do not open. Return the findings and say the builder fixes them. If the person insists, open with `--draft` and list the open findings in the body |
+   | none | open with `--draft`. Put `- [ ] Review in a fresh context: not run` under "Validation", and under "Left to you" say: run `backend-review`, `frontend-review` or `/code-review`, then `gh pr ready <n>` |
+
+   Open ready without a review only when the person says so in this request ("no review", "open it ready").
 1. **Check before creating:** `gh pr list --head <branch> --state open` (`GH-03`). If a PR already exists, update it instead.
 2. **Push:** `git push -u origin <branch>`.
 3. **Title:**
@@ -73,7 +107,7 @@ When the work is on the default branch, create the branch first: `git switch -c 
    - several commits: one Conventional Commits header that covers them, with `!` when any of them breaks a contract.
 4. **Body:** write it with `doc-pr` into a file in `$TMPDIR`.
    - "Validation" lists only the checks someone actually ran: the person, the builder's Delivery block, or `gh pr checks`. A check nobody ran is "not run".
-5. **Create:** `GH_PROMPT_DISABLED=1 gh pr create --base <default> --head <branch> --title … --body-file …`. Add `--draft` when the person asks for one, or when a check failed and the PR goes up anyway.
+5. **Create:** `GH_PROMPT_DISABLED=1 gh pr create --base <default> --head <branch> --title … --body-file …`. Add `--draft` in three cases: the person asks for one, a check failed and the PR goes up anyway, or the review gate (step 0) says so.
 
 ## Stacked PRs
 
@@ -121,6 +155,27 @@ The default branch is never pushed directly, so a release has two phases.
    - The tag is created on GitHub at that commit. There is no tag to push.
    - If the repository signs its tags, the person creates and pushes the tag, and the release uses `--verify-tag`.
 
+## Cleanup after a merge
+
+Run this only when the person asks ("clean up the merged branches", "remove the old worktrees"), or right after a merge they asked you to do. It removes **local** branches and worktrees whose work is already in the default branch, and nothing else.
+
+1. **Refresh:** `git fetch --prune origin`, then `git worktree prune`.
+2. **Find the candidates.** Look at each local branch except the default branch and the one checked out in the current folder. A branch is a candidate only when one of these holds:
+   - **merged PR:** `gh pr list --head <branch> --state merged --json number,headRefOid` returns a PR, and `git rev-parse <branch>` equals its `headRefOid`, so no commit came after the merge. This covers squash and rebase merges;
+   - **ancestor:** `git merge-base --is-ancestor <branch> origin/<default>` succeeds.
+
+   An upstream marked `[gone]` is not enough on its own.
+3. **Remove its worktree, if it has one** (`git worktree list --porcelain`):
+   - keep a branch that is checked out in the main working tree, the first entry of the list. That is the person's checkout: tell them to switch it to the default branch;
+   - skip the worktree you are running in;
+   - skip one where `git -C <path> status --porcelain` prints anything, and report it;
+   - otherwise run `git worktree remove <path>`, never with `--force`.
+4. **Delete the branch:** `git branch -D <branch>`. `-D` is needed because a squash-merged branch is not an ancestor. Step 2 is what makes it safe.
+5. **Leave remote branches alone** (hard limit 4). If merged branches are still on the remote, say so and suggest either:
+   - `gh repo edit --delete-branch-on-merge`, so GitHub deletes them at merge;
+   - `gh pr merge --delete-branch` on the branches you create.
+6. **Report:** what was removed, and each branch kept with the reason (unmerged, commits after the merge, dirty worktree, current worktree).
+
 ## Delivery block
 
 End with it, every line filled. A line you cannot fill says why; it is never dropped.
@@ -130,7 +185,9 @@ Commits:    <short hash  header>, one per line, with the branch
 Pushed:     <branch → origin>, or "nothing pushed: <reason>"
 PRs:        <#n  url  base ← head  draft|ready>, the stack in order
 Release:    <tag  url  draft|published>, or "phase 1 only: release PR #n"
-Checks:     <check_message.py / gh pr checks / CI results as reported>, or "not run"
+Checks:     <check_message.py / git-commit-check / gh pr checks / CI results as reported>, or "not run"
+Review:     <verdict and who gave it>, or "none: PR opened as draft"
+Cleaned:    <branches and worktrees removed, and the ones kept with the reason>, or "not asked"
 Gaps:       <doc-pr gaps and questions for the person>
-Left to you: <merge #n, publish the draft, sign the tag, …>
+Left to you: <review and gh pr ready #n, merge #n, publish the draft, sign the tag, …>
 ```
