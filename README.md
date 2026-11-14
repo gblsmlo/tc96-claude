@@ -76,6 +76,7 @@ Num projeto que também tem o pacote em `.claude/`, a skill da máquina tem prec
 | `rg` (ripgrep) | sondas das skills React, TanStack e Tailwind | as sondas pulam essas buscas |
 | `@playwright/test` no projeto, com os navegadores instalados (`bunx playwright install`) | skills `playwright-*` | as sondas e o autocheck não conseguem rodar a suíte |
 | Google Chrome, Node ≥ 20.19 e o servidor `chrome-devtools` no `.mcp.json` | skill `chrome-devtools` (depurar, inspecionar e medir páginas num Chrome isolado) | a skill avisa que o servidor não está conectado |
+| `curl`, `pgrep` e o Storybook no projeto (`.claude/launch.json` com uma configuração `storybook`, ou o script `storybook` no `package.json`) | agente `storybook-check` e hook `storybook-server` | o agente roda só os testes das stories e diz que não conseguiu subir o servidor |
 
 ## O que vem no pacote
 
@@ -97,6 +98,7 @@ Num projeto que também tem o pacote em `.claude/`, a skill da máquina tem prec
 | `doc-writer` | escrever ADR, epic, feature, story, tasks, bug report ou descrição de PR **já decididos** | haiku · medium | só o documento |
 | `doc-writer-deep` | escrever PRD ou spec técnica já decididos | sonnet · high | só o documento |
 | `git-ship` | levar o trabalho pronto para o GitHub: commits por intenção (Conventional Commits), push das próprias branches, PR com corpo da `doc-pr`, PRs empilhados (um por camada: core, api, cliente) e release (versão SemVer, `CHANGELOG.md`, PR de release, release no GitHub) | sonnet · medium | só git, `CHANGELOG.md` e a versão |
+| `storybook-check` | validar UI no Storybook: roda os testes das stories sem servidor e só sobe o Storybook quando precisa ver no navegador (screenshot, tema, console), inspeciona pelo `chrome-devtools` e derruba o servidor antes de responder | sonnet · medium | não |
 
 **O fluxo que os agentes assumem num monorepo:**
 
@@ -137,6 +139,7 @@ Cada hook tem uma explicação própria em `.claude/docs/hooks/<hook>/README.md`
 - **`biome-format.sh`** (PostToolUse, ligado no `frontend-build` e nas skills que escrevem frontend): formata e aplica correções seguras só no arquivo editado, e devolve ao Claude os diagnósticos que sobrarem.
 - **`bun-verify.sh`** (Stop, ligado nas skills Drizzle e Elysia que escrevem código): antes de encerrar, roda `tsc --noEmit` e `bun test`. Se falhar, impede o encerramento e devolve a saída (no máximo 3 vezes seguidas); se passar, entrega o resumo uma vez para o bloco de entrega.
 - **`playwright-check.sh`** (PostToolUse, ligado na `playwright-build` e na `playwright-diagnose`): depois de cada edição de um teste Playwright, roda o autocheck de 12 itens da `playwright-build` naquele arquivo e devolve ao Claude cada item ✗, com o ID `PW-*` e as linhas. Só age em arquivos de teste (`.spec`, `.test`, `.e2e` ou que importem `@playwright/test`) de um projeto com `playwright.config.*`, e não repete o aviso para o mesmo conteúdo.
+- **`storybook-server.sh`** (Stop, que num subagent vira SubagentStop, ligado no `storybook-check`): o agente usa o script para subir o Storybook do projeto (comando e porta do `.claude/launch.json` ou do script `storybook` do `package.json`), esperar ficar pronto, listar as stories e derrubá-lo. O hook roda o `stop` de novo quando o agente termina, para o servidor não sobreviver ao agente nem se ele rodar em background. Só para o que o próprio script subiu: um Storybook seu já na porta é reaproveitado e continua no ar.
 
 ### Permissões (`.claude/settings.json`)
 
@@ -178,6 +181,14 @@ Tarefas pequenas de backend ("essa listagem faz uma query por item", "valide o b
 4. No fim, os testes rodam uma vez (`check_proofs.py`) e o `sdd-verifier`, que não escreveu nada, julga cada critério.
 
 Os scripts Python da skill decidem as gates; precisam de `python3`. Como a skill e os agentes se encaixam está em `.claude/skills/tlc-spec-driven/references/tc96-integration.md`.
+
+**Validar UI no Storybook sem deixar o servidor ligado:** depois de mudar um componente, peça "confira o Button no Storybook, claro e escuro". O `storybook-check`:
+1. roda os testes das stories, que não precisam de servidor;
+2. sobe o Storybook só se precisar ver no navegador;
+3. inspeciona e tira os screenshots;
+4. derruba o servidor e confirma que a porta ficou livre.
+
+Se você já tem um Storybook aberto, ele usa o seu e não o derruba.
 
 **Documentos:** decida o conteúdo na conversa e peça o documento ("registre o ADR: escolhemos Postgres para sessões porque…", "escreva o PRD com o que sabemos"). Se a decisão não foi tomada, o escritor devolve `blocked` com as perguntas, em vez de inventar.
 
