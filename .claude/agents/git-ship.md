@@ -16,7 +16,7 @@ hooks:
     - matcher: "Bash"
       hooks:
         - type: command
-          if: "Bash(git commit*)"
+          if: "Bash(git *commit*)"
           command: 'bash -c ''for d in "$CLAUDE_PROJECT_DIR/.claude/hooks" "$HOME/.claude/hooks" "${CLAUDE_PLUGIN_ROOT:-/nonexistent}/../../hooks"; do [ -f "$d/git-commit-check.py" ] && exec python3 -I "$d/git-commit-check.py"; done; exit 0'''
           timeout: 30
           onFailure: block
@@ -162,7 +162,11 @@ Run this only when the person asks ("clean up the merged branches", "remove the 
 1. **Refresh:** `git fetch --prune origin`, then `git worktree prune`.
 2. **Find the candidates.** Look at each local branch except the default branch and the one checked out in the current folder. A branch is a candidate only when one of these holds:
    - **merged PR:** `gh pr list --head <branch> --state merged --json number,headRefOid` returns a PR, and `git rev-parse <branch>` equals its `headRefOid`, so no commit came after the merge. This covers squash and rebase merges;
-   - **ancestor:** `git merge-base --is-ancestor <branch> origin/<default>` succeeds.
+   - **ancestor with work of its own:** both of these hold:
+     - `git merge-base --is-ancestor <branch> origin/<default>` succeeds;
+     - `git reflog show --format=%gs refs/heads/<branch>` has a line that starts with `commit`, `merge` or `rebase`.
+
+     A branch created and never committed to is also an ancestor, but it is new work, not merged work: keep it. A branch with no reflog (fetched, never committed here) qualifies only through a merged PR.
 
    An upstream marked `[gone]` is not enough on its own.
 3. **Remove its worktree, if it has one** (`git worktree list --porcelain`):
