@@ -4,64 +4,156 @@ Agentes, skills e hooks do Claude Code para monorepos TypeScript com Bun: backen
 
 ## Instalação
 
-O pacote tem duas partes: a pasta `.claude/` e o arquivo `.mcp.json`, que declara o servidor MCP da skill `chrome-devtools`. Ele pode ser instalado num projeto (o time inteiro usa o mesmo pacote) ou no `~/.claude` da máquina (vale em todos os projetos).
+O pacote tem duas partes: a pasta `.claude/` (agentes, skills, hooks, bases de conhecimento e permissões) e o `.mcp.json`, que declara o servidor MCP da skill `chrome-devtools`. Instale de um destes jeitos:
 
-As skills acham os próprios arquivos pela pasta delas (`${CLAUDE_SKILL_DIR}`), e os links entre arquivos são relativos, então os dois jeitos funcionam. Os hooks procuram o script em `.claude/hooks` do projeto e depois em `~/.claude/hooks`. Os agentes resolvem `.claude/…` do mesmo jeito.
+| Onde | Para quem | Atualiza com |
+|---|---|---|
+| **No projeto** (`<projeto>/.claude/`) | o time inteiro, porque vai para o git do projeto | repetir os passos 1 a 3 |
+| **Na máquina** (`~/.claude/`, com symlinks) | você, em todos os projetos | `git pull` e repetir o passo 2 |
+
+Os dois jeitos funcionam porque:
+- as skills acham os próprios arquivos pela pasta delas (`${CLAUDE_SKILL_DIR}`), e os links entre arquivos são relativos;
+- os hooks procuram o script em `.claude/hooks` do projeto e depois em `~/.claude/hooks`;
+- os agentes resolvem `.claude/…` do mesmo jeito.
+
+Os comandos abaixo precisam de `git`, `jq` e `rsync`. Confira os [pré-requisitos](#pré-requisitos) de cada parte antes.
 
 ### No projeto
 
-**Projeto sem `.claude/`:**
+Rode na raiz do projeto.
+
+**1. Baixe o pacote** numa pasta temporária:
 
 ```bash
-git clone git@github.com:gblsmlo/tc96-claude.git /tmp/tc96-claude
-cp -r /tmp/tc96-claude/.claude /caminho/do/seu-projeto/
-cp /tmp/tc96-claude/.mcp.json /caminho/do/seu-projeto/   # se o projeto ainda não tem um
+PKG=$(mktemp -d)/tc96-claude
+git clone --depth 1 git@github.com:gblsmlo/tc96-claude.git "$PKG"
 ```
 
-**Projeto que já tem `.claude/`:** copie tudo, menos o `settings.json`, e junte as permissões à mão.
+**2. Copie a `.claude/`, menos o `settings.json`.** Se o projeto ainda não tem `.claude/`, ela é criada. Arquivos do projeto com o mesmo nome de um arquivo do pacote são sobrescritos. Os outros ficam.
 
 ```bash
-rsync -a --exclude settings.json /tmp/tc96-claude/.claude/ /caminho/do/seu-projeto/.claude/
+rsync -a --exclude settings.json "$PKG/.claude/" .claude/
 ```
 
-Depois, no `settings.json` do projeto, acrescente os blocos `permissions.allow` e `permissions.deny` e a chave `enabledMcpjsonServers` de `/tmp/tc96-claude/.claude/settings.json`.
+**3. Mescle as permissões e o servidor MCP.** Isto acrescenta ao `.claude/settings.json` e ao `.mcp.json` do projeto o que falta do pacote. O que o projeto já tinha fica, e nada é duplicado. Pode rodar de novo a cada atualização.
 
-**O `.mcp.json`:** se o projeto não tem um, copie o do pacote. Se já tem, acrescente a entrada `chrome-devtools` dentro de `mcpServers`:
+```bash
+S=.claude/settings.json; [ -f "$S" ] || echo '{}' > "$S"
+jq -s 'def u(a; b): (a // []) + ((b // []) - (a // []));
+  .[0] as $m | .[1] as $p | $m
+  | .permissions.allow = u($m.permissions.allow; $p.permissions.allow)
+  | .permissions.deny  = u($m.permissions.deny;  $p.permissions.deny)
+  | .enabledMcpjsonServers = u($m.enabledMcpjsonServers; $p.enabledMcpjsonServers)' \
+  "$S" "$PKG/.claude/settings.json" > "$S.new" && mv "$S.new" "$S"
 
-```json
-"chrome-devtools": {
-  "command": "npx",
-  "args": ["-y", "chrome-devtools-mcp@1.11.0", "--isolated", "--no-usage-statistics"]
-}
+M=.mcp.json; [ -f "$M" ] || echo '{}' > "$M"
+jq -s '.[0].mcpServers = ((.[0].mcpServers // {}) + .[1].mcpServers) | .[0]' \
+  "$M" "$PKG/.mcp.json" > "$M.new" && mv "$M.new" "$M"
 ```
 
-**Depois de instalar:**
+**4. Ignore o que é local.** Os agentes de build criam worktrees temporários em `.claude/worktrees/`:
 
-1. Abra o Claude Code na raiz do projeto e **aceite o diálogo de confiança**. Sem isso, os hooks declarados nos agentes e nas skills não rodam.
-2. Confira se os agentes e as skills carregaram: pergunte "quais agentes e skills você tem?" (o comando `/agents` foi removido do Claude Code).
-3. Confira o servidor MCP: `claude mcp get chrome-devtools` deve mostrar `Status: ✔ Connected`. Ele precisa do Google Chrome e do Node 20.19 ou mais recente.
-4. Commite o `.claude/` e o `.mcp.json` no projeto, para o time inteiro usar o mesmo pacote.
+```bash
+for l in .claude/worktrees/ .claude/settings.local.json; do grep -qxF "$l" .gitignore 2>/dev/null || echo "$l" >> .gitignore; done
+```
+
+**5. Faça os ajustes do projeto** (veja [Em cada projeto](#em-cada-projeto)), **confira** (veja [Conferir a instalação](#conferir-a-instalação)) e **commite** `.claude/`, `.mcp.json` e `.gitignore`.
 
 ### Na máquina (`~/.claude`)
 
-Symlinks para um clone do repositório, para um `git pull` atualizar tudo. Nada é sobrescrito: um nome que já existe no `~/.claude` é pulado.
+Os symlinks apontam para um clone do repositório, então um `git pull` atualiza tudo. Nada é sobrescrito: um nome que já existe no `~/.claude` é pulado.
+
+**1. Clone o pacote numa pasta fixa.** Os links apontam para ela, então não a mova depois. Deixe o clone na `main`: os hooks rodam o que estiver no checkout.
 
 ```bash
-git clone git@github.com:gblsmlo/tc96-claude.git ~/www/tc96-claude
-R=~/www/tc96-claude/.claude
+TC96=~/www/tc96-claude
+git clone git@github.com:gblsmlo/tc96-claude.git "$TC96"
+```
+
+**2. Crie os links.** O comando também apaga os links que ficaram quebrados porque um agente ou uma skill saiu do pacote. Rode de novo depois de cada `git pull`, para ligar o que for novo.
+
+```bash
+TC96=~/www/tc96-claude; R="$TC96/.claude"
 mkdir -p ~/.claude/skills ~/.claude/agents
+find ~/.claude/skills ~/.claude/agents -maxdepth 1 -xtype l -lname "$R/*" -delete
 for s in "$R"/skills/*/; do n=$(basename "$s"); [ -e ~/.claude/skills/$n ] || ln -s "${s%/}" ~/.claude/skills/$n; done
 for a in "$R"/agents/*.md; do n=$(basename "$a"); [ -e ~/.claude/agents/$n ] || ln -s "$a" ~/.claude/agents/$n; done
 for d in hooks docs referencias; do [ -e ~/.claude/$d ] || ln -s "$R/$d" ~/.claude/$d; done
 ```
 
-Para desinstalar: `find ~/.claude/skills ~/.claude/agents -maxdepth 1 -type l -lname "$R/*" -delete` e `unlink` em `~/.claude/hooks`, `~/.claude/docs` e `~/.claude/referencias`.
+**3. Mescle as permissões no `~/.claude/settings.json`.** Os bloqueios (push para `main`, `--force`, `rm -rf`, `git stash`, leitura de `.env`, regravação de snapshots) e as liberações (skills, `storybook-server.sh`, leitura do git e do `gh`) passam a valer em todos os projetos. Antes, uma cópia de segurança vai para `settings.json.bak`.
 
-O que a instalação na máquina não leva:
-- **as permissões do `settings.json`:** os bloqueios de push, `rm -rf` e snapshots só valem nos projetos que têm o `settings.json` do pacote. Para valer em todo lugar, junte os blocos `permissions` ao `~/.claude/settings.json`;
-- **o `.mcp.json`:** o servidor `chrome-devtools` continua por projeto, ou vai para o escopo do usuário com `claude mcp add --scope user`.
+```bash
+S=~/.claude/settings.json; [ -f "$S" ] || echo '{}' > "$S"; cp "$S" "$S.bak"
+jq -s 'def u(a; b): (a // []) + ((b // []) - (a // []));
+  .[0] as $m | .[1] as $p | $m
+  | .permissions.allow = u($m.permissions.allow; $p.permissions.allow)
+  | .permissions.deny  = u($m.permissions.deny;  $p.permissions.deny)' \
+  "$S.bak" "$R/settings.json" > "$S"
+```
+
+**4. Registre o servidor MCP no escopo do usuário.** Ele fica disponível em todos os projetos, sem `.mcp.json`:
+
+```bash
+claude mcp add --scope user chrome-devtools -- npx -y chrome-devtools-mcp@1.11.0 --isolated --no-usage-statistics
+```
+
+**5. Faça os ajustes de cada projeto** (abaixo) e **confira**.
+
+**Atualizar:**
+
+```bash
+git -C ~/www/tc96-claude pull --ff-only
+```
+
+Depois, repita o passo 2. Se o `settings.json` do pacote mudou, repita também o passo 3.
+
+**Desinstalar:**
+
+```bash
+R=~/www/tc96-claude/.claude
+find ~/.claude/skills ~/.claude/agents -maxdepth 1 -type l -lname "$R/*" -delete
+for d in hooks docs referencias; do [ -L ~/.claude/$d ] && unlink ~/.claude/$d; done
+claude mcp remove --scope user chrome-devtools
+```
+
+As permissões mescladas continuam no `~/.claude/settings.json`. Restaure o `settings.json.bak` se quiser tirá-las.
 
 Num projeto que também tem o pacote em `.claude/`, a skill da máquina tem precedência quando o nome é igual. Se os dois apontam para o mesmo clone, não há diferença.
+
+### Em cada projeto
+
+Vale para os dois jeitos de instalar:
+
+- **Aceite o diálogo de confiança** na primeira vez que abrir o Claude Code no projeto. Sem isso, os hooks dos agentes e das skills não rodam.
+- **Na instalação na máquina,** ponha `.claude/worktrees/` no `.gitignore` do projeto (passo 4 da instalação no projeto).
+- **Para o `storybook-check`,** o projeto precisa do script `storybook` no `package.json` (que usa a porta 6006), ou de um `.claude/launch.json` como este, que também serve ao app desktop:
+
+  ```json
+  {
+    "version": "0.0.1",
+    "configurations": [
+      { "name": "storybook", "runtimeExecutable": "bun", "runtimeArgs": ["run", "storybook"], "port": 6006 }
+    ]
+  }
+  ```
+
+  A `port` tem de ser a mesma do comando. No tc96-parttens, por exemplo, o comando é `storybook dev -p 6006`.
+- **Para o `chrome-devtools`:** Google Chrome e Node 20.19 ou mais recente. Na primeira vez que o servidor é usado, o Claude Code pede aprovação.
+
+### Conferir a instalação
+
+Na raiz de um projeto:
+
+```bash
+claude mcp get chrome-devtools                    # Status: ✔ Connected
+jq '.permissions.allow | length' .claude/settings.json ~/.claude/settings.json 2>/dev/null
+H=$( [ -d .claude/hooks ] && echo .claude/hooks || echo ~/.claude/hooks )
+ls "$H"                                           # biome-format, bun-verify, playwright-check, storybook-server
+bash "$H/storybook-server.sh" status              # num projeto com Storybook: "stopped: nothing on :6006"
+```
+
+No Claude Code, pergunte "quais agentes e skills você tem?" (o comando `/agents` foi removido). A lista deve trazer os 15 agentes, incluindo `storybook-check` e `git-ship`.
 
 ### Pré-requisitos
 
@@ -76,6 +168,7 @@ Num projeto que também tem o pacote em `.claude/`, a skill da máquina tem prec
 | `rg` (ripgrep) | sondas das skills React, TanStack e Tailwind | as sondas pulam essas buscas |
 | `@playwright/test` no projeto, com os navegadores instalados (`bunx playwright install`) | skills `playwright-*` | as sondas e o autocheck não conseguem rodar a suíte |
 | Google Chrome, Node ≥ 20.19 e o servidor `chrome-devtools` no `.mcp.json` | skill `chrome-devtools` (depurar, inspecionar e medir páginas num Chrome isolado) | a skill avisa que o servidor não está conectado |
+| `curl`, `pgrep` e o Storybook no projeto (`.claude/launch.json` com uma configuração `storybook`, ou o script `storybook` no `package.json`) | agente `storybook-check` e hook `storybook-server` | o agente roda só os testes das stories e diz que não conseguiu subir o servidor |
 
 ## O que vem no pacote
 
@@ -97,6 +190,7 @@ Num projeto que também tem o pacote em `.claude/`, a skill da máquina tem prec
 | `doc-writer` | escrever ADR, epic, feature, story, tasks, bug report ou descrição de PR **já decididos** | haiku · medium | só o documento |
 | `doc-writer-deep` | escrever PRD ou spec técnica já decididos | sonnet · high | só o documento |
 | `git-ship` | levar o trabalho pronto para o GitHub: commits por intenção (Conventional Commits), push das próprias branches, PR com corpo da `doc-pr`, PRs empilhados (um por camada: core, api, cliente) e release (versão SemVer, `CHANGELOG.md`, PR de release, release no GitHub) | sonnet · medium | só git, `CHANGELOG.md` e a versão |
+| `storybook-check` | validar UI no Storybook: roda os testes das stories sem servidor e só sobe o Storybook quando precisa ver no navegador (screenshot, tema, console), inspeciona pelo `chrome-devtools` e derruba o servidor antes de responder | sonnet · medium | não |
 
 **O fluxo que os agentes assumem num monorepo:**
 
@@ -137,10 +231,11 @@ Cada hook tem uma explicação própria em `.claude/docs/hooks/<hook>/README.md`
 - **`biome-format.sh`** (PostToolUse, ligado no `frontend-build` e nas skills que escrevem frontend): formata e aplica correções seguras só no arquivo editado, e devolve ao Claude os diagnósticos que sobrarem.
 - **`bun-verify.sh`** (Stop, ligado nas skills Drizzle e Elysia que escrevem código): antes de encerrar, roda `tsc --noEmit` e `bun test`. Se falhar, impede o encerramento e devolve a saída (no máximo 3 vezes seguidas); se passar, entrega o resumo uma vez para o bloco de entrega.
 - **`playwright-check.sh`** (PostToolUse, ligado na `playwright-build` e na `playwright-diagnose`): depois de cada edição de um teste Playwright, roda o autocheck de 12 itens da `playwright-build` naquele arquivo e devolve ao Claude cada item ✗, com o ID `PW-*` e as linhas. Só age em arquivos de teste (`.spec`, `.test`, `.e2e` ou que importem `@playwright/test`) de um projeto com `playwright.config.*`, e não repete o aviso para o mesmo conteúdo.
+- **`storybook-server.sh`** (Stop, que num subagent vira SubagentStop, ligado no `storybook-check`): o agente usa o script para subir o Storybook do projeto (comando e porta do `.claude/launch.json` ou do script `storybook` do `package.json`), esperar ficar pronto, listar as stories e derrubá-lo. O hook roda o `stop` de novo quando o agente termina, para o servidor não sobreviver ao agente nem se ele rodar em background. Só para o que o próprio script subiu: um Storybook seu já na porta é reaproveitado e continua no ar.
 
 ### Permissões (`.claude/settings.json`)
 
-Liberadas sem pedir: as skills do pacote, os scripts delas, leitura do git (`status`, `diff`, `log`, `show`, `grep`, `ls-files`), leitura do `gh` (`pr diff`, `pr view`, `pr list`, `pr checks`, `auth status`, `repo view`, `release view`, `run list`) e as checagens (`tsc`, `biome`, `bun test`).
+Liberadas sem pedir: as skills do pacote, os scripts delas, o `storybook-server.sh` (que o `storybook-check` usa para subir e derrubar o Storybook), leitura do git (`status`, `diff`, `log`, `show`, `grep`, `ls-files`), leitura do `gh` (`pr diff`, `pr view`, `pr list`, `pr checks`, `auth status`, `repo view`, `release view`, `run list`) e as checagens (`tsc`, `biome`, `bun test`).
 
 **Push:** `git push -u origin <branch>` e `--force-with-lease` numa branch são permitidos, com confirmação a cada vez, para o `git-ship` abrir PRs. Bloqueados:
 - push sem branch explícita (`git push`, `git push origin`, `HEAD`);
@@ -178,6 +273,14 @@ Tarefas pequenas de backend ("essa listagem faz uma query por item", "valide o b
 4. No fim, os testes rodam uma vez (`check_proofs.py`) e o `sdd-verifier`, que não escreveu nada, julga cada critério.
 
 Os scripts Python da skill decidem as gates; precisam de `python3`. Como a skill e os agentes se encaixam está em `.claude/skills/tlc-spec-driven/references/tc96-integration.md`.
+
+**Validar UI no Storybook sem deixar o servidor ligado:** depois de mudar um componente, peça "confira o Button no Storybook, claro e escuro". O `storybook-check`:
+1. roda os testes das stories, que não precisam de servidor;
+2. sobe o Storybook só se precisar ver no navegador;
+3. inspeciona e tira os screenshots;
+4. derruba o servidor e confirma que a porta ficou livre.
+
+Se você já tem um Storybook aberto, ele usa o seu e não o derruba.
 
 **Documentos:** decida o conteúdo na conversa e peça o documento ("registre o ADR: escolhemos Postgres para sessões porque…", "escreva o PRD com o que sabemos"). Se a decisão não foi tomada, o escritor devolve `blocked` com as perguntas, em vez de inventar.
 

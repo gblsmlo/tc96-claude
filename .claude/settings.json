@@ -62,6 +62,8 @@
       "mcp__chrome-devtools__performance_analyze_insight",
 
       "Bash(bash .claude/skills/*)",
+      "Bash(bash .claude/hooks/storybook-server.sh *)",
+      "Bash(bash */.claude/hooks/storybook-server.sh *)",
       "Bash(python3 -I .claude/skills/fsd-review/scripts/fsd_probes.py*)",
       "Bash(node_modules/.bin/steiger*)",
       "Bash(python3 .claude/skills/tlc-spec-driven/scripts/*)",
