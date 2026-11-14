@@ -8,7 +8,7 @@ Antes de cada `git commit` feito pelo agente `git-ship` ou com a skill `conventi
 
 ## Quando roda
 
-- **Evento:** `PreToolUse`, com matcher `Bash` e `if: "Bash(git commit*)"`. O Claude Code separa comandos compostos, então `git add x && git commit -F msg` também dispara.
+- **Evento:** `PreToolUse`, com matcher `Bash` e `if: "Bash(git *commit*)"`. O Claude Code separa comandos compostos, então `git add x && git commit -F msg` também dispara. O padrão `git *commit*` (e não `git commit*`) cobre também `git -C <pasta> commit`.
 - **`timeout`:** 30 s.
 - **`onFailure: block`:** se o próprio hook falha (erro ou timeout), o commit é barrado.
 - **Onde está ligado** (frontmatter):
@@ -27,7 +27,16 @@ Antes de cada `git commit` feito pelo agente `git-ship` ou com a skill `conventi
   - os caminhos de `git add <caminhos>`, incluindo arquivos não rastreados;
   - `git add -A` ou `git add .`;
   - `git commit -a`;
-  - `git commit <caminhos>`.
+  - `git commit <caminhos>`;
+  - `git add -u` (arquivos rastreados);
+  - `git add -A`, que olha o repositório inteiro, mesmo quando é rodado numa subpasta.
+
+**Como lê o comando:**
+- quebras de linha e `\` no fim da linha separam comandos, como no shell;
+- um `cd` ou `pushd` antes do `git commit`, e o `git -C <pasta>`, mudam o repositório varrido;
+- o diff é lido com prefixos `a/` e `b/` fixos e caminhos sem aspas, seja qual for o `diff.noprefix`, o `diff.mnemonicPrefix` ou o `core.quotePath` da máquina. Arquivos com acento ou espaço no nome também são varridos.
+
+**O que fica sem varrer, e é avisado:** arquivos não rastreados acima de 5 MB e as linhas além das primeiras 200 mil. O hook não nega por isso. Ele devolve a lista como contexto ("did not scan part of this commit"), para o agente conferir à mão.
 
 **O que procura:**
 
@@ -62,7 +71,7 @@ Antes de cada `git commit` feito pelo agente `git-ship` ou com a skill `conventi
 |---|---|
 | nada a dizer | nada (exit 0) |
 | segredo ou mensagem com ERROR | `permissionDecision: "deny"` com o motivo; o comando não roda |
-| mensagem só com WARN | `additionalContext` com os avisos; o commit segue |
+| mensagem só com WARN, ou parte do commit não varrida | `additionalContext` com os avisos ou a lista; o commit segue |
 | o hook falhou (por exemplo, fora de um repositório git) | o Claude Code bloqueia pelo `onFailure: block` |
 
 ## Variáveis
@@ -85,7 +94,7 @@ jq -n --arg c 'git commit -m "Added stuff"' --arg d "$PWD" \
 
 Num repositório que segue Conventional Commits, a saída é um `deny` com `CC-04`.
 
-**Testado em repositórios temporários:** 23 cenários passaram, entre eles:
+**Testado em repositórios temporários:** 36 cenários passaram. Treze deles cobrem os achados do code review (comandos em várias linhas, `diff.noprefix` e `diff.mnemonicPrefix`, nome com acento, `cd` antes do commit, `git -C`, `-F "$TMPDIR/msg"`, `git add -u`, `add -A` numa subpasta, mensagem que começa com `-`, aviso de truncamento). Entre os outros:
 - segredo staged, e segredo num arquivo que o mesmo comando adiciona;
 - `-am` e `commit <caminho>`;
 - `.env` barrado e `.env.example` liberado;
