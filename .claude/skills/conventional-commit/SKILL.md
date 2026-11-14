@@ -5,6 +5,15 @@ source: "[Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.
 tags:
   - skill
   - git
+hooks:
+  PreToolUse:
+    - matcher: "Bash"
+      hooks:
+        - type: command
+          if: "Bash(git *commit*)"
+          command: 'bash -c ''for d in "$CLAUDE_PROJECT_DIR/.claude/hooks" "$HOME/.claude/hooks" "${CLAUDE_PLUGIN_ROOT:-/nonexistent}/../../hooks"; do [ -f "$d/git-commit-check.py" ] && exec python3 -I "$d/git-commit-check.py"; done; exit 0'''
+          timeout: 30
+          onFailure: block
 ---
 
 # conventional-commit
@@ -77,6 +86,9 @@ tags:
    - `-F` keeps the body and the footers intact. It also keeps a message that cites a denied flag (such as a snapshot-update option) from being blocked by a deny rule that matches the whole command line.
    - Then confirm with `git log -1 --format='%h %s'`.
    - Never `--no-verify`: a failing commit hook is a finding to report.
+   - The skill's `git-commit-check` hook runs before the commit. It denies it when the change adds something that looks like a secret, or when the message fails `check_message.py`.
+     - **Secret:** take it out, or unstage the file. Add a `gitleaks:allow` comment only when the person confirms it is not a secret.
+     - **Message:** fix the file and commit again. Never look for another way to get the same commit through.
    - Never `--amend` a commit that was already pushed.
    - Never push from this skill. Pushing belongs to the person, or to the `git-ship` agent within its limits.
 

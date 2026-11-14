@@ -1,6 +1,6 @@
 ---
 name: tailwind-build
-description: Write Tailwind classes for components: tokens, cva variants, states, a11y, cn
+description: 'Write Tailwind classes for components: tokens, cva variants, states, a11y, cn'
 source: "[Tailwind CSS - Utilities and Variants](docs/tailwindcss-utilities-and-variants.md)"
 docs:
   - /tailwindlabs/tailwindcss.com

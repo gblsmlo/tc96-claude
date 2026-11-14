@@ -149,7 +149,7 @@ Na raiz de um projeto:
 claude mcp get chrome-devtools                    # Status: ✔ Connected
 jq '.permissions.allow | length' .claude/settings.json ~/.claude/settings.json 2>/dev/null
 H=$( [ -d .claude/hooks ] && echo .claude/hooks || echo ~/.claude/hooks )
-ls "$H"                                           # biome-format, bun-verify, playwright-check, storybook-server
+ls "$H"                                           # biome-format, bun-verify, git-commit-check, playwright-check, storybook-server
 bash "$H/storybook-server.sh" status              # num projeto com Storybook: "stopped: nothing on :6006"
 ```
 
@@ -163,7 +163,7 @@ No Claude Code, pergunte "quais agentes e skills você tem?" (o comando `/agents
 | `git` | `frontend-build` e `frontend-sliced-build` rodam num worktree temporário (`isolation: worktree`), e o repositório precisa de pelo menos um commit | o agente de build não inicia |
 | `bun` e `typescript` no projeto | hook `bun-verify` (roda `tsc --noEmit` e `bun test` ao encerrar) e os scanners das skills | o hook sai em silêncio; os scanners avisam que pularam |
 | `biome.json` e `@biomejs/biome` no projeto | hook `biome-format` (formata só o arquivo editado) | o hook não faz nada; sem config, ele não impõe estilo |
-| `python3` | sonda FSD (`fsd_probes.py`) e checagens estáticas | a skill FSD só lê o código |
+| `python3` | sonda FSD (`fsd_probes.py`), checagens estáticas e o hook `git-commit-check` | a skill FSD só lê o código; o `git-ship` não consegue commitar, porque o hook falha e o `onFailure: block` barra o commit |
 | `jq` | hooks | os hooks não conseguem ler a entrada |
 | `rg` (ripgrep) | sondas das skills React, TanStack e Tailwind | as sondas pulam essas buscas |
 | `@playwright/test` no projeto, com os navegadores instalados (`bunx playwright install`) | skills `playwright-*` | as sondas e o autocheck não conseguem rodar a suíte |
@@ -189,7 +189,7 @@ No Claude Code, pergunte "quais agentes e skills você tem?" (o comando `/agents
 | `sdd-verifier` | o verificador independente do fluxo `tlc-spec-driven`: julga se cada teste prova o seu critério; chamado pela skill, não por você | opus · high | só o `verification.md` |
 | `doc-writer` | escrever ADR, epic, feature, story, tasks, bug report ou descrição de PR **já decididos** | haiku · medium | só o documento |
 | `doc-writer-deep` | escrever PRD ou spec técnica já decididos | sonnet · high | só o documento |
-| `git-ship` | levar o trabalho pronto para o GitHub: commits por intenção (Conventional Commits), push das próprias branches, PR com corpo da `doc-pr`, PRs empilhados (um por camada: core, api, cliente) e release (versão SemVer, `CHANGELOG.md`, PR de release, release no GitHub) | sonnet · medium | só git, `CHANGELOG.md` e a versão |
+| `git-ship` | levar o trabalho pronto para o GitHub: commits por intenção (Conventional Commits), push das próprias branches, PR com corpo da `doc-pr`, PRs empilhados (um por camada: core, api, cliente) e release (versão SemVer, `CHANGELOG.md`, PR de release, release no GitHub). Cada commit passa pelo hook `git-commit-check`. O PR só abre pronto com o veredito de um review, senão vai como rascunho. Depois do merge, e só quando pedido, remove as branches e os worktrees locais já mesclados | sonnet · medium | só git, `CHANGELOG.md` e a versão |
 | `storybook-check` | validar UI no Storybook: roda os testes das stories sem servidor e só sobe o Storybook quando precisa ver no navegador (screenshot, tema, console), inspeciona pelo `chrome-devtools` e derruba o servidor antes de responder | sonnet · medium | não |
 
 **O fluxo que os agentes assumem num monorepo:**
@@ -231,6 +231,7 @@ Cada hook tem uma explicação própria em `.claude/docs/hooks/<hook>/README.md`
 - **`biome-format.sh`** (PostToolUse, ligado no `frontend-build` e nas skills que escrevem frontend): formata e aplica correções seguras só no arquivo editado, e devolve ao Claude os diagnósticos que sobrarem.
 - **`bun-verify.sh`** (Stop, ligado nas skills Drizzle e Elysia que escrevem código): antes de encerrar, roda `tsc --noEmit` e `bun test`. Se falhar, impede o encerramento e devolve a saída (no máximo 3 vezes seguidas); se passar, entrega o resumo uma vez para o bloco de entrega.
 - **`playwright-check.sh`** (PostToolUse, ligado na `playwright-build` e na `playwright-diagnose`): depois de cada edição de um teste Playwright, roda o autocheck de 12 itens da `playwright-build` naquele arquivo e devolve ao Claude cada item ✗, com o ID `PW-*` e as linhas. Só age em arquivos de teste (`.spec`, `.test`, `.e2e` ou que importem `@playwright/test`) de um projeto com `playwright.config.*`, e não repete o aviso para o mesmo conteúdo.
+- **`git-commit-check.py`** (PreToolUse com `if: Bash(git *commit*)` e `onFailure: block`, ligado no `git-ship` e na `conventional-commit`): antes de cada commit, varre as linhas que ele vai acrescentar, incluindo o que um `git add` no mesmo comando vai pôr. Nega o commit quando acha um segredo (chaves e tokens conhecidos, senha literal, URL de banco com senha, `.env`, chave privada) e devolve `arquivo:linha` com o valor mascarado. Também valida a mensagem com o `check_message.py` quando o repositório segue Conventional Commits e não tem commitlint próprio. Se a varredura falhar, o commit é barrado em vez de passar sem ela.
 - **`storybook-server.sh`** (Stop, que num subagent vira SubagentStop, ligado no `storybook-check`): o agente usa o script para subir o Storybook do projeto (comando e porta do `.claude/launch.json` ou do script `storybook` do `package.json`), esperar ficar pronto, listar as stories e derrubá-lo. O hook roda o `stop` de novo quando o agente termina, para o servidor não sobreviver ao agente nem se ele rodar em background. Só para o que o próprio script subiu: um Storybook seu já na porta é reaproveitado e continua no ar.
 
 ### Permissões (`.claude/settings.json`)
@@ -273,6 +274,17 @@ Tarefas pequenas de backend ("essa listagem faz uma query por item", "valide o b
 4. No fim, os testes rodam uma vez (`check_proofs.py`) e o `sdd-verifier`, que não escreveu nada, julga cada critério.
 
 Os scripts Python da skill decidem as gates; precisam de `python3`. Como a skill e os agentes se encaixam está em `.claude/skills/tlc-spec-driven/references/tc96-integration.md`.
+
+**Do código pronto ao PR (fluxo de git):**
+
+1. **O builder** (`backend-build`, `frontend-build` ou `frontend-sliced-build`) trabalha num worktree. O Stop hook dele só deixa encerrar com o typecheck e os testes passando.
+2. **Peça o review** em contexto limpo, por alguém que não escreveu o código: "revise esse diff" (`backend-review` ou `frontend-review`), ou `/code-review`.
+3. **"Commite e abra o PR"** → o `git-ship`:
+   - commita por intenção; o hook `git-commit-check` barra segredos e mensagens fora do padrão;
+   - faz push só da própria branch (push para `main` e `--force` são bloqueados pelas permissões);
+   - abre o PR pronto se houver o veredito do passo 2; sem ele, abre como rascunho.
+4. **As checagens pesadas** (suíte completa, build, Storybook) ficam no CI do repositório, no PR. Não ponha nenhuma delas num hook antes de `gh pr create` (é o caso da issue #6).
+5. **Depois do merge,** peça "limpe as branches mescladas". O `git-ship` remove as branches e os worktrees locais cujo PR foi mesclado sem commits depois. Branches remotas ficam: para o GitHub apagá-las no merge, rode `gh repo edit --delete-branch-on-merge`.
 
 **Validar UI no Storybook sem deixar o servidor ligado:** depois de mudar um componente, peça "confira o Button no Storybook, claro e escuro". O `storybook-check`:
 1. roda os testes das stories, que não precisam de servidor;

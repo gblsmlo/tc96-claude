@@ -1,6 +1,6 @@
 ---
 name: tanstack-router
-description: Writes TanStack Router code: routes, Link, search params, loaders, guards, lazy
+description: 'Writes TanStack Router code: routes, Link, search params, loaders, guards, lazy'
 source: "[TanStack Router](../../docs/tanstack/tanstack-router.md)"
 docs:
   - /websites/tanstack_router

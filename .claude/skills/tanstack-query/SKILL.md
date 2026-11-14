@@ -1,6 +1,6 @@
 ---
 name: tanstack-query
-description: Writes TanStack Query v5 code: queries, mutations, staleTime, optimistic, paging
+description: 'Writes TanStack Query v5 code: queries, mutations, staleTime, optimistic, paging'
 source: "[TanStack Query](../../docs/tanstack/tanstack-query.md)"
 docs:
   - /websites/tanstack_query
