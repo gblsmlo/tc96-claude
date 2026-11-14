@@ -1,6 +1,6 @@
 ---
 name: tailwind-review
-description: Review Tailwind CSS config and markup: probes, TW-* findings, severity
+description: 'Review Tailwind CSS config and markup: probes, TW-* findings, severity'
 source: "[Tailwind CSS](docs/tailwindcss.md)"
 docs:
   - /tailwindlabs/tailwindcss.com
