@@ -1,0 +1,153 @@
+# The six pages of a component
+
+Rules and their reasons: [Storybook - Páginas de Componente](../../../referencias/storybook-paginas-de-componente.md) (`SB-PAGE-*`). This file is the how: the order of work, the skeleton of each file, and the worked example.
+
+Worked example: `UI/Alert` in `tc96-parttens` — `apps/storybook/src/ui/alert/`, with the guide `Get Started/Component Docs` in `apps/storybook/src/get-started/component-docs.mdx`.
+
+---
+
+## Order of work
+
+1. **Read before writing.** The project's `AGENTS.md`/`CLAUDE.md`, the component's source (every exported part, its props, `data-*` attributes and optional children), its existing stories and their `play`s, and one component already on the six pages. Note what the project forbids (comments in components, references to the upstream library).
+2. **Inventory.** List: the look props and their values (they become `Stories`), the optional parts (they become Playground toggles and `Layouts`), the guarantees the old stories test (they become `Behavior`), and the real cases (they become `Usages`).
+3. **Support files** in `<stories-root>/<layer>/<component>/`: `<component>-variants.ts` (value lists), `<component>-controls.ts` (Playground args, defaults, argTypes), `<component>-layouts.tsx` (`Composed<Component>` and the named structures), `<component>-frame.tsx` (width decorator) — only the ones with something to hold.
+4. **API Reference:** `api-reference.stories.tsx` (hidden, holds `Anatomy`) and `api-reference.mdx` from the template.
+5. **Playground**, then **Stories**, **Behavior**, **Usages**, **Layouts**.
+6. **Remove what the pages replace:** the root story file that fed autodocs, per-part "API Reference" story files, `parameters.docs.api`/`usage` strings, galleries. Keep every guarantee an old `play` tested — move it to `Behavior`, never drop it.
+7. **Sidebar order:** confirm the `storySort` lists the six sections (`SB-PAGE-01`); adding it is a `storybook-setup` change.
+8. **Links and docs:** update story ids in links (`?path=/story/<id>`), the component's own docs that name its Storybook pages, and the project's decision record if it keeps one.
+9. **Verify:** both self-checks, lint, typecheck, the story tests in every theme project, then open the sidebar and the API Reference in a browser.
+
+---
+
+## Skeletons
+
+The names below are the Alert's; replace `alert`/`Alert` and the args.
+
+### `api-reference.stories.tsx`
+
+```tsx
+import type { Meta, StoryObj } from '@storybook/react-vite'
+import { Alert, AlertDescription, AlertTitle } from '@acme/ui/alert'
+import { Slot } from '../../test-utils/anatomy-slot'
+
+const meta = {
+  component: Alert,
+  tags: ['!autodocs', '!dev'],
+  title: 'UI/Alert/API Reference',
+} satisfies Meta<typeof Alert>
+
+export default meta
+
+type Story = StoryObj<typeof meta>
+
+export const Anatomy: Story = {
+  render: (args) => (
+    <Alert {...args}>
+      <AlertTitle><Slot name="AlertTitle" /></AlertTitle>
+      <AlertDescription><Slot name="AlertDescription" /></AlertDescription>
+    </Alert>
+  ),
+}
+```
+
+A part that only takes effect for a given element (the Alert's icon column opens for an `svg` child) needs a placeholder of that element, not a generic slot.
+
+### `<component>-controls.ts`
+
+```ts
+import type { ArgTypes } from '@storybook/react-vite'
+
+export interface AlertControls {
+  action: boolean
+  description: string
+  icon: boolean
+  title: string
+  variant: AlertVariantName
+}
+
+export const alertControlArgs: AlertControls = { action: false, description: '…', icon: true, title: '…', variant: 'default' }
+
+export const alertControlArgTypes: Partial<ArgTypes<AlertControls>> = {
+  icon: { control: 'boolean', description: 'Adds the status icon of the variant as the first child.' },
+  title: { control: 'text', description: 'Text of `AlertTitle`; empty removes the part.' },
+  variant: { control: 'select', description: 'The `variant` of `Alert`.', options: alertVariantNames },
+  // one entry per arg
+}
+```
+
+### `playground.stories.tsx`
+
+```tsx
+const meta = {
+  args: alertControlArgs,
+  argTypes: alertControlArgTypes,
+  render: (args) => <ComposedAlert {...args} />,
+  tags: ['!autodocs'],
+  title: 'UI/Alert/Playground',
+} satisfies Meta<AlertControls>
+
+export const Playground: Story = {}
+```
+
+### `stories.stories.tsx`
+
+```tsx
+const meta = {
+  args: alertControlArgs,
+  argTypes: alertControlArgTypes,
+  parameters: { controls: { exclude: ['variant'] } },
+  render: (args) => <ComposedAlert {...args} />,
+  tags: ['!autodocs'],
+  title: 'UI/Alert/Stories',
+} satisfies Meta<AlertControls>
+
+export const Default: Story = {}
+export const ErrorVariant: Story = { args: { variant: 'error' }, name: 'Error' }
+export const Info: Story = { args: { variant: 'info' } }
+```
+
+An export cannot be named `Error` (it shadows the global); name it `ErrorVariant` with `name: 'Error'`. A component with two look props (variant and size) gets one story per value of each, never per combination, and excludes both props from the controls.
+
+### `behavior.stories.tsx`
+
+One story per guarantee, named by it, each with a `play`; callbacks are `fn()` args; the render reuses a `layouts` composition when one exists.
+
+```tsx
+export const Actions: Story = {
+  render: ({ onConfirm, onDismiss }) => <ActionAlert onConfirm={onConfirm} onDismiss={onDismiss} />,
+  play: async ({ args, canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Ok' }))
+    await expect(args.onConfirm).toHaveBeenCalledOnce()
+  },
+}
+```
+
+### `usages.stories.tsx`
+
+Real text and data in context ("Payment failed", "Your trial ends in 3 days"), a light `play` that checks the content is there.
+
+### `layouts.stories.tsx`
+
+```tsx
+const meta = { tags: ['!autodocs'], title: 'UI/Alert/Layouts' } satisfies Meta
+
+export const TitleOnly: Story = { render: () => <TitleOnlyAlert /> }
+export const WithoutIcon: Story = { render: () => <WithoutIconAlert /> }
+export const WithAction: Story = { render: () => <ActionAlert /> }
+```
+
+No args, no controls, and never the base composition itself.
+
+---
+
+## Judgment calls
+
+| Case | Decision |
+| --- | --- |
+| the component has no optional parts and one look prop | `Layouts` is absent; the Playground controls the text and that prop |
+| a part only renders inside another component (a menu item) | the skeletons render it inside a frame component shared from `<component>-frame.tsx` |
+| the component is a compound with many parts (menu) | one API Reference section per part, in anatomy order; `Layouts` holds the named arrangements of parts |
+| an old story tested layout and behavior at once | split: the structure goes to `Layouts`, the assertion to `Behavior` rendering that composition |
+| the project writes JSDoc on props | the API Reference props table links to the JSDoc-fed `<ArgTypes>`/`<Controls>` instead of repeating descriptions (`SB-DOC-02`) |
+| a component already has a decision record comparing it with its source | keep the comparison there; the API Reference states only the resulting fact |

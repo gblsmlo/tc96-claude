@@ -1,0 +1,38 @@
+# Writing the API Reference
+
+Rules: `SB-PAGE-04`, `SB-PAGE-05`. Template: `${CLAUDE_SKILL_DIR}/assets/api-reference.template.mdx`.
+
+## Page order
+
+Title · one or two sentences on what it is and when to reach for it · links to the other pages · `Import` · `Anatomy` · one section per part, in anatomy order (outermost first) · `Accessibility and theme`.
+
+## The opening sentence of a part
+
+- Say what the part is, then what it renders: the element and, when it has one, the role (``A `div` with `role="alert"` ``). Name the base when the part is an alias (``Alias for `Menu.Root` from Base UI``).
+- Present tense, third person, no "This component…" and no repetition of the name. One idea per sentence.
+- Behavior a consumer cannot see in the types goes here: what the part does on its own, what it never does (fetch, sort, persist), and when it renders nothing.
+
+## The props table
+
+- List the props the component defines or changes, and the ones a consumer has to set. Inherited props go in one line after the table (``Also takes every prop of a `div`.``), with no table of their own.
+- Four columns, always in this order: `Prop`, `Type`, `Default`, `Description`. A prop with no default shows `-`; a required prop shows `required`.
+- Order: required props first, then by importance (variant and size before flags, flags before callbacks).
+- Types as the consumer writes them: string unions as quoted literals joined by "or" (`"default"` or `"large"`), callbacks as a full signature (`(value: string) => void`), never `any` or `Function`.
+- Each description starts with a verb in the third person (`Controls…`, `Sets…`, `Called when…`), says the effect and fits in one line. A boolean reads `When true, …`.
+- A part with no props of its own has no table, only the "Also takes" line.
+- Check every row against the source: name, union members, default. The page is not type-checked.
+
+## Attributes and facts
+
+- The attributes table (`Attribute`, `Values`, `Description`) lists every `data-*` a consumer can style or query: `data-slot`, variants and states. Leave it out only when the part sets none.
+- A fact the tables do not show gets its own sentence after them ("Every variant has the same 1px `border`").
+- **Describe the component as it is, never against its source.** No mention of COSS, shadcn, "upstream", "this workspace changed" or a decision date. The comparison belongs to the component's internal docs.
+- Accessibility decisions and measures stay in the component's accessibility doc; the page says only what the consumer has to pass (``label the icon with `aria-label` ``) and which theme rules the component needs.
+- Examples belong to `Usages` and `Layouts`; the Playground is linked, not embedded.
+
+## Form
+
+- English, Markdown with GitHub tables (the project needs `remark-gfm` in the MDX compile options). Code, props, values and elements in backticks; string values quoted (`"default"`).
+- Separate every MDX block with a blank line.
+- Write code as fenced blocks. A `code={…}` attribute loses its leading indentation; for a long snippet, import a file with `?raw` and pass it to `<Source>`.
+- Links to other pages use `?path=/story/<id>` or `?path=/docs/<id>`; story ids come from the export name (`ErrorVariant` → `error-variant`), so check them in `index.json` after a rename.

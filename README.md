@@ -149,7 +149,7 @@ FSD ou Feature-Based: `shared/` junto com `pages/`, `entities/` ou `widgets/` é
 |---|---|
 | React | `react-developer`, `react-structure`, `react-review`, `react-audit`, `react-hook-form` |
 | TanStack | `tanstack-router`, `tanstack-query`, `tanstack-review` |
-| Tailwind e Storybook | `tailwind-build`, `tailwind-review`, `storybook-story` |
+| Tailwind e Storybook | `tailwind-build`, `tailwind-review`, `storybook-write` |
 | Feature-Sliced Design | `fsd-build`, `fsd-review`, `fsd-audit` |
 | Drizzle | `drizzle-query`, `drizzle-mutation`, `drizzle-zod`, `drizzle-review` |
 | Elysia | `elysia-build`, `elysia-schema`, `elysia-eden`, `elysia-openapi`, `elysia-diagnose` |

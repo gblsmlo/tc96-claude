@@ -109,7 +109,7 @@ Cite the owning skill and its IDs; never force a `REACT-*` onto another layer.
 | --- | --- |
 | remote data, cache, invalidation, optimistic update | `tanstack-query` |
 | routing, navigation, search params, loader | `tanstack-router` |
-| story · interaction test in a story (the Vitest runner) | `storybook-story` · `storybook-test` |
+| story · interaction test in a story (the Vitest runner) | `storybook-write` · `storybook-test` |
 | which level a test belongs to · does the suite protect | `test-design` · `test-review` |
 | `bun test` unit and integration · e2e | `bun-test-review` · `playwright-review` |
 | API route and schema · persistence · HTTP contract | `elysia-build` · `drizzle-review` · `http-review` |

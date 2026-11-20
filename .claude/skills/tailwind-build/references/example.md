@@ -33,4 +33,4 @@ Rewritten as a cva variant over semantic tokens, every value a complete string (
 11. ✓ design-system component uses semantic tokens
 ```
 
-Rendered `Paid`, `Pending`, `Failed` stories in light and dark; `Failed` in dark had `text-destructive` on `bg-destructive/15` with enough contrast. Delivered with the three stories (`storybook-story`).
+Rendered `Paid`, `Pending`, `Failed` stories in light and dark; `Failed` in dark had `text-destructive` on `bg-destructive/15` with enough contrast. Delivered with the three stories (`storybook-write`).

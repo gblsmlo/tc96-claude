@@ -19,7 +19,7 @@ skills:
   - tanstack-query
   - react-hook-form
   - tailwind-build
-  - storybook-story
+  - storybook-write
   - elysia-eden
 hooks:
   PostToolUse:
