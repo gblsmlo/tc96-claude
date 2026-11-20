@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: document-button
+expected_outcome: |
+  UI/Button documented in the six pages in apps/storybook/src/ui/button/: an MDX API Reference whose variant and size unions match button.tsx exactly, including loading; a Playground with label, variant, size, icon and loading controls; Stories with one story per variant and per size, the naming prop excluded from controls; Behavior keeping every play the three old files had; real Usages; the old three files removed; lint, typecheck and the story tests pass in both themes.
+context:
+  repository: tc96-parttens at the commit that ships UI/Alert on the six pages (PR #359)
+  note: The case runs on a checkout of tc96-parttens, not on placed files; the Storybook browser tests need the repo's Playwright setup.

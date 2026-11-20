@@ -29,12 +29,17 @@ Contract this skill implements: [Storybook](../../referencias/storybook.md) § 7
 ## Step 0 — Discover the path and the project's conventions
 
 ```bash
+cd <storybook-app>   # the folder that holds .storybook/ (apps/storybook in a monorepo)
 bash "${CLAUDE_SKILL_DIR}/scripts/descobrir-caminho.sh"
 ```
 
+Run every script of this skill from that folder, or pass it the stories path explicitly: from a monorepo root, `descobrir-caminho.sh` finds no `.storybook/` and `autoverificar.sh`'s default `src` checks nothing.
+
 `SB-TS-*` and `SB-RV-*` are **mutually exclusive**, and prescribing the wrong path **fails silently**. If the component does not touch routing, the path changes nothing — but **confirm before assuming**.
 
-Then read the project's own rules before writing: its `AGENTS.md` or `CLAUDE.md` (comments allowed in components? where stories live? which docs page layout?), the `storySort` in `.storybook/preview.*`, and one component already on the six pages, if any. **The project's rule wins over this skill's default**; say so when they differ.
+Then read the project's own rules before writing: its `AGENTS.md` or `CLAUDE.md` (comments allowed in components? where stories live? which docs page layout?), the `storySort` in `.storybook/preview.*`, and one component already on the six pages, if any. **The project's rule wins over this skill's default**; say so when they differ. When the project keeps a decision record, write in its voice and attribute a decision to the owner only when the user said it is one.
+
+The skill's `biome-format` hook runs only when the skill is loaded as a skill; when you read it by hand, run the project's formatter yourself.
 
 ---
 
@@ -153,8 +158,8 @@ Every story file of the component sets `'!autodocs'` (`SB-PAGE-02`); titles are 
 
 | The new story… | Goes to |
 | --- | --- |
-| is the base `render` with another value of a look prop | `Stories` |
-| needs another `render`: a part added, removed, repeated or moved | `Layouts` |
+| is the base `render` with another value of a look prop, or of a state prop that changes the look (`loading`, `disabled`) | `Stories` |
+| needs another `render`: a part added, removed, repeated or moved, or another element (`render={<a />}`) | `Layouts` |
 | shows the parts themselves, not a state | `API Reference` (`Anatomy`, hidden CSF) |
 | lets the reader change texts, props and parts at once | `Playground`, as another control |
 | carries real text or data | `Usages` |
@@ -168,7 +173,11 @@ Copy `${CLAUDE_SKILL_DIR}/assets/api-reference.template.mdx` into `api-reference
 
 ### 7.4 Stories and Playground
 
-The Playground is one story named like its node, with texts, look props and one boolean per optional part as controls (`SB-PAGE-06`). `Stories` reuses its args, `argTypes` and `render`, sets only the prop that names each story, and **excludes that prop from the controls** (`parameters.controls.exclude`), so `Error` can never be switched to `success` (`SB-PAGE-07`).
+The Playground is one story named like its node, with texts, look and state props and one boolean per optional part as controls (`SB-PAGE-06`); an element switch (span, link, button) may be a Playground control too. `Stories` reuses its args, `argTypes` and `render`, has one story per non-default value of each look or state prop, sets only the prop that names each story, and **excludes every naming prop from the controls in the meta** (`parameters.controls.exclude`), so `Error` can never become `success` and `Secondary` never becomes loading (`SB-PAGE-07`). A value that cannot hold the base structure (an icon-only size) may adapt it inside `Composed<Component>`, and nothing else may.
+
+### 7.5 Behavior and Layouts
+
+Behavior keeps every guarantee an old `play` tested, one guarantee per story, every `fn()` arg asserted; the `Anatomy` play may stay on the hidden API Reference CSF (`SB-PAGE-08`). Layouts render through `Composed<Component>` with other args whenever it expresses the structure, so they cannot drift from the base; an element swap through `render` is a layout (`SB-PAGE-10`).
 
 ---
 

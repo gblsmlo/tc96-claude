@@ -15,7 +15,7 @@ missing=""
 for file in api-reference.mdx api-reference.stories.tsx playground.stories.tsx stories.stories.tsx behavior.stories.tsx usages.stories.tsx; do
   [ -f "$(f "$file")" ] || missing="$missing$file\n"
 done
-check "the five required pages exist (layouts is optional)" SB-PAGE-01 "$(printf "$missing")"
+check "the required pages exist: API Reference (mdx + csf), Playground, Stories, Behavior, Usages (Layouts optional)" SB-PAGE-01 "$(printf "$missing")"
 
 noauto=""
 for file in "$DIR"/*.stories.tsx; do
@@ -45,6 +45,18 @@ if [ -f "$mdx" ]; then
   check "API Reference does not embed the Playground" SB-PAGE-05 "$(grep -nE '<Controls|PlaygroundStories|playground\.stories' "$mdx")"
   check "props tables use Prop | Type | Default | Description" SB-PAGE-05 "$(grep -nE '^\| Prop \|' "$mdx" | grep -v '^[0-9]*:| Prop | Type | Default | Description |$')"
   check "no code={…} attribute (it loses indentation)" SB-PAGE-05 "$(grep -n 'code={`' "$mdx")"
+  if [ -n "${STORYBOOK_URL:-}" ]; then
+    index="$(curl -sf "$STORYBOOK_URL/index.json")"
+    if [ -n "$index" ]; then
+      dead=""
+      for id in $(grep -oE '\?path=/(story|docs)/[a-z0-9-]+--[a-z0-9-]+' "$mdx" | sed -E 's#.*/##' | sort -u); do
+        printf '%s' "$index" | grep -q "\"$id\"" || dead="$dead$id\n"
+      done
+      check "every story id linked from the MDX exists" SB-PAGE-05 "$(printf "$dead")"
+    else
+      bad "every story id linked from the MDX exists" SB-PAGE-05 "could not read $STORYBOOK_URL/index.json"
+    fi
+  fi
 fi
 
 pg="$(f playground.stories.tsx)"
@@ -89,6 +101,9 @@ Items that require reading:
   · every props row matches the source (name, union, default) ........ SB-PAGE-05
   · one source per prop description (JSDoc or the table) ............. SB-DOC-02
   · storySort orders API Reference, Playground, Stories, Behavior, Usages, Layouts  SB-PAGE-01
+  · an element swap (render) is a Layouts story, not a Stories value ... SB-PAGE-10
+  · every fn() arg in Behavior is asserted ............................ SB-PAGE-08
+  · the MDX links resolve: run again with STORYBOOK_URL=http://localhost:<port>
 Then open the sidebar and the API Reference in a browser.
 FIM
 [ "$fails" = 0 ]

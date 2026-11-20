@@ -101,19 +101,22 @@ Esses args não vêm de nenhum tipo que o docgen leia. Por isso cada um ganha um
 
 ### 3.3 Stories
 
-Uma story por valor de cada prop que muda a aparência, nomeada pelo estado (`Default`, `Error`, `Info`).
+Uma story por valor não padrão de cada prop que muda a aparência, nomeada pelo estado (`Default`, `Error`, `Info`). Props de estado booleanas que mudam a aparência (`loading`, `disabled`) contam como props de aparência: uma story para o valor `true`. Trocar o elemento renderizado (`render` com um `a`, um `button`) não é prop de aparência, é estrutura: vai para Layouts.
 
 - O `meta` usa os args, os `argTypes` e o `render` do Playground, com a composição base como padrão. A base é a que a maioria dos usos reais tem.
 - Cada story só define a prop que lhe dá nome.
-- **Essa prop sai dos controles** (`parameters: { controls: { exclude: ['variant'] } }`). Trocar `Error` para `success` deixaria uma story com o nome errado; mudar a prop é papel do Playground.
+- **Toda prop que dá nome a alguma story sai dos controles**, no `meta` (`parameters: { controls: { exclude: ['variant', 'size', 'loading'] } }`). Trocar `Error` para `success`, ou ligar `loading` em `Secondary`, deixaria uma story que não é o que o nome diz; combinar valores é papel do Playground.
+- Quando um valor exige outra estrutura (um tamanho só de ícone não comporta texto), o `Composed<Componente>` pode adaptar a estrutura a esse valor e mais nada: o texto vira `aria-label`, e a descrição do controle afetado diz que ele não age nesses valores. É a única exceção a "só muda o arg".
+- O nome do export é o valor em PascalCase, prefixado pela prop quando o valor sozinho é ambíguo (`SizeIconXs`), e `name` mostra o valor como o consumidor escreve (`'Size icon-xs'`). `Error` não pode ser export (sombra o global): `ErrorVariant` com `name: 'Error'`.
 - Textos e partes opcionais continuam como controles.
 - Não há galeria de todos os valores lado a lado, nem `play`.
 
 ### 3.4 Behavior
 
-- Uma story por garantia, nomeada por ela (`AnnouncedOnInsert`, `DecorativeIcon`, `Actions`), cada uma com `play` de `storybook/test`.
+- Uma story por garantia, nomeada por ela (`AnnouncedOnInsert`, `DecorativeIcon`, `Actions`), cada uma com `play` de `storybook/test`. Várias asserções sobre a mesma garantia cabem numa story; duas garantias, não. Um arg `fn()` que o `play` não confere não existe.
 - Os callbacks são args `fn()`, para o painel de Interactions mostrar as chamadas.
 - A story renderiza uma composição de `<componente>-layouts.tsx` quando existe uma, para o teste conferir exatamente o que o catálogo mostra.
+- O `play` que testa o próprio `Anatomy` (os placeholders das partes) fica no CSF oculto da API Reference, que continua no runner; é a única garantia que não mora em Behavior.
 
 ### 3.5 Usages
 
@@ -124,7 +127,9 @@ Uma story por valor de cada prop que muda a aparência, nomeada pelo estado (`De
 ### 3.6 Layouts
 
 - Opcional.
-- Cada story muda a estrutura da composição base e se nomeia pelo que acrescenta ou tira (`TitleOnly`, `WithoutIcon`, `WithAction`, `Paragraphs`).
+- Cada story muda a estrutura da composição base e se nomeia pelo que acrescenta, tira ou troca (`TitleOnly`, `WithoutIcon`, `WithAction`, `Paragraphs`, `AsLink`). Trocar o elemento com `render` é estrutura e mora aqui.
+- Existe quando há pelo menos uma estrutura além da base.
+- A composição passa pelo `Composed<Componente>` com outros args sempre que ele a expressa, para não se descolar da base; um componente de layout à parte só quando o `Composed` não expressa a estrutura.
 - A base nunca se repete aqui.
 - As props ficam no padrão e não são controles: uma estrutura em outra variante é caso de Usages.
 
@@ -135,17 +140,17 @@ Uma story por valor de cada prop que muda a aparência, nomeada pelo estado (`De
 | `SB-PAGE-04` | A API Reference **MUST** ser um MDX anexado a um CSF `<Camada>/<Componente>/API Reference` com `'!autodocs'` e `'!dev'`, com `name="API Reference"`. A `Anatomy` **MUST** morar nesse CSF. |
 | `SB-PAGE-05` | A API Reference **MUST** descrever o componente como ele é: tabela de props com `Prop`, `Type`, `Default` e `Description`, a linha "Also takes", e a tabela de atributos `data-*`. Comparação com a origem e Playground embutido **NEVER**. |
 | `SB-PAGE-06` | O Playground **MUST** ser uma story só, com o nome do nó. Seus controles são textos, props de aparência e um booleano por parte opcional, cada um com `argTypes.description`. |
-| `SB-PAGE-07` | Em Stories, cada story **MUST** diferir das outras só pelo arg que lhe dá nome, sobre a composição base, e esse arg **MUST** sair dos controles. `play` e galeria **NEVER**. |
-| `SB-PAGE-08` | Em Behavior, cada story **MUST** ter um `play` e testar uma garantia só. Callbacks como args `fn()`. |
+| `SB-PAGE-07` | Em Stories, cada story **MUST** diferir das outras só pelo arg que lhe dá nome, sobre a composição base, e toda prop que nomeia alguma story **MUST** sair dos controles. Props de estado que mudam a aparência entram; troca de elemento não. `play` e galeria **NEVER**. |
+| `SB-PAGE-08` | Em Behavior, cada story **MUST** ter um `play` e testar uma garantia só. Callbacks como args `fn()`, e todo arg `fn()` conferido pelo `play`. Nenhuma garantia de um `play` antigo se perde; a do `Anatomy` fica no CSF oculto. |
 | `SB-PAGE-09` | Em Usages, o conteúdo **MUST** ser real. Placeholder **NEVER**. |
-| `SB-PAGE-10` | Em Layouts, cada story **MUST** diferir só pela estrutura, nomeada pelo que acrescenta ou tira da base. Repetir a base ou expor props como controles **NEVER**. |
+| `SB-PAGE-10` | Em Layouts, cada story **MUST** diferir só pela estrutura (inclusive a troca de elemento por `render`), nomeada pelo que acrescenta, tira ou troca, e passar pelo `Composed<Componente>` quando ele a expressa. Repetir a base ou expor props como controles **NEVER**. |
 
 ## 4. Onde vai uma story nova
 
 | A story nova… | Vai para |
 | --- | --- |
-| é o `render` base com outro valor de uma prop de aparência | `Stories` |
-| precisa de outro `render`: uma parte acrescentada, removida, repetida ou movida | `Layouts` |
+| é o `render` base com outro valor de uma prop de aparência, ou de estado (`loading`, `disabled`) | `Stories` |
+| precisa de outro `render`: uma parte acrescentada, removida, repetida ou movida, ou outro elemento (`render={<a />}`) | `Layouts` |
 | mostra as partes, e não um estado | `API Reference` (`Anatomy`) |
 | deixa o leitor mudar textos, props e partes de uma vez | `Playground`, como mais um controle, nunca como outra story |
 | traz texto ou dado real, qualquer que seja a estrutura | `Usages` |

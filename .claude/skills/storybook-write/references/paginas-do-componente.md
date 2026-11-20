@@ -107,7 +107,7 @@ export const ErrorVariant: Story = { args: { variant: 'error' }, name: 'Error' }
 export const Info: Story = { args: { variant: 'info' } }
 ```
 
-An export cannot be named `Error` (it shadows the global); name it `ErrorVariant` with `name: 'Error'`. A component with two look props (variant and size) gets one story per value of each, never per combination, and excludes both props from the controls.
+An export cannot be named `Error` (it shadows the global); name it `ErrorVariant` with `name: 'Error'`. A value that is ambiguous alone gets the prop as prefix (`SizeIconXs`, `name: 'Size icon-xs'`). A component with several look props (variant, size) and state props that change the look (`loading`, `disabled`) gets one story per non-default value of each, never per combination, and the meta excludes every one of them from the controls.
 
 ### `behavior.stories.tsx`
 
@@ -137,7 +137,7 @@ export const WithoutIcon: Story = { render: () => <WithoutIconAlert /> }
 export const WithAction: Story = { render: () => <ActionAlert /> }
 ```
 
-No args, no controls, and never the base composition itself.
+No args, no controls, and never the base composition itself. Prefer `render: () => <ComposedAlert {...alertControlArgs} icon={false} />` over a hand-written copy, so a layout follows the base when it changes; write a separate composition only when `Composed<Component>` cannot express the structure. An element swap (`render` with an `a`) is a layout (`AsLink`).
 
 ---
 
@@ -150,4 +150,9 @@ No args, no controls, and never the base composition itself.
 | the component is a compound with many parts (menu) | one API Reference section per part, in anatomy order; `Layouts` holds the named arrangements of parts |
 | an old story tested layout and behavior at once | split: the structure goes to `Layouts`, the assertion to `Behavior` rendering that composition |
 | the project writes JSDoc on props | the API Reference props table links to the JSDoc-fed `<ArgTypes>`/`<Controls>` instead of repeating descriptions (`SB-DOC-02`) |
+| a boolean state changes the look (`loading`, `disabled`) | a Stories value (one story for `true`) and a Playground control |
+| the element changes through `render` (span, link, button) | a Layouts story (`AsLink`) and, if useful, a Playground control; never a Stories value |
+| a value cannot hold the base structure (icon-only sizes) | `Composed<Component>` adapts to that value only (text becomes `aria-label`); the control it disables says so in its description |
+| an old `play` tests the `Anatomy` placeholders | it stays on the hidden API Reference `Anatomy` story |
+| a rendered `<a>` in a story | write `render={(props) => <a {...props} href="#" />}`: Biome's `useAnchorContent` rejects `render={<a href="#" />}` |
 | a component already has a decision record comparing it with its source | keep the comparison there; the API Reference states only the resulting fact |

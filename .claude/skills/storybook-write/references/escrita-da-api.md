@@ -4,7 +4,9 @@ Rules: `SB-PAGE-04`, `SB-PAGE-05`. Template: `${CLAUDE_SKILL_DIR}/assets/api-ref
 
 ## Page order
 
-Title · one or two sentences on what it is and when to reach for it · links to the other pages · `Import` · `Anatomy` · one section per part, in anatomy order (outermost first) · `Accessibility and theme`.
+Title · one or two sentences on what it is and when to reach for it · links to the other pages · `Import` · `Anatomy` · one section per part, in anatomy order (outermost first) · `Exports`, when the barrel exports something that is not a part · `Accessibility and theme`.
+
+The code block under `Anatomy` shows the same props the `Anatomy` story renders.
 
 ## The opening sentence of a part
 
@@ -20,7 +22,12 @@ Title · one or two sentences on what it is and when to reach for it · links to
 - Types as the consumer writes them: string unions as quoted literals joined by "or" (`"default"` or `"large"`), callbacks as a full signature (`(value: string) => void`), never `any` or `Function`.
 - Each description starts with a verb in the third person (`Controls…`, `Sets…`, `Called when…`), says the effect and fits in one line. A boolean reads `When true, …`.
 - A part with no props of its own has no table, only the "Also takes" line.
+- A union with more than five members does not fit the `Type` column: write the type's name (`ButtonSize`) or `string union`, and list the values on one line after the table (``Values of `size`: `"xs"`, `"sm"`, …``), in source order.
 - Check every row against the source: name, union members, default. The page is not type-checked.
+
+## Exports
+
+A function or type the barrel exports that is not a part (`badgeVariants`, `ButtonProps`) gets one row each in a table `Export | Kind | Description`: the kind (`function`, `type`), what it is for, and the signature in backticks when it is short (`badgeVariants({ variant, size, className }) => string`). No example: examples belong to `Usages`.
 
 ## Attributes and facts
 
