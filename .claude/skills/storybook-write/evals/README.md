@@ -91,3 +91,34 @@ Antes de publicar, foram aplicados os ajustes que os avaliadores pediram:
 | Asserção de ausência antes de um `delay` curto pode falhar na CI | `delay` generoso |
 | `Anatomy` com partes sobrepostas e máscara cortando os rótulos | aumentar a anatomia até os rótulos ficarem legíveis |
 | O `verificar-paginas.sh` repetia a dica do `STORYBOOK_URL` depois de conferir os links | a dica só aparece quando a variável não foi passada |
+
+## Resultado da rodada 4 (2026-11-20)
+
+Quatro casos com a versão da skill do commit `2091ae0`, todos do zero. O `checkbox-group` não existia em `packages/ui` e entrou pelo `bun run sync:coss checkbox-group`; o avaliador confirmou que o arquivo é idêntico ao do COSS.
+
+| Caso | Critérios | Testes das stories, depois das correções | Falhas do avaliador |
+| --- | --- | --- | --- |
+| `document-checkbox` | 11/12 | 60 de 60 | três stories de Behavior testavam duas garantias; uma asserção de foco não podia falhar (o checkbox sempre tem sombra) |
+| `document-combobox` | 10/12 | 68 de 68 | `data-size` descrito errado para um `size` numérico; seções fora da ordem da anatomia |
+| `document-checkbox-group` | 12/12 | 46 de 46 | nenhuma; faltava clicar direto no item desabilitado, e a story foi acrescentada |
+| `document-collapsible` | 11/12 | 42 de 42 | a API Reference dizia que o `disabled` do trigger põe `data-disabled`, mas no código ele vem da raiz |
+
+As falhas foram corrigidas antes dos PRs (#366, #367, #368, #369). É a primeira rodada com notas abaixo de 12: os casos novos têm mais partes vindas do Base UI, e o erro passou a ser factual (o que um atributo faz, em que ordem as partes aparecem) e não de estrutura.
+
+### Achados da rodada 4
+
+| Achado | O que mudou |
+| --- | --- |
+| Uma asserção que não pode falhar (sombra sempre presente como prova de foco) | `SB-PAGE-08` exige asserções que falham quando a garantia falha; o foco se prova com `:focus-visible` |
+| `data-*` presumido pelo nome da prop (`disabled` no trigger) | conferir em cada parte de onde o atributo vem; partes do Base UI leem o estado da raiz |
+| Estado sem visual próprio virou valor de Stories com classes da story | não é valor de Stories; as classes da story dão layout e tipografia a uma parte sem estilo, nunca um visual de estado |
+| `default*` como controle não age depois do primeiro render | a composição remonta com `key` |
+| Componente que só estiliza um primitivo, sem props próprias | listar as props do papel do componente e cobrir o resto com "Also takes" |
+| Tipo de callback longo estoura a coluna | nomes dos tipos na tabela, o conteúdo numa frase depois |
+| `Kind` da seção Exports limitado a `function` e `type` | também `hook`, `component` e `namespace` |
+| Grupo que compõe outros componentes | os filhos só no papel do grupo, com link para as páginas deles |
+| Placeholder `Slot` sobre parte preenchida reprova contraste | texto simples |
+| Popup não modal (combobox) | stories de apresentação fechadas, um valor `Open` em Stories, a anatomia em iframe |
+| Duas estruturas (simples e `multiple`) | uma anatomia oculta por estrutura |
+| Componente do COSS que falta no projeto | entra pelo jeito do projeto (`sync:coss`) antes de documentar |
+| `verificar-paginas.sh` lia o `controls.exclude` numa linha só e confundia o atributo `placeholder` com conteúdo de exemplo | o exclude é lido no arquivo inteiro, e a busca de conteúdo de exemplo procura texto (`lorem`, `placeholder text`), não o atributo |

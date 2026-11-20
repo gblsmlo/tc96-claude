@@ -70,7 +70,7 @@ fi
 
 st="$(f stories.stories.tsx)"
 if [ -f "$st" ]; then
-  out=""; grep -qE 'controls:\s*\{[^}]*exclude' "$st" || out="no parameters.controls.exclude for the prop that names the stories\n"
+  out=""; tr '\n' ' ' < "$st" | grep -qE 'controls:\s*\{[^}]*exclude' || out="no parameters.controls.exclude for the prop that names the stories\n"
   grep -q 'play:' "$st" && out="${out}a story has a play\n"
   grep -qE '\.map\(' "$st" && out="${out}a .map() render looks like a gallery\n"
   check "Stories fix their prop, no play, no gallery" SB-PAGE-07 "$(printf "$out")"
@@ -83,7 +83,7 @@ if [ -f "$bh" ]; then
 fi
 
 us="$(f usages.stories.tsx)"
-[ -f "$us" ] && check "Usages carry real content" SB-PAGE-09 "$(grep -niE 'lorem|heads up|describe what|placeholder' "$us")"
+[ -f "$us" ] && check "Usages carry real content" SB-PAGE-09 "$(grep -niE 'lorem|ipsum|heads up|describe what|placeholder text' "$us")"
 
 ly="$(f layouts.stories.tsx)"
 if [ -f "$ly" ]; then
@@ -97,7 +97,7 @@ cat <<'FIM'
 Items that require reading:
   · each Stories story differs only by the arg that names it ......... SB-PAGE-07
   · Layouts never repeat the base composition ........................ SB-PAGE-10
-  · each Behavior story tests one guarantee .......................... SB-PAGE-08
+  · each Behavior story tests one guarantee, with assertions that can fail  SB-PAGE-08
   · every props row matches the source (name, union, default) ........ SB-PAGE-05
   · one source per prop description (JSDoc or the table) ............. SB-DOC-02
   · storySort orders API Reference, Playground, Stories, Behavior, Usages, Layouts  SB-PAGE-01

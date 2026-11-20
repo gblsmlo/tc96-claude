@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: document-checkbox-group
+expected_outcome: |
+  checkbox-group added through sync:coss with its manifest entry, and UI/CheckboxGroup documented from scratch in the six pages with a parent checkbox, the value array and disabled items.
+context:
+  repository: tc96-parttens main after PRs #359, #360 and #361
+  note: Round 4 of the skill (commit 2091ae0). The case runs on a checkout of tc96-parttens.

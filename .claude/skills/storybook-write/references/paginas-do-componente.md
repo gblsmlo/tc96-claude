@@ -164,5 +164,14 @@ No args, no controls, and never the base composition itself. Prefer `render: () 
 | images in stories | `data:` URIs, never the network; a deterministic failure is `data:image/png;base64,AAAA`; an inline image loads at once, so a `"loading"` status cannot be asserted |
 | a play that asserts something is absent before a delay | give the component a generous delay (1500ms or more) so the first assertion never races it on a loaded CI runner |
 | parts that share one area (image over fallback) or a mask that clips slot labels | size the `Anatomy` up (a larger `--avatar-size`, explicit overlap) until every placeholder is readable |
+| a state with no look of its own (an unstyled part: Collapsible's trigger when disabled) | not a Stories value; it stays a Playground control and a Behavior guarantee. Story classes give an unstyled part layout and type only, never a look the component does not have |
+| an uncontrolled `default*` prop as a control (`defaultOpen`, `defaultChecked`) | the composition remounts on it (`key={String(defaultOpen)}`), or the control does nothing after the first render |
+| a `data-*` attribute that a prop name suggests (`disabled` on a part) | check where the part takes it from: Base UI parts often read state from the root context, so a part's own prop may set only `aria-*`. Document what the source does, and test the case you document |
+| a group that composes other components (CheckboxGroup with Checkbox and Label) | document the children only in their group role (what the group gives them, what they give the group), and link to their own pages for the full tables |
+| a child part's state that changes the look (one disabled item) | a Stories value and a Playground control, named after the state (`DisabledItem`) |
+| an anatomy placeholder inside a filled part (a chip on `accent`) | plain text instead of `Slot`: the muted slot text fails contrast on a filled background |
+| a non-modal popup (combobox, select) | presentation stories start closed, with an `Open` Stories value; Layouts of popup structures may start open; `Anatomy` frames it in its own iframe |
+| a component with two structures (single and multiple) | one hidden anatomy story per structure (`Anatomy`, `ChipsAnatomy`) |
+| the COSS component is not in the project yet | add it the project's way (`bun run sync:coss <item>` in tc96-parttens) before documenting it, and change nothing else in the ui package |
 | a rendered `<a>` in a story | write `render={(props) => <a {...props} href="#" />}`: Biome's `useAnchorContent` rejects `render={<a href="#" />}` |
 | a component already has a decision record comparing it with its source | keep the comparison there; the API Reference states only the resulting fact |

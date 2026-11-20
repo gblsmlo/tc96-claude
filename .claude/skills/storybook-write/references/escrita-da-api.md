@@ -22,8 +22,10 @@ The code block under `Anatomy` shows the same props the `Anatomy` story renders.
 - Types as the consumer writes them: string unions as quoted literals joined by "or" (`"default"` or `"large"`), callbacks as a full signature (`(value: string) => void`), never `any` or `Function`.
 - Each description starts with a verb in the third person (`Controls…`, `Sets…`, `Called when…`), says the effect and fits in one line. A boolean reads `When true, …`.
 - A part with no props of its own has no table, only the "Also takes" line.
+- A component that only styles a library primitive defines no props of its own: list the props a consumer sets for that component's job (state, form, naming) with the library's types and defaults, and cover the rest with the "Also takes" line.
+- A long callback type that overflows the column: write its parameters' type names (`(open: boolean, details: ChangeEventDetails) => void`) and say what `ChangeEventDetails` holds in a sentence after the table.
 - A union with more than five members does not fit the `Type` column: write the type's name (`ButtonSize`) or `string union`, and list the values on one line after the table (``Values of `size`: `"xs"`, `"sm"`, …``), in source order.
-- Check every row against the source: name, union members, default. The page is not type-checked.
+- Check every row against the source: name, union members, default, and for each `data-*` the part that actually sets it. The page is not type-checked.
 
 ## CSS variables
 
@@ -31,7 +33,7 @@ A part that reads CSS variables (`--avatar-size`, `--cell-size`) gets a table af
 
 ## Exports
 
-A function or type the barrel exports that is not a part (`badgeVariants`, `ButtonProps`) gets one row each in a table `Export | Kind | Description`: the kind (`function`, `type`), what it is for, and the signature in backticks when it is short (`badgeVariants({ variant, size, className }) => string`). No example: examples belong to `Usages`.
+A function, type, alias or namespace the barrel exports that is not a part (`badgeVariants`, `ButtonProps`, `CollapsibleContent`, `CheckboxPrimitive`) gets one row each in a table `Export | Kind | Description`: the kind (`function`, `hook`, `type`, `component`, `namespace`), what it is for, and the signature in backticks when it is short (`badgeVariants({ variant, size, className }) => string`). No example: examples belong to `Usages`.
 
 ## Attributes and facts
 
