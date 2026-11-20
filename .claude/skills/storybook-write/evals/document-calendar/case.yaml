@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: document-calendar
+expected_outcome: |
+  UI/Calendar moved to the six pages: every existing composition of calendar.stories.tsx kept and placed in Layouts or Usages with none invented; every Interaction play kept in Behavior; an MDX API Reference matching calendar.tsx; a Playground and Stories that only vary the calendar's own props; the old file removed; lint, typecheck and story tests pass in both themes.
+context:
+  repository: tc96-parttens main after PR #359
+  note: Round 3 of the skill (commit 3271ca0). The case runs on a checkout of tc96-parttens.

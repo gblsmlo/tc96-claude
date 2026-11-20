@@ -63,3 +63,31 @@ O avaliador achou duas imprecisões na API Reference: o padding do header abaixo
 | O nome da story para um booleano cujo padrão é `true` (`BottomStickOnMobileFalse`) | o nome vem do efeito do `false` |
 | A regra "todo `fn()` é conferido" era violada pela própria referência (`UI/Alert`) | callbacks compartilhados no `meta` são permitidos; só o `fn()` que a story conecta para provar algo é conferido por ela |
 | Stories de Behavior com várias asserções (abrir e `data-popup-open`; fechar e devolver o foco) | mantido: várias asserções de uma mesma garantia cabem numa story |
+
+## Resultado da rodada 3 (2026-11-20)
+
+Dois casos com a versão da skill do commit `3271ca0`. No Calendar, o dono restringiu: manter os layouts e os usages existentes, sem criar novos.
+
+| Caso | Critérios | Testes das stories | Self-checks |
+| --- | --- | --- | --- |
+| `document-avatar` (do zero, `packages/ui/src/avatar.tsx`) | 12/12 | 60 de 60 (30 stories × 2 temas) | 14/14 (15/15 com links) e 9/9 |
+| `document-calendar` (migração, sem composições novas) | 12/12 | 38 de 38 (19 stories × 2 temas) | 14/14 (com links) e 9/9 |
+
+Antes de publicar, foram aplicados os ajustes que os avaliadores pediram:
+
+- Avatar: o elemento saiu dos controles de Stories, e o `FallbackDelay` passou a esperar 1500ms.
+- Calendar: uma vírgula em `docs/accessibility.md`.
+
+### Achados da rodada 3
+
+| Achado | O que mudou |
+| --- | --- |
+| Componente sem partes a combinar (calendário): toda composição muda prop e estrutura, e Layouts ficaria vazio | Layouts são as estruturas em volta do componente, com as props que a estrutura exige (`SB-PAGE-10`) |
+| Composição usada por Usages e Behavior sem arquivo próprio | o arquivo de composições guarda tudo o que mais de uma página renderiza |
+| Dividir um fluxo deixou um popover aberto e o axe falhou | o `play` fecha o portal que abriu |
+| Tamanho pela variável CSS `--avatar-size` | valor de Stories pela variável, e uma tabela de variáveis na API Reference |
+| Prop de aparência que só age com uma parte opcional (`topmost`) | Playground, Behavior e Usages, não Stories |
+| Imagens em stories e carregamento não observável | `data:` URIs, falha determinística, sem asserção de `"loading"` |
+| Asserção de ausência antes de um `delay` curto pode falhar na CI | `delay` generoso |
+| `Anatomy` com partes sobrepostas e máscara cortando os rótulos | aumentar a anatomia até os rótulos ficarem legíveis |
+| O `verificar-paginas.sh` repetia a dica do `STORYBOOK_URL` depois de conferir os links | a dica só aparece quando a variável não foi passada |

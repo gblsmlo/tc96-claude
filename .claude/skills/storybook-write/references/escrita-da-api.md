@@ -25,6 +25,10 @@ The code block under `Anatomy` shows the same props the `Anatomy` story renders.
 - A union with more than five members does not fit the `Type` column: write the type's name (`ButtonSize`) or `string union`, and list the values on one line after the table (``Values of `size`: `"xs"`, `"sm"`, …``), in source order.
 - Check every row against the source: name, union members, default. The page is not type-checked.
 
+## CSS variables
+
+A part that reads CSS variables (`--avatar-size`, `--cell-size`) gets a table after its attributes: `Variable | Default | Description`, the default as the source writes it plus its value (`--spacing(8)`, 32px). A variable that acts as the size API is documented here, never as an invented prop.
+
 ## Exports
 
 A function or type the barrel exports that is not a part (`badgeVariants`, `ButtonProps`) gets one row each in a table `Export | Kind | Description`: the kind (`function`, `type`), what it is for, and the signature in backticks when it is short (`badgeVariants({ variant, size, className }) => string`). No example: examples belong to `Usages`.

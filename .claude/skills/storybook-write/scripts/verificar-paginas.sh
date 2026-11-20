@@ -103,7 +103,7 @@ Items that require reading:
   · storySort orders API Reference, Playground, Stories, Behavior, Usages, Layouts  SB-PAGE-01
   · an element swap (render) is a Layouts story, not a Stories value ... SB-PAGE-10
   · every fn() a Behavior story wires to prove something is asserted .. SB-PAGE-08
-  · the MDX links resolve: run again with STORYBOOK_URL=http://localhost:<port>
 Then open the sidebar and the API Reference in a browser.
 FIM
+[ -z "${STORYBOOK_URL:-}" ] && echo "The MDX links were not checked: run again with STORYBOOK_URL=http://localhost:<port>."
 [ "$fails" = 0 ]

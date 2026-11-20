@@ -48,7 +48,7 @@ Arquivos de apoio, na mesma pasta, quando há o que guardar:
 | Arquivo | Guarda | Usado por |
 | --- | --- | --- |
 | `<componente>-controls.ts` | args, valores padrão e `argTypes` do Playground | `Playground`, `Stories` |
-| `<componente>-layouts.tsx` | as composições nomeadas e o `Composed<Componente>` | `Layouts`, `Behavior`, `Stories`, `Playground` |
+| `<componente>-layouts.tsx` | o `Composed<Componente>` e toda composição que mais de uma página renderiza (uma de Usages que um `play` de Behavior também testa) | `Layouts`, `Behavior`, `Usages`, `Stories`, `Playground` |
 | `<componente>-variants.ts` | as listas de valores (`alertVariantNames`) | todos |
 | `<componente>-frame.tsx` | o decorator de largura | todos |
 
@@ -128,7 +128,7 @@ Uma story por valor não padrão de cada prop que muda a aparência, nomeada pel
 
 - Opcional.
 - Cada story muda a estrutura da composição base e se nomeia pelo que acrescenta, tira ou troca (`TitleOnly`, `WithoutIcon`, `WithAction`, `Paragraphs`, `AsLink`). Trocar o elemento com `render` é estrutura e mora aqui.
-- Existe quando há pelo menos uma estrutura além da base.
+- Existe quando há pelo menos uma estrutura além da base. Num componente que não tem partes a combinar (um calendário), a estrutura é o que fica em volta dele: dentro de um popover, ao lado de um painel de presets. Essas composições são layouts, e as props que a estrutura exige para fazer sentido (`mode="range"` num seletor de intervalo) vêm junto; o que as separa de Usages é o conteúdo, que continua neutro.
 - A composição passa pelo `Composed<Componente>` com outros args sempre que ele a expressa, para não se descolar da base; um componente de layout à parte só quando o `Composed` não expressa a estrutura.
 - A base nunca se repete aqui.
 - As props ficam no padrão e não são controles: uma estrutura em outra variante é caso de Usages.
@@ -143,7 +143,7 @@ Uma story por valor não padrão de cada prop que muda a aparência, nomeada pel
 | `SB-PAGE-07` | Em Stories, cada story **MUST** diferir das outras só pelo arg que lhe dá nome, sobre a composição base, e toda prop que nomeia alguma story **MUST** sair dos controles. Props de estado que mudam a aparência entram; troca de elemento não. `play` e galeria **NEVER**. |
 | `SB-PAGE-08` | Em Behavior, cada story **MUST** ter um `play` e testar uma garantia só. Callbacks como args `fn()`; o que a story conecta para provar algo é conferido pelo `play` dela. Nenhuma garantia de um `play` antigo se perde; a do `Anatomy` fica no CSF oculto. |
 | `SB-PAGE-09` | Em Usages, o conteúdo **MUST** ser real. Placeholder **NEVER**. |
-| `SB-PAGE-10` | Em Layouts, cada story **MUST** diferir só pela estrutura (inclusive a troca de elemento por `render`), nomeada pelo que acrescenta, tira ou troca, e passar pelo `Composed<Componente>` quando ele a expressa. Repetir a base ou expor props como controles **NEVER**. |
+| `SB-PAGE-10` | Em Layouts, cada story **MUST** diferir só pela estrutura (inclusive a troca de elemento por `render` e o que envolve o componente, como um popover), nomeada pelo que acrescenta, tira ou troca, e passar pelo `Composed<Componente>` quando ele a expressa. Só as props que a estrutura exige entram. Repetir a base ou expor props como controles **NEVER**. |
 
 ## 4. Onde vai uma story nova
 
