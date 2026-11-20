@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: document-alert-dialog
+expected_outcome: |
+  UI/AlertDialog documented from scratch in the six pages: an MDX API Reference with a section per exported part in anatomy order, matching alert-dialog.tsx; a Playground with title, description, action labels and open-state controls; Behavior covering opening from the trigger, the alertdialog role and name, focus moving into the popup, Escape and Cancel closing and returning focus, and the action callback; real Usages (destructive confirmation, unsaved changes); lint, typecheck and the story tests pass in both themes.
+context:
+  repository: tc96-parttens at the commit that ships UI/Alert on the six pages (PR #359)
+  note: Round 2 of the skill (commit 20dfab6). The case runs on a checkout of tc96-parttens.

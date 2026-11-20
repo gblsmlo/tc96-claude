@@ -43,3 +43,23 @@ Os dois avaliadores conferiram os números rodando os comandos, não pelo relato
 | O Biome recusa `render={<a href />}` (`useAnchorContent`) | Button | `render={(props) => <a {...props} href="…" />}` |
 | O registro de decisão atribuiu a decisão ao dono | Badge | escrever na voz do projeto, e atribuir ao dono só o que o usuário disse |
 | Links do MDX conferidos à mão | os dois | `STORYBOOK_URL=… verificar-paginas.sh` confere cada id contra o `index.json` |
+
+## Resultado da rodada 2 (2026-11-20)
+
+Um caso novo, com a versão da skill do commit `20dfab6`: `document-alert-dialog`, documentar `UI/AlertDialog` do zero, sem nenhuma story anterior, com a doc do COSS como referência de uso.
+
+| Caso | Critérios | Testes das stories | Self-checks |
+| --- | --- | --- | --- |
+| `document-alert-dialog` | 12/12 | 48 de 48 (24 stories × 2 temas) | 14/14 (com a checagem de links) e 9/9 |
+
+O avaliador achou duas imprecisões na API Reference: o padding do header abaixo de `sm` e um `reason` de fechamento que faltava. As duas foram corrigidas antes do commit.
+
+### Achados da rodada 2
+
+| Achado | O que mudou |
+| --- | --- |
+| Componente modal: `Anatomy` aberta trava a página; popup fora do canvas; foco assíncrono | caso de modal ou portal em `paginas-do-componente.md` |
+| A página da API Reference não segue o tema escuro quando a única story renderiza em iframe próprio | registrado como caso; a correção é do container de docs do projeto, e ainda está pendente no `tc96-parttens` |
+| O nome da story para um booleano cujo padrão é `true` (`BottomStickOnMobileFalse`) | o nome vem do efeito do `false` |
+| A regra "todo `fn()` é conferido" era violada pela própria referência (`UI/Alert`) | callbacks compartilhados no `meta` são permitidos; só o `fn()` que a story conecta para provar algo é conferido por ela |
+| Stories de Behavior com várias asserções (abrir e `data-popup-open`; fechar e devolver o foco) | mantido: várias asserções de uma mesma garantia cabem numa story |

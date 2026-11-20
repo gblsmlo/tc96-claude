@@ -154,5 +154,8 @@ No args, no controls, and never the base composition itself. Prefer `render: () 
 | the element changes through `render` (span, link, button) | a Layouts story (`AsLink`) and, if useful, a Playground control; never a Stories value |
 | a value cannot hold the base structure (icon-only sizes) | `Composed<Component>` adapts to that value only (text becomes `aria-label`); the control it disables says so in its description |
 | an old `play` tests the `Anatomy` placeholders | it stays on the hidden API Reference `Anatomy` story |
+| a modal or a portal (dialog, alert dialog, sheet) | `Anatomy` sets `parameters.docs.story = { inline: false, iframeHeight: '420px' }`, because an open modal inline locks the docs page; presentation stories start open (`defaultOpen`) with a trigger to reopen; plays query `screen` (the popup is portaled out of the canvas) and wrap focus checks in `waitFor` |
+| a docs page whose only story renders in its own iframe | the page does not follow a theme set by a story decorator; check it in dark mode, and set the theme from the globals in the docs container if the project applies it in a decorator |
+| a boolean prop whose default is `true` | the story is named by the effect of `false` (`Floating` for `bottomStickOnMobile: false`), with `name` showing the value (`'bottomStickOnMobile false'`) |
 | a rendered `<a>` in a story | write `render={(props) => <a {...props} href="#" />}`: Biome's `useAnchorContent` rejects `render={<a href="#" />}` |
 | a component already has a decision record comparing it with its source | keep the comparison there; the API Reference states only the resulting fact |

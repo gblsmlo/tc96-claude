@@ -175,9 +175,11 @@ Copy `${CLAUDE_SKILL_DIR}/assets/api-reference.template.mdx` into `api-reference
 
 The Playground is one story named like its node, with texts, look and state props and one boolean per optional part as controls (`SB-PAGE-06`); an element switch (span, link, button) may be a Playground control too. `Stories` reuses its args, `argTypes` and `render`, has one story per non-default value of each look or state prop, sets only the prop that names each story, and **excludes every naming prop from the controls in the meta** (`parameters.controls.exclude`), so `Error` can never become `success` and `Secondary` never becomes loading (`SB-PAGE-07`). A value that cannot hold the base structure (an icon-only size) may adapt it inside `Composed<Component>`, and nothing else may.
 
+A modal or portal component (dialog, alert dialog, sheet) frames `Anatomy` in its own iframe, starts its presentation stories open and queries `screen` in its plays; see the judgment calls in `paginas-do-componente.md`.
+
 ### 7.5 Behavior and Layouts
 
-Behavior keeps every guarantee an old `play` tested, one guarantee per story, every `fn()` arg asserted; the `Anatomy` play may stay on the hidden API Reference CSF (`SB-PAGE-08`). Layouts render through `Composed<Component>` with other args whenever it expresses the structure, so they cannot drift from the base; an element swap through `render` is a layout (`SB-PAGE-10`).
+Behavior keeps every guarantee an old `play` tested, one guarantee per story, and asserts every `fn()` a story wires to prove something (shared callbacks may sit in the meta); the `Anatomy` play may stay on the hidden API Reference CSF (`SB-PAGE-08`). Layouts render through `Composed<Component>` with other args whenever it expresses the structure, so they cannot drift from the base; an element swap through `render` is a layout (`SB-PAGE-10`).
 
 ---
 

@@ -113,7 +113,7 @@ Uma story por valor não padrão de cada prop que muda a aparência, nomeada pel
 
 ### 3.4 Behavior
 
-- Uma story por garantia, nomeada por ela (`AnnouncedOnInsert`, `DecorativeIcon`, `Actions`), cada uma com `play` de `storybook/test`. Várias asserções sobre a mesma garantia cabem numa story; duas garantias, não. Um arg `fn()` que o `play` não confere não existe.
+- Uma story por garantia, nomeada por ela (`AnnouncedOnInsert`, `DecorativeIcon`, `Actions`), cada uma com `play` de `storybook/test`. Várias asserções sobre a mesma garantia cabem numa story; duas garantias, não. Callbacks compartilhados podem ficar como args `fn()` no `meta`; um `fn()` que a story conecta no próprio `render` para provar algo é conferido pelo `play` dela.
 - Os callbacks são args `fn()`, para o painel de Interactions mostrar as chamadas.
 - A story renderiza uma composição de `<componente>-layouts.tsx` quando existe uma, para o teste conferir exatamente o que o catálogo mostra.
 - O `play` que testa o próprio `Anatomy` (os placeholders das partes) fica no CSF oculto da API Reference, que continua no runner; é a única garantia que não mora em Behavior.
@@ -141,7 +141,7 @@ Uma story por valor não padrão de cada prop que muda a aparência, nomeada pel
 | `SB-PAGE-05` | A API Reference **MUST** descrever o componente como ele é: tabela de props com `Prop`, `Type`, `Default` e `Description`, a linha "Also takes", e a tabela de atributos `data-*`. Comparação com a origem e Playground embutido **NEVER**. |
 | `SB-PAGE-06` | O Playground **MUST** ser uma story só, com o nome do nó. Seus controles são textos, props de aparência e um booleano por parte opcional, cada um com `argTypes.description`. |
 | `SB-PAGE-07` | Em Stories, cada story **MUST** diferir das outras só pelo arg que lhe dá nome, sobre a composição base, e toda prop que nomeia alguma story **MUST** sair dos controles. Props de estado que mudam a aparência entram; troca de elemento não. `play` e galeria **NEVER**. |
-| `SB-PAGE-08` | Em Behavior, cada story **MUST** ter um `play` e testar uma garantia só. Callbacks como args `fn()`, e todo arg `fn()` conferido pelo `play`. Nenhuma garantia de um `play` antigo se perde; a do `Anatomy` fica no CSF oculto. |
+| `SB-PAGE-08` | Em Behavior, cada story **MUST** ter um `play` e testar uma garantia só. Callbacks como args `fn()`; o que a story conecta para provar algo é conferido pelo `play` dela. Nenhuma garantia de um `play` antigo se perde; a do `Anatomy` fica no CSF oculto. |
 | `SB-PAGE-09` | Em Usages, o conteúdo **MUST** ser real. Placeholder **NEVER**. |
 | `SB-PAGE-10` | Em Layouts, cada story **MUST** diferir só pela estrutura (inclusive a troca de elemento por `render`), nomeada pelo que acrescenta, tira ou troca, e passar pelo `Composed<Componente>` quando ele a expressa. Repetir a base ou expor props como controles **NEVER**. |
 

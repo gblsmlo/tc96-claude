@@ -102,7 +102,7 @@ Items that require reading:
   · one source per prop description (JSDoc or the table) ............. SB-DOC-02
   · storySort orders API Reference, Playground, Stories, Behavior, Usages, Layouts  SB-PAGE-01
   · an element swap (render) is a Layouts story, not a Stories value ... SB-PAGE-10
-  · every fn() arg in Behavior is asserted ............................ SB-PAGE-08
+  · every fn() a Behavior story wires to prove something is asserted .. SB-PAGE-08
   · the MDX links resolve: run again with STORYBOOK_URL=http://localhost:<port>
 Then open the sidebar and the API Reference in a browser.
 FIM
