@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: document-field
+expected_outcome: |
+  UI/Field moved to the six pages, the old patterns file removed with its compositions kept, every part of field.tsx documented, validation behavior covered.
+context:
+  repository: tc96-parttens main after PRs #359 to #361
+  note: Round 5 of the skill (commit b2b3858). The case runs on a checkout of tc96-parttens.

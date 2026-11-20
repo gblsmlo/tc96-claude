@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: document-date-picker
+expected_outcome: |
+  UI/DatePicker documented as a composition in six pages: an API Reference that says it is a composition of Calendar, Popover and Button, how to install them and which props of each it uses, the COSS examples as Stories, Layouts and Usages, Behavior covering opening, selecting, the trigger label, the range and closing.
+context:
+  repository: tc96-parttens main after PRs #359 to #361
+  note: Round 5 of the skill (commit b2b3858). The case runs on a checkout of tc96-parttens.

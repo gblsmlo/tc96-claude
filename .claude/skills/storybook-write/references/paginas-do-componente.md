@@ -15,7 +15,7 @@ Worked example: `UI/Alert` in `tc96-parttens` — `apps/storybook/src/ui/alert/`
 5. **Playground**, then **Stories**, **Behavior**, **Usages**, **Layouts**.
 6. **Remove what the pages replace:** the root story file that fed autodocs, per-part "API Reference" story files, `parameters.docs.api`/`usage` strings, galleries. Keep every guarantee an old `play` tested — move it to `Behavior`, never drop it.
 7. **Sidebar order:** confirm the `storySort` lists the six sections (`SB-PAGE-01`); adding it is a `storybook-setup` change.
-8. **Links and docs:** update story ids in links (`?path=/story/<id>`), the component's own docs that name its Storybook pages, and the project's decision record if it keeps one.
+8. **Links and docs:** update story ids in links (`?path=/story/<id>`) and the component's own docs that name its Storybook pages. Do not add to the project's decision record unless the user asks; the decisions and the old-to-new story id mapping go in the PR description.
 9. **Verify:** both self-checks, lint, typecheck, the story tests in every theme project, then open the sidebar and the API Reference in a browser.
 
 ---

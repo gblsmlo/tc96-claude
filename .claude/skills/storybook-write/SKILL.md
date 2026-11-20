@@ -37,7 +37,7 @@ Run every script of this skill from that folder, or pass it the stories path exp
 
 `SB-TS-*` and `SB-RV-*` are **mutually exclusive**, and prescribing the wrong path **fails silently**. If the component does not touch routing, the path changes nothing — but **confirm before assuming**.
 
-Then read the project's own rules before writing: its `AGENTS.md` or `CLAUDE.md` (comments allowed in components? where stories live? which docs page layout?), the `storySort` in `.storybook/preview.*`, and one component already on the six pages, if any. **The project's rule wins over this skill's default**; say so when they differ. When the project keeps a decision record, write in its voice and attribute a decision to the owner only when the user said it is one.
+Then read the project's own rules before writing: its `AGENTS.md` or `CLAUDE.md` (comments allowed in components? where stories live? which docs page layout?), the `storySort` in `.storybook/preview.*`, and one component already on the six pages, if any. **The project's rule wins over this skill's default**; say so when they differ. Do not write to the project's decision record (an architecture doc, an ADR log) unless the user asks for it: the decisions of a docs change go in the PR description. When the user does ask, write in the project's voice and attribute a decision to the owner only when the user said it is one.
 
 The skill's `biome-format` hook runs only when the skill is loaded as a skill; when you read it by hand, run the project's formatter yourself.
 

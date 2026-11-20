@@ -41,7 +41,7 @@ Os dois avaliadores conferiram os números rodando os comandos, não pelo relato
 | O bloco de código da `Anatomy` diferia do canvas | Badge | o bloco mostra as props que a story renderiza |
 | `descobrir-caminho.sh` e o `src` padrão do `autoverificar.sh` erram a partir da raiz do monorepo | os dois | rodar os scripts a partir da pasta do Storybook, ou passar o caminho |
 | O Biome recusa `render={<a href />}` (`useAnchorContent`) | Button | `render={(props) => <a {...props} href="…" />}` |
-| O registro de decisão atribuiu a decisão ao dono | Badge | escrever na voz do projeto, e atribuir ao dono só o que o usuário disse |
+| O registro de decisão atribuiu a decisão ao dono | Badge | escrever na voz do projeto, e atribuir ao dono só o que o usuário disse; desde a rodada 5, a pedido do dono, a skill não escreve no registro de decisões, a não ser que o usuário peça, e as decisões vão para a descrição do PR |
 | Links do MDX conferidos à mão | os dois | `STORYBOOK_URL=… verificar-paginas.sh` confere cada id contra o `index.json` |
 
 ## Resultado da rodada 2 (2026-11-20)

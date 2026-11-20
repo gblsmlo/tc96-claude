@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: document-dialog
+expected_outcome: |
+  UI/Dialog documented from scratch in six pages, every exported part in anatomy order, modal behavior covered.
+context:
+  repository: tc96-parttens main after PRs #359 to #361
+  note: Round 5 of the skill (commit b2b3858). The case runs on a checkout of tc96-parttens.
