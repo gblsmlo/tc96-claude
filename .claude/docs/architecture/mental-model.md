@@ -1,0 +1,137 @@
+# The solution's mental model
+
+The internal representation the `architect` builds of a solution before anyone writes code, and checks against after the build. Every request is drawn on this model: which capability it lives in, which nodes it adds or changes, which edges it uses, and where the repository today differs from the target.
+
+The model is the target. A repository that differs from it is not wrong to follow: the difference is a finding with a staged change.
+
+## 1. The picture
+
+```
+                    ┌──────────────── capability <c> (one vertical) ────────────────┐
+                    │                                                               │
+ person ─► screen ─►│ client api ┈┈ type App ┈┈► route / job / webhook               │
+           (admin)  │ (Eden)                     (apps/api: entry adapter)          │
+                    │                                   │ validates with contract   │
+                    │                                   ▼                           │
+                    │                    use-case (driver port) ─► rules           │
+                    │                    packages/core/<c>         refusals        │
+                    │                                   │                           │
+                    │                                   ▼                           │
+                    │                    gateway (driven port, interface)           │
+                    │                                   ▲ implements                │
+                    │              store (Drizzle)   provider client (SDK)          │
+                    │              infra/database    infra/<provider>               │
+                    └───────────────────────────────────────────────────────────────┘
+ exits: rows written, response, provider call, event emitted, message sent
+```
+
+Three readings of the same picture:
+- **Vertical.** Everything a capability needs lives in its vertical; slices stay loosely coupled to each other and tightly coupled inside (Bogard).
+- **Hexagon.** The domain depends on nothing technical. Entry adapters call it; exit adapters implement the gateways it declares. The ports belong to the domain (ports and adapters).
+- **Graph.** Apps are the end of the package graph: nothing imports an app, except the client's type-only import of `type App` that Eden requires (Turborepo, `MONO-03`).
+
+## 2. Nodes
+
+| Node | Is | Lives in | Tool |
+| --- | --- | --- | --- |
+| Screen | what the person sees and does | `apps/admin/src/features/<c>/pages`, `components`, `route` | React, TanStack Router |
+| Client api | queries and mutations over the API | `apps/admin/src/features/<c>/api` | Eden (`treaty<App>`), TanStack Query |
+| Api client | the one Eden instance | `apps/admin/src/features/core/api/api-client.ts` | Eden |
+| Form schema | what a form accepts | `apps/admin/src/features/<c>/forms` | Zod, react-hook-form |
+| Entry adapter | an HTTP route, a job, a webhook | `apps/api/src/modules/<c>/<c>.routes.ts`, `apps/api/src/jobs/<c>/` | Elysia |
+| Contract | what a caller may send and see: body, query, response | `packages/core/<c>/src/<c>.contract.ts` | Zod, written by hand, no import of infra |
+| Use-case | a driver port: one thing the capability does | `packages/core/<c>/src/<c>.use-cases.ts` | plain TypeScript |
+| Rules | the business rules, pure | `packages/core/<c>/src/<c>.rules.ts` | plain TypeScript |
+| Refusal | a business "no" as a typed value, no HTTP | `packages/core/<c>/src/<c>.refusals.ts` | plain TypeScript |
+| Gateway | a driven port: an interface the domain needs | `packages/core/<c>/src/<c>.gateways.ts` | plain TypeScript |
+| Table | storage shape and its generated schemas | `packages/infra/database/src/schemas/<c>.ts` | Drizzle, drizzle-zod |
+| Store | the queries; implements a gateway | `packages/infra/database/src/<c>/<c>.store.ts` | Drizzle |
+| Migration | a change of storage | `packages/infra/database/drizzle/` | drizzle-kit |
+| Provider client | an external system; implements a gateway | `packages/infra/<provider>/src/client.ts` | the provider's SDK |
+| Provider error | an SDK failure translated | `packages/infra/<provider>/src/errors.ts` | |
+| Problem | the one HTTP error format | `apps/api/src/http/problem/` | `application/problem+json` (RFC 9457) |
+| Refusal map | refusal to problem, per module | `apps/api/src/modules/<c>/<c>.refusals.ts` | |
+| Composition | wires stores and providers into use-cases | `apps/api/src/app.ts` | |
+| Env | reads the environment, once per app | `apps/api/src/env.ts`, `apps/admin/src/client-env.ts`, built with `packages/env` | Zod, t3-env |
+| Helper | pure, no domain, no I/O | `packages/helpers` | |
+| Shared kernel | domain values several capabilities share | `packages/core/shared` | |
+| Vocabulary | product text and locale | `packages/vocabulary` | |
+| UI kit | visual components, no domain | `packages/ui` or the client's UI folder | |
+
+## 3. Edges
+
+| From | May import | Never imports |
+| --- | --- | --- |
+| `apps/api`, `apps/worker` | `core/*`, `infra/*`, `env`, `helpers` | another app |
+| `apps/admin` | `type App` from `@<scope>/api/app` (type-only, one file), `core/<c>` contract types (type-only), `ui`, `env`, `helpers`, `vocabulary` | `infra`, any value from `core` or `api` |
+| `core/<c>` | `core/shared`, `helpers`, Zod | `infra`, Drizzle, an SDK, an app, another capability except through its public surface |
+| `infra/database` | `core/*` gateways and types, Drizzle | apps |
+| `infra/<provider>` | `core/*` gateways and types, its SDK | apps, `infra/database` |
+| `env` | its schema library | anything else in the repository |
+| `helpers`, `vocabulary` | each other at most | `core`, `infra`, apps |
+| `ui` | `helpers` | `core`, `infra`, apps |
+
+Only an app reads the environment; a package receives configuration as a parameter. Only `infra/<provider>` imports an SDK. Only `app.ts` knows which store or client fills which gateway.
+
+## 4. Public surface
+
+| Unit | Public | Private |
+| --- | --- | --- |
+| `apps/api` | `type App`, through `exports: { "./app" }` | every module, plugin, helper |
+| Any other app | nothing | everything |
+| `core/<c>` | its `exports`: `.` (use-cases, refusals, types), `./contract`, `./gateways` | rules internals, helpers |
+| `infra/*` | its `exports`: the store or client factory | queries, SDK objects, mappers |
+| A client feature or slice | its `index.ts` (`REACT-ARCH-02`, `FSD-API-03`) | every file inside |
+| A helper | private to its slice until the extraction rule holds (`MONO-01`, `REACT-ARCH-08`, `FSD-PLACE-01`) | |
+
+## 5. Paths through the model
+
+**Success.** screen → client api (Eden) → route (Elysia validates with the contract) → use-case → rules → gateway → store (Drizzle) → row → back as the contract's response → query cache → screen.
+
+**Refusal.** rules return a refusal → use-case returns it → the module's refusal map turns it into a problem with its status → Eden returns the error → the route's error boundary or the form shows it.
+
+**Provider failure.** SDK throws → `errors.ts` translates it into a provider error → the use-case decides: retry, refuse or fail → a problem with 5xx when it fails.
+
+**Contract drift.** The contract is Zod written in the domain; the table's schema is drizzle-zod in infra. A test in `infra/database/test/<c>.contract.test.ts` proves they still match.
+
+## 6. Using the model
+
+**Draw the instance.** For one request, list each node it touches, as-is and to-be:
+
+| Node | As-is (`file:line`) | To-be (path) | Change |
+| --- | --- | --- | --- |
+
+Then list the edges the request adds and every entry and exit point.
+
+**Find the deviations.** A node in the wrong place, an edge the table forbids, a public export no one decided. Each one is a finding with `file:line` and the section of this model it breaks.
+
+**Evolve, one step at a time.**
+- Inside the delivery's write paths: the plan moves it to the target, or keeps it as a tradeoff with its reason.
+- Outside them: an open item with the staged move, never extra scope.
+- A move is staged one capability per step, green before the next (`MONO-10`).
+
+**Check after the build.** Redraw the instance from the diff; every node and edge must match the plan's to-be.
+
+## 7. A worked instance: Lemind, `contracts`, at `f35ed6097`
+
+| Node | As-is | To-be | Change |
+| --- | --- | --- | --- |
+| Contract | `packages/core/contracts/src/contract.ts:31`, derived from `@lemind/database/schemas` | `packages/core/contracts/src/contracts.contract.ts`, Zod by hand | stop importing infra; add the drift test |
+| Queries | `packages/core/contracts/src/contracts.ts:1-3`, Drizzle in the domain | `packages/infra/database/src/contracts/contracts.store.ts` | move behind `contracts.gateways.ts` |
+| Permissions | `packages/core/contracts/src/permissions.ts:1`, `CONTRACT_MANAGER_ROLES` | the rbac capability's public surface | ST-67 |
+| Entry adapter | `apps/api/src/modules/contracts/index.ts` | `apps/api/src/modules/contracts/contracts.routes.ts` | rename only |
+| Refusal map | `apps/api/src/modules/contracts/refusals.ts:29` | `apps/api/src/modules/contracts/contracts.refusals.ts` | rename only |
+| Problem | `apps/api/src/utils/problem/index.ts:15` | `apps/api/src/http/problem/` | move |
+| Eden | `apps/admin/src/features/core/api/api-client.ts:1-2` | same | none |
+| Provider | `packages/infra/ai/src/client.ts:1`, SDK inside infra | same | none |
+| Env | `packages/env`, `apps/api/src/env.ts:1-2` | same | none |
+
+The client of Lemind is Feature-Based (`apps/admin/src/features/` + `components/`), so its placement follows `react-structure`, not FSD.
+
+## Sources
+
+- [Turborepo, package types](https://turborepo.dev/docs/core-concepts/package-types) and [structuring a repository](https://turborepo.dev/docs/crafting-your-repository/structuring-a-repository): apps at the end of the graph, `exports` as the entry points.
+- [Nx, project dependency rules](https://nx.dev/docs/kb/project-dependency-rules) and [mastering the project boundaries](https://nx.dev/blog/mastering-the-project-boundaries-in-nx): dependency rules by type and by scope, enforced by lint.
+- [Bogard, vertical slice architecture](https://jimmybogard.com/vertical-slice-architecture/): organize by request, couple inside a slice.
+- [Garrido de Paz, hexagonal architecture](https://jmgarridopaz.github.io/content/hexagonalarchitecture): the domain depends on nothing; ports belong to the application.
+- [Monorepo com Bun](../../referencias/monorepo-com-bun-estrutura-e-tooling.md): `MONO-*`.
