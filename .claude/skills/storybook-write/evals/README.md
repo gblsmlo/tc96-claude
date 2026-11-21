@@ -178,3 +178,93 @@ As falhas foram corrigidas antes dos PRs (#378 a #382). O Menu revelou um defeit
 | `data-x={bool}`, parte que envolve o elemento, condição estrutural de classe | um caso para cada em `paginas-do-componente.md` |
 | Anel de foco com `box-shadow` em transição, moldura da anatomia que corta o placeholder | um caso para cada |
 | O link do MDX só é checado com `STORYBOOK_URL`; worktree isolado recusa heredoc | Step 5 do SKILL.md diz os dois |
+
+## Resultado da rodada 7 (2026-11-20)
+
+Seis casos com a versão da skill do commit `9b0d3b9`, todos do zero. O Preview Card entrou pelo `sync:coss`. Desta rodada em diante, as correções pedidas pelo avaliador voltam ao executor que escreveu o código, e eu confiro as checagens antes do PR.
+
+| Caso | Critérios | Testes, depois das correções | Falhas do avaliador |
+| --- | --- | --- | --- |
+| `document-pagination` | 9/12 | 46 de 46 | seções fora da ordem da anatomia e `render` descrito errado; `pageCount` como controle; story de ordem nativa do Tab, asserções sobre `href` escritos pela story |
+| `document-popover` | 11/12 | 50 de 50 | `data-pressed`, `data-disabled` do `PopoverClose` e a condição do trap de foco errados |
+| `document-preview-card` (`sync:coss`) | 10/12 | 44 de 44 | motivo `trigger-press` que o componente não emite, fechamento por blur e atributos do posicionador; `SharedPopupFollowsTrigger` falhava nos dois temas por causa do cursor no canto do canvas |
+| `document-progress` | 12/12 | 44 de 44 | nenhuma; notas: `Indeterminate` sem aparência própria em Stories, `fn()` do callback da própria story |
+| `document-radio-group` | 11/12 | 86 de 86 | sete stories com várias garantias; notas: tipo `any` escondido, `required` do `Radio`, Usages copiando as composições |
+| `document-scroll-area` | 9/12 | 56 de 56 | `ScrollbarGutter` igual ao `Default`; story que media a própria altura, stories com duas garantias; rolar pelo teclado sem garantia |
+
+As falhas foram corrigidas antes dos PRs (#383 a #388).
+
+### Achados da rodada 7
+
+| Achado | O que mudou |
+| --- | --- |
+| Popup não modal cujo gatilho não tem aparência (popover, preview card) | caso próprio: Stories começam abertas e o estado fechado não é valor de Stories; o caso do combobox ficou para gatilhos com aparência |
+| Popups abertos por hover em plays | tempos de espera generosos, `delay` curto fora da story do atraso, `waitFor` para visibilidade; gatilhos longe do canto superior esquerdo, onde o cursor real fica |
+| `layout: 'centered'` não vale no vitest | asserções de posição levam moldura própria |
+| Prop numérica cujos valores são estados (progress), `null` como estado | casos próprios: os estados viram valores de Stories, prop que muda o sentido do estado sai dos controles, booleano mapeado para `null` |
+| Componente que renderiza as próprias partes (scroll area) | `Anatomy` com um slot e a árvore de partes em bloco de código; a quantidade de conteúdo é o controle |
+| Contagem de partes repetidas como controle | um booleano para um conjunto fixo, arranjos em Layouts |
+| Comportamento nativo (teclas rolando, ordem do Tab em links) | testar o que o componente faz e dizer a parte nativa na API Reference |
+| "Escondido da tecnologia assistiva" provado só pelo atributo | `isInaccessible` ou consulta por papel |
+| Clique antes de passo de teclado, `data-scrolling` por script | um caso para cada |
+| Tipo `any` real na tabela de props, estado sem aparência (`readOnly`) como controle | a regra de tipos admite `any` real com o que fazer; o caso de estado sem aparência separa o que o leitor pode testar no canvas |
+
+## Resultado da rodada 8 (2026-11-21)
+
+Seis casos. O Select é migração, o Slider entrou pelo `sync:coss` e o resto foi feito do zero. A R9 começou antes do fim desta rodada, enquanto ela estava na fase de correções.
+
+| Caso | Critérios | Testes, depois das correções | Falhas do avaliador |
+| --- | --- | --- | --- |
+| `document-select` (migração) | 10/12 | 80 de 80 | papel e atributos do separador, seções fora da ordem da anatomia; stories com várias garantias e um teste de posição que não falharia sem moldura |
+| `document-segmented-control` | 11/12 | 60 de 60 | story que conferia `aria-current` e `href` escritos pela story; o contraste dos itens inativos (2,91:1 e 3,19:1) é do componente e ficou como decisão do dono |
+| `document-separator` | 11/12 | 30 de 30 | asserções de classe escrita pela story e de largura que vinha do flex do pai; Layouts que repetiam a base |
+| `document-sheet` | 10/12 | 82 de 82 | 15 plays terminavam com o sheet aberto (renderizado com `defaultOpen`) |
+| `document-skeleton` | 10/12 | 34 de 34 | formas inventadas por `className` como valores de Stories; sincronia nativa de animações como garantia; sentido da varredura errado (medido e corrigido) |
+| `document-slider` (`sync:coss`) | 11/12 | 66 de 66 | stories com duas garantias, asserções de desabilitado que nunca falhariam, vertical não provado, sincronia escrita pela story |
+
+As falhas foram corrigidas antes dos PRs (#389 a #394).
+
+### Achados da rodada 8
+
+| Achado | O que mudou |
+| --- | --- |
+| Popup aberto no fim do play porque a story o renderiza com `defaultOpen` (sheet) | o caso de popup fechado vale também para o que a story renderiza aberto |
+| Componente cuja aparência é só `className` (skeleton, spinner) | Stories só com `Default`; o Playground pode mapear para classes |
+| Prop de aparência que exige outra estrutura (separador vertical) | `Composed` adapta a estrutura e o controle diz isso |
+| Itens repetidos com textos | texto vazio deixa o item só com ícone, nunca o remove |
+| O componente reprova contraste em toda story | exceção com escopo na parte, razões registradas, e a decisão de corrigir fica com o dono, dita no PR |
+| Exceção herdada que falha nos dois temas, `data-slot` substituído sob `render`, `toBeDisabled` em controles `span`, asserção que depende do tema, viewport 1200×900 do vitest | um caso para cada |
+
+## Resultado das rodadas 9 e 10 (2026-11-21)
+
+Dez casos. O Toast é migração; o resto foi feito do zero. As duas rodadas se sobrepuseram para poupar tempo, e a máquina (13 GB, 4 núcleos) ficou sobrecarregada: a sessão caiu duas vezes com mais de dez agentes rodando vitest ao mesmo tempo. Depois disso o limite passou a ser de cerca de cinco agentes simultâneos, e os servidores passaram a ser parados pelo PID.
+
+| Caso | Critérios | Testes, depois das correções | Falhas do avaliador |
+| --- | --- | --- | --- |
+| `document-spinner` | 11/12 | 34 de 34 | story que só provava `aria-hidden` escrito pela story; a página ignorava o `loading` do Button; faltava Layouts |
+| `document-switch` | 12/12 | 68 de 68 | nenhuma; notas: tamanho inventado por `--thumb-size` em Stories, `:focus-visible` nativo, orientação switch/checkbox contraditória |
+| `document-table` | 9/12 | 50 de 50 | `data-variant` lido por todas as partes (falso); sem controle de elemento apesar do `render`; `thead`/`tbody`/`tfoot` sem garantia |
+| `document-tabs` | 11/12 | 74 de 74 | quatro stories com várias garantias; contraste das abas inativas igual ao do SegmentedControl, decisão do dono |
+| `document-textarea` | 11/12 | 64 de 64 | Enter nativo como garantia, validação agrupada; `rows` dependente de `field-sizing` |
+| `document-toast` (migração) | 9/12 | 74 de 74 | `limit` ancorado, `alertdialog` de alta prioridade; 9 plays terminavam com toast aberto; item 4 do script como falso positivo |
+| `document-toggle` | 10/12 | 46 de 46 | faltava garantia do toggle só com ícone nomeado; `:focus-visible` nativo |
+| `document-toggle-group` | 11/12 | 66 de 66 | stories agrupadas, teclas nativas, callback da própria story, story vazia; `Vertical` que dependia de `flex-col` da composição |
+| `document-toolbar` | 10/12 | 74 de 74 | seções fora da ordem da anatomia, `focusableWhenDisabled` do input; seis stories agrupadas; item desabilitado sem aparência é decisão do dono |
+| `document-tooltip` | 10/12 | 56 de 56 | `sideOffset`, atributos do viewport, motivo `"none"`; stories agrupadas, posição só com o lado padrão |
+
+As falhas foram corrigidas antes dos PRs (#395 a #404).
+
+### Achados das rodadas 9 e 10
+
+| Achado | O que mudou |
+| --- | --- |
+| Componente que outro já renderiza (Spinner no `Button loading`) | a página aponta para essa API e o Usage a usa |
+| Fato que depende do navegador (`field-sizing`) | a página diz onde vale |
+| `render` que só chega a um invólucro (container da tabela) | a troca de elemento escolhe o elemento do invólucro |
+| Regra de lint contra regra do axe | um `biome-ignore` com motivo, avisado no PR |
+| Componente imperativo com manager (toast) | adiciona no mount com id fixo e `timeout: 0`; Behavior fecha tudo; tabela `Method` para os métodos |
+| Desabilitado sem aparência porque o item continua focável | a página diz o que estilizar e o PR avisa o dono |
+| `Anatomy` em iframe próprio na página de docs | as checagens e o fechamento vão para outra story oculta |
+| Prop de aparência que só age com outro arg (`orientation` só com `outline`) | o caso existente passou a cobrir outro arg |
+| Clique em elemento com `pointer-events: none`, ler valores no vitest, matcher sem tipo, parar servidor pelo PID, tipos `context` e `constant` em Exports | um caso para cada |
+| `autoverificar.sh` reprovava `title:` com template fora de arquivo de story | o item 4 só olha `*.stories.*` |
