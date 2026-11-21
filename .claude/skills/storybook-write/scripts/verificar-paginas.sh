@@ -72,7 +72,7 @@ st="$(f stories.stories.tsx)"
 if [ -f "$st" ]; then
   out=""; nstories="$(grep -cE '^export const [A-Z]' "$st")"
   if [ "$nstories" -gt 1 ]; then tr '\n' ' ' < "$st" | grep -qE 'controls:\s*\{[^}]*exclude' || out="no parameters.controls.exclude for the prop that names the stories\n"; fi
-  grep -q 'play:' "$st" && out="${out}a story has a play\n"
+  grep -qE '(^|[^[:alnum:]_])play:' "$st" && out="${out}a story has a play\n"
   grep -qE '\.map\(' "$st" && out="${out}a .map() render looks like a gallery\n"
   check "Stories fix their prop, no play, no gallery" SB-PAGE-07 "$(printf "$out")"
 fi
@@ -88,7 +88,7 @@ us="$(f usages.stories.tsx)"
 
 ly="$(f layouts.stories.tsx)"
 if [ -f "$ly" ]; then
-  out=""; grep -q 'play:' "$ly" && out="a layout has a play\n"
+  out=""; grep -qE '(^|[^[:alnum:]_])play:' "$ly" && out="a layout has a play\n"
   grep -qE '^\s+(args|argTypes):' "$ly" && out="${out}layouts expose args or controls\n"
   check "Layouts change structure only: no play, no controls" SB-PAGE-10 "$(printf "$out")"
 fi
