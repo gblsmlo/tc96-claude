@@ -49,6 +49,9 @@
       "Skill(playwright-review)",
       "Skill(conventional-commit)",
       "Skill(gh-cli)",
+      "Skill(board-gh)",
+      "Skill(board-multica)",
+      "Skill(tc96-factory)",
 
       "mcp__chrome-devtools__list_pages",
       "mcp__chrome-devtools__take_snapshot",
