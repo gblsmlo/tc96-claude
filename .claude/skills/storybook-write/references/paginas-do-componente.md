@@ -268,4 +268,5 @@ No args, no controls, and never the base composition itself. Prefer `render: () 
 | an element hidden with `display: none` (a trigger hidden while there is text) | Testing Library cannot find it by its accessible name; query it by `data-slot` |
 | a status message that follows the list (an autocomplete's result count) | it updates a moment after the list: assert it inside `waitFor` |
 | a filter query in a play | check that it matches only the options you expect (`pe` also matches "Grape") |
+| a combination already shown by the structure that renders the component (an action bar inside a collection view) | it stays in the parent's pages; the child's pages document the child alone, with a minimal context written in the story, and link to the parent ("used in"); a child story that only re-shows the parent's combination is dropped, its `play` guarantees about the child kept in the child's Behavior |
 | a Behavior play that stays inside a dialog to test the list | render the inline form (no dialog) when the guarantee is about the list, and keep the dialog for dialog guarantees; axe then checks the list states the dialog hid (a highlighted row) |
