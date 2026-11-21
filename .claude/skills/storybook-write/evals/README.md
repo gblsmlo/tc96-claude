@@ -122,3 +122,29 @@ As falhas foram corrigidas antes dos PRs (#366, #367, #368, #369). É a primeira
 | Duas estruturas (simples e `multiple`) | uma anatomia oculta por estrutura |
 | Componente do COSS que falta no projeto | entra pelo jeito do projeto (`sync:coss`) antes de documentar |
 | `verificar-paginas.sh` lia o `controls.exclude` numa linha só e confundia o atributo `placeholder` com conteúdo de exemplo | o exclude é lido no arquivo inteiro, e a busca de conteúdo de exemplo procura texto (`lorem`, `placeholder text`), não o atributo |
+
+## Resultado da rodada 5 (2026-11-20)
+
+Seis casos com a versão da skill do commit `b42b0b5`. O Date Picker não é componente: o COSS o descreve como composição de Calendar, Popover e Button, e a página documenta a composição. O `fieldset` entrou pelo `sync:coss`. Desde esta rodada, nada é escrito no registro de decisões do projeto.
+
+| Caso | Critérios | Testes, depois das correções | Falhas do avaliador |
+| --- | --- | --- | --- |
+| `document-composer` (migração) | 11/12 | 60 de 60 | dois controles de comportamento no Playground |
+| `document-date-picker` (composição) | 9/13 | 52 de 52 | um controle de comportamento; `Range` igual ao `Default`; sete plays com o popup aberto; não dizia o que instalar e copiava a API do Calendar |
+| `document-dialog` | 9/12 | 62 de 62 | três plays com o diálogo aberto; duas stories com duas garantias; o foco depois do botão de fechar sem teste; o `data-slot` do botão de fechar errado |
+| `document-field` (migração) | 10/12 | 60 de 60 | duas stories com várias garantias; nenhum teste do `match` de uma restrição |
+| `document-fieldset` | 12/12 | 30 de 30 | nenhuma |
+| `document-form` | 11/12 | 46 de 46 | o foco no primeiro inválido testado com um inválido só |
+
+As notas caíram: os avaliadores passaram a cobrar popups fechados, uma garantia por story e asserções que provam a ordem. As falhas foram corrigidas antes dos PRs (#370 a #375). No Date Picker, o comando de instalação pedido pelo critério (`shadcn add @coss/...`) colidia com a regra de não citar a origem; a página passou a nomear os itens sem comando, e o caso de composição diz isso.
+
+### Achados da rodada 5
+
+| Achado | O que mudou |
+| --- | --- |
+| Props de comportamento como controles do Playground | `SB-PAGE-06`: textos, aparência, estado, partes e troca de elemento; comportamento é Behavior |
+| Valor de Stories igual ao `Default` (modo sem seleção, posição só no celular) | `SB-PAGE-07`: o valor precisa parecer diferente no viewport padrão |
+| Composição sem módulo próprio | caso próprio: o que instalar, só as props usadas, link para as páginas das partes |
+| Prova de ordem com um candidato só | dois candidatos ou mais |
+| Prop que só remove uma parte | Playground e Layouts |
+| Submit nativo recarrega o iframe, Usages que mudam a apresentação, elementos inertes fora do modal, conteúdo para rolar, parte que só aparece num estado, objetos de configuração, exceção de acessibilidade com escopo, timeout do gate sob carga | um caso para cada em `paginas-do-componente.md` |

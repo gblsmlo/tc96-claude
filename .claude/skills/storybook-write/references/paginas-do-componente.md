@@ -173,5 +173,18 @@ No args, no controls, and never the base composition itself. Prefer `render: () 
 | a non-modal popup (combobox, select) | presentation stories start closed, with an `Open` Stories value; Layouts of popup structures may start open; `Anatomy` frames it in its own iframe |
 | a component with two structures (single and multiple) | one hidden anatomy story per structure (`Anatomy`, `ChipsAnatomy`) |
 | the COSS component is not in the project yet | add it the project's way (`bun run sync:coss <item>` in tc96-parttens) before documenting it, and change nothing else in the ui package |
+| a composition pattern with no module of its own (a date picker of Calendar + Popover + Button) | the page says it is a composition and names the items to install, without a CLI command or the origin registry (an install line like `shadcn add @coss/...` breaks `SB-PAGE-05`); each part gets a section with only the props the composition relies on, linking to that part's own page for the rest; no `Exports`; the composition lives in the stories folder |
+| a prop with behavior and no look (`submitOnEnter`, `closeOnSelect`, `validationMode`, `allowEmpty`) | not a Playground control and not a Stories value; a Behavior guarantee, documented in the API Reference |
+| a prop whose only effect is removing a part (`showCloseButton`) | a Playground toggle and a Layouts story, not a Stories value |
+| a Stories value that looks like `Default` at the default viewport (a mode with nothing selected, a mobile-only placement) | make it visible (a sample selection) or move it to Behavior with `globals.viewport`; a story whose look needs the viewport toolbar is not a Stories value |
+| a guarantee about order or choice ("focuses the first invalid field") | set up at least two candidates, so the assertion fails if the wrong one wins |
+| a form in a story | wire `onFormSubmit` or an `onSubmit` that calls `preventDefault()`: a native submit reloads the canvas iframe |
+| a Usages play | leave the story as it rendered: do not submit, close or navigate in a way that changes what the reader sees |
+| an element outside an open modal (a detached trigger) | it is inert and hidden from the accessibility tree while the modal is open; query it after closing |
+| content meant to overflow (a scrolling panel) | enough of it to overflow the test browser's tall viewport (30 paragraphs, not 12) |
+| a part that renders only in one state (`FieldError`) | `Anatomy` passes the prop that shows it (`match`), and the page says when it shows |
+| a configuration object the consumer passes (`ComposerTrigger`) | its own section with a `Field \| Type \| Default \| Description` table |
+| a story that needs an accessibility exception (calendar weekday contrast) | record it in the project's accessibility doc first, scope it by selector to the failing part (`'*:not([data-slot="calendar"] *)'`), and never widen it to the whole story |
+| the project gate times out under load (registry CLI tests at 5s) | rerun the failing suite alone or with a longer timeout before calling it a failure, and say which you did |
 | a rendered `<a>` in a story | write `render={(props) => <a {...props} href="#" />}`: Biome's `useAnchorContent` rejects `render={<a href="#" />}` |
 | a component already has a decision record comparing it with its source | keep the comparison there; the API Reference states only the resulting fact |
