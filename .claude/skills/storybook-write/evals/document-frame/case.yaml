@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: document-frame
+expected_outcome: |
+  UI/Frame documented from scratch in six pages, frame added through sync:coss.
+context:
+  repository: tc96-parttens main after PR #404
+  note: Round 11/12 of the skill (commit on feat/storybook-write-r7). The case runs on a checkout of tc96-parttens.

@@ -268,3 +268,35 @@ As falhas foram corrigidas antes dos PRs (#395 a #404).
 | Prop de aparência que só age com outro arg (`orientation` só com `outline`) | o caso existente passou a cobrir outro arg |
 | Clique em elemento com `pointer-events: none`, ler valores no vitest, matcher sem tipo, parar servidor pelo PID, tipos `context` e `constant` em Exports | um caso para cada |
 | `autoverificar.sh` reprovava `title:` com template fora de arquivo de story | o item 4 só olha `*.stories.*` |
+
+## Resultado das rodadas 11 e 12 (2026-11-21)
+
+Nove casos, de uma lista de 19 que o dono passou; os outros dez já estavam nas seis páginas. Context Menu e Group são migrações. Drawer, Frame e OTP Field entraram pelo `sync:coss`. A partir desta rodada, o executor não acrescenta exceção do axe para contraste do próprio componente: ele para e relata, porque o dono escolheu corrigir no componente com `muted-foreground/96` (PR #405).
+
+| Caso | Critérios | Testes, depois das correções | Falhas do avaliador |
+| --- | --- | --- | --- |
+| `document-command` | — | bloqueado | o `CommandShortcut` reprova contraste (3,14:1 e 3,29:1); a troca para `/96` em `command.tsx` e a volta da exceção foram negadas pelo sistema de permissões, e o caso espera a decisão do dono |
+| `document-context-menu` (migração) | 11/12 | 80 de 80 | item desabilitado descrito como "não destacável" (Base UI o mantém focável); o mesmo erro estava no `UI/Menu` e foi corrigido junto |
+| `document-drawer` (`sync:coss`) | 10/12 | 114 de 114 | ordem da anatomia, padding do inset, motivos de fechamento; uma checagem de "continua aberto" que passava durante a transição; um Usage com scroll area que falhava no axe sob carga |
+| `document-empty` | 11/12 | 54 de 54 | faltavam garantias das partes, do texto, do papel e de uma ação alcançável; o `EmptyMedia` repete props em dois elementos (defeito do componente, avisado no PR) |
+| `document-frame` (`sync:coss`) | 10/12 | 32 de 32 | stories agrupadas, aninhamento escrito pela composição; faltava a garantia de landmarks |
+| `document-group` (migração) | 11/12 | 58 de 58 | story de "só filhos com slot se juntam" que não falharia (o seletor `*:` só pega filhos diretos) |
+| `document-meter` | 11/12 | 50 de 50 | `NaN` vira `min` não provado com `min` 0; stories agrupadas; texto calculado pela story |
+| `document-number-field` | 11/12 | 72 de 72 | stories agrupadas, passos testados só com `step` 1, atributos escritos pela story |
+| `document-otp-field` (`sync:coss`) | 10/12 | 70 de 70 | fatos de `disabled`, `data-invalid`, `required` e `inputmode`; story que testava a verificação feita pela própria story |
+
+As falhas foram corrigidas antes dos PRs (#406 a #413). O Command fica sem PR até a decisão do dono.
+
+### Achados das rodadas 11 e 12
+
+| Achado | O que mudou |
+| --- | --- |
+| Defeito do componente achado ao documentar | documentar como está, não travar com teste, avisar no PR |
+| Contraste reprovado nas classes do próprio componente | parar e relatar; o dono decide (no tc96-parttens, `/96`) |
+| Parte que renderiza landmark (`header`, `footer`) | documentar quando é landmark; provar pelo axe, porque as consultas por papel ignoram a regra de seção |
+| Popup sempre modal cujo `defaultOpen` não tem posição útil (context menu) | abrir pelo evento real no mount, com prop própria (`openOnMount`) |
+| Item de menu desabilitado | continua focável pelas setas |
+| Gestos (swipe, snap points) | `userEvent.pointer` com `coords`, e sempre o par "aqui fecha / ali não" |
+| Foco ao abrir varia por componente, `<a>` dentro de close vira botão, Usage modal fica aberto, scroll area em popup animado | um caso para cada |
+| Partes em par, prop de configuração com valores abertos, partes que ignoram `children`, rótulo que nomeia o primeiro slot | um caso para cada |
+| Seletores de filho direto, nome de arquivo que colide, PID do servidor em `bunx … &` | um caso para cada |

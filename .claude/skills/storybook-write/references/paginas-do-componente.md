@@ -229,5 +229,22 @@ No args, no controls, and never the base composition itself. Prefer `render: () 
 | reading a computed value while writing a play | `console.log` does not reach the vitest output: a throwaway story whose play throws the value, deleted afterwards |
 | a matcher missing from `storybook/test`'s types (`toHaveBeenCalledExactlyOnceWith`) | `toHaveBeenCalledOnce()` plus `toHaveBeenLastCalledWith(…)` |
 | stopping a Storybook server you started | kill it by PID; `pkill -f "storybook dev …"` also matches the shell running it, and on a shared machine other sessions' processes |
+| a component bug found while documenting (props spread on two elements, a type that does not match the element) | document what the component does today, do not lock it in with a test, and tell the owner in the PR |
+| a contrast failure in the component's own classes | do not add an axe exception and do not change the component on your own: stop and report the ratio and the class; the owner decides (in tc96-parttens the agreed fix is the opacity modifier, `text-muted-foreground/96`) |
+| a part that renders a landmark element (`header`, `footer`) | document when it is a page landmark (outside a sectioning element) and when not; Testing Library's role queries ignore the sectioning rule, so prove it with axe (duplicate banner or contentinfo fails) rather than `queryByRole` |
+| a popup that is always modal and whose `defaultOpen` has no useful position (context menu anchored at 0,0) | presentation stories open it through the real event on mount (a `contextmenu` at the area's center), with a prop named for that (`openOnMount`), never reusing `defaultOpen` |
+| a menu item that is disabled | Base UI keeps it focusable: the arrow keys still highlight it, only the pointer and activation are blocked; never write "cannot be highlighted" |
+| gesture behavior (swipe to close, snap points) | drive it with `userEvent.pointer` and `coords`, and pair every "drag here closes" with "the same drag there does not" |
+| which element gets focus on open | check the component: dialogs and sheets focus the first tabbable element, a drawer focuses the popup itself; do not copy the test from a sibling |
+| an `<a>` rendered through a close part | it becomes role `button`; links that close a popup need a controlled `open` instead |
+| a Usages story rendered open (a modal) | it stays as rendered: the Usages rule wins over "close what you open", and a named popup passes axe |
+| a scroll area inside an animated popup | wait (`waitFor`, 5000ms) for the viewport to become focusable before the play ends, or give it content that always overflows; axe can run mid-transition |
+| two parts that only make sense as a pair (the stepper buttons) | one Playground boolean for the pair |
+| a configuration-object prop with open-ended values (`format`) | a Playground select of named presets mapped to objects inside the composition; not a Stories value |
+| parts that render fixed content and ignore `children` (stepper icons, inputs) | the hidden `Anatomy` uses the real parts and names them in text, instead of `Slot` placeholders |
+| a label whose removal leaves the control unnamed (the first slot of an OTP field takes its name only from the label) | an empty label text hides the label (`sr-only`) instead of removing it |
+| rules that use direct-child selectors (`*:`) | test them with direct children; a nested element is never styled, so such a test cannot fail |
+| a support file name that collides (`frame-frame.tsx`) | name the width decorator `<component>-canvas.tsx` |
+| stopping a server started with `bunx … &` | `$!` is the wrapper shell; kill the node process tree by PID |
 | a rendered `<a>` in a story | write `render={(props) => <a {...props} href="#" />}`: Biome's `useAnchorContent` rejects `render={<a href="#" />}` |
 | a component already has a decision record comparing it with its source | keep the comparison there; the API Reference states only the resulting fact |
