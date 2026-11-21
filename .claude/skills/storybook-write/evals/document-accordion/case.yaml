@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: document-accordion
+expected_outcome: |
+  UI/Accordion documented from scratch in six pages, accordion added through sync:coss.
+context:
+  repository: tc96-parttens main after PR #413
+  note: Round 13 of the skill (commit on feat/storybook-write-r11). The case runs on a checkout of tc96-parttens.

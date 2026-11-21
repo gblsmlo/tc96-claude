@@ -48,7 +48,7 @@ The skill's `biome-format` hook runs only when the skill is loaded as a skill; w
 | Task | Steps |
 | --- | --- |
 | write or review one `*.stories.tsx` | 1 → 6 |
-| document a component, or move it off the generated page | 7, then 1 → 6 for each file |
+| document a component, or move it off the generated page | 7.0 (the process, step by step), then 1 → 6 for each file |
 | decide where a new story goes | 7.2 |
 | write or review an API Reference | 7.3 |
 
@@ -142,6 +142,27 @@ STORYBOOK_URL=http://localhost:<port> bash "${CLAUDE_SKILL_DIR}/scripts/verifica
 ## Step 7 — The six pages of a component
 
 Rules: `SB-PAGE-01` to `SB-PAGE-10` in [Storybook - Páginas de Componente](../../referencias/storybook-paginas-de-componente.md). Files, examples and the order of work: `${CLAUDE_SKILL_DIR}/references/paginas-do-componente.md`.
+
+### 7.0 The process
+
+Document a component in these steps, in order; each one is detailed, with the check that ends it, in `Order of work` of `${CLAUDE_SKILL_DIR}/references/paginas-do-componente.md`.
+
+| Step | Do | Ends when |
+| --- | --- | --- |
+| 1 | Read the project's rules, the component, the closest precedent on the six pages, the upstream docs | you can name every part and the precedent |
+| 2 | Add the component the project's way if it is missing (`sync:coss`), nothing else in the ui package | the registry check passes; only the new file and its manifest entry changed |
+| 3 | Read the primitive each part wraps, at the installed version: `data-*`, defaults with context, full enumerations, dropped behavior | every fact has a file and line |
+| 4 | Inventory: look/state props → Stories; behavior-only props → Behavior; optional parts and element switch → Playground and Layouts; guarantees → Behavior; real cases → Usages | the list exists |
+| 5 | Support files (`-variants`, `-data`, `-controls`, `-layouts`, `-frame`/`-canvas`) | only the ones with something to hold |
+| 6 | API Reference from the step 3 notes | no fact rests on the wrapper alone |
+| 7 | Playground, Stories, Behavior, Usages, Layouts | — |
+| 8 | Behavior held to its rules: one guarantee, every `fn()` asserted, popups closed, nothing the story writes asserted, keyboard reach, bugs reported not locked in | each play would fail if its guarantee broke |
+| 9 | Accessibility: no axe exception for the component's own classes; report, then fix with the owner's approval (opacity modifier, never a token) and record the ratios | axe passes in every theme with no exception |
+| 10 | Remove what the pages replace, keeping every old guarantee | no old title remains |
+| 11 | Sidebar order and links | the six pages in order; links resolve |
+| 12 | Verify: Biome, lint, typecheck, both self-checks with `STORYBOOK_URL`, story tests in every theme **twice**, the other stories that render a changed component, a look in the browser | all pass twice |
+| 13 | Review against the criteria, then by someone who did not write it; apply and rerun 12 | no criterion fails |
+| 14 | Deliver: decisions and component findings in the PR description, never in the decision record unless asked | — |
 
 ### 7.1 The pages
 

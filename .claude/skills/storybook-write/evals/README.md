@@ -300,3 +300,30 @@ As falhas foram corrigidas antes dos PRs (#406 a #413). O Command fica sem PR at
 | Foco ao abrir varia por componente, `<a>` dentro de close vira botão, Usage modal fica aberto, scroll area em popup animado | um caso para cada |
 | Partes em par, prop de configuração com valores abertos, partes que ignoram `children`, rótulo que nomeia o primeiro slot | um caso para cada |
 | Seletores de filho direto, nome de arquivo que colide, PID do servidor em `bunx … &` | um caso para cada |
+
+## Resultado da rodada 13 (2026-11-21)
+
+Os cinco componentes da lista do COSS que faltavam. O dono liberou o `/96` no `CommandShortcut`, e o Command saiu do bloqueio. Accordion entrou pelo `sync:coss`. A partir desta rodada a skill descreve o processo inteiro em 14 passos (`SKILL.md` § 7.0 e `Order of work` em `references/paginas-do-componente.md`), com a revisão independente como passo 13.
+
+| Caso | Critérios | Testes, depois das correções | Falhas do avaliador |
+| --- | --- | --- | --- |
+| `document-command` | 9/12 | 82 de 82 | altura das linhas (`min-h` não é a altura), `data-nested` do viewport, lista de motivos de fechamento incompleta, `Command` descrito como alias; 10 plays deixavam o diálogo aberto; faltava a garantia de foco preso. A correção expôs o shortcut na linha destacada no escuro (4,31:1 com `/96`), resolvido com `in-data-highlighted:text-muted-foreground` (4,57:1) |
+| `document-accordion` (`sync:coss`) | 10/12 | 66 de 66 | tabelas de atributos incompletas (`data-closed`, `data-disabled`, `data-orientation` do painel), `disabled` do item combinado com o da raiz, `data-hidden`; Tab nativo e atributo no lugar de `isInaccessible`. O critério "setas movem entre triggers" estava errado: o Base UI 1.8.0 tirou isso |
+| `document-autocomplete` | 10/12 | 74 de 74 | `name` vai no input visível, o separador é `presentation`; stories agrupadas, nome e status escritos pela story |
+| `document-breadcrumb` | 10/12 | 46 de 46 | `fn()` sem asserção, nome e `type` escritos pela story, teste que travava o defeito do "More"; faltava alcance por teclado |
+| `document-card` | 10/12 | 58 de 58 | regra do tema e classes da story testadas como garantia; faltava alcance por teclado e as partes do `CardFrame` |
+
+As falhas foram corrigidas antes dos PRs (#414 a #418).
+
+### Achados da rodada 13
+
+| Achado | O que mudou |
+| --- | --- |
+| O mesmo tipo de falha volta em quase todo caso (atributos incompletos, asserção do que a story escreve, popup aberto, falta de teclado) | o processo virou 14 passos com critério de término, e o passo 3 manda ler a primitiva na versão instalada antes de escrever a API |
+| Contraste: as linhas antigas mandavam criar exceção do axe | trocadas pela correção no componente com o modificador de opacidade, aprovada pelo dono; conferir toda superfície, inclusive a linha destacada no escuro |
+| Comportamento que a primitiva tirou (setas do accordion) | testar e documentar o real |
+| Classes `disabled:` mortas em parte que continua focável; atributo vazado (`data-value`) | defeito do componente: documentar e avisar |
+| Botão de ícone sem nome que o consumidor pode passar | passar o nome nas stories, dizer na página, avisar; não é parada |
+| Parte opcional em duas formas, props iguais em muitas partes, segunda estrutura | um caso para cada |
+| `useHeadingContent`, elemento `display: none`, status assíncrono, consulta de filtro que casa demais, play de lista dentro de diálogo | um caso para cada |
+
