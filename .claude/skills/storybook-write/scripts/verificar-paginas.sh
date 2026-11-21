@@ -70,7 +70,8 @@ fi
 
 st="$(f stories.stories.tsx)"
 if [ -f "$st" ]; then
-  out=""; tr '\n' ' ' < "$st" | grep -qE 'controls:\s*\{[^}]*exclude' || out="no parameters.controls.exclude for the prop that names the stories\n"
+  out=""; nstories="$(grep -cE '^export const [A-Z]' "$st")"
+  if [ "$nstories" -gt 1 ]; then tr '\n' ' ' < "$st" | grep -qE 'controls:\s*\{[^}]*exclude' || out="no parameters.controls.exclude for the prop that names the stories\n"; fi
   grep -q 'play:' "$st" && out="${out}a story has a play\n"
   grep -qE '\.map\(' "$st" && out="${out}a .map() render looks like a gallery\n"
   check "Stories fix their prop, no play, no gallery" SB-PAGE-07 "$(printf "$out")"

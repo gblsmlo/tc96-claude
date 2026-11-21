@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: document-menu
+expected_outcome: |
+  UI/Menu moved to the six pages: one MDX API Reference with a section per part replacing the per-part pages and menu-api.ts, every old play kept in Behavior, popups closed, the menu's own docs updated where they name the pages.
+context:
+  repository: tc96-parttens main after PR #377
+  note: Round 6 of the skill (commit 33f048b). The case runs on a checkout of tc96-parttens.

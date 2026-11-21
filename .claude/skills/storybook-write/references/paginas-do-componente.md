@@ -151,14 +151,14 @@ No args, no controls, and never the base composition itself. Prefer `render: () 
 | an old story tested layout and behavior at once | split: the structure goes to `Layouts`, the assertion to `Behavior` rendering that composition |
 | the project writes JSDoc on props | the API Reference props table links to the JSDoc-fed `<ArgTypes>`/`<Controls>` instead of repeating descriptions (`SB-DOC-02`) |
 | a boolean state changes the look (`loading`, `disabled`) | a Stories value (one story for `true`) and a Playground control |
-| the element changes through `render` (span, link, button) | a Layouts story (`AsLink`) and, if useful, a Playground control; never a Stories value |
+| the element changes through `render` (span, link, button) | a Layouts story (`AsLink`) and a Playground control; never a Stories value, and excluded from the Stories controls when Stories reuses the Playground `argTypes` |
 | a value cannot hold the base structure (icon-only sizes) | `Composed<Component>` adapts to that value only (text becomes `aria-label`); the control it disables says so in its description |
 | an old `play` tests the `Anatomy` placeholders | it stays on the hidden API Reference `Anatomy` story |
 | a modal or a portal (dialog, alert dialog, sheet) | `Anatomy` sets `parameters.docs.story = { inline: false, iframeHeight: '420px' }`, because an open modal inline locks the docs page; presentation stories start open (`defaultOpen`) with a trigger to reopen; plays query `screen` (the popup is portaled out of the canvas) and wrap focus checks in `waitFor` |
 | a docs page whose only story renders in its own iframe | the page does not follow a theme set by a story decorator; check it in dark mode, and set the theme from the globals in the docs container if the project applies it in a decorator |
 | a boolean prop whose default is `true` | the story is named by the effect of `false` (`Floating` for `bottomStickOnMobile: false`), with `name` showing the value (`'bottomStickOnMobile false'`) |
 | a component with no parts to combine (calendar) | Layouts are the structures around it (in a popover, beside a presets panel), with only the props that structure requires; real content still goes to Usages |
-| a non-modal popover opened by a play | the play closes it (`Escape`) before it ends: axe runs after the play, and an open unnamed popup fails `aria-dialog-name`; do not split a flow so that a story ends with a portal open |
+| any popup opened by a play (popover, menu, submenu), modal or not | the play closes it (`Escape`, once per open level, then `waitFor` no popup) before it ends: axe runs after the play, and an open unnamed popup fails `aria-dialog-name`; do not split a flow so that a story ends with a portal open |
 | size or another look set by a CSS variable (`--avatar-size`) | a Stories value per documented size, set through the variable in the render; the API Reference gets a `Variable \| Default \| Description` table per part |
 | a look prop that only acts with an optional part (`topmost` of a group) | Playground control, Behavior and Usages; not a Stories value, which would have to change two args |
 | images in stories | `data:` URIs, never the network; a deterministic failure is `data:image/png;base64,AAAA`; an inline image loads at once, so a `"loading"` status cannot be asserted |
@@ -186,5 +186,16 @@ No args, no controls, and never the base composition itself. Prefer `render: () 
 | a configuration object the consumer passes (`ComposerTrigger`) | its own section with a `Field \| Type \| Default \| Description` table |
 | a story that needs an accessibility exception (calendar weekday contrast) | record it in the project's accessibility doc first, scope it by selector to the failing part (`'*:not([data-slot="calendar"] *)'`), and never widen it to the whole story |
 | the project gate times out under load (registry CLI tests at 5s) | rerun the failing suite alone or with a longer timeout before calling it a failure, and say which you did |
+| a component with no look or state prop (Kbd) | Stories holds only `Default`, with no `controls.exclude`; the Playground controls the texts and parts |
+| a popup whose look lives inside it and is modal by default (menu: destructive or disabled items) | presentation stories start open and non-modal (`defaultOpen modal={false}`), or every Stories value would look like `Default`; Behavior renders it closed with the default modal |
+| placement props of a popup (`side`, `align`, `sideOffset`) | Playground controls, not Stories values |
+| a consumer pattern documented on a primitive's page (a character counter, a clear button) | one composition in `<component>-layouts.tsx`, rendered by Usages with the content and by Behavior with the interaction `play` |
+| an axe exception an old story already has | keep it only if the story fails without it, narrow it to the failing part and theme, and record it in the project's accessibility doc if it is not there |
+| a Behavior assertion on an attribute the story itself writes (`aria-keyshortcuts` in the render) or on native browser behavior (a click on a `span` focuses nothing) | not a guarantee of the component: drop it, and keep the assertion on what the component does |
+| a focus ring drawn with a transitioned `box-shadow` | assert it inside `waitFor`, after the transition |
+| a hidden anatomy frame that cuts a placeholder | widen the anatomy frame only; the presentation frame keeps its width |
+| a boolean prop forwarded as `data-x={prop}` (`inset`) | `false` renders `data-x="false"`, and a `data-x:` class matches any value: say so in the props and attributes tables, and pass `prop \|\| undefined` in the compositions |
+| a part that wraps its element (an input inside a `span`) | the API Reference says which element takes `className` and which takes `style`, and how to reach the inner one |
+| a class rule with a structural condition (`>button`, `:last-child`, `:has()`) | describe the condition as the selector states it, not a paraphrase ("a `Kbd` that is the last child", not "at the outer edge") |
 | a rendered `<a>` in a story | write `render={(props) => <a {...props} href="#" />}`: Biome's `useAnchorContent` rejects `render={<a href="#" />}` |
 | a component already has a decision record comparing it with its source | keep the comparison there; the API Reference states only the resulting fact |

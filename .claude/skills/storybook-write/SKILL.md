@@ -121,8 +121,10 @@ The one prescribed exception is an arg docgen cannot know: the Playground's text
 
 ```bash
 bash "${CLAUDE_SKILL_DIR}/scripts/autoverificar.sh" <stories-dir>
-bash "${CLAUDE_SKILL_DIR}/scripts/verificar-paginas.sh" <component-stories-dir>   # when the component is on the six pages
+STORYBOOK_URL=http://localhost:<port> bash "${CLAUDE_SKILL_DIR}/scripts/verificar-paginas.sh" <component-stories-dir>   # when the component is on the six pages
 ```
+
+`verificar-paginas.sh` checks that every story id the MDX links exists only when `STORYBOOK_URL` points at a running Storybook; without it that check is skipped. Write new files with the editor's write tool, not a shell heredoc: an isolated worktree may refuse shell commands that create files.
 
 **Then, start it and look at the sidebar.** A glob that does not match **raises no error** — it gives an empty sidebar (`SB-CFG-02`). Check the order of the six pages, that `API Reference` and `Playground` are single entries, and open the API Reference: a table that breaks into text has a missing pipe or an unescaped character.
 

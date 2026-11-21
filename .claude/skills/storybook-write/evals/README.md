@@ -148,3 +148,33 @@ As notas caíram: os avaliadores passaram a cobrar popups fechados, uma garantia
 | Prova de ordem com um candidato só | dois candidatos ou mais |
 | Prop que só remove uma parte | Playground e Layouts |
 | Submit nativo recarrega o iframe, Usages que mudam a apresentação, elementos inertes fora do modal, conteúdo para rolar, parte que só aparece num estado, objetos de configuração, exceção de acessibilidade com escopo, timeout do gate sob carga | um caso para cada em `paginas-do-componente.md` |
+
+## Resultado da rodada 6 (2026-11-20)
+
+Cinco casos com a versão da skill do commit `33f048b`. O Label não tinha stories e foi criado do zero; o Menu substituiu as 15 páginas por parte e o `menu-api.ts` por uma página MDX.
+
+| Caso | Critérios | Testes, depois das correções | Falhas do avaliador |
+| --- | --- | --- | --- |
+| `document-input` (migração de três arquivos) | 12/12 | 70 de 70 | nenhuma; notas: exceção do axe que deixou de checar o escuro, razão de contraste não medida, duas asserções a mais, textos de demo nos Usages |
+| `document-input-group` (migração) | 10/12 | 80 de 80 | seções fora da ordem da anatomia; onde cai o `className`, a regra de borda descrita por paráfrase; `AlignPlacesAddon` com asserções que não falham; asserções sobre atributos que a própria story escreve |
+| `document-kbd` (migração) | 12/12 | 28 de 28 | nenhuma; nota: asserções sobre `aria-*` que a própria story escreve |
+| `document-label` (do zero) | 11/12 | 46 de 46 | duas stories com duas garantias; nota: `element` nos controles de Stories, story que testava o navegador |
+| `document-menu` (migração com MDX por parte) | 10/12 | 72 de 72 | 13 plays com o menu aberto; duas stories com duas garantias; `inset={false}` documentado como se não indentasse |
+
+As falhas foram corrigidas antes dos PRs (#378 a #382). O Menu revelou um defeito do componente, fora do escopo: `inset={false}` ainda indenta, porque `data-inset="false"` casa com `data-inset:`. A página diz isso e as composições passam `inset || undefined`.
+
+### Achados da rodada 6
+
+| Achado | O que mudou |
+| --- | --- |
+| Componente sem prop de aparência ou estado (Kbd, Label) | Stories só com `Default`, sem `controls.exclude`; o script deixou de exigir o exclude com uma story só |
+| Troca de elemento: SB-PAGE-06 dizia "quando existe", a tabela "se útil" | as duas dizem: controle do Playground quando o componente aceita `render`, Layouts, e fora dos controles de Stories |
+| Asserção sobre o que a story escreve ou sobre comportamento nativo do navegador | caso próprio: não é garantia do componente |
+| Popup modal aberto por um play (menu) | o caso de popup fechado vale para qualquer popup, com um `Escape` por nível |
+| Popup cuja aparência está dentro dele (menu) | Stories começam abertas e não modais; Behavior renderiza fechado |
+| Props de posição (`side`, `align`) | controles do Playground, não valores de Stories |
+| Padrão do consumidor na página de um primitivo (contador, botão de limpar) | composição única em `<component>-layouts.tsx`, usada por Usages e Behavior |
+| Exceção do axe herdada | só fica se a story falha sem ela, com escopo na parte e no tema, e registrada no documento de acessibilidade |
+| `data-x={bool}`, parte que envolve o elemento, condição estrutural de classe | um caso para cada em `paginas-do-componente.md` |
+| Anel de foco com `box-shadow` em transição, moldura da anatomia que corta o placeholder | um caso para cada |
+| O link do MDX só é checado com `STORYBOOK_URL`; worktree isolado recusa heredoc | Step 5 do SKILL.md diz os dois |
