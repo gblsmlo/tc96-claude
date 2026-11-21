@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: document-combobox
+expected_outcome: |
+  UI/Combobox documented from scratch in the six pages: every exported part, filtering, keyboard selection, the empty state and multiple selection if the component supports it.
+context:
+  repository: tc96-parttens main after PRs #359, #360 and #361
+  note: Round 4 of the skill (commit 2091ae0). The case runs on a checkout of tc96-parttens.

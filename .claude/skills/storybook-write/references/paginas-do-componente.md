@@ -1,0 +1,201 @@
+# The six pages of a component
+
+Rules and their reasons: [Storybook - Páginas de Componente](../../../referencias/storybook-paginas-de-componente.md) (`SB-PAGE-*`). This file is the how: the order of work, the skeleton of each file, and the worked example.
+
+Worked example: `UI/Alert` in `tc96-parttens` — `apps/storybook/src/ui/alert/`, with the guide `Get Started/Component Docs` in `apps/storybook/src/get-started/component-docs.mdx`.
+
+---
+
+## Order of work
+
+1. **Read before writing.** The project's `AGENTS.md`/`CLAUDE.md`, the component's source (every exported part, its props, `data-*` attributes and optional children), its existing stories and their `play`s, and one component already on the six pages. Note what the project forbids (comments in components, references to the upstream library).
+2. **Inventory.** List: the look props and their values (they become `Stories`), the optional parts (they become Playground toggles and `Layouts`), the guarantees the old stories test (they become `Behavior`), and the real cases (they become `Usages`).
+3. **Support files** in `<stories-root>/<layer>/<component>/`: `<component>-variants.ts` (value lists), `<component>-controls.ts` (Playground args, defaults, argTypes), `<component>-layouts.tsx` (`Composed<Component>` and every composition more than one page renders, Usages ones included), `<component>-frame.tsx` (width decorator) — only the ones with something to hold.
+4. **API Reference:** `api-reference.stories.tsx` (hidden, holds `Anatomy`) and `api-reference.mdx` from the template.
+5. **Playground**, then **Stories**, **Behavior**, **Usages**, **Layouts**.
+6. **Remove what the pages replace:** the root story file that fed autodocs, per-part "API Reference" story files, `parameters.docs.api`/`usage` strings, galleries. Keep every guarantee an old `play` tested — move it to `Behavior`, never drop it.
+7. **Sidebar order:** confirm the `storySort` lists the six sections (`SB-PAGE-01`); adding it is a `storybook-setup` change.
+8. **Links and docs:** update story ids in links (`?path=/story/<id>`) and the component's own docs that name its Storybook pages. Do not add to the project's decision record unless the user asks; the decisions and the old-to-new story id mapping go in the PR description.
+9. **Verify:** both self-checks, lint, typecheck, the story tests in every theme project, then open the sidebar and the API Reference in a browser.
+
+---
+
+## Skeletons
+
+The names below are the Alert's; replace `alert`/`Alert` and the args.
+
+### `api-reference.stories.tsx`
+
+```tsx
+import type { Meta, StoryObj } from '@storybook/react-vite'
+import { Alert, AlertDescription, AlertTitle } from '@acme/ui/alert'
+import { Slot } from '../../test-utils/anatomy-slot'
+
+const meta = {
+  component: Alert,
+  tags: ['!autodocs', '!dev'],
+  title: 'UI/Alert/API Reference',
+} satisfies Meta<typeof Alert>
+
+export default meta
+
+type Story = StoryObj<typeof meta>
+
+export const Anatomy: Story = {
+  render: (args) => (
+    <Alert {...args}>
+      <AlertTitle><Slot name="AlertTitle" /></AlertTitle>
+      <AlertDescription><Slot name="AlertDescription" /></AlertDescription>
+    </Alert>
+  ),
+}
+```
+
+A part that only takes effect for a given element (the Alert's icon column opens for an `svg` child) needs a placeholder of that element, not a generic slot.
+
+### `<component>-controls.ts`
+
+```ts
+import type { ArgTypes } from '@storybook/react-vite'
+
+export interface AlertControls {
+  action: boolean
+  description: string
+  icon: boolean
+  title: string
+  variant: AlertVariantName
+}
+
+export const alertControlArgs: AlertControls = { action: false, description: '…', icon: true, title: '…', variant: 'default' }
+
+export const alertControlArgTypes: Partial<ArgTypes<AlertControls>> = {
+  icon: { control: 'boolean', description: 'Adds the status icon of the variant as the first child.' },
+  title: { control: 'text', description: 'Text of `AlertTitle`; empty removes the part.' },
+  variant: { control: 'select', description: 'The `variant` of `Alert`.', options: alertVariantNames },
+  // one entry per arg
+}
+```
+
+### `playground.stories.tsx`
+
+```tsx
+const meta = {
+  args: alertControlArgs,
+  argTypes: alertControlArgTypes,
+  render: (args) => <ComposedAlert {...args} />,
+  tags: ['!autodocs'],
+  title: 'UI/Alert/Playground',
+} satisfies Meta<AlertControls>
+
+export const Playground: Story = {}
+```
+
+### `stories.stories.tsx`
+
+```tsx
+const meta = {
+  args: alertControlArgs,
+  argTypes: alertControlArgTypes,
+  parameters: { controls: { exclude: ['variant'] } },
+  render: (args) => <ComposedAlert {...args} />,
+  tags: ['!autodocs'],
+  title: 'UI/Alert/Stories',
+} satisfies Meta<AlertControls>
+
+export const Default: Story = {}
+export const ErrorVariant: Story = { args: { variant: 'error' }, name: 'Error' }
+export const Info: Story = { args: { variant: 'info' } }
+```
+
+An export cannot be named `Error` (it shadows the global); name it `ErrorVariant` with `name: 'Error'`. A value that is ambiguous alone gets the prop as prefix (`SizeIconXs`, `name: 'Size icon-xs'`). A component with several look props (variant, size) and state props that change the look (`loading`, `disabled`) gets one story per non-default value of each, never per combination, and the meta excludes every one of them from the controls.
+
+### `behavior.stories.tsx`
+
+One story per guarantee, named by it, each with a `play`; callbacks are `fn()` args; the render reuses a `layouts` composition when one exists.
+
+```tsx
+export const Actions: Story = {
+  render: ({ onConfirm, onDismiss }) => <ActionAlert onConfirm={onConfirm} onDismiss={onDismiss} />,
+  play: async ({ args, canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Ok' }))
+    await expect(args.onConfirm).toHaveBeenCalledOnce()
+  },
+}
+```
+
+### `usages.stories.tsx`
+
+Real text and data in context ("Payment failed", "Your trial ends in 3 days"), a light `play` that checks the content is there.
+
+### `layouts.stories.tsx`
+
+```tsx
+const meta = { tags: ['!autodocs'], title: 'UI/Alert/Layouts' } satisfies Meta
+
+export const TitleOnly: Story = { render: () => <TitleOnlyAlert /> }
+export const WithoutIcon: Story = { render: () => <WithoutIconAlert /> }
+export const WithAction: Story = { render: () => <ActionAlert /> }
+```
+
+No args, no controls, and never the base composition itself. Prefer `render: () => <ComposedAlert {...alertControlArgs} icon={false} />` over a hand-written copy, so a layout follows the base when it changes; write a separate composition only when `Composed<Component>` cannot express the structure. An element swap (`render` with an `a`) is a layout (`AsLink`).
+
+---
+
+## Judgment calls
+
+| Case | Decision |
+| --- | --- |
+| the component has no optional parts and one look prop | `Layouts` is absent; the Playground controls the text and that prop |
+| a part only renders inside another component (a menu item) | the skeletons render it inside a frame component shared from `<component>-frame.tsx` |
+| the component is a compound with many parts (menu) | one API Reference section per part, in anatomy order; `Layouts` holds the named arrangements of parts |
+| an old story tested layout and behavior at once | split: the structure goes to `Layouts`, the assertion to `Behavior` rendering that composition |
+| the project writes JSDoc on props | the API Reference props table links to the JSDoc-fed `<ArgTypes>`/`<Controls>` instead of repeating descriptions (`SB-DOC-02`) |
+| a boolean state changes the look (`loading`, `disabled`) | a Stories value (one story for `true`) and a Playground control |
+| the element changes through `render` (span, link, button) | a Layouts story (`AsLink`) and a Playground control; never a Stories value, and excluded from the Stories controls when Stories reuses the Playground `argTypes` |
+| a value cannot hold the base structure (icon-only sizes) | `Composed<Component>` adapts to that value only (text becomes `aria-label`); the control it disables says so in its description |
+| an old `play` tests the `Anatomy` placeholders | it stays on the hidden API Reference `Anatomy` story |
+| a modal or a portal (dialog, alert dialog, sheet) | `Anatomy` sets `parameters.docs.story = { inline: false, iframeHeight: '420px' }`, because an open modal inline locks the docs page; presentation stories start open (`defaultOpen`) with a trigger to reopen; plays query `screen` (the popup is portaled out of the canvas) and wrap focus checks in `waitFor` |
+| a docs page whose only story renders in its own iframe | the page does not follow a theme set by a story decorator; check it in dark mode, and set the theme from the globals in the docs container if the project applies it in a decorator |
+| a boolean prop whose default is `true` | the story is named by the effect of `false` (`Floating` for `bottomStickOnMobile: false`), with `name` showing the value (`'bottomStickOnMobile false'`) |
+| a component with no parts to combine (calendar) | Layouts are the structures around it (in a popover, beside a presets panel), with only the props that structure requires; real content still goes to Usages |
+| any popup opened by a play (popover, menu, submenu), modal or not | the play closes it (`Escape`, once per open level, then `waitFor` no popup) before it ends: axe runs after the play, and an open unnamed popup fails `aria-dialog-name`; do not split a flow so that a story ends with a portal open |
+| size or another look set by a CSS variable (`--avatar-size`) | a Stories value per documented size, set through the variable in the render; the API Reference gets a `Variable \| Default \| Description` table per part |
+| a look prop that only acts with an optional part (`topmost` of a group) | Playground control, Behavior and Usages; not a Stories value, which would have to change two args |
+| images in stories | `data:` URIs, never the network; a deterministic failure is `data:image/png;base64,AAAA`; an inline image loads at once, so a `"loading"` status cannot be asserted |
+| a play that asserts something is absent before a delay | give the component a generous delay (1500ms or more) so the first assertion never races it on a loaded CI runner |
+| parts that share one area (image over fallback) or a mask that clips slot labels | size the `Anatomy` up (a larger `--avatar-size`, explicit overlap) until every placeholder is readable |
+| a state with no look of its own (an unstyled part: Collapsible's trigger when disabled) | not a Stories value; it stays a Playground control and a Behavior guarantee. Story classes give an unstyled part layout and type only, never a look the component does not have |
+| an uncontrolled `default*` prop as a control (`defaultOpen`, `defaultChecked`) | the composition remounts on it (`key={String(defaultOpen)}`), or the control does nothing after the first render |
+| a `data-*` attribute that a prop name suggests (`disabled` on a part) | check where the part takes it from: Base UI parts often read state from the root context, so a part's own prop may set only `aria-*`. Document what the source does, and test the case you document |
+| a group that composes other components (CheckboxGroup with Checkbox and Label) | document the children only in their group role (what the group gives them, what they give the group), and link to their own pages for the full tables |
+| a child part's state that changes the look (one disabled item) | a Stories value and a Playground control, named after the state (`DisabledItem`) |
+| an anatomy placeholder inside a filled part (a chip on `accent`) | plain text instead of `Slot`: the muted slot text fails contrast on a filled background |
+| a non-modal popup (combobox, select) | presentation stories start closed, with an `Open` Stories value; Layouts of popup structures may start open; `Anatomy` frames it in its own iframe |
+| a component with two structures (single and multiple) | one hidden anatomy story per structure (`Anatomy`, `ChipsAnatomy`) |
+| the COSS component is not in the project yet | add it the project's way (`bun run sync:coss <item>` in tc96-parttens) before documenting it, and change nothing else in the ui package |
+| a composition pattern with no module of its own (a date picker of Calendar + Popover + Button) | the page says it is a composition and names the items to install, without a CLI command or the origin registry (an install line like `shadcn add @coss/...` breaks `SB-PAGE-05`); each part gets a section with only the props the composition relies on, linking to that part's own page for the rest; no `Exports`; the composition lives in the stories folder |
+| a prop with behavior and no look (`submitOnEnter`, `closeOnSelect`, `validationMode`, `allowEmpty`) | not a Playground control and not a Stories value; a Behavior guarantee, documented in the API Reference |
+| a prop whose only effect is removing a part (`showCloseButton`) | a Playground toggle and a Layouts story, not a Stories value |
+| a Stories value that looks like `Default` at the default viewport (a mode with nothing selected, a mobile-only placement) | make it visible (a sample selection) or move it to Behavior with `globals.viewport`; a story whose look needs the viewport toolbar is not a Stories value |
+| a guarantee about order or choice ("focuses the first invalid field") | set up at least two candidates, so the assertion fails if the wrong one wins |
+| a form in a story | wire `onFormSubmit` or an `onSubmit` that calls `preventDefault()`: a native submit reloads the canvas iframe |
+| a Usages play | leave the story as it rendered: do not submit, close or navigate in a way that changes what the reader sees |
+| an element outside an open modal (a detached trigger) | it is inert and hidden from the accessibility tree while the modal is open; query it after closing |
+| content meant to overflow (a scrolling panel) | enough of it to overflow the test browser's tall viewport (30 paragraphs, not 12) |
+| a part that renders only in one state (`FieldError`) | `Anatomy` passes the prop that shows it (`match`), and the page says when it shows |
+| a configuration object the consumer passes (`ComposerTrigger`) | its own section with a `Field \| Type \| Default \| Description` table |
+| a story that needs an accessibility exception (calendar weekday contrast) | record it in the project's accessibility doc first, scope it by selector to the failing part (`'*:not([data-slot="calendar"] *)'`), and never widen it to the whole story |
+| the project gate times out under load (registry CLI tests at 5s) | rerun the failing suite alone or with a longer timeout before calling it a failure, and say which you did |
+| a component with no look or state prop (Kbd) | Stories holds only `Default`, with no `controls.exclude`; the Playground controls the texts and parts |
+| a popup whose look lives inside it and is modal by default (menu: destructive or disabled items) | presentation stories start open and non-modal (`defaultOpen modal={false}`), or every Stories value would look like `Default`; Behavior renders it closed with the default modal |
+| placement props of a popup (`side`, `align`, `sideOffset`) | Playground controls, not Stories values |
+| a consumer pattern documented on a primitive's page (a character counter, a clear button) | one composition in `<component>-layouts.tsx`, rendered by Usages with the content and by Behavior with the interaction `play` |
+| an axe exception an old story already has | keep it only if the story fails without it, narrow it to the failing part and theme, and record it in the project's accessibility doc if it is not there |
+| a Behavior assertion on an attribute the story itself writes (`aria-keyshortcuts` in the render) or on native browser behavior (a click on a `span` focuses nothing) | not a guarantee of the component: drop it, and keep the assertion on what the component does |
+| a focus ring drawn with a transitioned `box-shadow` | assert it inside `waitFor`, after the transition |
+| a hidden anatomy frame that cuts a placeholder | widen the anatomy frame only; the presentation frame keeps its width |
+| a boolean prop forwarded as `data-x={prop}` (`inset`) | `false` renders `data-x="false"`, and a `data-x:` class matches any value: say so in the props and attributes tables, and pass `prop \|\| undefined` in the compositions |
+| a part that wraps its element (an input inside a `span`) | the API Reference says which element takes `className` and which takes `style`, and how to reach the inner one |
+| a class rule with a structural condition (`>button`, `:last-child`, `:has()`) | describe the condition as the selector states it, not a paraphrase ("a `Kbd` that is the last child", not "at the outer edge") |
+| a rendered `<a>` in a story | write `render={(props) => <a {...props} href="#" />}`: Biome's `useAnchorContent` rejects `render={<a href="#" />}` |
+| a component already has a decision record comparing it with its source | keep the comparison there; the API Reference states only the resulting fact |

@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: document-badge
+expected_outcome: |
+  UI/Badge documented in the six pages: a hidden-CSF MDX API Reference that matches badge.tsx exactly (variant primary to warning with default primary, size default or large, render) without COSS references; a Playground with text, variant, size and icon controls; Stories with one story per variant and per size, the naming prop excluded from controls; Behavior keeping the variant count, the 20/24px heights, the aria-hidden icon, the round count, the link focus ring and the button click; real Usages; lint, typecheck and the story tests pass in both themes.
+context:
+  repository: tc96-parttens at the commit that ships UI/Alert on the six pages (PR #359)
+  note: The case runs on a checkout of tc96-parttens, not on placed files; the Storybook browser tests need the repo's Playwright setup.

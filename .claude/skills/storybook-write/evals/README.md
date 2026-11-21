@@ -1,0 +1,180 @@
+# Evals da storybook-write
+
+Dois casos medem a parte nova da skill, a documentação de um componente nas seis páginas (`SB-PAGE-*`):
+
+| Caso | Pedido | Critérios |
+| --- | --- | --- |
+| `document-badge` | documentar `UI/Badge` como o `UI/Alert` | 12, em `document-badge/graders/` |
+| `document-button` | documentar `UI/Button` como o `UI/Alert`, em `apps/storybook/src/ui/button/` | 12, em `document-button/graders/` |
+
+## Como rodar
+
+Os casos rodam sobre um checkout do `tc96-parttens`, e não sobre arquivos copiados, porque os testes das stories precisam do Vitest em navegador e do Playwright do projeto. Por isso o `claude plugin eval` ainda não roda estes casos sozinho.
+
+1. Crie um worktree do `tc96-parttens` a partir do commit que traz o `UI/Alert` nas seis páginas (PR #359) e rode `bun install`.
+2. Rode o agente com o texto de `prompt.md`, mandando-o carregar esta skill e trabalhar só no worktree, sem commit.
+3. Avalie com um segundo agente, que não escreveu o trabalho. Ele recebe os critérios de `graders/` e o relato do primeiro, roda de novo `verificar-paginas.sh`, `autoverificar.sh`, `storybook:lint`, `storybook:typecheck` e os testes das stories nos dois temas, e compara as tabelas da API Reference com o código-fonte.
+
+## Resultado da rodada 1 (2026-11-20)
+
+Executor e avaliador em sessões separadas, uma execução por caso, com a versão da skill do commit `d9338a4`.
+
+| Caso | Critérios | Testes das stories | Self-checks |
+| --- | --- | --- | --- |
+| `document-badge` | 12/12 (o 10 com leitura branda: `ACCESSIBILITY.md` também mudou, só para renomear uma story) | 48 de 48 (24 stories × 2 temas) | 14/14 e 9/9 |
+| `document-button` | 12/12 | 68 de 68 (34 stories × 2 temas) | 14/14 e 9/9 |
+
+Os dois avaliadores conferiram os números rodando os comandos, não pelo relato.
+
+### Achados que entraram na rodada 2
+
+| Achado | Onde apareceu | O que a skill passou a dizer |
+| --- | --- | --- |
+| A troca de elemento (span, link, button) virou valor de Stories no Badge e layout no Button | os dois | troca de elemento por `render` é estrutura: Layouts (`SB-PAGE-10`) |
+| Props de estado (`loading`, `disabled`) sem regra | Button | contam como props de aparência; o meta exclui dos controles toda prop que nomeia alguma story (`SB-PAGE-07`) |
+| Tamanhos só de ícone mudam a estrutura dentro de Stories | Button | única exceção: o `Composed` se adapta ao valor que não comporta a base, e o controle afetado diz isso |
+| A composição de Layouts copiada à mão pode se descolar da base | Badge | Layouts passam pelo `Composed<Componente>` sempre que ele expressa a estrutura |
+| O `play` do `Anatomy` não tinha lugar | Badge | fica no CSF oculto da API Reference |
+| Story de Behavior com quatro asserções e um arg `fn()` nunca conferido | Button | várias asserções de uma garantia cabem; todo `fn()` é conferido (`SB-PAGE-08`) |
+| Exports que não são componentes (`badgeVariants`, `ButtonProps`) | os dois | seção `Exports` na API Reference |
+| Union de dez valores aperta a tabela | Button | acima de cinco valores, o nome do tipo na tabela e os valores numa linha depois dela |
+| O bloco de código da `Anatomy` diferia do canvas | Badge | o bloco mostra as props que a story renderiza |
+| `descobrir-caminho.sh` e o `src` padrão do `autoverificar.sh` erram a partir da raiz do monorepo | os dois | rodar os scripts a partir da pasta do Storybook, ou passar o caminho |
+| O Biome recusa `render={<a href />}` (`useAnchorContent`) | Button | `render={(props) => <a {...props} href="…" />}` |
+| O registro de decisão atribuiu a decisão ao dono | Badge | escrever na voz do projeto, e atribuir ao dono só o que o usuário disse; desde a rodada 5, a pedido do dono, a skill não escreve no registro de decisões, a não ser que o usuário peça, e as decisões vão para a descrição do PR |
+| Links do MDX conferidos à mão | os dois | `STORYBOOK_URL=… verificar-paginas.sh` confere cada id contra o `index.json` |
+
+## Resultado da rodada 2 (2026-11-20)
+
+Um caso novo, com a versão da skill do commit `20dfab6`: `document-alert-dialog`, documentar `UI/AlertDialog` do zero, sem nenhuma story anterior, com a doc do COSS como referência de uso.
+
+| Caso | Critérios | Testes das stories | Self-checks |
+| --- | --- | --- | --- |
+| `document-alert-dialog` | 12/12 | 48 de 48 (24 stories × 2 temas) | 14/14 (com a checagem de links) e 9/9 |
+
+O avaliador achou duas imprecisões na API Reference: o padding do header abaixo de `sm` e um `reason` de fechamento que faltava. As duas foram corrigidas antes do commit.
+
+### Achados da rodada 2
+
+| Achado | O que mudou |
+| --- | --- |
+| Componente modal: `Anatomy` aberta trava a página; popup fora do canvas; foco assíncrono | caso de modal ou portal em `paginas-do-componente.md` |
+| A página da API Reference não segue o tema escuro quando a única story renderiza em iframe próprio | registrado como caso; a correção é do container de docs do projeto, e ainda está pendente no `tc96-parttens` |
+| O nome da story para um booleano cujo padrão é `true` (`BottomStickOnMobileFalse`) | o nome vem do efeito do `false` |
+| A regra "todo `fn()` é conferido" era violada pela própria referência (`UI/Alert`) | callbacks compartilhados no `meta` são permitidos; só o `fn()` que a story conecta para provar algo é conferido por ela |
+| Stories de Behavior com várias asserções (abrir e `data-popup-open`; fechar e devolver o foco) | mantido: várias asserções de uma mesma garantia cabem numa story |
+
+## Resultado da rodada 3 (2026-11-20)
+
+Dois casos com a versão da skill do commit `3271ca0`. No Calendar, o dono restringiu: manter os layouts e os usages existentes, sem criar novos.
+
+| Caso | Critérios | Testes das stories | Self-checks |
+| --- | --- | --- | --- |
+| `document-avatar` (do zero, `packages/ui/src/avatar.tsx`) | 12/12 | 60 de 60 (30 stories × 2 temas) | 14/14 (15/15 com links) e 9/9 |
+| `document-calendar` (migração, sem composições novas) | 12/12 | 38 de 38 (19 stories × 2 temas) | 14/14 (com links) e 9/9 |
+
+Antes de publicar, foram aplicados os ajustes que os avaliadores pediram:
+
+- Avatar: o elemento saiu dos controles de Stories, e o `FallbackDelay` passou a esperar 1500ms.
+- Calendar: uma vírgula em `docs/accessibility.md`.
+
+### Achados da rodada 3
+
+| Achado | O que mudou |
+| --- | --- |
+| Componente sem partes a combinar (calendário): toda composição muda prop e estrutura, e Layouts ficaria vazio | Layouts são as estruturas em volta do componente, com as props que a estrutura exige (`SB-PAGE-10`) |
+| Composição usada por Usages e Behavior sem arquivo próprio | o arquivo de composições guarda tudo o que mais de uma página renderiza |
+| Dividir um fluxo deixou um popover aberto e o axe falhou | o `play` fecha o portal que abriu |
+| Tamanho pela variável CSS `--avatar-size` | valor de Stories pela variável, e uma tabela de variáveis na API Reference |
+| Prop de aparência que só age com uma parte opcional (`topmost`) | Playground, Behavior e Usages, não Stories |
+| Imagens em stories e carregamento não observável | `data:` URIs, falha determinística, sem asserção de `"loading"` |
+| Asserção de ausência antes de um `delay` curto pode falhar na CI | `delay` generoso |
+| `Anatomy` com partes sobrepostas e máscara cortando os rótulos | aumentar a anatomia até os rótulos ficarem legíveis |
+| O `verificar-paginas.sh` repetia a dica do `STORYBOOK_URL` depois de conferir os links | a dica só aparece quando a variável não foi passada |
+
+## Resultado da rodada 4 (2026-11-20)
+
+Quatro casos com a versão da skill do commit `2091ae0`, todos do zero. O `checkbox-group` não existia em `packages/ui` e entrou pelo `bun run sync:coss checkbox-group`; o avaliador confirmou que o arquivo é idêntico ao do COSS.
+
+| Caso | Critérios | Testes das stories, depois das correções | Falhas do avaliador |
+| --- | --- | --- | --- |
+| `document-checkbox` | 11/12 | 60 de 60 | três stories de Behavior testavam duas garantias; uma asserção de foco não podia falhar (o checkbox sempre tem sombra) |
+| `document-combobox` | 10/12 | 68 de 68 | `data-size` descrito errado para um `size` numérico; seções fora da ordem da anatomia |
+| `document-checkbox-group` | 12/12 | 46 de 46 | nenhuma; faltava clicar direto no item desabilitado, e a story foi acrescentada |
+| `document-collapsible` | 11/12 | 42 de 42 | a API Reference dizia que o `disabled` do trigger põe `data-disabled`, mas no código ele vem da raiz |
+
+As falhas foram corrigidas antes dos PRs (#366, #367, #368, #369). É a primeira rodada com notas abaixo de 12: os casos novos têm mais partes vindas do Base UI, e o erro passou a ser factual (o que um atributo faz, em que ordem as partes aparecem) e não de estrutura.
+
+### Achados da rodada 4
+
+| Achado | O que mudou |
+| --- | --- |
+| Uma asserção que não pode falhar (sombra sempre presente como prova de foco) | `SB-PAGE-08` exige asserções que falham quando a garantia falha; o foco se prova com `:focus-visible` |
+| `data-*` presumido pelo nome da prop (`disabled` no trigger) | conferir em cada parte de onde o atributo vem; partes do Base UI leem o estado da raiz |
+| Estado sem visual próprio virou valor de Stories com classes da story | não é valor de Stories; as classes da story dão layout e tipografia a uma parte sem estilo, nunca um visual de estado |
+| `default*` como controle não age depois do primeiro render | a composição remonta com `key` |
+| Componente que só estiliza um primitivo, sem props próprias | listar as props do papel do componente e cobrir o resto com "Also takes" |
+| Tipo de callback longo estoura a coluna | nomes dos tipos na tabela, o conteúdo numa frase depois |
+| `Kind` da seção Exports limitado a `function` e `type` | também `hook`, `component` e `namespace` |
+| Grupo que compõe outros componentes | os filhos só no papel do grupo, com link para as páginas deles |
+| Placeholder `Slot` sobre parte preenchida reprova contraste | texto simples |
+| Popup não modal (combobox) | stories de apresentação fechadas, um valor `Open` em Stories, a anatomia em iframe |
+| Duas estruturas (simples e `multiple`) | uma anatomia oculta por estrutura |
+| Componente do COSS que falta no projeto | entra pelo jeito do projeto (`sync:coss`) antes de documentar |
+| `verificar-paginas.sh` lia o `controls.exclude` numa linha só e confundia o atributo `placeholder` com conteúdo de exemplo | o exclude é lido no arquivo inteiro, e a busca de conteúdo de exemplo procura texto (`lorem`, `placeholder text`), não o atributo |
+
+## Resultado da rodada 5 (2026-11-20)
+
+Seis casos com a versão da skill do commit `b42b0b5`. O Date Picker não é componente: o COSS o descreve como composição de Calendar, Popover e Button, e a página documenta a composição. O `fieldset` entrou pelo `sync:coss`. Desde esta rodada, nada é escrito no registro de decisões do projeto.
+
+| Caso | Critérios | Testes, depois das correções | Falhas do avaliador |
+| --- | --- | --- | --- |
+| `document-composer` (migração) | 11/12 | 60 de 60 | dois controles de comportamento no Playground |
+| `document-date-picker` (composição) | 9/13 | 52 de 52 | um controle de comportamento; `Range` igual ao `Default`; sete plays com o popup aberto; não dizia o que instalar e copiava a API do Calendar |
+| `document-dialog` | 9/12 | 62 de 62 | três plays com o diálogo aberto; duas stories com duas garantias; o foco depois do botão de fechar sem teste; o `data-slot` do botão de fechar errado |
+| `document-field` (migração) | 10/12 | 60 de 60 | duas stories com várias garantias; nenhum teste do `match` de uma restrição |
+| `document-fieldset` | 12/12 | 30 de 30 | nenhuma |
+| `document-form` | 11/12 | 46 de 46 | o foco no primeiro inválido testado com um inválido só |
+
+As notas caíram: os avaliadores passaram a cobrar popups fechados, uma garantia por story e asserções que provam a ordem. As falhas foram corrigidas antes dos PRs (#370 a #375). No Date Picker, o comando de instalação pedido pelo critério (`shadcn add @coss/...`) colidia com a regra de não citar a origem; a página passou a nomear os itens sem comando, e o caso de composição diz isso.
+
+### Achados da rodada 5
+
+| Achado | O que mudou |
+| --- | --- |
+| Props de comportamento como controles do Playground | `SB-PAGE-06`: textos, aparência, estado, partes e troca de elemento; comportamento é Behavior |
+| Valor de Stories igual ao `Default` (modo sem seleção, posição só no celular) | `SB-PAGE-07`: o valor precisa parecer diferente no viewport padrão |
+| Composição sem módulo próprio | caso próprio: o que instalar, só as props usadas, link para as páginas das partes |
+| Prova de ordem com um candidato só | dois candidatos ou mais |
+| Prop que só remove uma parte | Playground e Layouts |
+| Submit nativo recarrega o iframe, Usages que mudam a apresentação, elementos inertes fora do modal, conteúdo para rolar, parte que só aparece num estado, objetos de configuração, exceção de acessibilidade com escopo, timeout do gate sob carga | um caso para cada em `paginas-do-componente.md` |
+
+## Resultado da rodada 6 (2026-11-20)
+
+Cinco casos com a versão da skill do commit `33f048b`. O Label não tinha stories e foi criado do zero; o Menu substituiu as 15 páginas por parte e o `menu-api.ts` por uma página MDX.
+
+| Caso | Critérios | Testes, depois das correções | Falhas do avaliador |
+| --- | --- | --- | --- |
+| `document-input` (migração de três arquivos) | 12/12 | 70 de 70 | nenhuma; notas: exceção do axe que deixou de checar o escuro, razão de contraste não medida, duas asserções a mais, textos de demo nos Usages |
+| `document-input-group` (migração) | 10/12 | 80 de 80 | seções fora da ordem da anatomia; onde cai o `className`, a regra de borda descrita por paráfrase; `AlignPlacesAddon` com asserções que não falham; asserções sobre atributos que a própria story escreve |
+| `document-kbd` (migração) | 12/12 | 28 de 28 | nenhuma; nota: asserções sobre `aria-*` que a própria story escreve |
+| `document-label` (do zero) | 11/12 | 46 de 46 | duas stories com duas garantias; nota: `element` nos controles de Stories, story que testava o navegador |
+| `document-menu` (migração com MDX por parte) | 10/12 | 72 de 72 | 13 plays com o menu aberto; duas stories com duas garantias; `inset={false}` documentado como se não indentasse |
+
+As falhas foram corrigidas antes dos PRs (#378 a #382). O Menu revelou um defeito do componente, fora do escopo: `inset={false}` ainda indenta, porque `data-inset="false"` casa com `data-inset:`. A página diz isso e as composições passam `inset || undefined`.
+
+### Achados da rodada 6
+
+| Achado | O que mudou |
+| --- | --- |
+| Componente sem prop de aparência ou estado (Kbd, Label) | Stories só com `Default`, sem `controls.exclude`; o script deixou de exigir o exclude com uma story só |
+| Troca de elemento: SB-PAGE-06 dizia "quando existe", a tabela "se útil" | as duas dizem: controle do Playground quando o componente aceita `render`, Layouts, e fora dos controles de Stories |
+| Asserção sobre o que a story escreve ou sobre comportamento nativo do navegador | caso próprio: não é garantia do componente |
+| Popup modal aberto por um play (menu) | o caso de popup fechado vale para qualquer popup, com um `Escape` por nível |
+| Popup cuja aparência está dentro dele (menu) | Stories começam abertas e não modais; Behavior renderiza fechado |
+| Props de posição (`side`, `align`) | controles do Playground, não valores de Stories |
+| Padrão do consumidor na página de um primitivo (contador, botão de limpar) | composição única em `<component>-layouts.tsx`, usada por Usages e Behavior |
+| Exceção do axe herdada | só fica se a story falha sem ela, com escopo na parte e no tema, e registrada no documento de acessibilidade |
+| `data-x={bool}`, parte que envolve o elemento, condição estrutural de classe | um caso para cada em `paginas-do-componente.md` |
+| Anel de foco com `box-shadow` em transição, moldura da anatomia que corta o placeholder | um caso para cada |
+| O link do MDX só é checado com `STORYBOOK_URL`; worktree isolado recusa heredoc | Step 5 do SKILL.md diz os dois |

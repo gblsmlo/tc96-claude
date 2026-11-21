@@ -332,7 +332,7 @@ Dois detalhes que só aparecem na aplicação real:
 - [Feature-Based Architecture](feature-based-architecture.md) — nota irmã: onde o código mora e quem importa quem
 - [Storybook - Stories e Args](storybook-stories-e-args.md) — como a story é escrita depois que a camada foi decidida
 - [Storybook - Docs e Autodocs](storybook-docs-e-autodocs.md) — o catálogo como documentação
-- `storybook-story` — a skill que escreve o arquivo de story
+- `storybook-write` — a skill que escreve o arquivo de story
 - [React - Patterns](react-patterns.md) — decisão dentro do componente
 - [Monorepo com Bun - estrutura e tooling](monorepo-com-bun-estrutura-e-tooling.md) — a fronteira de pacote que torna o corte da § 3 verificável
 - [Architecture in React](architecture-in-react.md) — nota mãe dos eixos de decisão
