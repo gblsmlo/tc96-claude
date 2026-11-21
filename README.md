@@ -94,9 +94,9 @@ Cole este bloco no `CLAUDE.md` ou `AGENTS.md` do projeto (ou no `~/.claude/CLAUD
 ## Agents (tc96-claude)
 
 - Find code before acting with `frontend-explore`.
-- Create or change code through a builder: `backend-build` for `packages/core`
-  and `apps/api`; `frontend-build` for clients, or `frontend-sliced-build` in a
-  Feature-Sliced Design project.
+- Create or change code through a builder: `backend` for `packages/core` and
+  `apps/api`; `frontend-builder` for client screens (Feature-Based or
+  Feature-Sliced Design); `ui-frontend` for the UI kit and its stories.
 - After each builder, get a verdict in a fresh context from the matching review
   agent (`backend-review`, `frontend-review`, `frontend-sliced-review`). Apply
   the fixes through the builder.
@@ -113,8 +113,10 @@ Cole este bloco no `CLAUDE.md` ou `AGENTS.md` do projeto (ou no `~/.claude/CLAUD
 
 ### Fluxos
 
-- Feature frontend: `frontend-explore` levanta o contexto, `frontend-build` escreve num worktree, `frontend-review` dá o veredito.
-- Domínio novo: `backend-build` escreve core e API, `backend-review` revisa, `frontend-build` consome com `import type { App }`.
+- Feature frontend: `frontend-explore` levanta o contexto, `ui-frontend` faz os componentes base, `frontend-builder` monta a tela num worktree, `frontend-review` dá o veredito.
+- Domínio novo: `architect` planeja camadas e contrato, `backend` escreve core e API, `backend-review` revisa, `frontend-builder` consome com `import type { App }`.
+- Issue do board até o PR: `/tc96-factory <issue>`. Desenho da esteira em [.claude/docs/factory/esteira-engenharia.html](.claude/docs/factory/esteira-engenharia.html).
+- Processo tc96 em três pilares (research, intake, delivery), topologia de agentes, camadas e artefatos: [gblsmlo/tc96-handbook](https://github.com/gblsmlo/tc96-handbook).
 - Do código ao PR: peça o review a quem não escreveu o código, depois "commite e abra o PR" para o `git-ship`. Sem veredito, o PR abre como rascunho.
 - Storybook: "confira o Button no Storybook, claro e escuro". Um Storybook seu já aberto é reaproveitado e não é derrubado.
 - Documentos: decida na conversa e peça o documento. Sem decisão, o escritor devolve `blocked` com as perguntas.
@@ -127,21 +129,26 @@ Cole este bloco no `CLAUDE.md` ou `AGENTS.md` do projeto (ou no `~/.claude/CLAUD
 | Agente | Use quando | Modelo · esforço | Edita? |
 |---|---|---|---|
 | `frontend-explore` | localizar código antes de agir | haiku · low | não |
-| `frontend-build` | criar ou mudar código React num projeto Feature-Based | opus · high | sim, num worktree |
+| `frontend-builder` | criar ou mudar telas: estrutura, rotas, dados via Eden, estado e forms, Feature-Based ou FSD | opus · high | sim, num worktree |
+| `ui-frontend` | componentes visuais base, variantes, acessibilidade e stories | sonnet · high | sim, num worktree |
 | `frontend-review` | veredito num diff frontend Feature-Based | sonnet · high | não |
 | `frontend-audit` | saúde do frontend inteiro | opus · xhigh | não |
-| `frontend-sliced-build` | o mesmo que `frontend-build`, num projeto FSD | opus · high | sim, num worktree |
 | `frontend-sliced-review` | veredito num diff FSD | sonnet · high | não |
 | `frontend-sliced-audit` | arquitetura FSD do projeto inteiro | opus · xhigh | não |
-| `backend-build` | tabela, contrato e funções em `packages/core` e o módulo Elysia em `apps/api` | opus · high | sim, num worktree |
+| `architect` | plano técnico de uma feature: camadas, responsabilidades, contrato em código, indicadores e tradeoffs | opus · high | só o plano e os arquivos de contrato |
+| `backend` | tabela, migration, regras e funções em `packages/core` e o módulo Elysia em `apps/api` | opus · high | sim, num worktree |
 | `backend-review` | veredito num diff de backend | sonnet · high | não |
 | `monorepo-audit` | camadas do monorepo inteiro e o que o CI garante | opus · xhigh | não |
 | `doc-writer` | ADR, epic, feature, story, tasks, bug ou PR já decididos | haiku · medium | só o documento |
 | `doc-writer-deep` | PRD ou spec técnica já decididos | sonnet · high | só o documento |
 | `git-ship` | commits, `check` e `test` do projeto antes do push, push da própria branch, PR (empilhado ou não) e release | sonnet · medium | só git, `CHANGELOG.md` e versão |
 | `storybook-check` | validar UI no Storybook, subindo o servidor só quando precisa | sonnet · medium | não |
+| `code-scout` | dentro do `tc96-factory`: localiza código para uma pergunta, em qualquer camada, só nos caminhos dados | haiku · low | não |
+| `qa-test` | dentro do `tc96-factory`: testes de aceitação das regras de negócio, sem ver a implementação | sonnet · high | só testes de aceitação |
+| `board-sync` | dentro do `tc96-factory`: espelha no board o estado local da execução | haiku · low | só o board |
+| `factory-challenger` | dentro do `tc96-factory`: tenta provar que cada afirmação do plano está errada, sem ver a conversa nem outros agentes | opus · high | não |
 
-FSD ou Feature-Based: `shared/` junto com `pages/`, `entities/` ou `widgets/` é FSD (`frontend-sliced-*`); `features/` + `shared/` é Feature-Based (`frontend-*`).
+FSD ou Feature-Based: `shared/` junto com `pages/`, `entities/` ou `widgets/` é FSD (`frontend-sliced-review`, `frontend-sliced-audit`); `features/` + `shared/` é Feature-Based (`frontend-review`, `frontend-audit`). O `frontend-builder` detecta o layout e carrega `fsd-build` ou `react-structure`.
 
 ### Skills
 
@@ -159,6 +166,8 @@ FSD ou Feature-Based: `shared/` junto com `pages/`, `entities/` ou `widgets/` é
 | Navegador | `chrome-devtools` |
 | Design docs | `doc-prd`, `doc-spec`, `doc-adr`, `doc-epic`, `doc-feature`, `doc-story`, `doc-tasks`, `doc-bug`, `doc-pr` |
 | Git e GitHub | `conventional-commit`, `gh-cli` |
+| Boards | `board-gh`, `board-multica` |
+| Fábrica | `tc96-factory` (`/tc96-factory <link ou id da issue>`: Intake, Docs, Build, Gates, Aprovação e Merge) |
 
 As skills entram pela descrição: basta pedir a tarefa. As bases de conhecimento ficam em `.claude/docs/` e `.claude/referencias/`.
 

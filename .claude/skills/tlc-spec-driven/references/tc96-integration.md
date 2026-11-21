@@ -8,17 +8,19 @@ Pick the agent by the files the batch's tasks touch (the layout the pack assumes
 
 | The batch touches… | Dispatch |
 |---|---|
-| `packages/core/**` and `apps/api/**` | `backend-build` |
-| a client app (`apps/admin`, `apps/web`…), Feature-Based layout | `frontend-build` |
-| a client app, Feature-Sliced layout (`shared/` plus `pages/`, `entities/` or `widgets/`) | `frontend-sliced-build` |
+| the contract between layers (schemas, core signatures, routes of `type App`) | `architect`, before any other batch |
+| `packages/core/**` and `apps/api/**` | `backend` |
+| a client app's routes, features and Hooks (`apps/admin`, `apps/web`…), Feature-Based or Feature-Sliced | `frontend-builder` |
+| a client app's UI kit (`shared/ui`, `components/ui`) and `*.stories.tsx` | `ui-frontend` |
+| acceptance tests (`*.acceptance.test.ts`, `*.acceptance.spec.ts`) | `qa-test`, from the contract only |
 
-**Keep a batch in one layer.** When a feature spans the API and a client, the phases written in Tasks are cut along that line too: backend phases first, client phases after them. This works because a client consumes `type App`, which only exists once the API phases are merged. A phase never mixes `apps/api` and a client app.
+**Keep a batch in one agent's write paths.** When a feature spans the API and a client, the architect's contract batch comes first; after it, the backend, client, UI kit and acceptance-test batches can run in parallel, because the client consumes `type App` from the contract and the paths do not overlap. A batch never mixes two agents' paths.
 
 Give the worker what `sub-agents.md` lists — its batch's tasks, the Test Coverage Matrix, the Gate Check Commands, `coding-principles.md`, and the relevant `spec.md` and `design.md` excerpts. Add one line: "Commit each task in your worktree, one atomic commit per task, `tasks.md` marked before the commit."
 
 ## The worktree merge, after every batch
 
-`backend-build`, `frontend-build` and `frontend-sliced-build` run in a temporary git worktree (`isolation: worktree`), so their commits land on a `worktree-agent-…` branch, not on the feature branch. After each batch's summary, and before marking `tasks.md` or dispatching the next batch:
+`backend`, `frontend-builder`, `ui-frontend` and `qa-test` run in a temporary git worktree (`isolation: worktree`), so their commits land on a `worktree-agent-…` branch, not on the feature branch. After each batch's summary, and before marking `tasks.md` or dispatching the next batch:
 
 ```bash
 git merge --ff-only <the worker's worktree-agent-… branch>
@@ -35,6 +37,8 @@ Dispatch the `sdd-verifier` agent: fresh, read-only on the code, and never the a
 It needs to read images and drive a browser at an exact window size. Dispatch a general-purpose sub-agent with `references/verify-screens.md` and the `chrome-devtools` skill: `resize_page` sets the capture's size and `take_screenshot` saves `captures/<capture>.running.png`, in an isolated Chrome. If that server is not connected, use `claude-in-chrome`. When no browser is available, follow this skill's fallback and hand the steps to the user.
 
 ## `.specs/` is shared with the design-docs skills
+
+Inside `tc96-factory`, `.specs/` is excluded from git in the run's worktree and removed with it (`FAC-11`): the table below applies only when this skill runs on its own.
 
 | Path | Owner |
 |---|---|
