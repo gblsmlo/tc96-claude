@@ -19,7 +19,7 @@ The code block under `Anatomy` shows the same props the `Anatomy` story renders.
 - List the props the component defines or changes, and the ones a consumer has to set. Inherited props go in one line after the table (``Also takes every prop of a `div`.``), with no table of their own.
 - Four columns, always in this order: `Prop`, `Type`, `Default`, `Description`. A prop with no default shows `-`; a required prop shows `required`.
 - Order: required props first, then by importance (variant and size before flags, flags before callbacks).
-- Types as the consumer writes them: string unions as quoted literals joined by "or" (`"default"` or `"large"`), callbacks as a full signature (`(value: string) => void`), never `any` or `Function`.
+- Types as the consumer writes them: string unions as quoted literals joined by "or" (`"default"` or `"large"`), callbacks as a full signature (`(value: string) => void`), never `any` or `Function` as a shorthand. When the source type really is `any` (a wrapper that drops a generic), write `any` and say what the consumer must do (narrow the value in the callback).
 - Each description starts with a verb in the third person (`Controls…`, `Sets…`, `Called when…`), says the effect and fits in one line. A boolean reads `When true, …`.
 - A part with no props of its own has no table, only the "Also takes" line.
 - A component that only styles a library primitive defines no props of its own: list the props a consumer sets for that component's job (state, form, naming) with the library's types and defaults, and cover the rest with the "Also takes" line.

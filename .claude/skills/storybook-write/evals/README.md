@@ -178,3 +178,33 @@ As falhas foram corrigidas antes dos PRs (#378 a #382). O Menu revelou um defeit
 | `data-x={bool}`, parte que envolve o elemento, condição estrutural de classe | um caso para cada em `paginas-do-componente.md` |
 | Anel de foco com `box-shadow` em transição, moldura da anatomia que corta o placeholder | um caso para cada |
 | O link do MDX só é checado com `STORYBOOK_URL`; worktree isolado recusa heredoc | Step 5 do SKILL.md diz os dois |
+
+## Resultado da rodada 7 (2026-11-20)
+
+Seis casos com a versão da skill do commit `9b0d3b9`, todos do zero. O Preview Card entrou pelo `sync:coss`. Desta rodada em diante, as correções pedidas pelo avaliador voltam ao executor que escreveu o código, e eu confiro as checagens antes do PR.
+
+| Caso | Critérios | Testes, depois das correções | Falhas do avaliador |
+| --- | --- | --- | --- |
+| `document-pagination` | 9/12 | 46 de 46 | seções fora da ordem da anatomia e `render` descrito errado; `pageCount` como controle; story de ordem nativa do Tab, asserções sobre `href` escritos pela story |
+| `document-popover` | 11/12 | 50 de 50 | `data-pressed`, `data-disabled` do `PopoverClose` e a condição do trap de foco errados |
+| `document-preview-card` (`sync:coss`) | 10/12 | 44 de 44 | motivo `trigger-press` que o componente não emite, fechamento por blur e atributos do posicionador; `SharedPopupFollowsTrigger` falhava nos dois temas por causa do cursor no canto do canvas |
+| `document-progress` | 12/12 | 44 de 44 | nenhuma; notas: `Indeterminate` sem aparência própria em Stories, `fn()` do callback da própria story |
+| `document-radio-group` | 11/12 | 86 de 86 | sete stories com várias garantias; notas: tipo `any` escondido, `required` do `Radio`, Usages copiando as composições |
+| `document-scroll-area` | 9/12 | 56 de 56 | `ScrollbarGutter` igual ao `Default`; story que media a própria altura, stories com duas garantias; rolar pelo teclado sem garantia |
+
+As falhas foram corrigidas antes dos PRs (#383 a #388).
+
+### Achados da rodada 7
+
+| Achado | O que mudou |
+| --- | --- |
+| Popup não modal cujo gatilho não tem aparência (popover, preview card) | caso próprio: Stories começam abertas e o estado fechado não é valor de Stories; o caso do combobox ficou para gatilhos com aparência |
+| Popups abertos por hover em plays | tempos de espera generosos, `delay` curto fora da story do atraso, `waitFor` para visibilidade; gatilhos longe do canto superior esquerdo, onde o cursor real fica |
+| `layout: 'centered'` não vale no vitest | asserções de posição levam moldura própria |
+| Prop numérica cujos valores são estados (progress), `null` como estado | casos próprios: os estados viram valores de Stories, prop que muda o sentido do estado sai dos controles, booleano mapeado para `null` |
+| Componente que renderiza as próprias partes (scroll area) | `Anatomy` com um slot e a árvore de partes em bloco de código; a quantidade de conteúdo é o controle |
+| Contagem de partes repetidas como controle | um booleano para um conjunto fixo, arranjos em Layouts |
+| Comportamento nativo (teclas rolando, ordem do Tab em links) | testar o que o componente faz e dizer a parte nativa na API Reference |
+| "Escondido da tecnologia assistiva" provado só pelo atributo | `isInaccessible` ou consulta por papel |
+| Clique antes de passo de teclado, `data-scrolling` por script | um caso para cada |
+| Tipo `any` real na tabela de props, estado sem aparência (`readOnly`) como controle | a regra de tipos admite `any` real com o que fazer; o caso de estado sem aparência separa o que o leitor pode testar no canvas |
