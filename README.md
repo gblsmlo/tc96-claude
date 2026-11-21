@@ -116,6 +116,7 @@ Cole este bloco no `CLAUDE.md` ou `AGENTS.md` do projeto (ou no `~/.claude/CLAUD
 - Feature frontend: `frontend-explore` levanta o contexto, `ui-frontend` faz os componentes base, `frontend-builder` monta a tela num worktree, `frontend-review` dá o veredito.
 - Domínio novo: `architect` planeja camadas e contrato, `backend` escreve core e API, `backend-review` revisa, `frontend-builder` consome com `import type { App }`.
 - Issue do board até o PR: `/tc96-factory <issue>`. Desenho da esteira em [.claude/docs/factory/esteira-engenharia.html](.claude/docs/factory/esteira-engenharia.html).
+- Processo tc96 em três pilares (research, intake, delivery), topologia de agentes, camadas e artefatos: [gblsmlo/tc96-handbook](https://github.com/gblsmlo/tc96-handbook).
 - Do código ao PR: peça o review a quem não escreveu o código, depois "commite e abra o PR" para o `git-ship`. Sem veredito, o PR abre como rascunho.
 - Storybook: "confira o Button no Storybook, claro e escuro". Um Storybook seu já aberto é reaproveitado e não é derrubado.
 - Documentos: decida na conversa e peça o documento. Sem decisão, o escritor devolve `blocked` com as perguntas.
