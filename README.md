@@ -94,9 +94,9 @@ Cole este bloco no `CLAUDE.md` ou `AGENTS.md` do projeto (ou no `~/.claude/CLAUD
 ## Agents (tc96-claude)
 
 - Find code before acting with `frontend-explore`.
-- Create or change code through a builder: `backend` for `packages/core` and
+- Create or change code through a builder: `backend-builder` for `packages/core` and
   `apps/api`; `frontend-builder` for client screens (Feature-Based or
-  Feature-Sliced Design); `ui-frontend` for the UI kit and its stories.
+  Feature-Sliced Design); `frontend-ui-builder` for the UI kit and its stories.
 - After each builder, get a verdict in a fresh context from the matching review
   agent (`backend-review`, `frontend-review`, `frontend-sliced-review`). Apply
   the fixes through the builder.
@@ -113,8 +113,8 @@ Cole este bloco no `CLAUDE.md` ou `AGENTS.md` do projeto (ou no `~/.claude/CLAUD
 
 ### Fluxos
 
-- Feature frontend: `frontend-explore` levanta o contexto, `ui-frontend` faz os componentes base, `frontend-builder` monta a tela num worktree, `frontend-review` dá o veredito.
-- Domínio novo: `architect` planeja camadas e contrato, `backend` escreve core e API, `backend-review` revisa, `frontend-builder` consome com `import type { App }`.
+- Feature frontend: `frontend-explore` levanta o contexto, `frontend-ui-builder` faz os componentes base, `frontend-builder` monta a tela num worktree, `frontend-review` dá o veredito.
+- Domínio novo: `architect` planeja camadas e contrato, `backend-builder` escreve core e API, `backend-review` revisa, `frontend-builder` consome com `import type { App }`.
 - Issue do board até o PR: `/tc96-factory <issue>`. Desenho da esteira em [.claude/docs/factory/esteira-engenharia.html](.claude/docs/factory/esteira-engenharia.html).
 - Processo tc96 em três pilares (research, intake, delivery), topologia de agentes, camadas e artefatos: [gblsmlo/tc96-handbook](https://github.com/gblsmlo/tc96-handbook).
 - Do código ao PR: peça o review a quem não escreveu o código, depois "commite e abra o PR" para o `git-ship`. Sem veredito, o PR abre como rascunho.
@@ -130,13 +130,13 @@ Cole este bloco no `CLAUDE.md` ou `AGENTS.md` do projeto (ou no `~/.claude/CLAUD
 |---|---|---|---|
 | `frontend-explore` | localizar código antes de agir | haiku · low | não |
 | `frontend-builder` | criar ou mudar telas: estrutura, rotas, dados via Eden, estado e forms, Feature-Based ou FSD | opus · high | sim, num worktree |
-| `ui-frontend` | componentes visuais base, variantes, acessibilidade e stories | sonnet · high | sim, num worktree |
+| `frontend-ui-builder` | componentes visuais base, variantes, acessibilidade e stories | sonnet · high | sim, num worktree |
 | `frontend-review` | veredito num diff frontend Feature-Based | sonnet · high | não |
 | `frontend-audit` | saúde do frontend inteiro | opus · xhigh | não |
 | `frontend-sliced-review` | veredito num diff FSD | sonnet · high | não |
 | `frontend-sliced-audit` | arquitetura FSD do projeto inteiro | opus · xhigh | não |
 | `architect` | plano técnico de uma feature: camadas, responsabilidades, contrato em código, indicadores e tradeoffs | opus · high | só o plano e os arquivos de contrato |
-| `backend` | tabela, migration, regras e funções em `packages/core` e o módulo Elysia em `apps/api` | opus · high | sim, num worktree |
+| `backend-builder` | tabela, migration, regras e funções em `packages/core` e o módulo Elysia em `apps/api` | opus · high | sim, num worktree |
 | `backend-review` | veredito num diff de backend | sonnet · high | não |
 | `monorepo-audit` | camadas do monorepo inteiro e o que o CI garante | opus · xhigh | não |
 | `doc-writer` | ADR, epic, feature, story, tasks, bug ou PR já decididos | haiku · medium | só o documento |
@@ -144,7 +144,7 @@ Cole este bloco no `CLAUDE.md` ou `AGENTS.md` do projeto (ou no `~/.claude/CLAUD
 | `git-ship` | commits, `check` e `test` do projeto antes do push, push da própria branch, PR (empilhado ou não) e release | sonnet · medium | só git, `CHANGELOG.md` e versão |
 | `storybook-check` | validar UI no Storybook, subindo o servidor só quando precisa | sonnet · medium | não |
 | `code-scout` | dentro do `tc96-factory`: localiza código para uma pergunta, em qualquer camada, só nos caminhos dados | haiku · low | não |
-| `qa-test` | dentro do `tc96-factory`: testes de aceitação das regras de negócio, sem ver a implementação | sonnet · high | só testes de aceitação |
+| `qa-test-builder` | dentro do `tc96-factory`: testes de aceitação das regras de negócio, sem ver a implementação | sonnet · high | só testes de aceitação |
 | `board-sync` | dentro do `tc96-factory`: espelha no board o estado local da execução | haiku · low | só o board |
 | `factory-challenger` | dentro do `tc96-factory`: tenta provar que cada afirmação do plano está errada, sem ver a conversa nem outros agentes | opus · high | não |
 

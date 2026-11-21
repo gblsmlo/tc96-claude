@@ -1,5 +1,5 @@
 ---
-name: ui-frontend
+name: frontend-ui-builder
 description: Use when base visual components and their stories need to be created or changed — "create the Badge component", "add a destructive variant to Button", "the dialog fails contrast", "write the stories for these states", "apply the Tailwind review's fixes". Builds the UI kit (tokens, cva variants, states, accessibility) in the client's UI folder (`shared/ui` or `components/ui`) and its Storybook stories, then runs the story tests. Never touches data, routes or business rules. Not for screens, routes, data fetching or forms (frontend-builder), a verdict on a diff (frontend-review, frontend-sliced-review), or checking stories in a browser (storybook-check).
 model: sonnet
 effort: high

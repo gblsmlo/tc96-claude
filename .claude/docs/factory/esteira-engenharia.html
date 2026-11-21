@@ -218,8 +218,8 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     <tbody>
       <tr><td>Busca</td><td>As buscas do Intake usam <code>frontend-explore</code>, que só procura frontend (<code>tc96-factory/references/intake.md:55-58</code>).</td><td><code>code-scout</code>, só leitura, limitado às camadas que o arquiteto definiu. Modelo por pergunta.</td></tr>
       <tr><td>Desenho técnico</td><td>Sem dono: o contrato entre camadas sai do orquestrador e do <code>doc-writer-deep</code>, em texto.</td><td><code>architect</code> escreve o plano técnico e o contrato em código, e responde pela entrega.</td></tr>
-      <tr><td>Builders</td><td><code>frontend-build</code> com 8 skills; <code>frontend-sliced-build</code> duplica o anterior; <code>backend-build</code> decide o contrato sozinho (<code>backend-build.md:64-67</code>).</td><td><code>backend</code>, <code>frontend-builder</code> e <code>ui-frontend</code>, cada um com caminhos de escrita próprios.</td></tr>
-      <tr><td>Testes</td><td>O builder escreve o código e o teste que o prova (<code>backend-build.md:68</code>).</td><td><code>qa-test</code> isolado escreve testes de regra de negócio e "pronto quando". O nível sai de análise. O e2e roda uma vez, no fim.</td></tr>
+      <tr><td>Builders</td><td><code>frontend-build</code> com 8 skills; <code>frontend-sliced-build</code> duplica o anterior; <code>backend-build</code> decide o contrato sozinho (<code>backend-build.md:64-67</code>).</td><td><code>backend-builder</code>, <code>frontend-builder</code> e <code>frontend-ui-builder</code>, cada um com caminhos de escrita próprios.</td></tr>
+      <tr><td>Testes</td><td>O builder escreve o código e o teste que o prova (<code>backend-build.md:68</code>).</td><td><code>qa-test-builder</code> isolado escreve testes de regra de negócio e "pronto quando". O nível sai de análise. O e2e roda uma vez, no fim.</td></tr>
       <tr><td>Docs</td><td>Spec e tasks commitadas em <code>.specs/features/</code> (<code>delivery.md:15</code>).</td><td>Spec, plano e provas em <code>.specs/</code> da worktree, fora do commit. Testes documentam os casos de uso; decisões ficam no card.</td></tr>
       <tr><td>Board</td><td>O orquestrador escreve no board em cada etapa.</td><td><code>board-sync</code> espelha o estado local no board, a cada troca de etapa e numa rotina.</td></tr>
     </tbody>
@@ -308,10 +308,10 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
       <span class="ag human"><b>pessoa</b><i>aprova plano, spec e tasks</i></span>
     </div>
     <div class="ph"><span class="t">3 · Build ∥ QA</span>
-      <span class="ag new"><b>backend</b><i>Opus 5.5 · high</i></span>
+      <span class="ag new"><b>backend-builder</b><i>Opus 5.5 · high</i></span>
       <span class="ag new"><b>frontend-builder</b><i>Opus 5.5 · high</i></span>
-      <span class="ag new"><b>ui-frontend</b><i>Sonnet 5.5 · high</i></span>
-      <span class="ag new"><b>qa-test</b><i>Sonnet 5.5 · high · worktree própria</i></span>
+      <span class="ag new"><b>frontend-ui-builder</b><i>Sonnet 5.5 · high</i></span>
+      <span class="ag new"><b>qa-test-builder</b><i>Sonnet 5.5 · high · worktree própria</i></span>
       <span class="ag script"><b>gate da tarefa</b><i>lint, tsc e teste do workspace</i></span>
     </div>
     <div class="ph"><span class="t">4 · Junção</span>
@@ -352,7 +352,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     <tbody>
       <tr><td>Camadas</td><td>quais workspaces mudam e em que direção dependem (<code>database ← core ← api ◄ type App ◄ clients</code>)</td><td>Intake, para limitar as buscas; Docs, para cortar as tasks</td></tr>
       <tr><td>Responsabilidades</td><td>cada parte do trabalho com seu agente e seus caminhos de escrita</td><td>orquestrador, ao despachar; gates, ao achar escrita fora do caminho</td></tr>
-      <tr><td>Contrato</td><td>tipos, schemas e rotas do <code>type App</code>, em código, sem lógica</td><td><code>backend</code>, <code>frontend-builder</code> e <code>qa-test</code>, sem verem um ao outro</td></tr>
+      <tr><td>Contrato</td><td>tipos, schemas e rotas do <code>type App</code>, em código, sem lógica</td><td><code>backend-builder</code>, <code>frontend-builder</code> e <code>qa-test-builder</code>, sem verem um ao outro</td></tr>
       <tr><td>Indicadores</td><td>o que medir e o valor-alvo: tempo de resposta, queries por rota, tamanho do bundle, cobertura das regras</td><td><code>check_proofs.py</code> e gates, que medem em vez de opinar</td></tr>
       <tr><td>Tradeoffs aceitos</td><td>o que se escolheu, o que se perdeu e por quê</td><td>reviews, que não reabrem um tradeoff aceito; aprovação, que confere o risco</td></tr>
     </tbody>
@@ -373,15 +373,15 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     <thead><tr><th>Agente</th><th>Objetivo (uma frase)</th><th>Escreve em</th><th>Não faz</th><th>Pronto quando</th><th>Skills</th><th>Modelo</th></tr></thead>
     <tbody>
       <tr class="lead"><td><code>architect</code></td><td>Planeja a entrega técnica e responde por ela: camadas, responsabilidades, contrato, indicadores e tradeoffs.</td><td>plano técnico da spec temporária; arquivos de contrato em <code>packages/core/&lt;domain&gt;</code>, só tipos e schemas</td><td>implementação, migration, tela, teste</td><td>cada task cita camada e agente do plano; <code>tsc</code> verde com o contrato; indicadores com valor-alvo</td><td><code>architecture-decision-records</code>, <code>http-contract</code>, <code>drizzle-zod</code>, <code>elysia-schema</code></td><td>Opus 5.5 · high</td></tr>
-      <tr><td><code>backend</code></td><td>Implementa o contrato: tabela, migration, regras e módulo Elysia.</td><td><code>packages/core/&lt;domain&gt;</code> fora do contrato; <code>apps/api</code></td><td>mudar o contrato (devolve ao <code>architect</code>), tela</td><td><code>tsc</code> e <code>bun test</code> dos dois workspaces</td><td><code>drizzle-mutation</code>, <code>drizzle-query</code>, <code>elysia-build</code></td><td>Opus 5.5 · high</td></tr>
+      <tr><td><code>backend-builder</code></td><td>Implementa o contrato: tabela, migration, regras e módulo Elysia.</td><td><code>packages/core/&lt;domain&gt;</code> fora do contrato; <code>apps/api</code></td><td>mudar o contrato (devolve ao <code>architect</code>), tela</td><td><code>tsc</code> e <code>bun test</code> dos dois workspaces</td><td><code>drizzle-mutation</code>, <code>drizzle-query</code>, <code>elysia-build</code></td><td>Opus 5.5 · high</td></tr>
       <tr><td><code>frontend-builder</code></td><td>Constrói a tela no lugar certo: estrutura, rotas, dados via Eden, estado, forms e estados de carga, vazio e erro.</td><td>rotas, features e Hooks do client; nunca <code>shared/ui</code></td><td>componente visual base, contrato</td><td>probe de imports (FSD ou feature-based), <code>tsc</code>, lint e testes do workspace</td><td><code>react-structure</code> ou <code>fsd-build</code>, <code>tanstack-router</code>, <code>tanstack-query</code>, <code>react-hook-form</code>, <code>elysia-eden</code></td><td>Opus 5.5 · high</td></tr>
-      <tr><td><code>ui-frontend</code></td><td>Entrega os componentes visuais base e suas stories: tokens, variantes, estados e acessibilidade.</td><td><code>shared/ui</code> ou <code>components/ui</code>; <code>*.stories.tsx</code></td><td>dados, rotas, regras</td><td>teste das stories verde; <code>tailwind-review</code> sem achado</td><td><code>tailwind-build</code>, <code>fixing-accessibility</code> quando instalada</td><td>Sonnet 5.5 · high</td></tr>
-      <tr><td><code>qa-test</code></td><td>Prova as regras de negócio e o "pronto quando" com testes que falham se a regra for falsa.</td><td>arquivos de teste de aceitação</td><td>ler implementação, rodar e2e antes da junção</td><td>cada critério tem um teste que cita a linha do contrato</td><td><code>teste-design</code>, <code>bun-test-build</code>, <code>playwright-build</code></td><td>Sonnet 5.5 · high</td></tr>
+      <tr><td><code>frontend-ui-builder</code></td><td>Entrega os componentes visuais base e suas stories: tokens, variantes, estados e acessibilidade.</td><td><code>shared/ui</code> ou <code>components/ui</code>; <code>*.stories.tsx</code></td><td>dados, rotas, regras</td><td>teste das stories verde; <code>tailwind-review</code> sem achado</td><td><code>tailwind-build</code>, <code>fixing-accessibility</code> quando instalada</td><td>Sonnet 5.5 · high</td></tr>
+      <tr><td><code>qa-test-builder</code></td><td>Prova as regras de negócio e o "pronto quando" com testes que falham se a regra for falsa.</td><td>arquivos de teste de aceitação</td><td>ler implementação, rodar e2e antes da junção</td><td>cada critério tem um teste que cita a linha do contrato</td><td><code>teste-design</code>, <code>bun-test-build</code>, <code>playwright-build</code></td><td>Sonnet 5.5 · high</td></tr>
       <tr><td><code>code-scout</code></td><td>Localiza no código o que a pergunta pede, dentro das camadas do plano.</td><td>nada</td><td>julgar, propor solução</td><td>cada resposta tem <code>arquivo:linha</code> e "onde isto pode estar errado"</td><td>nenhuma</td><td>Haiku 5.5 low · Sonnet 5.5 medium</td></tr>
       <tr><td><code>board-sync</code></td><td>Espelha no board o estado local da execução.</td><td>só o board</td><td>definir <code>todo</code> ou <code>published</code>; ler ordens do board</td><td>a comparação local × board não acha diferença</td><td><code>board-multica</code>, <code>board-gh</code></td><td>script + Haiku 5.5 low</td></tr>
     </tbody>
   </table></div>
-  <p class="side">Saem: <code>backend-build</code>, <code>frontend-build</code> e <code>frontend-sliced-build</code> viram <code>backend</code>, <code>frontend-builder</code> e <code>ui-frontend</code>. <code>frontend-explore</code> fica como busca só de frontend, fora da fábrica. Custo aceito: <code>frontend-builder</code> tem cinco skills, uma acima do teste 4, porque a estrutura passou a ser dele.</p>
+  <p class="side">Saem: <code>backend-build</code>, <code>frontend-build</code> e <code>frontend-sliced-build</code> viram <code>backend-builder</code>, <code>frontend-builder</code> e <code>frontend-ui-builder</code>. <code>frontend-explore</code> fica como busca só de frontend, fora da fábrica. Custo aceito: <code>frontend-builder</code> tem cinco skills, uma acima do teste 4, porque a estrutura passou a ser dele.</p>
 </section>
 
 <section aria-labelledby="qa">
@@ -426,8 +426,8 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   <div class="tbl"><table>
     <thead><tr><th>Modelo</th><th>Papéis</th><th>Entrada / saída por 1M tokens</th></tr></thead>
     <tbody>
-      <tr class="lead"><td>Opus 5.5</td><td>orquestrador, <code>architect</code>, <code>backend</code>, <code>frontend-builder</code>, <code>sdd-verifier</code>, <code>factory-challenger</code>, security</td><td class="num">$4 / $20</td></tr>
-      <tr><td>Sonnet 5.5</td><td><code>doc-writer-deep</code>, <code>ui-frontend</code>, <code>qa-test</code>, reviews, <code>storybook-check</code>, UX, <code>git-ship</code>, buscas de regra e segurança</td><td class="num">$2 / $10</td></tr>
+      <tr class="lead"><td>Opus 5.5</td><td>orquestrador, <code>architect</code>, <code>backend-builder</code>, <code>frontend-builder</code>, <code>sdd-verifier</code>, <code>factory-challenger</code>, security</td><td class="num">$4 / $20</td></tr>
+      <tr><td>Sonnet 5.5</td><td><code>doc-writer-deep</code>, <code>frontend-ui-builder</code>, <code>qa-test-builder</code>, reviews, <code>storybook-check</code>, UX, <code>git-ship</code>, buscas de regra e segurança</td><td class="num">$2 / $10</td></tr>
       <tr><td>Haiku 5.5</td><td>buscas de localização, comentário do <code>board-sync</code></td><td class="num">$0,10 / $0,50</td></tr>
       <tr><td>Fable 5.2</td><td>orquestrador só em issue de domínio novo ou muito ambígua</td><td class="num">$8 / $40</td></tr>
       <tr><td>nenhum</td><td>política de aprovação, validadores, comparação do <code>board-sync</code></td><td class="num">$0</td></tr>

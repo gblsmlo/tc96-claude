@@ -16,7 +16,7 @@ Every dispatch below follows `isolation.md`: fresh agents, briefs of files, the 
 2. **The technical plan.** Dispatch `architect` with `contract.md`, `manifest.md`, `layers.md` and `claims.md`. It writes `.specs/features/<key>/plan.md` (layers, responsibilities, contract, indicators, tradeoffs) and the contract files in `packages/core/<domain>`, and commits the contract files alone on `factory/<key>`: `feat(<domain>): add the <feature> contract`.
 3. **The spec.** Dispatch `doc-writer-deep` with `contract.md`, `plan.md` and the claims that hold. It writes `.specs/features/<key>/spec.md` as Draft and marks every gap. It gets no report and no summary of the Intake conversation.
 4. **The challenge.** Send `factory-challenger` the claims the plan and the spec make: each contract row is covered by a named requirement; each "done when" can be checked by a test or a command; each fact about the code they cite; each indicator has a command that measures it. Correct what is refuted; open points go back to the card loop of `intake.md`.
-5. **The tasks.** Write `tasks.md` with `tlc-spec-driven` (`references/tasks.md`, then `validate_tasks.py`): atomic tasks, one gate each, a `## Checks` section with one proof per criterion. Each task names the agent and the write paths of `plan.md`'s responsibilities, so no task has two builders. The proof of a business rule is an acceptance test that `qa-test` writes.
+5. **The tasks.** Write `tasks.md` with `tlc-spec-driven` (`references/tasks.md`, then `validate_tasks.py`): atomic tasks, one gate each, a `## Checks` section with one proof per criterion. Each task names the agent and the write paths of `plan.md`'s responsibilities, so no task has two builders. The proof of a business rule is an acceptance test that `qa-test-builder` writes.
 6. **The sub-issues.** Create one sub-issue per task or per batch under the issue, through `board-multica` or `board-gh`, with the same capability. Only now, after the contract closed and the plan and spec were challenged (`FAC-08`).
 7. **Stop 1: approval of the plan, the spec and the tasks.** Ask the person. Approval is their words in the chat, or the issue moved to `todo` by them: the run log shows every status the factory set, and the factory never sets `todo` (`FAC-04`). Write `**Approved**: <date> - user: "<their words>"` in `plan.md`, `spec.md` and `tasks.md`, and copy the decisions to the card's `## Decisions` through `board-sync`.
 
@@ -27,12 +27,12 @@ Every dispatch below follows `isolation.md`: fresh agents, briefs of files, the 
 
    | Agent | Brief | Writes |
    | --- | --- | --- |
-   | `backend` | its tasks, `plan.md`, the spec excerpts the tasks cite, the Gate Check Commands | `packages/core/<domain>` outside the contract files, `apps/api` |
+   | `backend-builder` | its tasks, `plan.md`, the spec excerpts the tasks cite, the Gate Check Commands | `packages/core/<domain>` outside the contract files, `apps/api` |
    | `frontend-builder` | its tasks, `plan.md`, the spec excerpts, the Gate Check Commands | client routes, features and Hooks |
-   | `ui-frontend` | the base components `plan.md` lists, the spec excerpts | the UI folder and its stories |
-   | `qa-test` | `contract.md`, `plan.md` and the contract files, nothing else | acceptance tests |
+   | `frontend-ui-builder` | the base components `plan.md` lists, the spec excerpts | the UI folder and its stories |
+   | `qa-test-builder` | `contract.md`, `plan.md` and the contract files, nothing else | acceptance tests |
 
-   Skip an agent whose layer `plan.md` does not touch, and write why in the run log. `frontend-builder` depends on `type App`, which the contract commit already exports, so it does not wait for `backend`. A brief never carries another agent's report, and `qa-test` never gets a task, a diff or a builder's branch (`ISO-02`).
+   Skip an agent whose layer `plan.md` does not touch, and write why in the run log. `frontend-builder` depends on `type App`, which the contract commit already exports, so it does not wait for `backend-builder`. A brief never carries another agent's report, and `qa-test-builder` never gets a task, a diff or a builder's branch (`ISO-02`).
 3. Each builder follows the `tlc-spec-driven` Execute phase (`references/implement.md`): the gate before each commit, one commit per task. The gate of a builder's task fails when its diff touches a path outside its write paths, a contract file or an acceptance test (`git diff --name-only`).
 4. A builder that needs to write outside its paths, or needs the contract to change, stops and says so. The orchestrator sends it to `architect`; a contract change goes back to the person (stop 1) before the build goes on.
 5. Board: `board-sync` after each agent's dispatch and after each commit batch. It moves the sub-issues to `in_progress` and writes their `## Evidence` from the run log and the commits.
@@ -40,10 +40,10 @@ Every dispatch below follows `isolation.md`: fresh agents, briefs of files, the 
 ## Junction
 
 1. **Join.** After every agent finished, merge each worktree branch into `factory/<key>` with `git merge --ff-only` when possible, otherwise `git merge --no-ff`. A conflict means two agents wrote the same path: that is a plan defect, sent to `architect`, never resolved by hand.
-2. **Unit and integration.** Run `check_proofs.py` once on HEAD. It runs the acceptance tests of `qa-test` and the builders' own tests, and writes `proofs.md`.
+2. **Unit and integration.** Run `check_proofs.py` once on HEAD. It runs the acceptance tests of `qa-test-builder` and the builders' own tests, and writes `proofs.md`.
 3. **End to end, once.** Only now, with no agent running, start the app and run the browser suite (`*.acceptance.spec.ts`) a single time. Record the command, its output and the date in `proofs.md`.
 4. **Indicators.** Run each command `plan.md` lists under `## Indicators` and record the value against the target.
-5. **A red test.** It becomes a `finding` claim. `factory-challenger` decides, from the contract and the evidence, whether the test or the code is wrong. A wrong test goes back to `qa-test`; wrong code goes to the builder of its layer. An assertion is never weakened to make a test pass. Then the junction runs again, once.
+5. **A red test.** It becomes a `finding` claim. `factory-challenger` decides, from the contract and the evidence, whether the test or the code is wrong. A wrong test goes back to `qa-test-builder`; wrong code goes to the builder of its layer. An assertion is never weakened to make a test pass. Then the junction runs again, once.
 
 ## Gates
 
