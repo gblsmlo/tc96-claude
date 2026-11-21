@@ -118,7 +118,7 @@ Never load several feature specs or several architecture docs at once.
 
 ## Sub-Agent Delegation
 
-**In the tc96-claude pack:** read [tc96-integration.md](references/tc96-integration.md) before the first dispatch — which agent runs each batch (`backend-build`, `frontend-build`, `frontend-sliced-build`), the worktree merge after every batch, and the Verifier (`sdd-verifier`).
+**In the tc96-claude pack:** read [tc96-integration.md](references/tc96-integration.md) before the first dispatch — which agent runs each batch (`backend`, `frontend-builder`, `ui-frontend`, `qa-test`), the worktree merge after every batch, and the Verifier (`sdd-verifier`).
 
 **Trigger:** count total tasks. If the feature packs into more than one task-budgeted batch (> ~8 tasks) → offer sub-agents; if it fits a single batch (≤ ~8 tasks) → execute inline.
 

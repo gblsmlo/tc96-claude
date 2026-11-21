@@ -8,7 +8,7 @@ Antes de o Claude encerrar, roda `tsc --noEmit` e `bun test` num projeto Bun com
 
 - **Evento:** `Stop`, quando o Claude (ou o subagente) está para terminar. O `timeout` do hook é de 900 s.
 - **Onde está ligado** (frontmatter):
-  - agente: `backend-build`;
+  - agente: `backend`;
   - skills: `drizzle-query`, `drizzle-mutation`, `drizzle-zod`, `elysia-build`, `elysia-schema`, `elysia-eden`, `elysia-openapi`, `elysia-diagnose`.
 - O comando procura o script, nesta ordem, em `$CLAUDE_PROJECT_DIR/.claude/hooks` (pacote no projeto), `~/.claude/hooks` (pacote na máquina) e `$CLAUDE_PLUGIN_ROOT/../../hooks` (pacote como plugin). Se não achar em nenhum, sai com 0.
 

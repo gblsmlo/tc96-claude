@@ -5,7 +5,7 @@ Os scripts que os agentes e as skills do pacote ligam no frontmatter. Cada um te
 | Hook | Evento | Ligado em | O que faz | Explicação |
 |---|---|---|---|---|
 | `biome-format.sh` | PostToolUse | builders frontend e backend, skills que escrevem frontend | formata e corrige o arquivo editado com o Biome e devolve o que sobrou | [README](../docs/hooks/biome-format/README.md) |
-| `bun-verify.sh` | Stop | `backend-build`, skills Drizzle e Elysia | `tsc --noEmit` e `bun test` antes de encerrar; o resultado vai para o bloco de entrega | [README](../docs/hooks/bun-verify/README.md) |
+| `bun-verify.sh` | Stop | `backend`, skills Drizzle e Elysia | `tsc --noEmit` e `bun test` antes de encerrar; o resultado vai para o bloco de entrega | [README](../docs/hooks/bun-verify/README.md) |
 | `playwright-check.sh` | PostToolUse | `playwright-build`, `playwright-diagnose` | autocheck de 12 itens no teste editado; devolve cada ✗ com o ID `PW-*` | [README](../docs/hooks/playwright-check/README.md) |
 | `git-commit-check.py` | PreToolUse (`if: Bash(git *commit*)`, `onFailure: block`) | `git-ship`, `conventional-commit` | nega o commit que acrescenta um segredo ou cuja mensagem quebra Conventional Commits | [README](../docs/hooks/git-commit-check/README.md) |
 | `storybook-server.sh` | Stop (vira SubagentStop) | `storybook-check` | derruba o Storybook que o agente subiu, com a árvore de processos; o agente também usa o script para `start`, `wait`, `stories` e `stop` | [README](../docs/hooks/storybook-server/README.md) |
