@@ -33,7 +33,7 @@ A part that reads CSS variables (`--avatar-size`, `--cell-size`) gets a table af
 
 ## Exports
 
-A function, type, alias or namespace the barrel exports that is not a part (`badgeVariants`, `ButtonProps`, `CollapsibleContent`, `CheckboxPrimitive`) gets one row each in a table `Export | Kind | Description`: the kind (`function`, `hook`, `type`, `component`, `namespace`), what it is for, and the signature in backticks when it is short (`badgeVariants({ variant, size, className }) => string`). No example: examples belong to `Usages`.
+A function, type, alias or namespace the barrel exports that is not a part (`badgeVariants`, `ButtonProps`, `CollapsibleContent`, `CheckboxPrimitive`) gets one row each in a table `Export | Kind | Description`: the kind (`function`, `hook`, `type`, `component`, `namespace`, `context`, `constant`), what it is for, and the signature in backticks when it is short (`badgeVariants({ variant, size, className }) => string`). No example: examples belong to `Usages`. A manager or hook with methods (`toastManager`) gets a `Method | Type | Default | Description` table.
 
 ## Attributes and facts
 

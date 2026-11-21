@@ -16,7 +16,8 @@ echo "Story self-check — $ALVO"
 semB 1 "satisfies Meta<…> on the meta"                SB-CSF-02 'const meta' 'satisfies Meta'
 semB 2 "StoryObj<typeof meta> (or <ArgsInterface>) on the stories" SB-CSF-02 'const meta' 'StoryObj<(typeof meta|[A-Z][A-Za-z]*)>'
 mau  3 "Meta/StoryObj imported from the framework package" SB-CORE-02 "from '@storybook/react'"
-mau  4 "literal title (no interpolation, no variable)" SB-CSF-03 'title:\s*[`$]'
+n=$((n+1)); s="$("${RG[@]}" -g '*.stories.*' 'title:\s*[`$]' "$ALVO" 2>/dev/null)"
+if [ -n "$s" ]; then printf '\033[1m%2d. ✗ %s\033[0m  (%s)\n' "$n" "literal title (no interpolation, no variable)" SB-CSF-03; echo "$s" | sed 's|^|      |' | head -6; else printf '%2d. ✓ %s\n' "$n" "literal title (no interpolation, no variable)"; fi
 n=$((n+1)); both=""; for f in $("${RG[@]}" -l 'argTypes' "$ALVO" 2>/dev/null); do rg -q --no-messages 'component:' "$f" && both="$both$f\n"; done
 if [ -n "$both" ]; then printf '\033[1m%2d. ✗ %s\033[0m  (%s)\n' "$n" "argTypes next to component: — check docgen does not already infer them" SB-CSF-08; printf "$both" | sed 's|^|      |'; else printf '%2d. ✓ %s\n' "$n" "no argTypes next to a docgen-inferred component"; fi
 mau  6 "no mutation of Story.args"                    SB-CSF-05 '\w+\.args\s*(\.|\[)[^=]*='
