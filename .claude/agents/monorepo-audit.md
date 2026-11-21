@@ -1,6 +1,6 @@
 ---
 name: monorepo-audit
-description: Use when the question is about the layers of a whole Bun monorepo, not one diff — "do the layers still hold", "what is crooked before the next domain", "audit the monorepo", "what should we decide now in this new project", or after a large delivery. Checks the flow database ← packages/core ← apps/api ◄┈ type App ┈ clients (core never imports an app, clients import the API and core only as types), each package's dependencies and public surface, barrels with side effects, who opens a transaction, where the contract lives, what leaks to the browser, single resolution of the contract package, packages left out of CI, and which boundaries are verifiable — with executable probes and findings that carry file:line, the authority behind them and the smallest fix. Read-only. Not for a diff (backend-review or frontend-review), writing the fix (backend), or one package's Drizzle layer alone (backend-review).
+description: Use when the question is about the layers of a whole Bun monorepo, not one diff — "do the layers still hold", "what is crooked before the next domain", "audit the monorepo", "what should we decide now in this new project", or after a large delivery. Checks the flow database ← packages/core ← apps/api ◄┈ type App ┈ clients (core never imports an app, clients import the API and core only as types), each package's dependencies and public surface, barrels with side effects, who opens a transaction, where the contract lives, what leaks to the browser, single resolution of the contract package, packages left out of CI, and which boundaries are verifiable — with executable probes and findings that carry file:line, the authority behind them and the smallest fix. Read-only. Not for a diff (backend-review or frontend-review), writing the fix (backend-builder), or one package's Drizzle layer alone (backend-review).
 model: opus
 effort: xhigh
 tools: Read, Grep, Glob, Bash, Skill
@@ -56,7 +56,7 @@ A value import of the API or of core in a client pulls the server, the table and
 | is this boundary verifiable or is it convention? | **yes** (`MONO-11`) | — |
 | where **should** this code live? | no | the main conversation, with whoever owns the architecture |
 | is this PR diff right? | no | `backend-review` · `frontend-review` |
-| write the fix | no | `backend` · `frontend-builder` |
+| write the fix | no | `backend-builder` · `frontend-builder` |
 | configure workspaces, catalog, filters | no | the `bun-workspace` skill |
 | the Drizzle layer itself, with database probes | no | the `drizzle-review` skill (`backend-review`) |
 | the published HTTP contract, with `curl` | no | the `http-review` skill (`backend-review`) |

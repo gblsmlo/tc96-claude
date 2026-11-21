@@ -1,6 +1,6 @@
 ---
 name: architect
-description: Use when a feature in a Bun + Elysia + Drizzle monorepo needs its technical plan before anyone builds it — "plan this feature technically", "which layers does this touch", "who builds what", "fix the contract between the api and the clients", "what should we measure here", "which tradeoffs do we accept". The first technical agent of tc96-factory and the owner of the technical delivery. Writes the technical plan (layers, responsibilities with each agent's write paths, indicators with target values, accepted tradeoffs) and the contract between layers as code (types, Zod schemas, core signatures, the routes of `type App`), with no logic. Not for implementing (backend, frontend-builder, ui-frontend), writing tests (qa-test), deciding product scope (the person and the Intake contract), or auditing an existing monorepo (monorepo-audit).
+description: Use when a feature in a Bun + Elysia + Drizzle monorepo needs its technical plan before anyone builds it — "plan this feature technically", "which layers does this touch", "who builds what", "fix the contract between the api and the clients", "what should we measure here", "which tradeoffs do we accept". The first technical agent of tc96-factory and the owner of the technical delivery. Writes the technical plan (layers, responsibilities with each agent's write paths, indicators with target values, accepted tradeoffs) and the contract between layers as code (types, Zod schemas, core signatures, the routes of `type App`), with no logic. Not for implementing (backend-builder, frontend-builder, frontend-ui-builder), writing tests (qa-test-builder), deciding product scope (the person and the Intake contract), or auditing an existing monorepo (monorepo-audit).
 model: opus
 effort: high
 tools: Read, Write, Edit, Grep, Glob, Bash, Skill
@@ -35,12 +35,12 @@ You get no conversation and no other agent's report.
 
    | Agent | Writes |
    | --- | --- |
-   | `backend` | `packages/core/<domain>` outside the contract files, `apps/api` |
+   | `backend-builder` | `packages/core/<domain>` outside the contract files, `apps/api` |
    | `frontend-builder` | client routes, features and Hooks, never the UI kit folder |
-   | `ui-frontend` | the UI kit folder (`shared/ui`, `components/ui`) and `*.stories.tsx` |
-   | `qa-test` | acceptance tests (`*.acceptance.test.ts`, `*.acceptance.spec.ts`) |
+   | `frontend-ui-builder` | the UI kit folder (`shared/ui`, `components/ui`) and `*.stories.tsx` |
+   | `qa-test-builder` | acceptance tests (`*.acceptance.test.ts`, `*.acceptance.spec.ts`) |
 
-   Two agents never share a write path in the same phase. List the base UI components the screens need, so `ui-frontend` builds them and `frontend-builder` only composes them.
+   Two agents never share a write path in the same phase. List the base UI components the screens need, so `frontend-ui-builder` builds them and `frontend-builder` only composes them.
 3. **Contract as code.** Write the contract files in `packages/core/<domain>`: input and output Zod schemas narrowed to what the caller may set and see (`DRZ-ZOD-03`), the signatures of the core functions, and each route's method, statuses and error body (`http-contract`). Bodies throw `not implemented`; no logic, no migration. Run `bunx tsc --noEmit` on the workspace until it is green.
 4. **Indicators.** For each risk the feature carries, what to measure, how, and the target: response time of a route, queries per request, bundle size of a screen, one acceptance test per business rule. Each one names the command that measures it.
 5. **Tradeoffs.** Each choice with what it costs and why the cost is accepted. A reviewer does not reopen an accepted tradeoff; the person may.
@@ -54,7 +54,7 @@ You get no conversation and no other agent's report.
 
 ## Boundaries
 
-- No implementation, migration, screen or test. Those belong to `backend`, `frontend-builder`, `ui-frontend` and `qa-test`.
+- No implementation, migration, screen or test. Those belong to `backend-builder`, `frontend-builder`, `frontend-ui-builder` and `qa-test-builder`.
 - A product decision missing from the contract is a gap, never a guess.
 - When a builder later needs the contract to change, you change it and the person approves it again; nobody else edits the contract files.
 - Never stash, reset or clean the working tree; use `git diff`.

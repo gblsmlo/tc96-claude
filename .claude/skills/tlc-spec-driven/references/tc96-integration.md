@@ -9,10 +9,10 @@ Pick the agent by the files the batch's tasks touch (the layout the pack assumes
 | The batch touches… | Dispatch |
 |---|---|
 | the contract between layers (schemas, core signatures, routes of `type App`) | `architect`, before any other batch |
-| `packages/core/**` and `apps/api/**` | `backend` |
+| `packages/core/**` and `apps/api/**` | `backend-builder` |
 | a client app's routes, features and Hooks (`apps/admin`, `apps/web`…), Feature-Based or Feature-Sliced | `frontend-builder` |
-| a client app's UI kit (`shared/ui`, `components/ui`) and `*.stories.tsx` | `ui-frontend` |
-| acceptance tests (`*.acceptance.test.ts`, `*.acceptance.spec.ts`) | `qa-test`, from the contract only |
+| a client app's UI kit (`shared/ui`, `components/ui`) and `*.stories.tsx` | `frontend-ui-builder` |
+| acceptance tests (`*.acceptance.test.ts`, `*.acceptance.spec.ts`) | `qa-test-builder`, from the contract only |
 
 **Keep a batch in one agent's write paths.** When a feature spans the API and a client, the architect's contract batch comes first; after it, the backend, client, UI kit and acceptance-test batches can run in parallel, because the client consumes `type App` from the contract and the paths do not overlap. A batch never mixes two agents' paths.
 
@@ -20,7 +20,7 @@ Give the worker what `sub-agents.md` lists — its batch's tasks, the Test Cover
 
 ## The worktree merge, after every batch
 
-`backend`, `frontend-builder`, `ui-frontend` and `qa-test` run in a temporary git worktree (`isolation: worktree`), so their commits land on a `worktree-agent-…` branch, not on the feature branch. After each batch's summary, and before marking `tasks.md` or dispatching the next batch:
+`backend-builder`, `frontend-builder`, `frontend-ui-builder` and `qa-test-builder` run in a temporary git worktree (`isolation: worktree`), so their commits land on a `worktree-agent-…` branch, not on the feature branch. After each batch's summary, and before marking `tasks.md` or dispatching the next batch:
 
 ```bash
 git merge --ff-only <the worker's worktree-agent-… branch>
