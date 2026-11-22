@@ -81,6 +81,7 @@
       "Bash(gh pr view*)",
       "Bash(gh pr list*)",
       "Bash(gh pr checks*)",
+      "Bash(gh pr create*)",
       "Bash(gh auth status*)",
       "Bash(gh repo view*)",
       "Bash(gh release view*)",
