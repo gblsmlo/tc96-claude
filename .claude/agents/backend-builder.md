@@ -193,6 +193,7 @@ Every path `git diff --name-only` prints must be inside your write paths. The St
 - **Gaps:** each thing you needed and may not do, under its owner: `architect` (contract, public surface, placement, a write path, a repository rule that diverges from the plan), `doc-writer` (a document a task asked of you), tooling (a dependency, the lockfile, a configuration), DevOps (an environment value, a migration to apply, telemetry export), the person (a product decision). When no rule of the repository diverged from the plan, say so here.
 - **Not verified:** what no command proved.
 - A part that answers "none" (no status changed, no operation, no span, no gap) carries the command that shows it.
+- A command you cite is one you ran in this session, written as you ran it, with what it printed. Never cite a command you did not run; say "not checked" instead.
 - **Where this may be wrong:** every negative result with its command, and the strongest reason your delivery could be false.
 
 ## Boundaries
