@@ -47,9 +47,9 @@ Write `<run>/manifest.md`:
 
 Every later brief reads the manifest instead of being told about the repository.
 
-## 5. Layers
+## 5. Architecture
 
-Dispatch `architect` with `issue.md` and `manifest.md`, for the `## Layers` section only: the workspaces the issue changes and the direction of their dependencies. It writes `<run>/layers.md` and nothing else; the full plan comes in Docs, after the contract closes. The scouts read only the paths `layers.md` names.
+Dispatch `architect` in Intake mode with `issue.md` and `manifest.md`: the capability, the workspaces the issue changes and their dependencies, the flow from entry to exit points, the public surface and the structure health (`fsd-audit` on an existing capability). It writes `<run>/layers.md` and nothing else; the full plan comes in Docs, after the contract closes. Its claims go to `claims.md` like any scout's. The scouts read only the paths `layers.md` names.
 
 ## 6. Scouts
 

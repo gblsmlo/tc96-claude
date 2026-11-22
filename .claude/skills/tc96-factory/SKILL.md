@@ -23,15 +23,15 @@ Intake ─► Docs ─► Build ∥ QA ─► Junction ─► Gates ─► Appro
 card loop (plan+spec+tasks)
 ```
 
-The main session is the orchestrator: run it on Claude Opus 5.5, or Claude Fable 5.2 for an issue of new domain or high ambiguity. It owns the process: it dispatches, keeps the run folder, decides what is a claim and makes the stops. It does not write code, specs or the technical design. The `architect` agent owns the technical delivery: layers, responsibilities, contract, indicators and tradeoffs.
+The main session is the orchestrator: run it on Claude Opus 5.5, or Claude Fable 5.2 for an issue of new domain or high ambiguity. It owns the process: it dispatches, keeps the run folder, decides what is a claim and makes the stops. It does not write code, specs or the technical design. The `architect` agent owns the technical delivery and the code's organization: capability, layers, execution flow, placement, public surface, responsibilities, contract, indicators and tradeoffs.
 
 | Phase | Agents |
 | --- | --- |
-| Intake | `architect` (layers), `code-scout`, `web-fetch`, `factory-challenger` |
+| Intake | `architect` (capability, layers, flow, public surface, structure health), `code-scout`, `web-fetch`, `factory-challenger` |
 | Docs | `architect` (plan and contract), `doc-writer-deep`, `factory-challenger` |
 | Build and QA | `backend-builder`, `frontend-builder`, `frontend-ui-builder`, `qa-test-builder`, in parallel |
 | Junction | the orchestrator, `check_proofs.py`, the browser suite once, `factory-challenger` |
-| Gates | `architect` (read-only), the reviews, `sdd-verifier`, `storybook-check`, UX, security |
+| Gates | `architect` (read-only: flow, placement, public surface), the reviews, `sdd-verifier`, `storybook-check`, UX, security |
 | Merge | `git-ship` |
 | Every phase | `board-sync` |
 
@@ -74,7 +74,7 @@ The tools the stages use: `board-sync`, over `board-multica` or `board-gh`, for 
 | --- | --- |
 | `issue.md` | the issue, its comments and children, verbatim |
 | `manifest.md` | the target repository, the workspaces touched, the prior work, the searches |
-| `layers.md` | the architect's layers: the workspaces the issue changes and their dependencies |
+| `layers.md` | the architect's reading: the capability, the workspaces and their dependencies, the flow from entry to exit points, the public surface and the structure health |
 | `claims.md` | each claim, its kind, its source and the challenger's verdict |
 | `contract.md` | asked × delivery × done when, with the status of each row |
 | `run.md` | the stage, every dispatch (agent, brief, report path), every board write, every decision with its quote, the worktree, the stops |

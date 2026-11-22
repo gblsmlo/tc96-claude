@@ -54,7 +54,7 @@ A value import of the API or of core in a client pulls the server, the table and
 | new project: what should I decide now? | **yes** (Step 5) | — |
 | what is crooked before opening the next capability? | **yes** | — |
 | is this boundary verifiable or is it convention? | **yes** (`MONO-11`) | — |
-| where **should** this code live? | no | the main conversation, with whoever owns the architecture |
+| where **should** this code live? | no | `architect` |
 | is this PR diff right? | no | `backend-review` · `frontend-review` |
 | write the fix | no | `backend-builder` · `frontend-builder` |
 | configure workspaces, catalog, filters | no | the `bun-workspace` skill |

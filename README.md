@@ -135,7 +135,7 @@ Cole este bloco no `CLAUDE.md` ou `AGENTS.md` do projeto (ou no `~/.claude/CLAUD
 | `frontend-audit` | saúde do frontend inteiro | opus · xhigh | não |
 | `frontend-sliced-review` | veredito num diff FSD | sonnet · high | não |
 | `frontend-sliced-audit` | arquitetura FSD do projeto inteiro | opus · xhigh | não |
-| `architect` | plano técnico de uma feature: camadas, responsabilidades, contrato em código, indicadores e tradeoffs | opus · high | só o plano e os arquivos de contrato |
+| `architect` | dono da organização do código e do plano técnico: capacidade, fluxo de entrada a saída, superfície pública, posicionamento por FSD, contrato em código, indicadores e tradeoffs | opus · high | só o plano e os arquivos de contrato |
 | `backend-builder` | tabela, migration, regras e funções em `packages/core` e o módulo Elysia em `apps/api` | opus · high | sim, num worktree |
 | `backend-review` | veredito num diff de backend | sonnet · high | não |
 | `monorepo-audit` | camadas do monorepo inteiro e o que o CI garante | opus · xhigh | não |
