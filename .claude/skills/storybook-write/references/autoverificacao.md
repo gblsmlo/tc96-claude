@@ -41,3 +41,7 @@ bash <skill-dir>/scripts/verificar-paginas.sh <component-stories-dir>   # a comp
 | 9 | Layouts: only the structure changes, never the base, no controls | `SB-PAGE-10` |
 | 10 | every guarantee an old `play` tested still has a `play` | `SB-PAGE-08` |
 | 11 | the sidebar shows the six pages in order, `API Reference` and `Playground` as single entries | `SB-PAGE-01` |
+| 12 | every API Reference fact traced to the source or the primitive at the installed version: each part's `data-*` attributes, defaults that combine with context, full enumerations | `SB-PAGE-05` |
+| 13 | Behavior asserts nothing the story itself writes (an `aria-label`, `type`, a class, a theme rule) and locks in no component bug; every `fn()` asserted; every popup closed; interactive content reachable by keyboard | `SB-PAGE-08` |
+| 14 | no axe exception for the component's own classes; a contrast fix, when approved, checked on every surface in every theme and recorded with its ratios | `SB-PAGE-08` |
+| 15 | the story tests passed twice in every theme project, and the stories of other places that render a changed component pass | `SB-PAGE-08` |
