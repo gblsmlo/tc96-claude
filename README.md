@@ -11,6 +11,40 @@ Os agentes assumem esse fluxo. Se o repositório já decidiu outro layout, segue
 
 ## Início rápido
 
+### CLI (npx): escolha o que instalar
+
+Sem clonar nada. O repositório é privado, então o `npx` precisa de acesso por SSH ao GitHub.
+
+```bash
+npx github:gblsmlo/tc96-claude list                                  # o que existe
+npx github:gblsmlo/tc96-claude install --skills --agents             # global, tudo
+npx github:gblsmlo/tc96-claude install --agents=architect,backend-builder
+npx github:gblsmlo/tc96-claude install --local --skills --agents     # no projeto atual
+```
+
+Sem nenhuma seleção, o `install` não instala nada. O `settings.json` e o MCP só são tocados se você pedir.
+
+| Opção | Efeito |
+|---|---|
+| `--skills[=a,b]` | skills, todas ou as nomeadas |
+| `--agents[=a,b]` | agentes, todos ou os nomeados |
+| `--settings` | mescla as permissões do pacote no `settings.json`, com cópia de segurança datada ao lado |
+| `--mcp` | registra o `chrome-devtools`: no escopo do usuário (global) ou no `.mcp.json` (local) |
+| `--global` | instala em `~/.claude` (padrão) |
+| `--local` | instala em `./.claude` do projeto atual, e acrescenta `.claude/worktrees/` e `.claude/settings.local.json` ao `.gitignore` |
+| `--target <dir>` | outro destino para a pasta `.claude` |
+| `--link` | cria symlinks em vez de copiar; só global, e só com um clone fixo (não com o cache do `npx`) |
+| `--no-support` | não instala `hooks`, `docs` e `referencias` |
+| `--force` | substitui o que já existe no destino |
+| `--dry-run` | mostra o que faria e não altera nada |
+
+- Por padrão copia os arquivos. Um nome que já existe no destino é pulado e listado; para atualizar, rode de novo com `--force`.
+- `hooks`, `docs` e `referencias` vão junto, porque os agentes e as skills os usam. Use `--no-support` para não levar.
+- Links quebrados de instalações antigas em `skills/` e `agents/` são removidos.
+- Precisa de Node 20 ou mais. Não precisa de `jq`.
+
+### Script (install.sh)
+
 Clone uma vez, numa pasta fixa:
 
 ```bash
@@ -79,7 +113,7 @@ O `install.sh` precisa de `git` e `jq`, e avisa no fim quais ferramentas opciona
 ### Conferir
 
 ```bash
-claude mcp get chrome-devtools        # Status: ✔ Connected
+claude mcp get chrome-devtools        # Status: ✔ Connected (instalação com MCP)
 ```
 
 No Claude Code, pergunte "quais agentes e skills você tem?".
@@ -147,6 +181,7 @@ Cole este bloco no `CLAUDE.md` ou `AGENTS.md` do projeto (ou no `~/.claude/CLAUD
 | `qa-test-builder` | dentro do `tc96-factory`: testes de aceitação das regras de negócio, sem ver a implementação | sonnet · high | só testes de aceitação |
 | `board-sync` | dentro do `tc96-factory`: espelha no board o estado local da execução | haiku · low | só o board |
 | `factory-challenger` | dentro do `tc96-factory`: tenta provar que cada afirmação do plano está errada, sem ver a conversa nem outros agentes | opus · high | não |
+| `factory-verifier` | dentro do `tc96-factory`: julga se cada teste de aceitação falharia com a regra falsa e aponta asserções frouxas | opus · medium | só o `verification.md` |
 
 FSD ou Feature-Based: `shared/` junto com `pages/`, `entities/` ou `widgets/` é FSD (`frontend-sliced-review`, `frontend-sliced-audit`); `features/` + `shared/` é Feature-Based (`frontend-review`, `frontend-audit`). O `frontend-builder` detecta o layout e carrega `fsd-build` ou `react-structure`.
 
