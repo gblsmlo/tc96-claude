@@ -24,6 +24,8 @@ Antes de o Claude encerrar, roda `tsc --noEmit` e `bun test` num projeto Bun com
 4. Roda `node_modules/.bin/tsc --noEmit` (limite de 300 s).
    - Sem `tsc` local, essa etapa é marcada como "skipped" e pede `bun install`.
 5. Roda `bun test` (limite de 600 s), só se existir algum `*.test.ts(x)` ou `*.spec.ts(x)`.
+   - **Monorepo com `workspaces`:** os passos 4 e 5 rodam só nos pacotes que a branch alterou (diff contra `origin/HEAD` mais os arquivos não rastreados). Cada pacote roda o seu script `typecheck`, ou `tsc --noEmit` se não tiver, e os seus próprios testes. Sem pacote alterado, não faz nada.
+   - **Sem `timeout` na máquina** (macOS sem coreutils): usa `gtimeout` se existir, senão roda sem limite.
 6. Devolve uma de três respostas:
 
 | Resultado | O que o Claude recebe |

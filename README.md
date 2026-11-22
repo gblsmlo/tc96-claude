@@ -94,8 +94,8 @@ Cole este bloco no `CLAUDE.md` ou `AGENTS.md` do projeto (ou no `~/.claude/CLAUD
 ## Agents (tc96-claude)
 
 - Find code before acting with `frontend-explore`.
-- Create or change code through a builder: `backend-builder` for `packages/core` and
-  `apps/api`; `frontend-builder` for client screens (Feature-Based or
+- Create or change code through a builder: `backend-builder` for `packages/core`,
+  `packages/infra` and `apps/api`; `frontend-builder` for client screens (Feature-Based or
   Feature-Sliced Design); `frontend-ui-builder` for the UI kit and its stories.
 - After each builder, get a verdict in a fresh context from the matching review
   agent (`backend-review`, `frontend-review`, `frontend-sliced-review`). Apply
@@ -136,7 +136,7 @@ Cole este bloco no `CLAUDE.md` ou `AGENTS.md` do projeto (ou no `~/.claude/CLAUD
 | `frontend-sliced-review` | veredito num diff FSD | sonnet · high | não |
 | `frontend-sliced-audit` | arquitetura FSD do projeto inteiro | opus · xhigh | não |
 | `architect` | dono da organização do código e do plano técnico: capacidade, fluxo de entrada a saída, superfície pública, posicionamento por FSD, contrato em código, indicadores e tradeoffs | opus · high | só o plano e os arquivos de contrato |
-| `backend-builder` | tabela, migration, regras e funções em `packages/core` e o módulo Elysia em `apps/api` | opus · high | sim, num worktree |
+| `backend-builder` | implementa o plano do `architect`: regras e use-cases em `packages/core`, tabela, migration e store em `packages/infra/database`, clients de provider em `packages/infra/<provider>` e as rotas em `apps/api`; mantém o OpenAPI, os spans e os próprios testes unit e integration | opus · high | sim, num worktree |
 | `backend-review` | veredito num diff de backend | sonnet · high | não |
 | `monorepo-audit` | camadas do monorepo inteiro e o que o CI garante | opus · xhigh | não |
 | `doc-writer` | ADR, epic, feature, story, tasks, bug ou PR já decididos | haiku · medium | só o documento |
