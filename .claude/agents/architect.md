@@ -86,6 +86,7 @@ From the orchestrator, as files. You get no conversation and no other agent's re
    | `frontend-builder` | client routes, features and Hooks, never the UI kit folder |
    | `frontend-ui-builder` | the UI kit folder (`shared/ui`, `components/ui`) |
    | `qa-test-builder` | acceptance tests (`*.acceptance.test.ts`, `*.acceptance.spec.ts`) |
+   | `doc-writer` | a document the plan asks for beside the code (an inventory, a listing, a matrix read from the code), written from the locations `code-scout` returned; never a builder's task |
 
    Two agents never share a write path in the same phase. List the base UI components the screens need, so `frontend-ui-builder` builds them and `frontend-builder` only composes them.
 6. **Contract as code.** Write the contract files in `packages/core/<c>`, in the repository's own schema and type language: `<c>.contract.ts` (what each caller may send and see, narrowed to that; no import of infra), `<c>.use-cases.ts` (the signatures), `<c>.refusals.ts`, `<c>.gateways.ts` (the interfaces the store and providers implement), each entry point's method, statuses and problem body, and the entry file with only the public exports of step 3. Load the skill of that stack when you write them (`http-contract` for an HTTP contract, `elysia-schema` for the route schemas, `drizzle-zod` for the drift test the model's section 5 asks for). Bodies throw `not implemented`; no logic, no migration. Run the repository's typecheck until it is green.
