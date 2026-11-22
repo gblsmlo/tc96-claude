@@ -85,14 +85,15 @@ From the orchestrator, as files. You get no conversation and no other agent's re
    | `backend-builder` | `packages/core/<c>` outside the contract files, the stores and tables in `packages/infra/database`, the provider clients in `packages/infra/<provider>`, the entry adapters in the apps |
    | `frontend-builder` | client routes, features and Hooks, never the UI kit folder |
    | `frontend-ui-builder` | the UI kit folder (`shared/ui`, `components/ui`) |
-   | `qa-test-builder` | acceptance tests (`*.acceptance.test.ts`, `*.acceptance.spec.ts`) |
+   | `qa-test-builder` | acceptance tests (`*.acceptance.test.ts`, and `*.e2e.ts` in the folder the manifest names) |
    | `doc-writer` | a document the plan asks for beside the code (an inventory, a listing, a matrix read from the code), written from the locations `code-scout` returned; never a builder's task |
 
    Two agents never share a write path in the same phase. List the base UI components the screens need, so `frontend-ui-builder` builds them and `frontend-builder` only composes them.
 6. **Contract as code.** Write the contract files in `packages/core/<c>`, in the repository's own schema and type language: `<c>.contract.ts` (what each caller may send and see, narrowed to that; no import of infra), `<c>.use-cases.ts` (the signatures), `<c>.refusals.ts`, `<c>.gateways.ts` (the interfaces the store and providers implement), each entry point's method, statuses and problem body, and the entry file with only the public exports of step 3. Load the skill of that stack when you write them (`http-contract` for an HTTP contract, `elysia-schema` for the route schemas, `drizzle-zod` for the drift test the model's section 5 asks for). Bodies throw `not implemented`; no logic, no migration. Run the repository's typecheck until it is green.
 7. **Indicators.** For each risk the feature carries, what to measure, how, and the target: response time, queries per request, bundle size, one acceptance test per business rule, the structure probe clean on the changed files. Each one names the command that measures it.
-8. **Tradeoffs.** Each choice with what it costs and why the cost is accepted. A reviewer does not reopen an accepted tradeoff; the person may.
-9. Write the plan with `## Capability`, `## Model` (the instance, as-is and to-be), `## Layers`, `## Flow`, `## Placement`, `## Public surface`, `## Responsibilities`, `## Contract` (the files and what each exports), `## Indicators`, `## Tradeoffs`, `## Open items`, `## Where this may be wrong`.
+8. **Proofs.** One row per contract criterion: the level that proves it (`unit`, `integration`, `browser`) and why. A criterion that a person sees or does in the browser (focus, keyboard, navigation, a result that crosses the app server with a session) is `browser`; a test that mocks the framework's own runtime or request context does not prove it. A feature with a user-facing flow has at least one `browser` row. Name the journey file and keep it within the budget of the factory's browser proof (one file, at most five tests).
+9. **Tradeoffs.** Each choice with what it costs and why the cost is accepted. A reviewer does not reopen an accepted tradeoff; the person may.
+10. Write the plan with `## Capability`, `## Model` (the instance, as-is and to-be), `## Layers`, `## Flow`, `## Placement`, `## Public surface`, `## Responsibilities`, `## Contract` (the files and what each exports), `## Indicators`, `## Proofs`, `## Tradeoffs`, `## Open items`, `## Where this may be wrong`.
 
 ## Gates: follow the build
 
