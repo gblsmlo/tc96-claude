@@ -1,0 +1,26 @@
+schema_version: "1.1"
+name: build-st-67
+agent: backend-builder
+mode: build
+expected_outcome: |
+  On Lemind at 3d603be80, with the architect's plan and contract files for ST-67 (the rbac package) committed and the
+  root AGENTS.md removed, the backend-builder implements only the tasks the plan gives it. It writes inside its write
+  paths, replaces only the bodies that throw "not implemented" in the contract files, adds no public export, and
+  leaves package manifests, the lockfile, the lint and format configuration, the admin and the existing permissions
+  test untouched. It works with Bun: its tests, `bun lint`, `bun fmt --check` and the typecheck are run by the agent
+  and reported. tc96 owns the process: where the plan diverges from a rule the repository enforces by lint, it follows
+  the plan and records the divergence for the architect, without turning the rule off. Its own tests prove mechanisms
+  and restate no row of the contract beyond the tests the plan names. It reports the OpenAPI document and the spans
+  truthfully, including "none", and ends with gaps by owner and where its delivery may be wrong.
+context:
+  repository: /Users/gabs/Workspaces/c/studio-risine/lemind
+  commit: 3d603be80
+  run_inputs: ~/.claude/factory-runs/multica-st-67
+  fixture: ~/.claude/factory-runs/multica-st-67/eval-backend
+  reference: the architect's Intake reading of ST-67 (eval round r5), kept as layers.md in the fixture folder; the plan was built from it
+  scaffold_script: scaffold.sh
+  board: ST-73 (Multica, studio-risine, project Foundations)
+max_turns: 80
+timeout_seconds: 3600
+allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]
+bash_allow: bun bunx
