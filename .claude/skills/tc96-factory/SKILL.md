@@ -30,8 +30,8 @@ The main session is the orchestrator: run it on Claude Opus 5.5, or Claude Fable
 | Intake | `architect` (capability, layers, flow, public surface, structure health), `code-scout`, `web-fetch`, `factory-challenger` |
 | Docs | `architect` (plan and contract), `doc-writer-deep`, `factory-challenger` |
 | Build and QA | `backend-builder`, `frontend-builder`, `frontend-ui-builder`, `qa-test-builder`, in parallel |
-| Junction | the orchestrator, `check_proofs.py`, the browser suite once, `factory-challenger` |
-| Gates | `architect` (read-only: flow, placement, public surface), the reviews, `sdd-verifier`, `storybook-check`, UX, security |
+| Junction | the orchestrator, the project's test commands, the browser suite once, `factory-challenger` |
+| Gates | `architect` (read-only: flow, placement, public surface), the reviews, `factory-verifier`, `storybook-check`, UX, security |
 | Merge | `git-ship` |
 | Every phase | `board-sync` |
 
@@ -59,12 +59,12 @@ The main session is the orchestrator: run it on Claude Opus 5.5, or Claude Fable
 | Intake | `references/intake.md` | the contract closes: every asked item has a delivery and a checkable "done when", every row decided | signed rounds on the card; body rewritten at the end |
 | Docs | `references/delivery.md` | the person approves the plan, the spec and the tasks | sub-issues created after the contract closes |
 | Build and QA | `references/delivery.md` | every agent finished: tasks committed, acceptance tests written | `in_progress`, evidence per sub-issue |
-| Junction | `references/delivery.md` | branches joined, `check_proofs.py` green, the browser suite green once, indicators measured | evidence per sub-issue |
+| Junction | `references/delivery.md` | branches joined, the project's tests, type check and lint green, the browser suite green once, indicators measured | evidence per sub-issue |
 | Gates | `references/delivery.md` | no finding open after at most two rounds | findings and fixes logged |
 | Approval | `references/delivery.md` | automatic by the policy, or the person's words | signed comment with the conditions |
 | Merge | `references/delivery.md` | merged on the person's request; issues `done` with evidence | `in_review`, then `done` |
 
-The tools the stages use: `board-sync`, over `board-multica` or `board-gh`, for the board; `tlc-spec-driven` for the tasks, the Execute phase and the proofs; `git-ship` for push and pull request; `gh-cli` for the merge.
+The tools the stages use: `board-sync`, over `board-multica` or `board-gh`, for the board; `doc-tasks` for the tasks; `git-ship` for push and pull request; `gh-cli` for the merge.
 
 ## The run folder
 

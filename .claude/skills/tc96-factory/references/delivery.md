@@ -12,11 +12,10 @@ Every dispatch below follows `isolation.md`: fresh agents, briefs of files, the 
    echo ".specs/" >> "$(git -C ../<repo-name>-<key> rev-parse --git-path info/exclude)"
    ```
 
-   `<key>` is the issue key in lowercase (`st-67`, `gh-123`). Record the worktree path in the run log. `.specs/` is excluded from git in this worktree: the plan, the spec, the tasks, `proofs.md` and `verification.md` live there during the run and never reach a commit (`FAC-11`). The `tlc-spec-driven` scripts already skip `.specs/` when they check for a dirty tree.
-2. **The technical plan.** Dispatch `architect` in Docs mode with `contract.md`, `manifest.md`, `layers.md` and `claims.md`. It writes `.specs/features/<key>/plan.md` (capability, layers, flow, placement, public surface, responsibilities, contract, indicators, tradeoffs, open items) and the contract files in `packages/core/<domain>`, and commits the contract files alone on `factory/<key>`: `feat(<domain>): add the <feature> contract`.
+   `<key>` is the issue key in lowercase (`st-67`, `gh-123`). Record the worktree path in the run log. `.specs/` is excluded from git in this worktree: the plan, the spec, the tasks, `proofs.md` and `verification.md` live there during the run and never reach a commit (`FAC-11`).2. **The technical plan.** Dispatch `architect` in Docs mode with `contract.md`, `manifest.md`, `layers.md` and `claims.md`. It writes `.specs/features/<key>/plan.md` (capability, layers, flow, placement, public surface, responsibilities, contract, indicators, tradeoffs, open items) and the contract files in `packages/core/<domain>`, and commits the contract files alone on `factory/<key>`: `feat(<domain>): add the <feature> contract`.
 3. **The spec.** Dispatch `doc-writer-deep` with `contract.md`, `plan.md` and the claims that hold. It writes `.specs/features/<key>/spec.md` as Draft and marks every gap. It gets no report and no summary of the Intake conversation.
 4. **The challenge.** Send `factory-challenger` the claims the plan and the spec make: each contract row is covered by a named requirement; each "done when" can be checked by a test or a command; each fact about the code they cite; each indicator has a command that measures it. Correct what is refuted; open points go back to the card loop of `intake.md`.
-5. **The tasks.** Write `tasks.md` with `tlc-spec-driven` (`references/tasks.md`, then `validate_tasks.py`): atomic tasks, one gate each, a `## Checks` section with one proof per criterion. Each task names the agent and the write paths of `plan.md`'s responsibilities, so no task has two builders. The proof of a business rule is an acceptance test that `qa-test-builder` writes.
+5. **The tasks.** Write `tasks.md` with `doc-tasks`: small tasks, each with its done-when line, and one proof per criterion. Each task names the agent and the write paths of `plan.md`'s responsibilities, so no task has two builders. The proof of a business rule is an acceptance test that `qa-test-builder` writes.
 6. **The sub-issues.** Create one sub-issue per task or per batch under the issue, through `board-multica` or `board-gh`, with the same capability. Only now, after the contract closed and the plan and spec were challenged (`FAC-08`).
 7. **Stop 1: approval of the plan, the spec and the tasks.** Ask the person. Approval is their words in the chat, or the issue moved to `todo` by them: the run log shows every status the factory set, and the factory never sets `todo` (`FAC-04`). Write `**Approved**: <date> - user: "<their words>"` in `plan.md`, `spec.md` and `tasks.md`, and copy the decisions to the card's `## Decisions` through `board-sync`.
 
@@ -27,20 +26,20 @@ Every dispatch below follows `isolation.md`: fresh agents, briefs of files, the 
 
    | Agent | Brief | Writes |
    | --- | --- | --- |
-   | `backend-builder` | its tasks, `plan.md`, the spec excerpts the tasks cite, the Gate Check Commands | `packages/core/<domain>` outside the contract files, the stores and tables in `packages/infra/database`, the provider clients in `packages/infra/<provider>`, `apps/api` |
-   | `frontend-builder` | its tasks, `plan.md`, the spec excerpts, the Gate Check Commands | client routes, features and Hooks |
+   | `backend-builder` | its tasks, `plan.md`, the spec excerpts the tasks cite, the project's check commands | `packages/core/<domain>` outside the contract files, the stores and tables in `packages/infra/database`, the provider clients in `packages/infra/<provider>`, `apps/api` |
+   | `frontend-builder` | its tasks, `plan.md`, the spec excerpts, the project's check commands | client routes, features and Hooks |
    | `frontend-ui-builder` | the base components `plan.md` lists, the spec excerpts | the UI folder |
    | `qa-test-builder` | `contract.md`, `plan.md` and the contract files, nothing else | acceptance tests |
 
    Skip an agent whose layer `plan.md` does not touch, and write why in the run log. `frontend-builder` depends on `type App`, which the contract commit already exports, so it does not wait for `backend-builder`. A brief never carries another agent's report, and `qa-test-builder` never gets a task, a diff or a builder's branch (`ISO-02`).
-3. Each builder follows the `tlc-spec-driven` Execute phase (`references/implement.md`): the gate before each commit, one commit per task. The gate of a builder's task fails when its diff touches a path outside its write paths, a contract file or an acceptance test (`git diff --name-only`), or adds a public export `plan.md` does not list under `## Public surface`.
+3. Each builder makes one commit per task, after running the project's check commands (type check, lint, the tests of its paths). The gate of a builder's task also fails when its diff touches a path outside its write paths, a contract file or an acceptance test (`git diff --name-only`), or adds a public export `plan.md` does not list under `## Public surface`.
 4. A builder that needs to write outside its paths, add a public export, or needs the contract to change, stops and says so. The orchestrator sends it to `architect`; a contract change goes back to the person (stop 1) before the build goes on.
 5. Board: `board-sync` after each agent's dispatch and after each commit batch. It moves the sub-issues to `in_progress` and writes their `## Evidence` from the run log and the commits.
 
 ## Junction
 
 1. **Join.** After every agent finished, merge each worktree branch into `factory/<key>` with `git merge --ff-only` when possible, otherwise `git merge --no-ff`. A conflict means two agents wrote the same path: that is a plan defect, sent to `architect`, never resolved by hand.
-2. **Unit and integration.** Run `check_proofs.py` once on HEAD. It runs the acceptance tests of `qa-test-builder` and the builders' own tests, and writes `proofs.md`.
+2. **Unit and integration.** Run the project's test command, type check and lint once on HEAD: the acceptance tests of `qa-test-builder` and the builders' own tests. Write the command, its output and the date in `.specs/features/<key>/proofs.md`.
 3. **End to end, once.** Only now, with no agent running, start the app and run the browser suite (`*.acceptance.spec.ts`) a single time. Record the command, its output and the date in `proofs.md`.
 4. **Indicators.** Run each command `plan.md` lists under `## Indicators` and record the value against the target.
 5. **A red test.** It becomes a `finding` claim. `factory-challenger` decides, from the contract and the evidence, whether the test or the code is wrong. A wrong test goes back to `qa-test-builder`; wrong code goes to the builder of its layer. An assertion is never weakened to make a test pass. Then the junction runs again, once.
@@ -53,8 +52,8 @@ Dispatch in one message, read-only, on the same HEAD of `factory/<key>`. Each ge
 | --- | --- | --- |
 | Architecture | `architect` in Gates mode, read-only: the flow, the placement and the public surface of `plan.md` kept, indicators against their targets, tradeoffs kept, every write inside its agent's paths | always |
 | Code | `backend-review`, `frontend-review` or `frontend-sliced-review`, by the layers in the diff | always |
-| Proofs | `sdd-verifier`: each acceptance test fails when its rule is false | always (the tlc Verifier) |
-| UI | `storybook-check`, and the screens sub-agent of `tlc-spec-driven` when a criterion cites a capture | the diff touches components or stories |
+| Proofs | `factory-verifier`: each acceptance test fails when its rule is false; pass it the criteria, the acceptance tests and the path of `verification.md` | always |
+| UI | `storybook-check` | the diff touches components or stories |
 | UX | a general-purpose agent with the `ux-heuristics` skill | a user-facing flow changes |
 | Security | a general-purpose agent with the `security-review` skill | always for `auth`, `rbac`, `tenancy`, `billing` and `data`; otherwise when the diff touches a route, a query or input handling |
 
@@ -70,7 +69,7 @@ The factory approves on its own only when every condition holds; otherwise a per
 | --- | --- |
 | Every gate ran, or was skipped with a recorded reason | the run log |
 | No finding open | the gates' reports and `verification.md` |
-| `check_proofs.py` green at HEAD, `validate_verification.py` exit 0 | the scripts |
+| Tests, type check and lint green at HEAD, and the `factory-verifier` verdict is `pass` | `proofs.md` and `verification.md` |
 | No migration in the diff | `git diff --name-only <range>` against the repository's migrations folder |
 | The capability is not `auth`, `rbac`, `tenancy`, `billing` or `data` | the issue's capability |
 | No change to the api's exported contract (`type App`, shared schemas) | `git diff <range>` on the contract files of the manifest |
