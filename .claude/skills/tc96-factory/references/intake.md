@@ -43,6 +43,7 @@ Write `<run>/manifest.md`:
 - the target repository: path, remote, default branch, current branch, dirty or clean;
 - the workspaces the issue touches (folders), and the contract files between them;
 - the prior work found in step 3, with paths;
+- the browser tests: the e2e command, the folder that holds the specs, how the stack starts for them, the seed and fixtures, and the stored-session setup, each with its `file:line`, or "none" with the search that found nothing;
 - the terms searched, and the commands.
 
 Every later brief reads the manifest instead of being told about the repository.

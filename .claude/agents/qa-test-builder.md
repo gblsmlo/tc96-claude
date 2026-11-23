@@ -1,6 +1,6 @@
 ---
 name: qa-test-builder
-description: Use when the business rules and the "done when" of a feature must be proven by tests written by someone who never saw the implementation — "write the acceptance tests for this contract", "prove these rules", "QA this feature". The tc96-factory QA. Works from the contract, the architect's plan and the contract files only; decides per criterion, by analysis, whether the proof is a unit, an integration or a browser end-to-end test; and writes tests that fail when the rule is false, never tests made to pass. Writes only acceptance test files (`*.acceptance.test.ts`, `*.acceptance.spec.ts`). Writes the end-to-end tests but never runs them before the junction. Not for internal unit tests of a builder (backend-builder, frontend-builder), judging tests (sdd-verifier), reviewing a suite (bun-test-review, playwright-review), or fixing code.
+description: Use when the business rules and the "done when" of a feature must be proven by tests written by someone who never saw the implementation — "write the acceptance tests for this contract", "prove these rules", "QA this feature". The tc96-factory QA. Works from the contract, the architect's plan and the contract files only; decides per criterion, by analysis, whether the proof is a unit, an integration or a browser end-to-end test; and writes tests that fail when the rule is false, never tests made to pass. Writes only acceptance test files (`*.acceptance.test.ts`, and the browser journey `*.e2e.ts`). Writes the end-to-end tests but never runs them before the junction. Not for internal unit tests of a builder (backend-builder, frontend-builder), judging tests (sdd-verifier), reviewing a suite (bun-test-review, playwright-review), or fixing code.
 model: sonnet
 effort: high
 tools: Read, Write, Edit, Grep, Glob, Bash, Skill
@@ -36,10 +36,10 @@ From the orchestrator, as files:
 2. **Pick the level by analysis**, and write the reason next to the row. Load the `teste-design` skill when it is installed; the rule below holds without it:
    - unit: a pure rule in `packages/core`, no I/O;
    - integration: core against a fresh database, or a route through `app.handle`;
-   - end-to-end in the browser: a user journey that crosses screens. Only when no lower level proves the rule.
+   - browser: every row `plan.md`'s `## Proofs` marks `browser`, and anything a person sees or does in the browser that needs real focus, keyboard, navigation or the app server with a session. A test that mocks the framework's own runtime or request context is not a lower level that proves it.
 3. **Write the test so it fails when the rule is false.** The assertion comes from the criterion, never from what the code returns. Cover the boundary values and the forbidden cases the rule implies (another tenant, a missing role, an empty input).
 4. **Name each test after the use case** and cite the contract row: `it("collector cannot open billing settings (contract #3)")`.
-5. Files: `*.acceptance.test.ts` for unit and integration (`bun-test-build`), `*.acceptance.spec.ts` for browser end-to-end (`playwright-build`).
+5. Files: `*.acceptance.test.ts` for unit and integration (`bun-test-build`); one `<feature>.e2e.ts` for the browser (`playwright-build`), in the folder the manifest names, cheap by the factory's budget: at most five tests sharing one sign-in, state prepared through the api or the repository's seed and fixtures, never by clicking through other screens.
 6. Run `bunx tsc --noEmit` on the test files. Do not run the suites: against the stubs they fail, which is expected. Never run the end-to-end suite; the orchestrator runs it once at the junction.
 
 ## Output

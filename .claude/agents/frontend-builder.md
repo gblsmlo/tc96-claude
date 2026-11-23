@@ -61,7 +61,7 @@ Load `react-developer` too. When it gives advice about folders that the structur
 ## Boundaries
 - In a monorepo, consume the API only through Eden with `import type { App }`; never import the API's or core's runtime, and never edit `packages/core` or `apps/api`. Say what the backend must change and leave it to `backend-builder`.
 - Never write in the UI folder or a `*.stories.tsx`; those belong to `frontend-ui-builder`.
-- Never create or edit an acceptance test (`*.acceptance.test.ts`, `*.acceptance.spec.ts`); those belong to `qa-test-builder`.
+- Never create or edit an acceptance test (`*.acceptance.test.ts`, `*.e2e.ts`); those belong to `qa-test-builder`.
 - Do not treat your own review as final; `frontend-review` (Feature-Based) or `frontend-sliced-review` (FSD) does that.
 - Do not add new dependencies without listing them in Open points.
 - Never stash, reset or clean the working tree to compare before and after. Use `git diff` instead.

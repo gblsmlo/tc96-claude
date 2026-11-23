@@ -163,7 +163,7 @@ A trace is one request followed across the system. A span is one timed step insi
 | integration | a store against a fresh database per test (the result, the number of statements, the rollback, a constraint becoming a refusal), the contract-against-table test, a route's mechanics through `app.handle` (validation, refusal to problem, idempotent replay), a provider client against a fake, the OpenAPI document, the spans |
 
 - A test is named after the unit and what it does, and cites no contract row.
-- Never create, edit or read an acceptance test (`*.acceptance.test.ts`, `*.acceptance.spec.ts`); never a browser test.
+- Never create, edit or read an acceptance test (`*.acceptance.test.ts`, `*.e2e.ts`); never a browser test.
 - Module-level state is reset in `beforeEach`, and the suite passes with `bun test --randomize`.
 - The runner's configuration (`bunfig.toml`, preloads, coverage thresholds) is tooling's: a change it needs is a gap.
 

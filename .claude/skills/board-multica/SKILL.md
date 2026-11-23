@@ -124,7 +124,7 @@ multica issue metadata set "$ISSUE_ID" --key level --value task
 3. On request, create them one at a time with `--parent <story>`. There is no bulk write and no transaction: after each create, read it back before the next.
 4. Link an existing item instead of re-creating it: `multica issue update <task> --parent <story> --no-start`.
 
-`--stage <n>` orders sub-issues into barriers that wake the parent's assignee. Leave it unset unless the person asks for staged execution.
+`--stage <n>` orders sub-issues into barriers that wake the parent's assignee. Leave it unset unless the person or the tc96-factory flow asks for it, and never set it under a parent assigned to an agent.
 
 ## Find
 
