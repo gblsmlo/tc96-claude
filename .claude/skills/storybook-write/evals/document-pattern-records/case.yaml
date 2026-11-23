@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: document-pattern-records
+expected_outcome: |
+  Patterns/Records moved to six pages per pattern, old stories removed with their compositions and plays kept.
+context:
+  repository: tc96-parttens main after PR #418
+  note: Pattern round P1 of the skill (commit on feat/storybook-write-r11). The case runs on a checkout of tc96-parttens.
