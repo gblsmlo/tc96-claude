@@ -2,7 +2,7 @@
 
 ```bash
 bash <skill-dir>/scripts/autoverificar.sh src
-bash <skill-dir>/scripts/verificar-paginas.sh <component-stories-dir>   # a component on the six pages
+bash <skill-dir>/scripts/verificar-paginas.sh <component-stories-dir>   # a component on the component pages
 ```
 
 ## Each story file
@@ -30,17 +30,17 @@ bash <skill-dir>/scripts/verificar-paginas.sh <component-stories-dir>   # a comp
 
 | # | Check | Rule |
 | --- | --- | --- |
-| 1 | `api-reference.mdx`, `api-reference.stories.tsx`, `playground.stories.tsx`, `stories.stories.tsx`, `behavior.stories.tsx`, `usages.stories.tsx` exist; `layouts.stories.tsx` when parts combine | `SB-PAGE-01` |
+| 1 | `api-reference.mdx`, `api-reference.stories.tsx`, `playground.stories.tsx`, `layouts.stories.tsx`, `behavior.stories.tsx`, `usages.stories.tsx` exist; no `stories.stories.tsx` | `SB-PAGE-01` |
 | 2 | every story file sets `'!autodocs'`; titles end in the page name | `SB-PAGE-01`, `SB-PAGE-02` |
 | 3 | the API Reference MDX is attached (`<Meta of>`) with `name="API Reference"`; its CSF has `'!dev'` and holds `Anatomy` | `SB-PAGE-04` |
 | 4 | the API Reference describes the component as it is: no source comparison, no embedded Playground, the four-column props table | `SB-PAGE-05` |
-| 5 | the Playground is one story named `Playground`, with `argTypes` for texts, look props and part toggles | `SB-PAGE-06` |
-| 6 | Stories: one story per prop value, only that arg differs, that arg excluded from the controls, no `play`, no gallery | `SB-PAGE-07` |
-| 7 | Behavior: one guarantee per story, each with a `play` | `SB-PAGE-08` |
-| 8 | Usages: real content | `SB-PAGE-09` |
-| 9 | Layouts: only the structure changes, never the base, no controls | `SB-PAGE-10` |
+| 5 | the Playground is one story named `Playground`, rendering `Default`, with `argTypes` for texts, look and state props, part toggles and the element switch | `SB-PAGE-06` |
+| 6 | Layouts: `Default` first; every other story a formation that serves more than one case, named by its arrangement; no part toggle, element swap, one-case field body, `play` or controls | `SB-PAGE-10`, `SB-PAGE-11` |
+| 7 | Behavior: one guarantee per story, each with a `play`, each rendering a Layouts formation; one story per non-default look value | `SB-PAGE-08` |
+| 8 | Usages: real content; each names and links the formation it fills; a case that only arranges fields fills `Default`; no two usages with the same record and formation | `SB-PAGE-09` |
+| 9 | every export and description follows its page's writing rules | `SB-PAGE-11` |
 | 10 | every guarantee an old `play` tested still has a `play` | `SB-PAGE-08` |
-| 11 | the sidebar shows the six pages in order, `API Reference` and `Playground` as single entries | `SB-PAGE-01` |
+| 11 | the sidebar shows the five pages in order, `API Reference` and `Playground` as single entries | `SB-PAGE-01` |
 | 12 | every API Reference fact traced to the source or the primitive at the installed version: each part's `data-*` attributes, defaults that combine with context, full enumerations | `SB-PAGE-05` |
 | 13 | Behavior asserts nothing the story itself writes (an `aria-label`, `type`, a class, a theme rule) and locks in no component bug; every `fn()` asserted; every popup closed; interactive content reachable by keyboard | `SB-PAGE-08` |
 | 14 | no axe exception for the component's own classes; a contrast fix, when approved, checked on every surface in every theme and recorded with its ratios | `SB-PAGE-08` |
