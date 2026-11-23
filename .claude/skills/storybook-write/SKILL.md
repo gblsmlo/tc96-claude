@@ -78,6 +78,7 @@ References in this skill:
 | `${CLAUDE_SKILL_DIR}/references/anatomia-e-tipagem.md` | the question that decides the file, `satisfies Meta`, `StoryObj<typeof meta>` |
 | `${CLAUDE_SKILL_DIR}/references/args-e-docs.md` | `args` at the three levels, `argTypes` as an exception, tags and the docs page |
 | `${CLAUDE_SKILL_DIR}/references/paginas-do-componente.md` | the six pages: files, what each holds, Stories × Layouts, Playground, worked example |
+| `${CLAUDE_SKILL_DIR}/references/estrutura.md` | the file structure: a component, a node with two root components, a pattern with child nodes |
 | `${CLAUDE_SKILL_DIR}/references/escrita-da-api.md` | the API Reference writing rules |
 | `${CLAUDE_SKILL_DIR}/assets/api-reference.template.mdx` | the API Reference MDX to copy |
 | `${CLAUDE_SKILL_DIR}/references/autoverificacao.md` | the items of both self-checks |
@@ -153,7 +154,7 @@ Document a component in these steps, in order; each one is detailed, with the ch
 | 2 | Add the component the project's way if it is missing (`sync:coss`), nothing else in the ui package | the registry check passes; only the new file and its manifest entry changed |
 | 3 | Read the primitive each part wraps, at the installed version: `data-*`, defaults with context, full enumerations, dropped behavior | every fact has a file and line |
 | 4 | Inventory: look/state props → Stories; behavior-only props → Behavior; optional parts and element switch → Playground and Layouts; guarantees → Behavior; real cases → Usages | the list exists |
-| 5 | Support files (`-variants`, `-data`, `-controls`, `-layouts`, `-frame`/`-canvas`) | only the ones with something to hold |
+| 5 | Support files (`-variants`, `-data`, `-controls`, `-layouts`, `-frame`/`-canvas`), laid out as in `${CLAUDE_SKILL_DIR}/references/estrutura.md` | only the ones with something to hold |
 | 6 | API Reference from the step 3 notes | no fact rests on the wrapper alone |
 | 7 | Playground, Stories, Behavior, Usages, Layouts | — |
 | 8 | Behavior held to its rules: one guarantee, every `fn()` asserted, popups closed, nothing the story writes asserted, keyboard reach, bugs reported not locked in | each play would fail if its guarantee broke |

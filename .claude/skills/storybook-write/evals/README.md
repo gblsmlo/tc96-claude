@@ -327,3 +327,49 @@ As falhas foram corrigidas antes dos PRs (#414 a #418).
 | Parte opcional em duas formas, props iguais em muitas partes, segunda estrutura | um caso para cada |
 | `useHeadingContent`, elemento `display: none`, status assíncrono, consulta de filtro que casa demais, play de lista dentro de diálogo | um caso para cada |
 
+
+## Resultado das rodadas de patterns (2026-11-21/22)
+
+Os grupos de patterns do `tc96-parttens` passaram para as seis páginas, um PR por grupo, cada um com revisão independente. A skill ganhou a referência `references/estrutura.md` (árvores de arquivos de um componente, de um nó com dois componentes raiz e de um pattern com nós filhos), os casos de julgamento abaixo e a correção dos dois scripts. Os casos de entrada ficaram nas pastas `evals/document-pattern-*`.
+
+| Grupo | PR | Observação |
+| --- | --- | --- |
+| Action Bar | #419 | |
+| Checklist | #420 | |
+| Chat | #421 | |
+| Collection | #422 | raiz e `layouts/<layout>/`; usages em `usages/` sob um título |
+| Flow | #423 | |
+| Editable | #425 | |
+| Pagination | #427 | dobrado no Collection |
+| Properties | #429 | fecha o #424; raiz com as partes compartilhadas e `display/<display>/` |
+| Records | #431 | `dialog/` com dois componentes raiz; `group/` com Layouts de conteúdo real |
+| Surfaces | #432 | |
+| Toolbar | #433 | |
+| Widgets | #434 | raiz com as partes compartilhadas e um nó por família |
+| Wizard | #435 | |
+| Rich Text Editor | #436 | |
+
+### Achados das rodadas de patterns
+
+| Achado | O que mudou |
+| --- | --- |
+| `biome check --write --unsafe` apaga import que um `play` ainda usa, e sem tsc ninguém vê até o CI | caso: rodar sem `--unsafe` |
+| Meta do API Reference oculto com `component: X` e `satisfies Meta<typeof X>` faz as stories só de render falharem no typecheck (args obrigatórios) | caso: `satisfies Meta` sem `component`, ou os `args` obrigatórios no meta |
+| Dois componentes raiz no mesmo nó | caso: Stories e Behavior do segundo em arquivos de mesmo título em `stories/` e `behavior/`; nomes de export únicos, porque o id vem do título e do export |
+| Várias telas de Usage num arquivo só | caso: `usages/` sob um título; cada tela mantém o `render` nomeado para o painel Code |
+| Partes compartilhadas por vários patterns ou displays | caso: documentar uma vez no nó raiz e linkar dos filhos |
+| Combinação que o pai já renderiza (Action Bar dentro do Collection) | regra do pai: fica nas páginas do pai; o filho documenta só o que é dele e linka |
+| Layouts com conteúdo real (Records Group) | caso: cada apresentação antiga vira uma story de Layouts, sem renderizar a composição base |
+| Popup sem `open`/`defaultOpen` que a story de apresentação precisa mostrar aberto | caso: abrir no mount com a sequência real de ponteiro, depois de um tick; `element.click()` não abre o trigger do popover do Base UI |
+| Play que fecha o popup e consulta dentro dele corre contra a animação de saída | caso: consultar antes de fechar, ou `waitFor` o elemento sumir |
+| Bandeira SVG inline com `<title>` põe texto no `textContent` | caso: asserir pelo nome acessível |
+| `mocked(args.onX)` não passa no tipo estrito quando a prop é opcional | caso: helper de cast |
+| Modal controlado que precisa ficar aberto no Behavior | caso: só com `open` fixo na story (como o `UI/Dialog`); os outros plays fecham o que abrem |
+| Play de fluxo do consumidor (tela que ordena, filtra, responde com estado próprio) | ficam só as garantias do pattern; o resto vai para o PR, e a tela fica em Usages com play leve |
+| Contraste reprovado nas classes do componente | corrigido no componente com o modificador de opacidade, nunca no token nem com exceção do axe |
+| Trabalho escrito sem rodar teste | caso: ler o código do componente para cada consulta, papel, nome e `data-*`, e conferir os imports de `storybook/test` |
+| O navegador do CI travou com 232 arquivos por runner e, depois, com 448 | o CI passou a 3 shards e depois a 5 |
+| Máquina compartilhada | no máximo 2 agentes, um vitest por vez, um tema por execução, `--maxWorkers=2`, nenhum Storybook ocioso |
+| Escritores no Sonnet, sem `tsc`, teste ou Storybook; o CI como verificador | a revisão lê o código; o que o CI achar volta para o escritor |
+| `verificar-paginas.sh` só via `usages.stories.tsx` e `behavior.stories.tsx` | aceita `usages/` e `behavior/`, soma os plays e ignora subpastas que são nós filhos |
+| `autoverificar.sh` lia qualquer `.ts` (um helper `const metaOf` dava falso positivo) e marcava `argTypes` só com `control: false` | itens 1 e 2 só leem `*.stories.*`; o item 5 aceita entradas que só desligam o controle |

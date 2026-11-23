@@ -8,27 +8,39 @@ ok()  { n=$((n+1)); printf '%2d. ✓ %s\n' "$n" "$1"; }
 bad() { n=$((n+1)); fails=$((fails+1)); printf '\033[1m%2d. ✗ %s\033[0m  (%s)\n' "$n" "$1" "$2"; [ -n "${3:-}" ] && printf '%s\n' "$3" | sed 's|^|      |' | head -8; }
 check() { if [ -z "$3" ]; then ok "$1"; else bad "$1" "$2" "$3"; fi; }
 f() { printf '%s/%s' "$DIR" "$1"; }
+companions() { for p in stories behavior usages; do
+  [ -d "$DIR/$p" ] && [ ! -f "$DIR/$p/api-reference.mdx" ] || continue
+  for x in "$DIR/$p"/*.stories.tsx; do [ -f "$x" ] && printf '%s\n' "$x"; done
+done; }
+own() {
+  [ -f "$(f "$1.stories.tsx")" ] && printf '%s\n' "$(f "$1.stories.tsx")"
+  companions | grep "^$DIR/$1/"
+}
 
 echo "Pages self-check — $DIR"
 
 missing=""
-for file in api-reference.mdx api-reference.stories.tsx playground.stories.tsx stories.stories.tsx behavior.stories.tsx usages.stories.tsx; do
+for file in api-reference.mdx api-reference.stories.tsx playground.stories.tsx stories.stories.tsx; do
   [ -f "$(f "$file")" ] || missing="$missing$file\n"
+done
+for page in behavior usages; do
+  [ -n "$(own "$page")" ] || missing="$missing$page.stories.tsx or $page/*.stories.tsx\n"
 done
 check "the required pages exist: API Reference (mdx + csf), Playground, Stories, Behavior, Usages (Layouts optional)" SB-PAGE-01 "$(printf "$missing")"
 
 noauto=""
-for file in "$DIR"/*.stories.tsx; do
+for file in "$DIR"/*.stories.tsx $(companions); do
   [ -f "$file" ] || continue
-  grep -q "'!autodocs'" "$file" || noauto="$noauto$(basename "$file")\n"
+  grep -q "'!autodocs'" "$file" || noauto="$noauto${file#"$DIR"/}\n"
 done
 check "every story file sets '!autodocs'" SB-PAGE-02 "$(printf "$noauto")"
 
 titles=""
 for pair in "api-reference:API Reference" "playground:Playground" "stories:Stories" "behavior:Behavior" "usages:Usages" "layouts:Layouts"; do
-  file="$(f "${pair%%:*}.stories.tsx")"; page="${pair#*:}"
-  [ -f "$file" ] || continue
-  grep -qE "title: '[^']+/${page}'" "$file" || titles="$titles${pair%%:*}.stories.tsx: title does not end in /${page}\n"
+  page="${pair#*:}"
+  for file in $(own "${pair%%:*}"); do
+    grep -qE "title: '[^']+/${page}'" "$file" || titles="$titles${file#"$DIR"/}: title does not end in /${page}\n"
+  done
 done
 check "each title ends in its page name" SB-PAGE-01 "$(printf "$titles")"
 
@@ -68,23 +80,29 @@ if [ -f "$pg" ]; then
   check "Playground is one story named Playground, with argTypes" SB-PAGE-06 "$(printf "$out")"
 fi
 
-st="$(f stories.stories.tsx)"
-if [ -f "$st" ]; then
-  out=""; nstories="$(grep -cE '^export const [A-Z]' "$st")"
-  if [ "$nstories" -gt 1 ]; then tr '\n' ' ' < "$st" | grep -qE 'controls:\s*\{[^}]*exclude' || out="no parameters.controls.exclude for the prop that names the stories\n"; fi
-  grep -qE '(^|[^[:alnum:]_])play:' "$st" && out="${out}a story has a play\n"
-  grep -qE '\.map\(' "$st" && out="${out}a .map() render looks like a gallery\n"
+stfiles="$(own stories)"
+if [ -n "$stfiles" ]; then
+  out=""
+  for st in $stfiles; do
+    nstories="$(grep -cE '^export const [A-Z]' "$st")"; rel="${st#"$DIR"/}"
+    if [ "$nstories" -gt 1 ]; then tr '\n' ' ' < "$st" | grep -qE 'controls:\s*\{[^}]*exclude' || out="${out}$rel: no parameters.controls.exclude for the prop that names the stories\n"; fi
+    grep -qE '(^|[^[:alnum:]_])play:' "$st" && out="${out}$rel: a story has a play\n"
+    grep -qE '\.map\(' "$st" && out="${out}$rel: a .map() render looks like a gallery\n"
+  done
   check "Stories fix their prop, no play, no gallery" SB-PAGE-07 "$(printf "$out")"
 fi
 
-bh="$(f behavior.stories.tsx)"
-if [ -f "$bh" ]; then
-  stories="$(grep -cE '^export const [A-Z]' "$bh")"; plays="$(grep -cE '^\s+play:' "$bh")"
+bhfiles="$(own behavior)"
+if [ -n "$bhfiles" ]; then
+  stories=0; plays=0
+  for bh in $bhfiles; do
+    stories=$((stories + $(grep -cE '^export const [A-Z]' "$bh"))); plays=$((plays + $(grep -cE '^\s+play:' "$bh")))
+  done
   [ "$stories" = "$plays" ] && ok "every Behavior story has a play ($plays)" || bad "every Behavior story has a play" SB-PAGE-08 "$stories stories, $plays plays"
 fi
 
-us="$(f usages.stories.tsx)"
-[ -f "$us" ] && check "Usages carry real content" SB-PAGE-09 "$(grep -niE 'lorem|ipsum|heads up|describe what|placeholder text' "$us")"
+usfiles="$(own usages)"
+[ -n "$usfiles" ] && check "Usages carry real content" SB-PAGE-09 "$(grep -HniE 'lorem|ipsum|heads up|describe what|placeholder text' $usfiles)"
 
 ly="$(f layouts.stories.tsx)"
 if [ -f "$ly" ]; then
