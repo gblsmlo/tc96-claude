@@ -24,11 +24,16 @@
 | `globals` where `args` was correct | `SB-CTX-05` | [Storybook - Decorators e Contexto](../../../referencias/storybook-decorators-e-contexto.md) |
 | A provider repeated per story file | `SB-CTX-03` | [Storybook - Decorators e Contexto](../../../referencias/storybook-decorators-e-contexto.md) |
 | A `packages/ui` component that requires routing | `SB-TS-08` / `SB-RV-06` | the path note |
-| A `play` in a presentation story (Stories, Layouts) | `SB-PAGE-07`, `SB-PAGE-10` | [Storybook - Páginas de Componente](../../../referencias/storybook-paginas-de-componente.md) |
-| A gallery story with every variant side by side | `SB-PAGE-07` | [Storybook - Páginas de Componente](../../../referencias/storybook-paginas-de-componente.md) |
-| The variant control left on a story named after a variant | `SB-PAGE-07` | [Storybook - Páginas de Componente](../../../referencias/storybook-paginas-de-componente.md) |
-| A Layouts story that repeats the base or changes a prop | `SB-PAGE-10` | [Storybook - Páginas de Componente](../../../referencias/storybook-paginas-de-componente.md) |
+| A `play` in a presentation story (Playground, Layouts) | `SB-PAGE-06`, `SB-PAGE-10` | [Storybook - Páginas de Componente](../../../referencias/storybook-paginas-de-componente.md) |
+| A gallery story with every variant side by side | `SB-PAGE-06` | [Storybook - Páginas de Componente](../../../referencias/storybook-paginas-de-componente.md) |
+| A Layouts story that toggles a part, swaps the element or changes a prop | `SB-PAGE-10` | [Storybook - Páginas de Componente](../../../referencias/storybook-paginas-de-componente.md) |
 | An API Reference that compares with COSS/shadcn or embeds the Playground | `SB-PAGE-05` | [Storybook - Páginas de Componente](../../../referencias/storybook-paginas-de-componente.md) |
 | MDX API Reference next to a still-generated autodocs page | `SB-PAGE-02` | [Storybook - Páginas de Componente](../../../referencias/storybook-paginas-de-componente.md) |
 | A Playground per variant, or a Playground whose argTypes repeat docgen | `SB-PAGE-06` | [Storybook - Páginas de Componente](../../../referencias/storybook-paginas-de-componente.md) |
 | A guarantee dropped when an old story moved | `SB-PAGE-08` | [Storybook - Páginas de Componente](../../../referencias/storybook-paginas-de-componente.md) |
+| A `Stories` page next to Layouts (each value as its own story) | `SB-PAGE-07` (retired) | [Storybook - Páginas de Componente](../../../referencias/storybook-paginas-de-componente.md) |
+| A layout named by purpose or by a component it uses (`LaunchChecklist`, `Editor`) | `SB-PAGE-11` | [Storybook - Páginas de Componente](../../../referencias/storybook-paginas-de-componente.md) |
+| A one-case field body promoted to a layout ("Select duration") | `SB-PAGE-10` | [Storybook - Páginas de Componente](../../../referencias/storybook-paginas-de-componente.md) |
+| A Behavior story with its own composition instead of a Layouts formation | `SB-PAGE-08` | [Storybook - Páginas de Componente](../../../referencias/storybook-paginas-de-componente.md) |
+| A Usage that does not name its formation, or carries one Layouts lacks | `SB-PAGE-09` | [Storybook - Páginas de Componente](../../../referencias/storybook-paginas-de-componente.md) |
+| Two usages with the same record and the same formation | `SB-PAGE-09` | [Storybook - Páginas de Componente](../../../referencias/storybook-paginas-de-componente.md) |

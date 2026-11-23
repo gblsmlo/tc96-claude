@@ -497,7 +497,7 @@ Derive-a de um satélite, não desta nota inteira. Três recortes que funcionam:
 | Skill | Carrega |
 | --- | --- |
 | "escrever story de componente de design system" | § 2 + § 6 + [Storybook - Stories e Args](storybook-stories-e-args.md) + [Storybook - Docs e Autodocs](storybook-docs-e-autodocs.md) |
-| "documentar um componente de design system nas seis páginas" | § 2 + § 6 + [Storybook - Stories e Args](storybook-stories-e-args.md) + [Storybook - Páginas de Componente](storybook-paginas-de-componente.md) |
+| "documentar um componente de design system nas páginas de componente" | § 2 + § 6 + [Storybook - Stories e Args](storybook-stories-e-args.md) + [Storybook - Páginas de Componente](storybook-paginas-de-componente.md) |
 | "escrever teste de interação a partir de story" | § 2 + § 6 + [Storybook - Testes e Interações](storybook-testes-e-interacoes.md) + [Storybook - Mocking](storybook-mocking.md) |
 | "montar o CI das stories, ou interpretar a cobertura" | § 6 + [Storybook - Cobertura e CI](storybook-cobertura-e-ci.md) |
 | "configurar Storybook num app novo" | § 5.1 + [Storybook - Configuração e Builder](storybook-configuracao-e-builder.md) + a nota do caminho escolhido |

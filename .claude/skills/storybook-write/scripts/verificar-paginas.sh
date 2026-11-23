@@ -20,13 +20,11 @@ own() {
 echo "Pages self-check — $DIR"
 
 missing=""
-for file in api-reference.mdx api-reference.stories.tsx playground.stories.tsx stories.stories.tsx; do
+for file in api-reference.mdx api-reference.stories.tsx playground.stories.tsx layouts.stories.tsx behavior.stories.tsx usages.stories.tsx; do
   [ -f "$(f "$file")" ] || missing="$missing$file\n"
 done
-for page in behavior usages; do
-  [ -n "$(own "$page")" ] || missing="$missing$page.stories.tsx or $page/*.stories.tsx\n"
-done
-check "the required pages exist: API Reference (mdx + csf), Playground, Stories, Behavior, Usages (Layouts optional)" SB-PAGE-01 "$(printf "$missing")"
+check "the five pages exist: API Reference (mdx + csf), Playground, Layouts, Behavior, Usages" SB-PAGE-01 "$(printf "$missing")"
+check "no Stories page (retired on 2026-11-23)" SB-PAGE-07 "$([ -f "$(f stories.stories.tsx)" ] || [ -d "$(f stories)" ] && echo 'stories.stories.tsx or stories/ still exists')"
 
 noauto=""
 for file in "$DIR"/*.stories.tsx $(companions); do
@@ -36,11 +34,10 @@ done
 check "every story file sets '!autodocs'" SB-PAGE-02 "$(printf "$noauto")"
 
 titles=""
-for pair in "api-reference:API Reference" "playground:Playground" "stories:Stories" "behavior:Behavior" "usages:Usages" "layouts:Layouts"; do
-  page="${pair#*:}"
-  for file in $(own "${pair%%:*}"); do
-    grep -qE "title: '[^']+/${page}'" "$file" || titles="$titles${file#"$DIR"/}: title does not end in /${page}\n"
-  done
+for pair in "api-reference:API Reference" "playground:Playground" "layouts:Layouts" "behavior:Behavior" "usages:Usages"; do
+  file="$(f "${pair%%:*}.stories.tsx")"; page="${pair#*:}"
+  [ -f "$file" ] || continue
+  grep -qE "title: '[^']+/${page}'" "$file" || titles="$titles${pair%%:*}.stories.tsx: title does not end in /${page}\n"
 done
 check "each title ends in its page name" SB-PAGE-01 "$(printf "$titles")"
 
@@ -80,47 +77,45 @@ if [ -f "$pg" ]; then
   check "Playground is one story named Playground, with argTypes" SB-PAGE-06 "$(printf "$out")"
 fi
 
-stfiles="$(own stories)"
-if [ -n "$stfiles" ]; then
-  out=""
-  for st in $stfiles; do
-    nstories="$(grep -cE '^export const [A-Z]' "$st")"; rel="${st#"$DIR"/}"
-    if [ "$nstories" -gt 1 ]; then tr '\n' ' ' < "$st" | grep -qE 'controls:\s*\{[^}]*exclude' || out="${out}$rel: no parameters.controls.exclude for the prop that names the stories\n"; fi
-    grep -qE '(^|[^[:alnum:]_])play:' "$st" && out="${out}$rel: a story has a play\n"
-    grep -qE '\.map\(' "$st" && out="${out}$rel: a .map() render looks like a gallery\n"
-  done
-  check "Stories fix their prop, no play, no gallery" SB-PAGE-07 "$(printf "$out")"
-fi
-
-bhfiles="$(own behavior)"
-if [ -n "$bhfiles" ]; then
-  stories=0; plays=0
-  for bh in $bhfiles; do
-    stories=$((stories + $(grep -cE '^export const [A-Z]' "$bh"))); plays=$((plays + $(grep -cE '^\s+play:' "$bh")))
-  done
+bh="$(f behavior.stories.tsx)"
+if [ -f "$bh" ]; then
+  stories="$(grep -cE '^export const [A-Z]' "$bh")"; plays="$(grep -cE '^\s+play:' "$bh")"
   [ "$stories" = "$plays" ] && ok "every Behavior story has a play ($plays)" || bad "every Behavior story has a play" SB-PAGE-08 "$stories stories, $plays plays"
+  check "Behavior renders the Layouts formations" SB-PAGE-08 "$(grep -qE "from '\./[a-z-]+-layouts(\.tsx)?'" "$bh" || echo "behavior.stories.tsx imports nothing from <component>-layouts.tsx")"
 fi
 
-usfiles="$(own usages)"
-[ -n "$usfiles" ] && check "Usages carry real content" SB-PAGE-09 "$(grep -HniE 'lorem|ipsum|heads up|describe what|placeholder text' $usfiles)"
+usage_files="$(ls "$(f usages.stories.tsx)" "$DIR"/usages/*.stories.tsx 2>/dev/null)"
+if [ -n "$usage_files" ]; then
+  check "Usages carry real content" SB-PAGE-09 "$(grep -niE 'lorem|ipsum|heads up|describe what|placeholder text' $usage_files)"
+  unlinked=""
+  for file in $usage_files; do
+    nst="$(grep -cE '^export const [A-Z]' "$file")"; nlinks="$(grep -cE '\-layouts--[a-z0-9-]+' "$file")"
+    [ "$nlinks" -ge "$nst" ] || unlinked="$unlinked$(basename "$file"): $nst stories, $nlinks links to a layout\n"
+  done
+  check "each Usage links the formation it fills" SB-PAGE-09 "$(printf "$unlinked")"
+fi
 
 ly="$(f layouts.stories.tsx)"
 if [ -f "$ly" ]; then
   out=""; grep -qE '(^|[^[:alnum:]_])play:' "$ly" && out="a layout has a play\n"
   grep -qE '^\s+(args|argTypes):' "$ly" && out="${out}layouts expose args or controls\n"
-  check "Layouts change structure only: no play, no controls" SB-PAGE-10 "$(printf "$out")"
+  check "Layouts are formations only: no play, no controls" SB-PAGE-10 "$(printf "$out")"
+  first="$(grep -oE '^export const [A-Za-z0-9]+' "$ly" | head -1 | sed 's/export const //')"
+  check "Default is the first layout" SB-PAGE-10 "$([ "$first" = Default ] || echo "first layout is ${first:-none}")"
+  check "layouts are named by their arrangement, not a part toggle or a purpose" SB-PAGE-11 "$(grep -nE '^export const (With[A-Z]|Without[A-Z]|As[A-Z]|[A-Za-z]*Only\b|[A-Za-z]*(Checklist|Editor|Picker)\b)' "$ly")"
 fi
 
 echo
 cat <<'FIM'
 Items that require reading:
-  · each Stories story differs only by the arg that names it ......... SB-PAGE-07
-  · Layouts never repeat the base composition ........................ SB-PAGE-10
+  · every layout is a formation that serves more than one case ....... SB-PAGE-10
+  · a one-case field body is a Usage on Default, not a layout ........ SB-PAGE-10
   · each Behavior story tests one guarantee, with assertions that can fail  SB-PAGE-08
+  · each non-default look value has a Behavior story ................. SB-PAGE-08
+  · every export and description follows its page's writing rules .... SB-PAGE-11
   · every props row matches the source (name, union, default) ........ SB-PAGE-05
   · one source per prop description (JSDoc or the table) ............. SB-DOC-02
-  · storySort orders API Reference, Playground, Stories, Behavior, Usages, Layouts  SB-PAGE-01
-  · an element swap (render) is a Layouts story, not a Stories value ... SB-PAGE-10
+  · storySort orders API Reference, Playground, Layouts, Behavior, Usages  SB-PAGE-01
   · every fn() a Behavior story wires to prove something is asserted .. SB-PAGE-08
 Then open the sidebar and the API Reference in a browser.
 FIM

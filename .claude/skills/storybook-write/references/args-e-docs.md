@@ -61,7 +61,7 @@ The exception is an arg that is not a prop: the Playground's texts and part togg
 | `autodocs` | generates the docs page (**not** applied by default) |
 | `'!tag'` | removes an inherited one |
 
-The prescribed way to turn on autodocs is to **inherit it from `preview`**, not file by file (`SB-DOC-01`). A component documented in the six pages turns it off in every story file with `'!autodocs'`: its MDX API Reference is the docs page (`SB-PAGE-02`).
+The prescribed way to turn on autodocs is to **inherit it from `preview`**, not file by file (`SB-DOC-01`). A component documented in the component pages turns it off in every story file with `'!autodocs'`: its MDX API Reference is the docs page (`SB-PAGE-02`).
 
 And the cut between a story's two roles (`SB-DOC-04`):
 
