@@ -34,9 +34,10 @@ bash <skill-dir>/scripts/verificar-paginas.sh <component-stories-dir>   # a comp
 | 2 | every story file sets `'!autodocs'`; titles end in the page name | `SB-PAGE-01`, `SB-PAGE-02` |
 | 3 | the API Reference MDX is attached (`<Meta of>`) with `name="API Reference"`; its CSF has `'!dev'` and holds `Anatomy` | `SB-PAGE-04` |
 | 4 | the API Reference describes the component as it is: no source comparison, no embedded Playground, the four-column props table | `SB-PAGE-05` |
-| 5 | the Playground is one story named `Playground`, rendering `Default`, with `argTypes` for texts, look and state props, part toggles and the element switch | `SB-PAGE-06` |
-| 6 | Layouts: `Default` first; every other story a formation that serves more than one case, named by its arrangement; no part toggle, element swap, one-case field body, `play` or controls | `SB-PAGE-10`, `SB-PAGE-11` |
-| 7 | Behavior: one guarantee per story, each with a `play`, each rendering a Layouts formation; one story per non-default look value | `SB-PAGE-08` |
+| 5 | the Playground is one story named `Playground`, rendering `Default`, with `argTypes` for texts, look and state props, the `state` when there is a structural state, part toggles and the element switch | `SB-PAGE-06` |
+| 6 | Layouts: `Default` first; every other story a formation that serves more than one case, named by its arrangement; no size, variant, look-only state, part toggle, element swap, one-case field body or `play`; `state` the only control | `SB-PAGE-10`, `SB-PAGE-11` |
+| 7 | Behavior: one guarantee per story, each with a `play`, each rendering a Layouts formation; one story per non-default look value; one story per formation whose structural state differs | `SB-PAGE-08` |
+| 7a | every structural state is shipped by the component and built in `-layouts.tsx` next to each formation; no layout named by a state | `SB-PAGE-12` |
 | 8 | Usages: real content; each names and links the formation it fills; a case that only arranges fields fills `Default`; no two usages with the same record and formation | `SB-PAGE-09` |
 | 9 | every export and description follows its page's writing rules | `SB-PAGE-11` |
 | 10 | every guarantee an old `play` tested still has a `play` | `SB-PAGE-08` |

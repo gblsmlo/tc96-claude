@@ -27,6 +27,7 @@
 | A `play` in a presentation story (Playground, Layouts) | `SB-PAGE-06`, `SB-PAGE-10` | [Storybook - Páginas de Componente](../../../referencias/storybook-paginas-de-componente.md) |
 | A gallery story with every variant side by side | `SB-PAGE-06` | [Storybook - Páginas de Componente](../../../referencias/storybook-paginas-de-componente.md) |
 | A Layouts story that toggles a part, swaps the element or changes a prop | `SB-PAGE-10` | [Storybook - Páginas de Componente](../../../referencias/storybook-paginas-de-componente.md) |
+| A layout per state (`Loading`, `Disabled`) or per formation × state, or a skeleton the component does not ship | `SB-PAGE-12` | [Storybook - Páginas de Componente](../../../referencias/storybook-paginas-de-componente.md) |
 | An API Reference that compares with COSS/shadcn or embeds the Playground | `SB-PAGE-05` | [Storybook - Páginas de Componente](../../../referencias/storybook-paginas-de-componente.md) |
 | MDX API Reference next to a still-generated autodocs page | `SB-PAGE-02` | [Storybook - Páginas de Componente](../../../referencias/storybook-paginas-de-componente.md) |
 | A Playground per variant, or a Playground whose argTypes repeat docgen | `SB-PAGE-06` | [Storybook - Páginas de Componente](../../../referencias/storybook-paginas-de-componente.md) |

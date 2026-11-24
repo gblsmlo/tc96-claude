@@ -50,6 +50,7 @@ The skill's `biome-format` hook runs only when the skill is loaded as a skill; w
 | write or review one `*.stories.tsx` | 1 → 6 |
 | document a component, or move it off the generated page | 7.0 (the process, step by step), then 1 → 6 for each file |
 | decide where a new story goes | 7.2 |
+| decide where a size, a variant or a state (loading, error, disabled) goes | 7.6 |
 | write or review an API Reference | 7.3 |
 
 | Situation | Go to |
@@ -141,7 +142,7 @@ STORYBOOK_URL=http://localhost:<port> bash "${CLAUDE_SKILL_DIR}/scripts/verifica
 
 ## Step 7 — The pages of a component
 
-Rules: `SB-PAGE-01` to `SB-PAGE-11` in [Storybook - Páginas de Componente](../../referencias/storybook-paginas-de-componente.md), on the five-page model decided on 2026-11-23. Files, examples and the order of work: `${CLAUDE_SKILL_DIR}/references/paginas-do-componente.md`.
+Rules: `SB-PAGE-01` to `SB-PAGE-12` in [Storybook - Páginas de Componente](../../referencias/storybook-paginas-de-componente.md), on the five-page model decided on 2026-11-23. Files, examples and the order of work: `${CLAUDE_SKILL_DIR}/references/paginas-do-componente.md`.
 
 ### 7.0 The process
 
@@ -152,7 +153,7 @@ Document a component in these steps, in order; each one is detailed, with the ch
 | 1 | Read the project's rules, the component, the closest precedent on these pages, the upstream docs | you can name every part and the precedent |
 | 2 | Add the component the project's way if it is missing (`sync:coss`), nothing else in the ui package | the registry check passes; only the new file and its manifest entry changed |
 | 3 | Read the primitive each part wraps, at the installed version: `data-*`, defaults with context, full enumerations, dropped behavior | every fact has a file and line |
-| 4 | Inventory: formations that serve more than one case → Layouts (`Default` first); texts, look and state props, optional parts, element switch → Playground controls; guarantees and each non-default look value → Behavior; real cases → Usages, each with the formation it fills | the list exists |
+| 4 | Inventory: formations that serve more than one case → Layouts (`Default` first); texts, look and state props, optional parts, element switch → Playground controls; structural states the component ships → the `state` control of each formation; guarantees, each non-default look value and each formation × structural state whose structure differs → Behavior; real cases → Usages, each with the formation it fills | the list exists |
 | 5 | Support files (`-variants`, `-data`, `-controls`, `-layouts`, `-frame`/`-canvas`) | only the ones with something to hold |
 | 6 | API Reference from the step 3 notes | no fact rests on the wrapper alone |
 | 7 | Layouts, Playground, Behavior, Usages, each written by its writing rules (7.4) | — |
@@ -183,7 +184,8 @@ Every story file of the component sets `'!autodocs'` (`SB-PAGE-02`); titles are 
 | lets the reader change texts, values and parts | `Playground`, as another control |
 | is an arrangement of the parts and content that serves more than one case | `Layouts` |
 | turns one optional part on or off, or swaps the element | a Playground control and a Behavior guarantee |
-| shows a value of a look prop | a Playground control and a Behavior story that proves the value |
+| shows a value of a look prop, or a state that keeps the parts (`size`, `variant`, `disabled`) | a Playground control and a Behavior story that proves the value; never a layout |
+| shows a state that swaps the parts (a skeleton, an error body, empty) | the `state` control of each formation in Layouts and of the Playground, and a Behavior story per formation whose state structure differs (7.6) |
 | shows the parts themselves, not a state | `API Reference` (`Anatomy`, hidden CSF) |
 | checks something with a `play` | `Behavior`, rendering a Layouts formation |
 | carries real text or data | `Usages`, naming the formation it fills |
@@ -198,18 +200,29 @@ Copy `${CLAUDE_SKILL_DIR}/assets/api-reference.template.mdx` into `api-reference
 | Page | Export name | Description | Content |
 | --- | --- | --- | --- |
 | `Playground` | `Playground`, only | none; each `argTypes.description` is one line that starts with what it drives (``The `size` of `RecordDialog`.``, ``Text of `AlertTitle`; empty removes the part.``) | the `Default` formation with neutral content |
-| `Layouts` | the arrangement, a noun phrase of where things go: `Default`, `InlineProperties`, `RowProperties`, `CollapsibleSections`, `PropertyBarOverBody`, `InPopover`. Never a purpose or domain (`LaunchChecklist`), a component used (`Editor`), a prop value (`Large`) or a part toggle (`WithoutIcon`, `WithActions`) | two sentences at most: where each part goes, then when to choose it; no case, domain or usage named; `Default` needs none | neutral, one domain for every formation, the Playground's |
+| `Layouts` | the arrangement, a noun phrase of where things go: `Default`, `InlineProperties`, `RowProperties`, `CollapsibleSections`, `PropertyBarOverBody`, `InPopover`. Never a purpose or domain (`LaunchChecklist`), a component used (`Editor`), a prop value (`Large`), a state (`Loading`, `Disabled`) or a part toggle (`WithoutIcon`, `WithActions`) | two sentences at most: where each part goes, then when to choose it; no case, domain or usage named; `Default` needs none. The `state` control, when present, says ``The structural state of the formation.`` | neutral, one domain for every formation, the Playground's |
 | `Behavior` | the guarantee as a present-tense sentence: `ClosesOnTrue`, `NoCancelWithoutCancelLabel`, `SmallSizeNarrowsThePopup`. Never a bare state (`Small`) or a formation name | none, unless the name cannot carry the condition: then one sentence | the formation that exercises the guarantee, with the args it needs |
 | `Usages` | the real case, by record or task: `Contacts`, `NewNote`, `Events`, `SelectDuration`. Never a formation name | first sentence: what it creates or shows, with a link to its formation ("…, on the [Row Properties](?path=/story/…) layout: …"); then only what the canvas does not show | real, in the product's language |
 
 ### 7.5 Playground, Layouts, Behavior and Usages
 
-- **Playground** (`SB-PAGE-06`): one story named like its node, rendering the `Default` formation; controls for texts, look and state props, one boolean per optional part and the element switch. A prop with behavior and no look (`submitOnEnter`, `closeOnSelect`) is never a control.
-- **Layouts** (`SB-PAGE-10`): `Default` first — the title and description and nothing else in the body; then one story per formation that serves more than one case. Each formation lives in `<component>-layouts.tsx` and goes through `Composed<Component>` (its body as `children`) whenever that expresses it. No `play`, no controls.
-- **Behavior** (`SB-PAGE-08`): one guarantee per story, rendering a Layouts formation; a harness (reopen, unmount) wraps a formation and never replaces it. Every non-default look value gets a story that proves its contract (`data-*` and the measured effect), so axe covers it in every theme. Every old guarantee kept; every `fn()` asserted.
+- **Playground** (`SB-PAGE-06`): one story named like its node, rendering the `Default` formation; controls for texts, look and state props, the `state` when the component has a structural state, one boolean per optional part and the element switch. A prop with behavior and no look (`submitOnEnter`, `closeOnSelect`) is never a control.
+- **Layouts** (`SB-PAGE-10`): `Default` first — the title and description and nothing else in the body; then one story per formation that serves more than one case. Each formation lives in `<component>-layouts.tsx` and goes through `Composed<Component>` (its body as `children`) whenever that expresses it. No `play`; the only control is `state` (7.6). Sizes, variants and states that keep the parts are never layouts.
+- **Behavior** (`SB-PAGE-08`): one guarantee per story, rendering a Layouts formation; a harness (reopen, unmount) wraps a formation and never replaces it. Every non-default look value gets a story that proves its contract (`data-*` and the measured effect), and every structural state one story per formation whose state structure differs, so axe covers them in every theme. Every old guarantee kept; every `fn()` asserted.
 - **Usages** (`SB-PAGE-09`): one real case per story, linking the formation it fills; a case that only arranges fields fills `Default`. No two usages with the same record and formation; no formation that Layouts lacks.
 
 A modal or portal component (dialog, alert dialog, sheet) frames `Anatomy` in its own iframe, starts its Playground, Layouts and Usages open and queries `screen` in its plays; see the judgment calls in `paginas-do-componente.md`.
+
+### 7.6 States (`SB-PAGE-12`)
+
+Ask of each state: does it change which parts render, or where they sit?
+
+| Answer | Kind | Example | Goes to |
+| --- | --- | --- | --- |
+| no | look value | `size`, `variant`, `disabled`, a `pending` that disables and shows a spinner | Playground control; Behavior story for each non-default value |
+| yes | structural state | a `loading` skeleton that mirrors the parts, an `error` that swaps the body for a message and an action, `empty` | an axis of every formation |
+
+A structural state exists only when the component ships it (a `loading` prop, a `ListRowSkeleton` part); a story never draws a skeleton of its own. Each formation in `<component>-layouts.tsx` takes `state` and builds that state's structure next to it, since the skeleton of a formation mirrors that formation's parts. Layouts keeps one story per formation, with `state` as its only control (`ready` by default), so n formations × m states need no n × m stories. Behavior gets one story per formation whose state structure differs (`LoadingTrailingPropertiesKeepsThreeSlots`); a state built the same way in every formation gets one story, on `Default`.
 
 ---
 

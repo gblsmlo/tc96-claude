@@ -48,7 +48,7 @@ When it does come in:
 
 **A prop's description does not go in `argTypes`.** It has one source (`SB-DOC-02`): the JSDoc on the component, or — when the project forbids comments in components — the props table of the API Reference page (`SB-PAGE-05`). Never both.
 
-The exception is an arg that is not a prop: the Playground's texts and part toggles have no docgen source, so their `argTypes` carry a `control` and a one-line `description` (`SB-PAGE-06`).
+The exception is an arg that is not a prop: the Playground's texts and part toggles, and the `state` control of Layouts, have no docgen source, so their `argTypes` carry a `control` and a one-line `description` (`SB-PAGE-06`, `SB-PAGE-12`).
 
 ---
 
