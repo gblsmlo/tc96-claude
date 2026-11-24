@@ -98,8 +98,11 @@ fi
 ly="$(f layouts.stories.tsx)"
 if [ -f "$ly" ]; then
   out=""; grep -qE '(^|[^[:alnum:]_])play:' "$ly" && out="a layout has a play\n"
-  grep -qE '^\s+(args|argTypes):' "$ly" && out="${out}layouts expose args or controls\n"
-  check "Layouts are formations only: no play, no controls" SB-PAGE-10 "$(printf "$out")"
+  awk '/^[[:space:]]+(args|argTypes):/ { if ($0 ~ /: *\{ *state:/ && $0 !~ /\}, *[a-zA-Z]+:/) next; if ($0 ~ /\{ *$/) { pending = 1; next } bad = 1 }
+       pending && NF { if ($0 !~ /^[[:space:]]+state:/) bad = 1; pending = 0 }
+       END { exit !bad }' "$ly" && out="${out}layouts expose args or controls other than state\n"
+  check "Layouts are formations only: no play, no control but state" SB-PAGE-10 "$(printf "$out")"
+  check "no layout is named by a state or a prop value" SB-PAGE-12 "$(grep -nE '^export const (Loading|Pending|Error|Empty|Disabled|Skeleton|Small|Medium|Large|Sizes|States|Variants)[A-Za-z]*\b' "$ly")"
   first="$(grep -oE '^export const [A-Za-z0-9]+' "$ly" | head -1 | sed 's/export const //')"
   check "Default is the first layout" SB-PAGE-10 "$([ "$first" = Default ] || echo "first layout is ${first:-none}")"
   check "layouts are named by their arrangement, not a part toggle or a purpose" SB-PAGE-11 "$(grep -nE '^export const (With[A-Z]|Without[A-Z]|As[A-Z]|[A-Za-z]*Only\b|[A-Za-z]*(Checklist|Editor|Picker)\b)' "$ly")"
@@ -112,6 +115,7 @@ Items that require reading:
   · a one-case field body is a Usage on Default, not a layout ........ SB-PAGE-10
   · each Behavior story tests one guarantee, with assertions that can fail  SB-PAGE-08
   · each non-default look value has a Behavior story ................. SB-PAGE-08
+  · each structural state is shipped by the component, built per formation, and proved per formation where it differs  SB-PAGE-12
   · every export and description follows its page's writing rules .... SB-PAGE-11
   · every props row matches the source (name, union, default) ........ SB-PAGE-05
   · one source per prop description (JSDoc or the table) ............. SB-DOC-02

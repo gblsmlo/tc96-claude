@@ -16,7 +16,7 @@ verificado-em: 2026-11-20
 >
 > **Vale nos dois caminhos de framework.** Os exemplos escrevem `@storybook/react-vite`; sob [Storybook - TanStack React](storybook-tanstack-react.md), troque o import.
 >
-> **Modelo de 2026-11-23, decidido pelo dono.** A página `Stories` saiu, porque o nome era ambíguo e repetia o que o Playground já mostra; `Layouts` passou a significar as formações do componente, e `Behavior` testa essas formações. Referência viva: `Patterns/Records/RecordDialog` em `tc96-parttens` (`apps/storybook/src/patterns/records/dialog/`). O `UI/Alert` e os componentes documentados antes dessa data seguem o modelo de seis páginas até migrarem.
+> **Modelo de 2026-11-23, decidido pelo dono.** A página `Stories` saiu, porque o nome era ambíguo e repetia o que o Playground já mostra; `Layouts` passou a significar as formações do componente, e `Behavior` testa essas formações. No mesmo dia, o dono separou os estados em dois tipos: o que só muda a aparência é controle do Playground, e o que troca as partes (um skeleton, um corpo de erro) é um eixo de cada formação (§ 3.3.1). Referência viva: `Patterns/Records/RecordDialog` em `tc96-parttens` (`apps/storybook/src/patterns/records/dialog/`). O `UI/Alert` e os componentes documentados antes dessa data seguem o modelo de seis páginas até migrarem.
 
 ---
 
@@ -47,8 +47,8 @@ Arquivos de apoio, na mesma pasta, quando há o que guardar:
 | Arquivo | Guarda | Usado por |
 | --- | --- | --- |
 | `<componente>-controls.ts` | args, valores padrão e `argTypes` do Playground | `Playground` |
-| `<componente>-layouts.tsx` | o `Composed<Componente>` e uma composição por formação | `Playground`, `Layouts`, `Behavior` |
-| `<componente>-variants.ts` | as listas de valores (`alertVariantNames`) | todos |
+| `<componente>-layouts.tsx` | o `Composed<Componente>` e uma composição por formação, cada uma com os seus estados estruturais | `Playground`, `Layouts`, `Behavior` |
+| `<componente>-variants.ts` | as listas de valores (`alertVariantNames`) e de estados estruturais (`listRowStates`) | todos |
 | `<componente>-frame.tsx` | o decorator de largura | todos |
 
 ### 2.1 Regras — `SB-PAGE-01` a `SB-PAGE-03`
@@ -91,7 +91,8 @@ Uma story só, exportada como `Playground` num arquivo titulado `<Camada>/<Compo
 
 **Os args não são as props do componente, e sim o que o leitor quer mudar:**
 - **Os textos.** Um texto vazio remove a parte.
-- **As props que mudam a aparência** e as de estado que mudam a aparência (`loading`, `disabled`).
+- **As props que mudam a aparência** e as de estado que só mudam a aparência (`disabled`, um `pending` que desabilita e mostra um spinner).
+- **O estado estrutural**, um controle `state`, quando o componente tem um (§ 3.3.1).
 - **Um booleano por parte opcional.**
 - **A troca de elemento**, quando o componente aceita `render`.
 
@@ -108,13 +109,35 @@ Uma story por **formação**: a organização das partes e do conteúdo que um c
 - O conteúdo é neutro e vem de um domínio só para todas as formações do componente, o mesmo do Playground. Dado real é de Usages.
 - Num componente sem partes a organizar (um calendário), as formações são o que fica em volta dele: dentro de um popover, ao lado de um painel de presets. As props que a formação exige vêm junto (`mode="range"`).
 - Cada formação mora em `<componente>-layouts.tsx` e passa pelo `Composed<Componente>` quando ele a expressa (o corpo entra como `children`), para não se descolar da base.
-- Sem `play` e sem controles.
+- Sem `play`. O único controle permitido é o `state` (§ 3.3.1).
+
+O que **não** é formação, e onde fica:
+
+| O que muda | Exemplo | Onde fica |
+| --- | --- | --- |
+| um valor de prop de aparência | `variant`, `size` | controle do Playground e uma story de Behavior por valor não padrão |
+| um estado que mantém as partes | `disabled`, um `pending` que desabilita e mostra um spinner | controle do Playground e uma story de Behavior para `true` |
+| uma parte ligada ou desligada | sem ícone, sem ações | booleano do Playground e uma garantia de Behavior |
+| a troca de elemento | `render` com um `a` | controle do Playground e uma garantia de Behavior |
+| um estado que troca as partes | um `loading` com skeleton, um corpo de erro, `empty` | eixo de cada formação (§ 3.3.1) |
+
+#### 3.3.1 Estados estruturais
+
+Um estado é **estrutural** quando muda quais partes aparecem ou onde elas ficam: um skeleton que imita as partes, um erro que troca o corpo por mensagem e ação, um vazio. Um estado que mantém as partes e só muda a aparência é um valor de aparência, e segue a tabela acima.
+
+- **O estado é do componente.** Ele só existe se o componente o oferece (uma prop `loading`, uma parte `ListRowSkeleton`). A story nunca inventa um skeleton ou um corpo de erro que o componente não tem.
+- **O estado é um eixo da formação, não uma formação.** Cada formação em `<componente>-layouts.tsx` recebe `state` (`'ready' | 'loading' | 'error' | …`) e monta a estrutura de cada estado junto dela, porque o skeleton de uma formação imita as partes dessa formação e muda quando ela muda.
+- **Em Layouts, um controle.** Cada story de formação expõe só o controle `state`, com `ready` como padrão. O leitor vê n formações × m estados sem n × m stories.
+- **No Playground, o mesmo controle**, sobre o `Default`.
+- **Em Behavior, uma story por par formação × estado em que a estrutura do estado difere** (`LoadingTrailingPropertiesKeepsThreeSlots`). Um estado com a mesma estrutura em todas as formações (um spinner no centro) ganha uma story só, sobre o `Default`.
+- **A API Reference** mostra cada estado estrutural no `Anatomy` quando ele traz partes próprias (um `LoadingAnatomy` oculto).
 
 ### 3.4 Behavior
 
 - Uma story por garantia, nomeada por ela, cada uma com `play` de `storybook/test`. Várias asserções sobre a mesma garantia cabem numa story; duas garantias, não.
 - **Toda story renderiza uma formação de Layouts**, importada de `<componente>-layouts.tsx`: o teste confere exatamente o que o catálogo mostra. A story escolhe a formação que exercita a garantia, com os args que a garantia pede. Um harness (botões de reabrir ou desmontar) envolve a formação, nunca a substitui.
 - **Cada valor não padrão de uma prop de aparência ganha uma story** que prova o contrato do valor: o `data-*` que ele põe e o efeito medido (a largura de um tamanho, a classe de uma variante). O axe dessa story mede o contraste do valor em todos os temas, papel que a página `Stories` cumpria.
+- **Cada estado estrutural ganha uma story por formação em que a sua estrutura difere** (§ 3.3.1), com a formação e o `state` como args. Ela prova as partes do estado (o número de linhas do skeleton, o skeleton escondido da tecnologia assistiva, a ação do erro), e o axe a cobre em todos os temas.
 - Os callbacks são args `fn()`; um `fn()` que a story conecta para provar algo é conferido pelo `play` dela.
 - O `play` que testa o `Anatomy` fica no CSF oculto da API Reference; é a única garantia que não mora em Behavior.
 
@@ -126,18 +149,19 @@ Uma story por **formação**: a organização das partes e do conteúdo que um c
 - Dois casos com o mesmo registro e a mesma formação são a mesma Usage.
 - Um `play` leve que confere que o conteúdo está lá basta, e deixa a story como renderizou.
 
-### 3.6 Regras — `SB-PAGE-04` a `SB-PAGE-11`
+### 3.6 Regras — `SB-PAGE-04` a `SB-PAGE-12`
 
 | ID | Regra |
 | --- | --- |
 | `SB-PAGE-04` | A API Reference **MUST** ser um MDX anexado a um CSF `<Camada>/<Componente>/API Reference` com `'!autodocs'` e `'!dev'`, com `name="API Reference"`. A `Anatomy` **MUST** morar nesse CSF. |
 | `SB-PAGE-05` | A API Reference **MUST** descrever o componente como ele é: tabela de props com `Prop`, `Type`, `Default` e `Description`, a linha "Also takes", e a tabela de atributos `data-*`. Comparação com a origem e Playground embutido **NEVER**. |
-| `SB-PAGE-06` | O Playground **MUST** ser uma story só, com o nome do nó, renderizando o `Default` de Layouts. Seus controles são textos, props de aparência e de estado, um booleano por parte opcional e, quando o componente aceita `render`, a troca de elemento, cada um com `argTypes.description`. Prop de comportamento sem efeito visível (`submitOnEnter`, `closeOnSelect`) **NEVER** é controle: ela é garantia de Behavior. |
+| `SB-PAGE-06` | O Playground **MUST** ser uma story só, com o nome do nó, renderizando o `Default` de Layouts. Seus controles são textos, props de aparência e de estado, o `state` quando o componente tem estado estrutural, um booleano por parte opcional e, quando o componente aceita `render`, a troca de elemento, cada um com `argTypes.description`. Prop de comportamento sem efeito visível (`submitOnEnter`, `closeOnSelect`) **NEVER** é controle: ela é garantia de Behavior. |
 | `SB-PAGE-07` | Aposentada em 2026-11-23 com a página `Stories`. Experimentar um valor é papel do Playground (`SB-PAGE-06`); provar o valor, de Behavior (`SB-PAGE-08`). |
-| `SB-PAGE-08` | Em Behavior, cada story **MUST** ter um `play`, testar uma garantia só, com asserções que falham quando a garantia falha, e **MUST** renderizar uma formação de Layouts. Cada valor não padrão de uma prop de aparência **MUST** ter uma story que prova o seu contrato. Callbacks como args `fn()`, conferidos. Nenhuma garantia de um `play` antigo se perde. |
+| `SB-PAGE-08` | Em Behavior, cada story **MUST** ter um `play`, testar uma garantia só, com asserções que falham quando a garantia falha, e **MUST** renderizar uma formação de Layouts. Cada valor não padrão de uma prop de aparência **MUST** ter uma story que prova o seu contrato, e cada estado estrutural **MUST** ter uma story por formação em que a sua estrutura difere. Callbacks como args `fn()`, conferidos. Nenhuma garantia de um `play` antigo se perde. |
 | `SB-PAGE-09` | Em Usages, o conteúdo **MUST** ser real e cada story **MUST** nomear, com link, a formação de Layouts que preenche. Um caso que só organiza campos preenche o `Default`. Placeholder, formação sem Layout e dois casos com o mesmo registro e a mesma formação **NEVER**. |
-| `SB-PAGE-10` | Em Layouts, cada story **MUST** ser uma formação que serve a mais de um caso, com conteúdo neutro de um domínio só, e o `Default` **MUST** existir e vir primeiro. Ligar ou desligar uma parte, trocar o elemento, um corpo de campos de um caso só, `play` e controles **NEVER**. |
+| `SB-PAGE-10` | Em Layouts, cada story **MUST** ser uma formação que serve a mais de um caso, com conteúdo neutro de um domínio só, e o `Default` **MUST** existir e vir primeiro. O único controle permitido é o `state` (`SB-PAGE-12`). Um valor de prop de aparência (`size`, `variant`), um estado que só muda a aparência (`disabled`), ligar ou desligar uma parte, trocar o elemento, um corpo de campos de um caso só e `play` **NEVER**. |
 | `SB-PAGE-11` | Toda story **MUST** seguir as regras de escrita da sua página (§ 4): o nome do export e a descrição. |
+| `SB-PAGE-12` | Um estado estrutural (§ 3.3.1) **MUST** existir no componente e **MUST** ser um eixo de cada formação, montado em `<componente>-layouts.tsx` e exposto pelo controle `state` em Layouts e no Playground. Uma formação nomeada por um estado (`Loading`, `ErrorRow`) e um skeleton que só a story desenha **NEVER**. |
 
 ## 4. Regras de escrita de cada página
 
@@ -150,7 +174,8 @@ Uma story por **formação**: a organização das partes e do conteúdo que um c
 ### 4.2 Layouts
 
 - **Export:** a organização em PascalCase, um substantivo que diz onde as coisas ficam: `Default`, `InlineProperties`, `RowProperties`, `CollapsibleSections`, `PropertyBarOverBody`, `InPopover`.
-- **Nunca** o propósito ou o domínio (`LaunchChecklist`, `Checkout`, `NoteEditor`), o nome de um componente usado (`Editor`, `WithAccordion`), um valor de prop (`Large`) ou uma parte ligada ou desligada (`WithoutIcon`, `TitleOnly`, `WithActions`).
+- **Nunca** o propósito ou o domínio (`LaunchChecklist`, `Checkout`, `NoteEditor`), o nome de um componente usado (`Editor`, `WithAccordion`), um valor de prop (`Large`), um estado (`Loading`, `Disabled`, `ErrorRow`) ou uma parte ligada ou desligada (`WithoutIcon`, `TitleOnly`, `WithActions`).
+- **`argTypes.description` do `state`:** uma linha, ``The structural state of the formation.``, a mesma em todas as stories, declarada no `meta`.
 - **Descrição** (`parameters.docs.description.story`): duas frases no máximo. A primeira diz onde fica cada parte ("The headline, then one row per property, with the label on the start and the value on the end."). A segunda diz quando escolher ("For records whose properties need their name in view."). Sem citar casos, domínios ou Usages. O `Default` não precisa de descrição.
 
 ### 4.3 Behavior
@@ -172,7 +197,8 @@ Uma story por **formação**: a organização das partes e do conteúdo que um c
 | deixa o leitor mudar textos, valores e partes | `Playground`, como mais um controle, nunca como outra story |
 | é uma organização das partes e do conteúdo que serve a mais de um caso | `Layouts` |
 | liga ou desliga uma parte, ou troca o elemento | controle do `Playground` e garantia de `Behavior` |
-| mostra um valor de prop de aparência | controle do `Playground` e uma story de `Behavior` que prova o valor |
+| mostra um valor de prop de aparência, ou um estado que só muda a aparência (`size`, `disabled`) | controle do `Playground` e uma story de `Behavior` que prova o valor |
+| mostra um estado que troca as partes (skeleton, corpo de erro, vazio) | o controle `state` de cada formação em `Layouts` e no `Playground`, e uma story de `Behavior` por formação em que a estrutura difere |
 | mostra as partes, e não um estado | `API Reference` (`Anatomy`) |
 | confere algo com `play` | `Behavior`, renderizando uma formação de Layouts |
 | traz texto ou dado real | `Usages`, nomeando a formação que preenche |
@@ -185,8 +211,8 @@ Uma story por **formação**: a organização das partes e do conteúdo que um c
 | `SB-DOC-01` (autodocs alcança o arquivo) | Vale para o catálogo que ainda usa a página gerada. Um componente nestas páginas cumpre o papel da página de docs com o MDX anexado e desliga o autodocs (`SB-PAGE-02`). |
 | `SB-DOC-02` (descrição de prop só no JSDoc) | A fonte continua única. Se o projeto escreve JSDoc, a tabela da API Reference **não** repete a descrição. Se o projeto proíbe comentários em componentes (como `tc96-parttens`), a tabela da API Reference é a fonte única. |
 | `SB-DOC-04` (story só de docs sai do runner) | O CSF oculto da API Reference sai da barra lateral (`'!dev'`) mas **fica no runner**, para o axe cobrir o que a página mostra. |
-| `SB-CSF-08` (`argTypes` é exceção) | Os args do Playground não têm fonte no docgen, então declaram `argTypes`. Um `argTypes` que só repete o que o docgen inferiria continua errado. |
-| `SB-CSF-04` (estado nomeado é `args`) | O Playground nomeia o estado pelos args. Layouts é onde o `render` muda de propósito, e por isso cada story de lá se nomeia pela formação, não por um estado. |
+| `SB-CSF-08` (`argTypes` é exceção) | Os args do Playground e o `state` de Layouts não têm fonte no docgen, então declaram `argTypes`. Um `argTypes` que só repete o que o docgen inferiria continua errado. |
+| `SB-CSF-04` (estado nomeado é `args`) | O Playground nomeia o estado pelos args. Layouts é onde o `render` muda de propósito, e por isso cada story de lá se nomeia pela formação, não por um estado; o estado estrutural continua sendo um arg, o `state`. |
 
 ## 7. Ordem na barra lateral
 
@@ -203,6 +229,7 @@ Enquanto houver componentes no modelo antigo, a lista mantém `Stories` entre `P
 - **MDX × autodocs.** O MDX diz tudo o que o autodocs não diz, mas é mantido à mão: nem `tsc` nem o runner o verificam.
 - **Sem `Stories` × um valor por story.** Ninguém vê mais cada valor como página própria; o Playground troca os valores, e a story de Behavior de cada valor mantém o axe em todos os temas. O custo é uma revisão visual que precisa do Playground para comparar valores.
 - **Formações × partes ligadas e desligadas.** Layouts fica curto e diz o que o consumidor escolhe. As variações de uma parte ficam no Playground, sem story própria; o que garante a ausência da parte é o `play` de Behavior.
+- **Estado estrutural como eixo × estado como formação ou página própria.** Layouts fica com uma story por formação, e o skeleton muda junto da formação que imita. Uma página `States` traria de volta a ambiguidade de `Stories` e ainda teria de escolher uma formação por story; uma story por par formação × estado em Layouts multiplicaria a página. O custo é que o catálogo mostra um estado por vez, e só Behavior tem uma story fixa para cada par.
 - **Behavior sobre Layouts × harness livre.** Um teste nunca confere algo que o catálogo não mostra. O custo é que uma garantia que nenhuma formação exercita pede um harness em volta de uma formação, não uma composição inventada.
 - **Usages ligadas a Layouts × exemplos soltos.** A mesma formação não se copia em cada caso sem nome. O custo é manter os links das Usages quando uma formação muda de nome.
 - **Migração.** Componentes no modelo de seis páginas convivem com estes até migrarem.

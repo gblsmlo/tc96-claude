@@ -16,8 +16,8 @@ The process below is the one that held across thirteen rounds of documenting mor
    *Done when* the project's registry check (`check:coss`) passes and `git status` shows only the new file and its manifest entry.
 3. **Read the primitive, not only the wrapper.** For every part, open the primitive it wraps in `node_modules` at the installed version (Base UI: the part's `.js`, its `DataAttributes`/state mapping and the `ChangeEventReason` types). Write down what each part really sets: every `data-*` attribute (including the ones the primitive adds that the wrapper never mentions), defaults that combine with context (`prop || contextDisabled`), complete enumerations (close reasons), and behavior the primitive dropped (Base UI 1.8.0 accordions no longer move focus with the arrow keys).
    *Done when* each fact you will write has a file and line behind it.
-4. **Inventory.** List: the formations that serve more than one case (`Layouts`, with `Default` first: the title and description and nothing else in the body); the texts, look and state props, optional parts and element switch (Playground controls); the guarantees the old stories test, the ones the component makes and one per non-default look value (`Behavior`); the behavior-only props (`Behavior` and the API Reference, never controls); and the real cases (`Usages`), each with the formation it fills. A case whose body only arranges fields for itself fills `Default` and adds no formation.
-5. **Support files** in `<stories-root>/<layer>/<component>/`: `<component>-variants.ts` (value lists; sample data goes in `<component>-data.ts`), `<component>-controls.ts` (Playground args, defaults, argTypes), `<component>-layouts.tsx` (`Composed<Component>` and one composition per formation, which the Playground, Layouts and Behavior render), `<component>-frame.tsx` (width decorator; `-canvas.tsx` when `-frame` would read as a part) — only the ones with something to hold.
+4. **Inventory.** List: the formations that serve more than one case (`Layouts`, with `Default` first: the title and description and nothing else in the body); the texts, look and state props, optional parts and element switch (Playground controls); the structural states the component ships (the `state` control of every formation and of the Playground); the guarantees the old stories test, the ones the component makes, one per non-default look value and one per formation whose structural state differs (`Behavior`); the behavior-only props (`Behavior` and the API Reference, never controls); and the real cases (`Usages`), each with the formation it fills. A case whose body only arranges fields for itself fills `Default` and adds no formation.
+5. **Support files** in `<stories-root>/<layer>/<component>/`: `<component>-variants.ts` (value lists and the structural states; sample data goes in `<component>-data.ts`), `<component>-controls.ts` (Playground args, defaults, argTypes), `<component>-layouts.tsx` (`Composed<Component>` and one composition per formation, each taking `state` when the component has structural states, which the Playground, Layouts and Behavior render), `<component>-frame.tsx` (width decorator; `-canvas.tsx` when `-frame` would read as a part) — only the ones with something to hold.
 6. **API Reference:** `api-reference.stories.tsx` (hidden, holds `Anatomy`) and `api-reference.mdx` from the template, written from the notes of step 3, never from the wrapper alone. A wrapper is not an alias: say what it changes (`Command` sets `autoHighlight` and `keepHighlight`). A `min-h-*` is a minimum, not the height. A selector is described as written (`[role=group]+&` is "directly after another group").
 7. **Layouts** (`Default` first), then **Playground** (rendering `Default`), **Behavior** (each story rendering a formation), **Usages** (each naming its formation), every story written by the writing rules below.
 8. **Behavior, held to its rules while writing it:** one guarantee per story; a Layouts formation rendered, a harness only around it; every `fn()` asserted; every popup the play opens or the story renders open is closed before the play ends; no assertion on what the story itself writes (an `aria-label`, `type="button"`, a class, an `aria-labelledby`, a rule of the example theme); hiding proved with `isInaccessible`; interactive content proved reachable by keyboard; a component bug documented and reported, never locked in by a test.
@@ -132,7 +132,37 @@ export const RowProperties: Story = {
 }
 ```
 
-No args, no controls, no `play`. `Default` comes first and has no description. Each formation goes through `Composed<Component>` with its body as `children`; write a separate composition only when `Composed<Component>` cannot express it.
+No `play`. `Default` comes first and has no description. Each formation goes through `Composed<Component>` with its body as `children`; write a separate composition only when `Composed<Component>` cannot express it. Without structural states the meta has no args and no controls.
+
+With structural states (`SB-PAGE-12`), the list sits in `-variants.ts`, each formation in `-layouts.tsx` takes `state`, and the meta declares `state` as the only control:
+
+```ts
+export const listRowStates = ['ready', 'loading', 'error'] as const
+export type ListRowState = (typeof listRowStates)[number]
+```
+
+```tsx
+export const TrailingPropertiesLayout = ({ state = 'ready' }: { state?: ListRowState }) =>
+  state === 'loading' ? (
+    <ListRowSkeleton trailing={3} />
+  ) : (
+    <ComposedListRow {...listRowControlArgs} state={state}>
+      <TrailingPropertiesBody />
+    </ComposedListRow>
+  )
+```
+
+```tsx
+const meta = {
+  args: { state: 'ready' },
+  argTypes: { state: { control: 'inline-radio', description: 'The structural state of the formation.', options: listRowStates } },
+  tags: ['!autodocs'],
+  title: 'Patterns/ListRow/Layouts',
+} satisfies Meta<{ state: ListRowState }>
+
+export const Default: Story = { render: ({ state }) => <ComposedListRow {...listRowControlArgs} state={state} /> }
+export const TrailingProperties: Story = { render: ({ state }) => <TrailingPropertiesLayout state={state} /> }
+```
 
 ### `behavior.stories.tsx`
 
@@ -155,6 +185,8 @@ export const SmallSizeNarrowsThePopup: Story = {
   },
 }
 ```
+
+A structural state gets one story per formation whose state structure differs, named by what the state guarantees in that formation (`LoadingTrailingPropertiesKeepsThreeSlots`, `LoadingSkeletonIsHiddenFromAssistiveTechnology`); a state built the same way in every formation gets one story, on `Default`.
 
 ### `usages.stories.tsx`
 
@@ -179,7 +211,10 @@ Real text and data in the product's language; a light `play` that checks the con
 | the component is a compound with many parts (menu) | one API Reference section per part, in anatomy order; `Layouts` holds the formations of the parts that serve more than one case |
 | an old story tested layout and behavior at once | split: the formation goes to `Layouts`, the assertion to `Behavior` rendering that formation |
 | the project writes JSDoc on props | the API Reference props table links to the JSDoc-fed `<ArgTypes>`/`<Controls>` instead of repeating descriptions (`SB-DOC-02`) |
-| a boolean state changes the look (`loading`, `disabled`) | a Playground control and a Behavior story for `true` that proves its contract (the `data-*` it sets) |
+| a boolean state that keeps the parts and changes the look (`disabled`, a `pending` that disables and shows a spinner) | a Playground control and a Behavior story for `true` that proves its contract (the `data-*` it sets); never a layout |
+| a state that swaps the parts (a `loading` skeleton that mirrors the parts, an `error` body with a retry, `empty`) | a structural state (`SB-PAGE-12`): `state` on every formation in `-layouts.tsx`, the only control of Layouts and one of the Playground; a Behavior story per formation whose state structure differs; a hidden `LoadingAnatomy` when the state brings parts of its own |
+| a component with several formations and a loading per formation (a list row) | each formation builds its own skeleton next to it; never a `Loading` layout, a `States` page or one layout per formation × state |
+| a skeleton or error body the component does not ship | not a structural state: the story does not draw one; tell the owner if the consumer needs it |
 | the element changes through `render` (span, link, button) | a Playground control and a Behavior guarantee (`RendersAnAnchorWithItsHref`); not a formation |
 | a value cannot hold the base structure (icon-only sizes) | `Composed<Component>` adapts to that value only (text becomes `aria-label`); the control it disables says so in its description, and the value's Behavior story renders that adaptation |
 | an old `play` tests the `Anatomy` placeholders | it stays on the hidden API Reference `Anatomy` story |
