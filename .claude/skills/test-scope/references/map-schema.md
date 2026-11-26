@@ -4,7 +4,7 @@
 
 | Field | Type | Use it for |
 | --- | --- | --- |
-| `dependents` | `string[]` | scopes whose stories mount this one; `--deps` adds their story filters |
+| `dependents` | `string[]` | direct scopes whose stories mount this one at runtime; `--deps` adds their story filters and follows their own dependents (`TEST-SCOPE-14`). A name may be a block (`blocks/data/crm/crm-3`) or a sub-folder |
 | `watch.story` | path from the repo root | the story file the watch scenario rewrites |
 | `watch.source` | path from the repo root | a source file outside the Vitest root, to prove `TEST-SCOPE-07` |
 | `watch.lib` | path from the repo root | a pure file covered by `bun test`, to time the bun rerun |
@@ -14,6 +14,9 @@
 
 - A path the runner derives from the folder name.
 - A dependent inferred from a name ("data-grid sounds related"). Confirm an import of the scope in the dependent's source first.
+- A dependent that only imports a type (`import type`): `typecheck` covers it (`TEST-SCOPE-14`).
+- A transitive dependent: declare `editable → properties` and `properties → checklist`, not `editable → checklist`.
+- Watch files on a scope too large for the edit loop: put them on its sub-scope (`"properties/display/date": { "watch": … }`, `TEST-SCOPE-13`).
 - A story filter without a trailing `/` (`TEST-SCOPE-02`).
 
 ## Map test (`TEST-SCOPE-09`)

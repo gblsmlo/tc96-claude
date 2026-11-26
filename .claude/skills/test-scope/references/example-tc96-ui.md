@@ -37,7 +37,26 @@ The first declared run reported 20 files and one failure in `collection-toolbar/
 | derived scopes, map reduced to dependents and watch files | 10 files, 50/50 | 10 files, 50/50, 60.8 s; `stats` derived: 6 files, 41/41, bun test skipped |
 | removal of the `changed` scenario | `stats` 41/41 | `stats` 41/41 |
 
-## 5. The resulting flow
+## 5. The second scope: properties (108 story files, 631 plays)
+
+Picked because it was the largest scope and the hub of a dependency chain.
+
+| Question | Finding | Rule |
+| --- | --- | --- |
+| does a folder run fit the edit loop? | `test:scope properties` took 419 s; `properties/display/date` took 47 s, and its watch reran in 12 s (story), 21 s (source) and 0.1 s (`bun test`) | `TEST-SCOPE-13` |
+| who are the dependents? | `checklist` imports displays by path; `record-group` imports only `PropertyIcon` as a type; 47 blocks render displays, 22 of them through `blocks/data/shared/properties` (197 story files) | `TEST-SCOPE-14`, `-15` |
+| does `--deps` reach indirect consumers? | before: `editable --deps` ran only `properties`; after the breadth-first walk it runs `editable`, `properties` and `checklist`. The editable guide already said so by hand | `TEST-SCOPE-14` |
+| what does `--deps` cost? | `properties --deps` with `checklist`: 435 s, 114 files, 672/672; with the 47 blocks it would be about 311 files and 20 min, so the blocks stay with CI and the guide says so | `TEST-SCOPE-15` |
+
+The map after it:
+
+```json
+"editable": { "dependents": ["properties"] },
+"properties": { "dependents": ["checklist"] },
+"properties/display/date": { "watch": { "story": "…/display/date/behavior.stories.tsx", "source": "…/display/date/date-property.tsx", "lib": "…/display/date/date-value.ts" } }
+```
+
+## 6. The resulting flow
 
 ```bash
 bun run test:scope collection --scenario=watch   # while editing

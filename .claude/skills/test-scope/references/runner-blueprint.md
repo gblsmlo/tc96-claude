@@ -11,7 +11,7 @@ Export the pure parts so the map test can import them (`TEST-SCOPE-09`):
 | `readScopes()` | reads the map JSON |
 | `resolveScope(map, name)` | derives `{ bun, stories, biome, dependents }` from the folder and spreads the map entry over it; throws when the folder does not exist and the map has no entry |
 | `isScope(map, name)` | `resolveScope` without the throw |
-| `storyDirs(map, name, deps)` | the scope's story filters plus, with `deps`, each dependent's; de-duplicated |
+| `storyDirs(map, name, deps)` | the scope's story filters plus, with `deps`, the dependents' and theirs, breadth first with a `seen` set so a cycle stops (`TEST-SCOPE-14`); de-duplicated |
 | `hasBunTests(dirs)` | whether any `*.test.{ts,tsx}` exists under the dirs |
 | `parseBunTest(output)` | `Ran N tests across M files`, `N pass`, `N fail`, `N skip` |
 | `parseVitestSummary(output)` | the `Test Files` and `Tests` lines of the default reporter, for watch mode |
@@ -20,16 +20,19 @@ Export the pure parts so the map test can import them (`TEST-SCOPE-09`):
 ## Derivation
 
 ```ts
-const source = `packages/ui/src/patterns/${name}`          // the repo's source root
-const stories = `apps/storybook/src/patterns/${name}`       // the repo's story root
+const folder = name.startsWith('blocks/') ? name : `patterns/${name}` // one prefix per layer the repo scopes
+const source = `packages/ui/src/${folder}`                  // the repo's source root
+const stories = `apps/storybook/src/${folder}`              // the repo's story root
 return {
   bun: [source],
-  stories: exists(stories) ? [`src/patterns/${name}/`] : [], // relative to the Vitest root, trailing slash (TEST-SCOPE-02)
+  stories: exists(stories) ? [`src/${folder}/`] : [],       // relative to the Vitest root, trailing slash (TEST-SCOPE-02)
   biome: exists(stories) ? [source, stories] : [source],
   dependents: [],
   ...mapEntry,
 }
 ```
+
+Nested folders derive with no extra code: `properties/display/date` resolves to `packages/ui/src/patterns/properties/display/date` and its story folder, which is how a large scope gets an edit-loop sub-scope (`TEST-SCOPE-13`).
 
 ## Steps of the declared scenario
 

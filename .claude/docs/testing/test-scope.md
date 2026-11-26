@@ -155,7 +155,7 @@ Rewriting a file with identical content does trigger a rerun once the file is wa
 
 ## 6. Normative rules
 
-Rules citable by ID. **There are 12 rules**, the whole `TEST-SCOPE-*` family.
+Rules citable by ID. **There are 15 rules**, the whole `TEST-SCOPE-*` family.
 
 **Convention:** `MUST` / `NEVER` are normative. A violation is a bug, not a matter of style.
 **Origin marking:** a rule marked **†** is a decision of this doc, measured on `tc96-ui` but not dictated by a tool's documentation. A review may argue a † rule; the others are tool behavior.
@@ -174,6 +174,9 @@ Rules citable by ID. **There are 12 rules**, the whole `TEST-SCOPE-*` family.
 | `TEST-SCOPE-10` | Every run MUST report, per step, the time and the files, tests, passed, failed and skipped counts. A change to the runner, the map or the test config MUST keep files, tests and passed equal on the same commit; time is compared only under the same load. |
 | `TEST-SCOPE-11` | A scope run NEVER replaces the full gate. The pull request states which scopes ran with which counts and which full gate did not run. |
 | `TEST-SCOPE-12` † | The command MUST be listed in the repository's agent guide (`AGENTS.md` or `CLAUDE.md`), and every scope with declared dependents MUST list its own `--deps` command in its folder guide. |
+| `TEST-SCOPE-13` † | A scope whose plays take more than about three minutes is not an edit-loop scope. The edit loop MUST run a sub-folder (derivation accepts nested folders such as `properties/display/date`), and the folder run is kept for closing a step. The folder guide names the sub-scope and when the whole folder must run (a shared or hooks change). |
+| `TEST-SCOPE-14` | `--deps` MUST follow dependents of dependents (`editable` → `properties` → `checklist`) and stop on a cycle. Only a runtime import makes a dependent: an `import type` changes no rendered output, so `typecheck` covers it, not the plays. |
+| `TEST-SCOPE-15` † | When a scope's dependents exceed the local budget, `--deps` MUST stop at the ones that fit, and the folder guide MUST name the rest as CI's. A dependent that re-exports the scope to many consumers (a shared folder) counts all of its consumers. |
 
 ### 6.1 The minimum path
 
@@ -182,6 +185,7 @@ Rules citable by ID. **There are 12 rules**, the whole `TEST-SCOPE-*` family.
 3. Write the map test (09).
 4. Add the watcher config (07) and the fail-fast watch (08) only when the repo wants watch mode.
 5. Measure one scope before and after (10), and list the command (12).
+6. Size the largest scope: over about three minutes, name its sub-scopes (13); declare runtime dependents transitively (14) up to the budget, and leave the rest to CI in writing (15).
 
 ---
 
@@ -198,7 +202,10 @@ WHEN SETTING UP scoped runs in a repository without them:
           § 5.1 (measure the barrel first)   § 6.1
 
 WHEN ADDING or changing a scope, a dependent or a watch file:
-          § 3 (map shape)   TEST-SCOPE-01, -05, -09
+          § 3 (map shape)   TEST-SCOPE-01, -05, -09, -14, -15
+
+WHEN A SCOPE is large (over about three minutes of plays):
+          TEST-SCOPE-13
 
 WHEN REFACTORING the runner, the map or the test config:
           § 4   TEST-SCOPE-10 (indicators before and after)
@@ -245,6 +252,13 @@ DO NOT:   invent a Vitest or bun flag — check it with `<tool> --help` or the d
 | watch rerun, story edit | 14–21 s | 1–2 | – |
 | watch rerun, `packages/ui` edit (after TEST-SCOPE-07) | 41.5 s | 10 | 50/50 |
 | watch rerun, `bun test` lib edit | 1.0 s | 4 | 19/19 |
+
+| declared `properties` | 419 s | 108 | 631/631 |
+| declared `properties --deps` (checklist) | 435 s | 114 | 672/672 |
+| declared `properties/display/date` (sub-scope) | 47 s | 6 | 46/46 |
+| watch `properties/display/date`: story, source, `bun test` reruns | 11.9 s, 21.2 s, 0.1 s | 1, 6, 2 | 31, 46, 4 |
+
+`properties` has 47 block consumers (197 story files, 495 stories), 22 of them through `blocks/data/shared/properties`; `record-group` imports only a type. Those numbers are the source of `TEST-SCOPE-13` to `-15`.
 
 Before `TEST-SCOPE-07`, a `packages/ui` edit never reran (900 s timeout). Before the editor exclusion of § 5.2, Cursor held 119,827 of 120,316 inotify watches and both watch modes failed.
 

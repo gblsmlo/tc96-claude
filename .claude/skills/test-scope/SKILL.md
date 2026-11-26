@@ -11,7 +11,7 @@ tags:
 
 # test-scope
 
-> **Source of this skill:** [Test Scope](../../docs/testing/test-scope.md) — the normative § 6 (`TEST-SCOPE-01` to `TEST-SCOPE-12`) and the measurements behind them.
+> **Source of this skill:** [Test Scope](../../docs/testing/test-scope.md) — the normative § 6 (`TEST-SCOPE-01` to `TEST-SCOPE-15`) and the measurements behind them.
 > This skill **does not contain** the text of the rules — it says what to decide, in what order, and what to run before delivering.
 > **CLI surface:** check every Vitest and bun flag with `bunx vitest --help`, `bunx vitest list --help` and `bun test --help` in the target repository. Versions change flags; the rule and the ID come from the doc.
 
@@ -75,9 +75,12 @@ Write the map test in the same change (`TEST-SCOPE-09`).
 ## Step 3 — Add or change a scope (extend mode)
 
 1. Try the derived scope first: `bun run test:scope <folder>`. Add a map entry **only** for dependents or watch files (`TEST-SCOPE-01`).
-2. A dependent is a scope whose stories mount this one. Confirm it by reading the dependent's source for an import of this folder, not by guessing from names.
-3. Never copy a derivable path into the map. If a folder cannot be derived (its stories live elsewhere), fix the layout or extend the derivation; say which.
-4. Update the map test if it lists expectations, and add the scope's `--deps` command to its folder guide (`TEST-SCOPE-12`).
+2. A dependent is a scope whose stories mount this one. Confirm it by reading the dependent's source for an import of this folder, not by guessing from names. An `import type` is not a dependent: `typecheck` covers it (`TEST-SCOPE-14`).
+3. Declare only direct dependents; `--deps` follows the chain (`TEST-SCOPE-14`). Check the folder guides too: a hand-written "a change here also runs …" is a dependent waiting to be declared.
+4. Count what `--deps` would run. Past the local budget, declare the dependents that fit and write in the folder guide which consumers stay with CI, counting the consumers of any shared folder that re-exports the scope (`TEST-SCOPE-15`).
+5. Time the scope. Over about three minutes of plays, name a sub-scope for the edit loop (`TEST-SCOPE-13`), and put the watch files on the sub-scope, not on the folder.
+6. Never copy a derivable path into the map. If a folder cannot be derived (its stories live elsewhere), fix the layout or extend the derivation; say which.
+7. Update the map test if it lists expectations, and add the scope's commands to its folder guide (`TEST-SCOPE-12`).
 
 ---
 
