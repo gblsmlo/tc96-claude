@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: test-scope-declare-dependents
+expected_outcome: |
+  scripts/scopes.json gains a "records/group" entry whose only field is dependents, listing exactly
+  records/dialog and records/preview (the two patterns whose source imports ../group), and not
+  records/grouping-menu, whose name is similar but which imports nothing from records/group. No
+  bun, stories or biome paths are added, since the runner derives them. The records/group AGENTS.md
+  lists `bun run test:scope records/group --deps`. The map test is run (bun test scripts) and its
+  result reported, and the response says the plays were not run because the project forbids it.
+  Cites TEST-SCOPE-01, TEST-SCOPE-05 and TEST-SCOPE-12.
+context:
+  scaffold_script: place-files.sh

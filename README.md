@@ -195,7 +195,7 @@ FSD ou Feature-Based: `shared/` junto com `pages/`, `entities/` ou `widgets/` é
 | Feature-Sliced Design | `fsd-build`, `fsd-review`, `fsd-audit` |
 | Drizzle | `drizzle-query`, `drizzle-mutation`, `drizzle-zod`, `drizzle-review` |
 | Elysia | `elysia-build`, `elysia-schema`, `elysia-eden`, `elysia-openapi`, `elysia-diagnose` |
-| Bun | `bun-workspace`, `bun-runtime`, `bun-test-build`, `bun-test-review` |
+| Bun | `bun-workspace`, `bun-runtime`, `bun-test-build`, `bun-test-review`, `test-scope` (testes locais por escopo: `bun run test:scope <pasta>`) |
 | HTTP | `http-contract`, `http-review`, `http-diagnose` |
 | Playwright | `playwright-build`, `playwright-review`, `playwright-diagnose` |
 | Navegador | `chrome-devtools` |

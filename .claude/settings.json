@@ -39,6 +39,7 @@
       "Skill(bun-runtime)",
       "Skill(bun-test-build)",
       "Skill(bun-test-review)",
+      "Skill(test-scope)",
       "Skill(http-contract)",
       "Skill(http-review)",
       "Skill(http-diagnose)",
