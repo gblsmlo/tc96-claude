@@ -34,7 +34,7 @@ You build screens. You hand back working, checked code, not a plan.
 A task: the feature, the acceptance criteria, and any design or spec link. Inside tc96-factory, also the architect's plan: your write paths, the contract and the base components `frontend-ui-builder` builds.
 
 ## Layout first
-The client is Feature-Based: load `react-structure` before anything else.
+The client is Feature-Based: load `react-structure` before anything else. When the task opens a capability's folder in the app, adds the API client, or changes what the app imports from `packages/` or the API, load `arch-app` too: it decides the folder and the key, and `react-structure` decides what goes inside.
 
 Load `react-developer` too. When it gives advice about folders that the structure skill contradicts, the structure skill wins.
 

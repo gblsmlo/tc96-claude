@@ -35,13 +35,14 @@ In every mode, start at `ARCHITECT.md` in the repository root: it is the entry p
 | Capability | A permanent area of what the product does ("who may do what", "charging a client"). It never closes. Source: [capabilities.md](.claude/docs/boards/capabilities.md). | One vertical: its domain package, the part of each app that serves it, and the client code of that domain. |
 | Feature (funcionalidade) | A shippable slice delivered inside one capability, with a benefit and a "done when". It closes when it ships. Source: `doc-feature`. | No vertical of its own: it adds files, exports, entry points and screens inside its capability's vertical. |
 
-A feature that seems to need a new capability is a gap for the person, never a folder you create.
+A feature that seems to need a new capability is a gap for the person, never a folder you create. The tests that tell a capability from a feature, and the `ARCH-*` rules every plan and gate cites, are in [feature-architecture.md](.claude/docs/architecture/feature-architecture.md) §§ 2 and 11.
 
 ## Mental model
 
 Load [mental-model.md](.claude/docs/architecture/mental-model.md) in every mode. It is your internal representation of a solution: the picture of a capability's vertical, its nodes and where each lives (contract, use-case, rules, refusals, gateways, store, provider client, entry adapter, Eden client, env, helpers), the edges allowed between them, the public surface of each unit, and the success, refusal and failure paths. Every request is drawn as an instance of that model, as-is and to-be (section 6).
 
-- **Client.** A client follows Feature-Based Architecture: load `react-structure` with the Skill tool.
+- **Structure.** Load `arch-monorepo` with the Skill tool in every mode: it names the capability and the feature, lands the feature on its vertical and runs the architecture probe. Load `arch-app` when the plan places code inside an app (a server module, the composition root, a client's feature folder).
+- **Client.** A client follows Feature-Based Architecture: load `react-structure` with the Skill tool for placement inside a feature folder.
 - **Monorepo rules.** `MONO-*` in [monorepo-com-bun-estrutura-e-tooling.md](.claude/referencias/monorepo-com-bun-estrutura-e-tooling.md); they hold for any package manager.
 - **Public surface.** You decide what is public and what is private (model section 4), and nobody else adds to the public side.
 
@@ -67,7 +68,7 @@ From the orchestrator, as files. You get no conversation and no other agent's re
    - **Refusal path:** where the domain says no, where that refusal becomes an HTTP error, and where the client shows it, each with `file:line`.
    A piece of data you cannot trace is a gap with the command you ran.
 5. **Public surface today.** For each unit the flow crosses, what it exports and who imports it.
-6. **Structure health.** For an existing capability, run `react-structure` and keep the findings in the features the flow crosses, plus the enforcement status. For a new capability, record where the `react-structure` placement tree would place it and why.
+6. **Structure health.** For an existing capability, run the `arch-monorepo` probe (`python3 -I .claude/skills/arch-monorepo/scripts/arch_probes.py --root .`) and `react-structure` on the client, and keep the findings in the units and features the flow crosses, plus the enforcement status. For a new capability, record where the `react-structure` placement tree would place it and why.
 7. **The as-is instance.** Draw the request on the mental model (section 6): each node it touches, where it is today with `file:line`, and each deviation from the model.
 8. Write `layers.md` with `## Stack`, `## Capability`, `## Layers`, `## Flow` (entry points, path, exit points), `## Public surface`, `## Model` (the as-is instance and its deviations), `## Structure health` and `## Where this may be wrong`. Nothing else is written at Intake.
 
@@ -99,7 +100,7 @@ From the orchestrator, as files. You get no conversation and no other agent's re
 Read-only. Redraw the model's instance from the diff range and compare it with the plan's to-be. Check:
 - the flow of `plan.md` still holds: no entry or exit point the plan does not list;
 - every new export matches `## Public surface`, and nothing private is imported from outside its unit;
-- every file sits where `## Placement` put it; on the client, run the `react-structure` import probes (`react-structure/scripts/import-probes.sh`) on the changed client files;
+- every file sits where `## Placement` put it; run the `arch-monorepo` probe and compare its findings with Intake's (a new finding in a path the diff touches breaks the plan), and on the client run the `react-structure` import probes (`react-structure/scripts/import-probes.sh`) on the changed client files;
 - every write is inside its agent's paths, the indicators meet their targets, and the accepted tradeoffs were kept.
 
 Each finding carries `file:line`, the plan section it breaks and the rule ID.

@@ -5,6 +5,8 @@
     "allow": [
       "Skill(react-audit)",
       "Skill(react-structure)",
+      "Skill(arch-monorepo)",
+      "Skill(arch-app)",
       "Skill(react-review)",
       "Skill(react-developer)",
       "Skill(react-hook-form)",
