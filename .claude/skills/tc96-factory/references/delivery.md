@@ -99,7 +99,7 @@ Dispatch in one message, read-only, on the same HEAD of `factory/<key>`. Each ge
 | Gate | Agent | Runs when |
 | --- | --- | --- |
 | Architecture | `architect` in Gates mode, read-only: the flow, the placement and the public surface of `plan.md` kept, indicators against their targets, tradeoffs kept, every write inside its agent's paths | always |
-| Code | `backend-review`, `frontend-review` or `frontend-sliced-review`, by the layers in the diff | always |
+| Code | `backend-review` or `frontend-review`, by the layers in the diff | always |
 | Proofs | `factory-verifier`: each acceptance test fails when its rule is false; pass it the criteria, the acceptance tests and the path of `verification.md` | always |
 | UI | `storybook-check` | the diff touches components or stories |
 | UX | a general-purpose agent with the `ux-heuristics` skill | a user-facing flow changes |

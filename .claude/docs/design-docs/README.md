@@ -7,7 +7,7 @@ O contrato de escrita (`writing-contract.md`, regras `DD-*`) seguido pelas 9 ski
 - **Licença:** a do repositório de origem (`LICENSE`).
 - **Alterações em relação à origem:**
   - **Caminhos:** links relativos viraram caminhos a partir da raiz do projeto (`.claude/...`), e `tc96-design-docs:<skill>` virou o nome da skill.
-  - **Agentes citados:** o tc96 citava agentes que não existem aqui. `code-reviewer` virou `frontend-review` ou `frontend-sliced-review`, e `repo-explorer` virou `frontend-explore`. As menções a `spec-writer` e `workflow-plan` saíram. Os papéis em GAPs e donos (`product-manager`, `software-architect`) ficaram, como papéis do time.
+  - **Agentes citados:** o tc96 citava agentes que não existem aqui. `code-reviewer` virou `frontend-review`, e `repo-explorer` virou `frontend-explore`. As menções a `spec-writer` e `workflow-plan` saíram. Os papéis em GAPs e donos (`product-manager`, `software-architect`) ficaram, como papéis do time.
   - **Execução isolada:** cada skill roda dentro do agente escritor (`context: fork`, `agent: doc-writer` ou `doc-writer-deep`, `background: false`). O pedido chega como argumento (`argument-hint` e uma seção `## Request` com `$ARGUMENTS`), porque o agente não vê a conversa. Um `when_to_use` diz a quem chama: passe o pedido inteiro e, se voltar `blocked`, repasse as perguntas em vez de escrever o documento por outro caminho.
   - **`doc-adr`:** a descrição diz o que fazer com uma decisão ainda em debate (não escrever o ADR e perguntar), em vez de só excluir o caso. Sem isso, a sessão principal às vezes escrevia o ADR sozinha.
   - **Agentes `doc-writer` e `doc-writer-deep`:** o passo 2 aceita as duas entradas, pela skill (instruções já no pedido) ou por nome (carrega a skill).

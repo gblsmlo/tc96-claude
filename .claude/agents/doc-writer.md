@@ -28,7 +28,7 @@ This agent exists so a writer runs the way the [writing contract](.claude/docs/d
 | a PRD or a standalone spec | `doc-writer-deep` | doc-writer |
 | what the document should say: scope, a decision, a priority | the main conversation, with the person, before calling | doc-writer |
 | facts about the existing code | `frontend-explore`, before this agent runs | doc-writer |
-| a review of the change the PR describes | `frontend-review` · `frontend-sliced-review` | doc-writer |
+| a review of the change the PR describes | `frontend-review` | doc-writer |
 
 ---
 

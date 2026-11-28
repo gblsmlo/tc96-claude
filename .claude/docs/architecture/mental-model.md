@@ -81,8 +81,8 @@ Only an app reads the environment; a package receives configuration as a paramet
 | Any other app | nothing | everything |
 | `core/<c>` | its `exports`: `.` (use-cases, refusals, types), `./contract`, `./gateways` | rules internals, helpers |
 | `infra/*` | its `exports`: the store or client factory | queries, SDK objects, mappers |
-| A client feature or slice | its `index.ts` (`REACT-ARCH-02`, `FSD-API-03`) | every file inside |
-| A helper | private to its slice until the extraction rule holds (`MONO-01`, `REACT-ARCH-08`, `FSD-PLACE-01`) | |
+| A client feature | its `index.ts` (`REACT-ARCH-02`) | every file inside |
+| A helper | private to its slice until the extraction rule holds (`MONO-01`, `REACT-ARCH-08`) | |
 
 ## 5. Paths through the model
 
@@ -126,7 +126,7 @@ Then list the edges the request adds and every entry and exit point.
 | Provider | `packages/infra/ai/src/client.ts:1`, SDK inside infra | same | none |
 | Env | `packages/env`, `apps/api/src/env.ts:1-2` | same | none |
 
-The client of Lemind is Feature-Based (`apps/admin/src/features/` + `components/`), so its placement follows `react-structure`, not FSD.
+The client of Lemind is Feature-Based (`apps/admin/src/features/` + `components/`), so its placement follows `react-structure`.
 
 ## Sources
 

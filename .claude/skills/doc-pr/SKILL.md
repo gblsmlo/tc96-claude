@@ -1,6 +1,6 @@
 ---
 name: doc-pr
-description: Use when a change that already exists needs a pull request title and description — "write the PR description", "describe this branch for review", "fill the PR body", "improve this MR summary". Reads the diff or commit range the caller names (as a diff file when no shell is available) and writes a Conventional Commits title, what changed and why, the changes grouped by intent, linked work items and acceptance criteria, how to test, risk and rollout, and open questions. The why comes from the caller; the writer never investigates it, reviews the code or runs the tests. Not for a commit message alone, a code review (frontend-review, frontend-sliced-review) or the task list behind the change (doc-tasks).
+description: Use when a change that already exists needs a pull request title and description — "write the PR description", "describe this branch for review", "fill the PR body", "improve this MR summary". Reads the diff or commit range the caller names (as a diff file when no shell is available) and writes a Conventional Commits title, what changed and why, the changes grouped by intent, linked work items and acceptance criteria, how to test, risk and rollout, and open questions. The why comes from the caller; the writer never investigates it, reviews the code or runs the tests. Not for a commit message alone, a code review (frontend-review) or the task list behind the change (doc-tasks).
 source: "[Template: Pull Request](references/template.md)"
 model: haiku
 effort: medium
@@ -32,7 +32,7 @@ A PR description answers one question: **what does this change do, why, and how 
 
 | The request is... | Go to |
 | --- | --- |
-| reviewing the change | `frontend-review` · `frontend-sliced-review` |
+| reviewing the change | `frontend-review` |
 | the tasks the change implements | `doc-tasks` |
 | a defect the change fixes, not yet reported | `doc-bug` first |
 
