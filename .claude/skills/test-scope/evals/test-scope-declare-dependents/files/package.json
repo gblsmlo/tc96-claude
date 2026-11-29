@@ -1,0 +1,9 @@
+{
+  "name": "scope-fixture",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:scope": "bun scripts/test-scope.ts",
+    "test:scripts": "bun test scripts"
+  }
+}
