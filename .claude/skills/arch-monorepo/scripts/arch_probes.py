@@ -273,6 +273,21 @@ def package_of(spec: str) -> str:
     return spec.split("/")[0]
 
 
+RUNTIME_GLOBALS = ("Bun", "window", "document")
+
+
+def uses_runtime_global(text: str) -> bool:
+    """Whether the code reads a global of one runtime (`Bun.`, `window.`, `document.`). A name the file binds itself,
+    as a variable or a parameter (`const document = …`, `(document: string)`), is not that global."""
+    for name in RUNTIME_GLOBALS:
+        if not re.search(rf"\b{name}\.", text):
+            continue
+        bound = re.search(rf"\b(?:const|let|var|function)\s+{name}\b|[(,]\s*{name}\s*[:,)=]", text)
+        if not bound:
+            return True
+    return False
+
+
 def matches_export(subpath: str, keys: list[str]) -> bool:
     target = "./" + subpath if subpath else "."
     for key in keys:
@@ -447,7 +462,7 @@ class Probe:
                 if inner_entry is None:
                     return False
                 stack.append(inner_entry)
-            if re.search(r"\bBun\.|\bwindow\.|\bdocument\.", self.texts.get(current, "")):
+            if uses_runtime_global(self.texts.get(current, "")):
                 return False
         return True
 
