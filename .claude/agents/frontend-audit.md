@@ -1,6 +1,6 @@
 ---
 name: frontend-audit
-description: Use when the question is about the health of the frontend as a whole, not one change, in a project that does not follow Feature-Sliced Design (for FSD projects use frontend-sliced-audit) — "audit the frontend", "is the frontend still healthy", "what is crooked before the next feature", before a large delivery, or as a periodic check. Covers feature boundaries and imports, state ownership, data fetching, accessibility, Tailwind tokens and render cost, and returns a ranked list of findings with file:line, compared with the previous audit. Read-only. To review a single diff or PR, use frontend-review. To fix what it finds, use frontend-builder, or frontend-ui-builder for the UI kit.
+description: Use when the question is about the health of the frontend as a whole, not one change — "audit the frontend", "is the frontend still healthy", "what is crooked before the next feature", before a large delivery, or as a periodic check. Covers feature boundaries and imports, state ownership, data fetching, accessibility, Tailwind tokens and render cost, and returns a ranked list of findings with file:line, compared with the previous audit. Read-only. To review a single diff or PR, use frontend-review. To fix what it finds, use frontend-builder, or frontend-ui-builder for the UI kit.
 model: opus
 effort: xhigh
 tools: Read, Grep, Glob, Bash

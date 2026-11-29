@@ -50,7 +50,7 @@ Every later brief reads the manifest instead of being told about the repository.
 
 ## 5. Architecture
 
-Dispatch `architect` in Intake mode with `issue.md` and `manifest.md`: the capability, the workspaces the issue changes and their dependencies, the flow from entry to exit points, the public surface and the structure health (`fsd-audit` on an existing capability). It writes `<run>/layers.md` and nothing else; the full plan comes in Docs, after the contract closes. Its claims go to `claims.md` like any scout's. The scouts read only the paths `layers.md` names.
+Dispatch `architect` in Intake mode with `issue.md` and `manifest.md`: the capability, the workspaces the issue changes and their dependencies, the flow from entry to exit points, the public surface and the structure health (the `arch-monorepo` probe, and `react-structure` on the client, for an existing capability). It writes `<run>/layers.md` and nothing else; the full plan comes in Docs, after the contract closes. Its claims go to `claims.md` like any scout's. The scouts read only the paths `layers.md` names.
 
 ## 6. Scouts
 

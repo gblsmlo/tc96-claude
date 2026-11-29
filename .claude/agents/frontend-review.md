@@ -1,6 +1,6 @@
 ---
 name: frontend-review
-description: Use proactively right after frontend-builder or frontend-ui-builder finishes, and whenever a frontend diff, PR, branch or file needs a verdict in a project that does not follow Feature-Sliced Design (for FSD projects use frontend-sliced-review) — "review this", "check my changes", "can this be merged", "approve or block". Reviews only what changed (React, TanStack Router/Query, forms, Tailwind, stories) in a fresh context, and returns approve, request changes or block, with each finding tied to file:line and the rule it breaks. Read-only. For problems outside the diff, use frontend-audit. To apply the fixes, use frontend-builder, or frontend-ui-builder for the UI kit and its stories.
+description: Use proactively right after frontend-builder or frontend-ui-builder finishes, and whenever a frontend diff, PR, branch or file needs a verdict — "review this", "check my changes", "can this be merged", "approve or block". Reviews only what changed (React, TanStack Router/Query, forms, Tailwind, stories) in a fresh context, and returns approve, request changes or block, with each finding tied to file:line and the rule it breaks. Read-only. For problems outside the diff, use frontend-audit. To apply the fixes, use frontend-builder, or frontend-ui-builder for the UI kit and its stories.
 model: sonnet
 effort: high
 tools: Read, Grep, Glob, Bash

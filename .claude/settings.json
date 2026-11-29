@@ -5,6 +5,8 @@
     "allow": [
       "Skill(react-audit)",
       "Skill(react-structure)",
+      "Skill(arch-monorepo)",
+      "Skill(arch-app)",
       "Skill(react-review)",
       "Skill(react-developer)",
       "Skill(react-hook-form)",
@@ -14,9 +16,6 @@
       "Skill(tailwind-review)",
       "Skill(tailwind-build)",
       "Skill(storybook-write)",
-      "Skill(fsd-build)",
-      "Skill(fsd-review)",
-      "Skill(fsd-audit)",
       "Skill(doc-adr)",
       "Skill(doc-bug)",
       "Skill(doc-epic)",

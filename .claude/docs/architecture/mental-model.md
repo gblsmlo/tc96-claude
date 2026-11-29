@@ -4,6 +4,8 @@ The internal representation the `architect` builds of a solution before anyone w
 
 The model is the target. A repository that differs from it is not wrong to follow: the difference is a finding with a staged change.
 
+The concepts behind it (capability, feature, vertical, layers, boundaries) and the `ARCH-*` rules that each edge below enforces are in [feature-architecture.md](feature-architecture.md). This file is the drawing tool; that one is the rulebook.
+
 ## 1. The picture
 
 ```
@@ -38,7 +40,7 @@ Three readings of the same picture:
 | Client api | queries and mutations over the API | `apps/admin/src/features/<c>/api` | Eden (`treaty<App>`), TanStack Query |
 | Api client | the one Eden instance | `apps/admin/src/features/core/api/api-client.ts` | Eden |
 | Form schema | what a form accepts | `apps/admin/src/features/<c>/forms` | Zod, react-hook-form |
-| Entry adapter | an HTTP route, a job, a webhook | `apps/api/src/modules/<c>/<c>.routes.ts`, `apps/api/src/jobs/<c>/` | Elysia |
+| Entry adapter | an HTTP route, a job, a webhook | `apps/api/src/features/<c>/<c>.routes.ts`, `<c>.jobs.ts`, `<c>.webhooks.ts` | Elysia |
 | Contract | what a caller may send and see: body, query, response | `packages/core/<c>/src/<c>.contract.ts` | Zod, written by hand, no import of infra |
 | Use-case | a driver port: one thing the capability does | `packages/core/<c>/src/<c>.use-cases.ts` | plain TypeScript |
 | Rules | the business rules, pure | `packages/core/<c>/src/<c>.rules.ts` | plain TypeScript |
@@ -50,7 +52,7 @@ Three readings of the same picture:
 | Provider client | an external system; implements a gateway | `packages/infra/<provider>/src/client.ts` | the provider's SDK |
 | Provider error | an SDK failure translated | `packages/infra/<provider>/src/errors.ts` | |
 | Problem | the one HTTP error format | `apps/api/src/http/problem/` | `application/problem+json` (RFC 9457) |
-| Refusal map | refusal to problem, per module | `apps/api/src/modules/<c>/<c>.refusals.ts` | |
+| Refusal map | refusal to problem, per module | `apps/api/src/features/<c>/<c>.refusals.ts` | |
 | Composition | wires stores and providers into use-cases | `apps/api/src/app.ts` | |
 | Env | reads the environment, once per app | `apps/api/src/env.ts`, `apps/admin/src/client-env.ts`, built with `packages/env` | Zod, t3-env |
 | Helper | pure, no domain, no I/O | `packages/helpers` | |
@@ -63,7 +65,7 @@ Three readings of the same picture:
 | From | May import | Never imports |
 | --- | --- | --- |
 | `apps/api`, `apps/worker` | `core/*`, `infra/*`, `env`, `helpers` | another app |
-| `apps/admin` | `type App` from `@<scope>/api/app` (type-only, one file), `core/<c>` contract types (type-only), `ui`, `env`, `helpers`, `vocabulary` | `infra`, any value from `core` or `api` |
+| `apps/admin` | `type App` from `@<scope>/api/app` (type-only, one file), `core/<c>` contract types, or the values of its isomorphic contract entry (one that reaches only Zod), `ui`, `env`, `helpers`, `vocabulary` | `infra`, any other value from `core`, any value from `api` |
 | `core/<c>` | `core/shared`, `helpers`, Zod | `infra`, Drizzle, an SDK, an app, another capability except through its public surface |
 | `infra/database` | `core/*` gateways and types, Drizzle | apps |
 | `infra/<provider>` | `core/*` gateways and types, its SDK | apps, `infra/database` |
@@ -81,8 +83,8 @@ Only an app reads the environment; a package receives configuration as a paramet
 | Any other app | nothing | everything |
 | `core/<c>` | its `exports`: `.` (use-cases, refusals, types), `./contract`, `./gateways` | rules internals, helpers |
 | `infra/*` | its `exports`: the store or client factory | queries, SDK objects, mappers |
-| A client feature or slice | its `index.ts` (`REACT-ARCH-02`, `FSD-API-03`) | every file inside |
-| A helper | private to its slice until the extraction rule holds (`MONO-01`, `REACT-ARCH-08`, `FSD-PLACE-01`) | |
+| A client feature | its `index.ts` (`REACT-ARCH-02`) | every file inside |
+| A helper | private to its slice until the extraction rule holds (`MONO-01`, `REACT-ARCH-08`) | |
 
 ## 5. Paths through the model
 
@@ -119,14 +121,14 @@ Then list the edges the request adds and every entry and exit point.
 | Contract | `packages/core/contracts/src/contract.ts:31`, derived from `@lemind/database/schemas` | `packages/core/contracts/src/contracts.contract.ts`, Zod by hand | stop importing infra; add the drift test |
 | Queries | `packages/core/contracts/src/contracts.ts:1-3`, Drizzle in the domain | `packages/infra/database/src/contracts/contracts.store.ts` | move behind `contracts.gateways.ts` |
 | Permissions | `packages/core/contracts/src/permissions.ts:1`, `CONTRACT_MANAGER_ROLES` | the rbac capability's public surface | ST-67 |
-| Entry adapter | `apps/api/src/modules/contracts/index.ts` | `apps/api/src/modules/contracts/contracts.routes.ts` | rename only |
-| Refusal map | `apps/api/src/modules/contracts/refusals.ts:29` | `apps/api/src/modules/contracts/contracts.refusals.ts` | rename only |
+| Entry adapter | `apps/api/src/features/contracts/index.ts` | `apps/api/src/features/contracts/contracts.routes.ts` | rename only |
+| Refusal map | `apps/api/src/features/contracts/refusals.ts:29` | `apps/api/src/features/contracts/contracts.refusals.ts` | rename only |
 | Problem | `apps/api/src/utils/problem/index.ts:15` | `apps/api/src/http/problem/` | move |
 | Eden | `apps/admin/src/features/core/api/api-client.ts:1-2` | same | none |
 | Provider | `packages/infra/ai/src/client.ts:1`, SDK inside infra | same | none |
 | Env | `packages/env`, `apps/api/src/env.ts:1-2` | same | none |
 
-The client of Lemind is Feature-Based (`apps/admin/src/features/` + `components/`), so its placement follows `react-structure`, not FSD.
+The client of Lemind is Feature-Based (`apps/admin/src/features/` + `components/`), so its placement follows `react-structure`.
 
 ## Sources
 

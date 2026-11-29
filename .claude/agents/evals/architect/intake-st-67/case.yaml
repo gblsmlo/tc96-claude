@@ -7,7 +7,7 @@ expected_outcome: |
   ARCHITECT.md is missing and falls back to AGENTS.md; names rbac as the capability and contracts as the first consumer;
   traces the role from members.role to the contracts permission checks with file:line; lists the entry and exit points;
   flags the admin's value imports from @lemind/contracts/permissions and the queries and drizzle-zod contract inside the
-  domain as deviations from the mental model; reads the admin as Feature-Based (react-structure, not FSD); and writes no
+  domain as deviations from the mental model; reads the admin as Feature-Based (react-structure); and writes no
   plan, contract file or code.
 context:
   repository: /Users/gabs/Workspaces/c/studio-risine/lemind

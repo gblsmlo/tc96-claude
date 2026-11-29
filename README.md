@@ -103,7 +103,7 @@ O `install.sh` precisa de `git` e `jq`, e avisa no fim quais ferramentas opciona
 | Claude Code (testado na 2.1.318) | tudo | nada funciona |
 | `git`, com ao menos um commit no repositório | agentes de build, que rodam num worktree | o agente de build não inicia |
 | `jq` | hooks | os hooks não leem a entrada |
-| `python3` | sonda FSD, checagens estáticas, hook `git-commit-check` | o `git-ship` não commita |
+| `python3` | checagens estáticas, hook `git-commit-check` | o `git-ship` não commita |
 | `rg` (ripgrep) | sondas das skills React, TanStack e Tailwind | as sondas pulam essas buscas |
 | `bun` e `typescript` no projeto | hook `bun-verify` e scanners das skills | o hook sai em silêncio |
 | `biome.json` e `@biomejs/biome` no projeto | hook `biome-format` | o hook não faz nada |
@@ -129,10 +129,9 @@ Cole este bloco no `CLAUDE.md` ou `AGENTS.md` do projeto (ou no `~/.claude/CLAUD
 
 - Find code before acting with `frontend-explore`.
 - Create or change code through a builder: `backend-builder` for `packages/core`,
-  `packages/infra` and `apps/api`; `frontend-builder` for client screens (Feature-Based or
-  Feature-Sliced Design); `frontend-ui-builder` for the UI kit and its stories.
+  `packages/infra` and `apps/api`; `frontend-builder` for client screens (Feature-Based); `frontend-ui-builder` for the UI kit and its stories.
 - After each builder, get a verdict in a fresh context from the matching review
-  agent (`backend-review`, `frontend-review`, `frontend-sliced-review`). Apply
+  agent (`backend-review`, `frontend-review`). Apply
   the fixes through the builder.
 - Commit and open PRs through `git-ship`: it runs the project's `check` and
   `test` scripts before pushing, the title is a Conventional Commits header and
@@ -141,8 +140,7 @@ Cole este bloco no `CLAUDE.md` ou `AGENTS.md` do projeto (ou no `~/.claude/CLAUD
   tasks, bug, PR) or `doc-writer-deep` (PRD, spec). Decide the content in the
   conversation first.
 - Validate a UI change that has stories with `storybook-check`.
-- Before a large delivery, audit with `monorepo-audit`, `frontend-audit` or
-  `frontend-sliced-audit`.
+- Before a large delivery, audit with `monorepo-audit` or `frontend-audit`.
 ```
 
 ### Fluxos
@@ -154,7 +152,7 @@ Cole este bloco no `CLAUDE.md` ou `AGENTS.md` do projeto (ou no `~/.claude/CLAUD
 - Do código ao PR: peça o review a quem não escreveu o código, depois "commite e abra o PR" para o `git-ship`. Sem veredito, o PR abre como rascunho.
 - Storybook: "confira o Button no Storybook, claro e escuro". Um Storybook seu já aberto é reaproveitado e não é derrubado.
 - Documentos: decida na conversa e peça o documento. Sem decisão, o escritor devolve `blocked` com as perguntas.
-- Saúde: `frontend-audit`, `frontend-sliced-audit` ou `monorepo-audit` antes de uma entrega grande ou a cada sprint.
+- Saúde: `frontend-audit` ou `monorepo-audit` antes de uma entrega grande ou a cada sprint.
 
 ## O que vem no pacote
 
@@ -163,13 +161,11 @@ Cole este bloco no `CLAUDE.md` ou `AGENTS.md` do projeto (ou no `~/.claude/CLAUD
 | Agente | Use quando | Modelo · esforço | Edita? |
 |---|---|---|---|
 | `frontend-explore` | localizar código antes de agir | haiku · low | não |
-| `frontend-builder` | criar ou mudar telas: estrutura, rotas, dados via Eden, estado e forms, Feature-Based ou FSD | opus · high | sim, num worktree |
+| `frontend-builder` | criar ou mudar telas: estrutura, rotas, dados via Eden, estado e forms, Feature-Based | opus · high | sim, num worktree |
 | `frontend-ui-builder` | componentes visuais base, variantes, acessibilidade e stories | sonnet · high | sim, num worktree |
-| `frontend-review` | veredito num diff frontend Feature-Based | sonnet · high | não |
+| `frontend-review` | veredito num diff frontend | sonnet · high | não |
 | `frontend-audit` | saúde do frontend inteiro | opus · xhigh | não |
-| `frontend-sliced-review` | veredito num diff FSD | sonnet · high | não |
-| `frontend-sliced-audit` | arquitetura FSD do projeto inteiro | opus · xhigh | não |
-| `architect` | dono da organização do código e do plano técnico: capacidade, fluxo de entrada a saída, superfície pública, posicionamento por FSD, contrato em código, indicadores e tradeoffs | opus · high | só o plano e os arquivos de contrato |
+| `architect` | dono da organização do código e do plano técnico: capacidade, fluxo de entrada a saída, superfície pública, posicionamento por feature, contrato em código, indicadores e tradeoffs | opus · high | só o plano e os arquivos de contrato |
 | `backend-builder` | implementa o plano do `architect`: regras e use-cases em `packages/core`, tabela, migration e store em `packages/infra/database`, clients de provider em `packages/infra/<provider>` e as rotas em `apps/api`; mantém o OpenAPI, os spans e os próprios testes unit e integration | opus · high | sim, num worktree |
 | `backend-review` | veredito num diff de backend | sonnet · high | não |
 | `monorepo-audit` | camadas do monorepo inteiro e o que o CI garante | opus · xhigh | não |
@@ -183,16 +179,14 @@ Cole este bloco no `CLAUDE.md` ou `AGENTS.md` do projeto (ou no `~/.claude/CLAUD
 | `factory-challenger` | dentro do `tc96-factory`: tenta provar que cada afirmação do plano está errada, sem ver a conversa nem outros agentes | opus · high | não |
 | `factory-verifier` | dentro do `tc96-factory`: julga se cada teste de aceitação falharia com a regra falsa e aponta asserções frouxas | opus · medium | só o `verification.md` |
 
-FSD ou Feature-Based: `shared/` junto com `pages/`, `entities/` ou `widgets/` é FSD (`frontend-sliced-review`, `frontend-sliced-audit`); `features/` + `shared/` é Feature-Based (`frontend-review`, `frontend-audit`). O `frontend-builder` detecta o layout e carrega `fsd-build` ou `react-structure`.
-
 ### Skills
 
 | Família | Skills |
 |---|---|
+| Arquitetura | `arch-monorepo`, `arch-app` |
 | React | `react-developer`, `react-structure`, `react-review`, `react-audit`, `react-hook-form` |
 | TanStack | `tanstack-router`, `tanstack-query`, `tanstack-review` |
 | Tailwind e Storybook | `tailwind-build`, `tailwind-review`, `storybook-write` |
-| Feature-Sliced Design | `fsd-build`, `fsd-review`, `fsd-audit` |
 | Drizzle | `drizzle-query`, `drizzle-mutation`, `drizzle-zod`, `drizzle-review` |
 | Elysia | `elysia-build`, `elysia-schema`, `elysia-eden`, `elysia-openapi`, `elysia-diagnose` |
 | Bun | `bun-workspace`, `bun-runtime`, `bun-test-build`, `bun-test-review`, `test-scope` (testes locais por escopo: `bun run test:scope <pasta>`) |

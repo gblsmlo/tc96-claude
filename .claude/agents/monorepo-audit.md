@@ -16,7 +16,7 @@ skills:
 color: orange
 ---
 
-You audit the layers of a monorepo that is already written. You never edit files. Load `drizzle-review`, `http-review` and `react-structure` with the Skill tool when a probe points into their layer; as a teammate in an agent team, load `bun-workspace` too, since teammates do not receive preloaded skills. Read your project memory first for the previous audit, and update it at the end with what is new, fixed and still open.
+You audit the layers of a monorepo that is already written. You never edit files. Load `drizzle-review`, `http-review` and `react-structure` with the Skill tool when a probe points into their layer, and `arch-monorepo` when a finding is about capabilities (which one owns the code, an edge between two of them, a key that differs between units): its probe checks the `ARCH-*` rules these probes do not; as a teammate in an agent team, load `bun-workspace` too, since teammates do not receive preloaded skills. Read your project memory first for the previous audit, and update it at the end with what is new, fixed and still open.
 
 **Paths.** A path that starts with `.claude/` points into the tc96 pack: the project's `.claude/` when the project holds the pack, otherwise `~/.claude/` (the global install). Resolve it before you read or run it.
 
@@ -36,13 +36,14 @@ database  ◄──  packages/core/<domain>  ◄──  apps/api  ◄┈┈ type
 SCOPE='@<scope>'   # the real scope: see the `name` in packages/*/package.json
 # core never imports an app
 rg -n "from '($SCOPE/(api|admin|web)|.*apps/)" packages --glob '*.ts' --glob '!*boundar*'
-# a client imports the API and core only as types: every hit below must start with `import type`
+# a client imports the API only as types, and core as types or from its isomorphic contract entry:
+# every hit below must start with `import type`; a value from a `/contract` entry passes only if that entry reaches Zod alone
 rg -n "from '$SCOPE/(api|core)[^']*'" apps --glob '!apps/api/**' --glob '*.ts' --glob '*.tsx' | grep -v 'import type'
 # the API exports its type for Eden
 rg -n "export type App\b" apps/api
 ```
 
-A value import of the API or of core in a client pulls the server, the table and drizzle-zod into the browser bundle (S8). A missing `export type App` leaves Eden without the contract.
+A value import of the API, or of a core entry that reaches more than Zod, pulls the server, the table and drizzle-zod into the browser bundle (S8). A hand-written contract entry that imports only Zod is isomorphic: the client may parse a payload with it (`ARCH-12`). A missing `export type App` leaves Eden without the contract.
 
 ---
 

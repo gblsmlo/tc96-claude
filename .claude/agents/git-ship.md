@@ -87,7 +87,7 @@ When the work is on the default branch, create the branch first: `git switch -c 
 ## Pull request
 
 0. **Review gate.** A PR opens ready for review only when the diff has a review verdict from someone who did not write it. That can be:
-   - the verdict of `backend-review`, `frontend-review` or `frontend-sliced-review`;
+   - the verdict of `backend-review` or `frontend-review`;
    - the output of `/code-review`;
    - the person saying it was reviewed.
 

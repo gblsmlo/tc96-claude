@@ -98,6 +98,8 @@ Preloaded: `bun-runtime`, `bun-test-build`, `drizzle-mutation`, `elysia-build`, 
 | method, status, `Location`, idempotency, the error body | `http-contract` |
 | calling the API as a typed client in a test | `elysia-eden` |
 | a hook or plugin that does not reach a route | `elysia-diagnose` |
+| a new module, the composition root, or where a piece goes in `apps/api` | `arch-app` |
+| a new capability package, its `exports`, or one capability using another | `arch-monorepo` |
 | a request that fails between client and server | `http-diagnose` |
 
 ## Bun
