@@ -387,6 +387,16 @@ class Probe:
             target = exports
         elif isinstance(exports, dict):
             value = exports.get(key)
+            if value is None:
+                # A subpath pattern: "./*": "./src/*.ts" maps "./rich-text" to "./src/rich-text.ts".
+                for pattern, mapped in exports.items():
+                    head, star, tail = pattern.partition("*")
+                    if star and key.startswith(head) and key.endswith(tail) and len(key) >= len(head) + len(tail):
+                        middle = key[len(head) : len(key) - len(tail)] if tail else key[len(head) :]
+                        if isinstance(mapped, dict):
+                            mapped = mapped.get("import") or mapped.get("default") or mapped.get("types")
+                        value = mapped.replace("*", middle) if isinstance(mapped, str) else None
+                        break
             if isinstance(value, dict):
                 value = value.get("import") or value.get("default") or value.get("types")
             target = value if isinstance(value, str) else None
@@ -399,7 +409,8 @@ class Probe:
 
     def isomorphic(self, ws: Workspace, sub: str) -> bool:
         """Whether the entry runs in the browser as well as on the server: its declared platform says so, or every
-        value it reaches, through its relative imports, comes from a schema library."""
+        value it reaches, through its relative imports and the entries of this monorepo's workspaces it imports, comes
+        from a schema library."""
         key, entry = self.entry_file(ws, sub)
         platform = (ws.manifest.get("tc96") or {}).get("platform") if isinstance(ws.manifest.get("tc96"), dict) else None
         if isinstance(platform, dict) and key in platform:
@@ -427,8 +438,15 @@ class Probe:
                     if resolved is not None:
                         stack.append(resolved)
                     continue
-                if not package_of(imp.spec).startswith(SCHEMA_LIBS):
+                name = package_of(imp.spec)
+                if name.startswith(SCHEMA_LIBS):
+                    continue
+                # A workspace of this monorepo is judged by what its entry reaches, under the same rule.
+                inner = self.by_name.get(name)
+                inner_entry = self.entry_file(inner, imp.spec[len(name) :].lstrip("/"))[1] if inner else None
+                if inner_entry is None:
                     return False
+                stack.append(inner_entry)
             if re.search(r"\bBun\.|\bwindow\.|\bdocument\.", self.texts.get(current, "")):
                 return False
         return True

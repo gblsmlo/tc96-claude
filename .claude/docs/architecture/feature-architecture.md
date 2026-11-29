@@ -881,7 +881,7 @@ Replace `@acme/` with the repository's scope and extend the technical list with 
 ### What neither Biome nor the probe expresses
 
 - **`ARCH-02`, `ARCH-03`:** whether a folder is a capability or a feature is a judgment about the business. The probe lists the keys; a person decides.
-- **`ARCH-12` for values:** Biome cannot tell `import type { X }` from `import { X }` by pattern, nor an isomorphic entry from one that reaches the ORM. The probe does both: it reads the import, and it follows the entry's relative imports to see whether every value comes from a schema library (or reads the platform a `tc96` manifest declares for the entry).
+- **`ARCH-12` for values:** Biome cannot tell `import type { X }` from `import { X }` by pattern, nor an isomorphic entry from one that reaches the ORM. The probe does both: it reads the import, and it follows the entry's relative imports, and the entries of the monorepo's workspaces it imports, to see whether every value comes from a schema library (or reads the platform a `tc96` manifest declares for the entry).
 - **`ARCH-06` against `ARCH-07`:** a store that imports another capability's table may read or write it; the probe lists the edge, and review reads the query.
 - **`ARCH-10`:** a hand-written contract that drifted from the table is caught only by the drift test.
 - **`ARCH-APP-01`:** a business rule written inside an app has no import signature.
