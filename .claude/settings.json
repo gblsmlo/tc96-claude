@@ -82,6 +82,11 @@
       "Bash(gh pr list*)",
       "Bash(gh pr checks*)",
       "Bash(gh pr create*)",
+      "Bash(gh pr merge * --squash*)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git push -u origin *)",
+      "Bash(git push origin *)",
       "Bash(gh auth status*)",
       "Bash(gh repo view*)",
       "Bash(gh release view*)",
@@ -141,6 +146,20 @@
 
       "Read(./.env)",
       "Read(./.env.*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Agent|Task|mcp__.*[Gg]it[Hh]ub.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'for d in \"$CLAUDE_PROJECT_DIR/.claude/hooks\" \"$HOME/.claude/hooks\"; do [ -f \"$d/git-ship-guard.py\" ] && exec python3 -I \"$d/git-ship-guard.py\"; done; exit 0'",
+            "timeout": 10
+          }
+        ]
+      }
     ]
   }
 }

@@ -41,7 +41,9 @@ merge_settings() {
   local filter='def union(a; b): (a // []) + ((b // []) - (a // []));
     .[0] as $mine | .[1] as $pkg | $mine
     | .permissions.allow = union($mine.permissions.allow; $pkg.permissions.allow)
-    | .permissions.deny  = union($mine.permissions.deny;  $pkg.permissions.deny)'
+    | .permissions.deny  = union($mine.permissions.deny;  $pkg.permissions.deny)
+    | .hooks = reduce (($pkg.hooks // {}) | to_entries[]) as $e
+        (($mine.hooks // {}); .[$e.key] = union(.[$e.key]; $e.value))'
   if [ "$with_mcp" = with-mcp ]; then
     filter="$filter | .enabledMcpjsonServers = union(\$mine.enabledMcpjsonServers; \$pkg.enabledMcpjsonServers)"
   fi
@@ -139,7 +141,7 @@ uninstall_global() {
       claude mcp remove --scope user "$name" >/dev/null 2>&1 || true
     done
   fi
-  echo "done: links removed; merged permissions stay in ~/.claude/settings.json (original in settings.json.bak)"
+  echo "done: links removed; merged permissions and hooks stay in ~/.claude/settings.json (original in settings.json.bak)"
 }
 
 case "${1:-}" in
