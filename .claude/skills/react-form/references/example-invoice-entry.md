@@ -77,7 +77,7 @@ function Justification {
 | `useWatch` in the child | `watch` at the root: a re-render of the whole form on every keystroke | `RHF-PERF-01` |
 | a single waiting state | `disabled={isSubmitting \|\| isPending}` | `submission-owner.md` |
 
-## What stays outside this skill
+## What stays outside the RHF mechanics
 
 - What creating the invoice made stale in the cache is the **mutation's** decision —
  `tanstack-query`.

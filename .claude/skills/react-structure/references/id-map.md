@@ -1,6 +1,6 @@
 ---
 generated-by: skills/react/react-structure/scripts/generate-id-map.sh
-generated-at: 2026-10-25
+generated-at: 2026-11-30
 ---
 
 # ID map `REACT-ARCH-*`

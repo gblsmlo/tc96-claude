@@ -1,6 +1,6 @@
 ---
 name: react-developer
-description: Writes new React code — a component, custom Hook or feature — by answering three structural questions before any JSX, choosing each API through the decision trees instead of habit, avoiding the reflexes that produce violations, and running an executable self-check before delivering, citing `REACT-*` IDs. Use when creating a component or Hook from scratch, rewriting one until its structure is back on the table, deciding who owns a piece of state, choosing between neighboring Hooks, extracting a custom Hook, placing Error Boundaries and Suspense, or composing instead of configuring. Not for reviewing existing code (react-review), file placement (react-structure), forms with validation (react-hook-form) or a component confirmed slow (react-component-performance).
+description: Writes new React code — a component, custom Hook or feature — by answering three structural questions before any JSX, choosing each API through the decision trees instead of habit, avoiding the reflexes that produce violations, and running an executable self-check before delivering, citing `REACT-*` IDs. Use when creating a component or Hook from scratch, rewriting one until its structure is back on the table, deciding who owns a piece of state, choosing between neighboring Hooks, extracting a custom Hook, placing Error Boundaries and Suspense, or composing instead of configuring. Not for reviewing existing code (react-review), file placement (react-structure), forms with validation (react-form), custom Hooks (react-hook), faster code (react-best-practices) or a performance audit by impact tier (react-audit).
 source: "[React - Patterns](../../docs/react/react-patterns.md)"
 docs:
   - /reactjs/react.dev
@@ -12,7 +12,7 @@ hooks:
     - matcher: "Edit|Write|MultiEdit"
       hooks:
         - type: command
-          command: 'bash -c ''for d in "$CLAUDE_PROJECT_DIR/.claude/hooks" "$HOME/.claude/hooks" "${CLAUDE_PLUGIN_ROOT:-/nonexistent}/../../hooks"; do [ -x "$d/biome-format.sh" ] && exec "$d/biome-format.sh"; done; exit 0'''
+          command: 'bash -c ''for d in "$CLAUDE_PROJECT_DIR/.claude/hooks" "$HOME/.claude/hooks" "${CLAUDE_PLUGIN_ROOT:-/nonexistent}/hooks"; do [ -x "$d/biome-format.sh" ] && exec "$d/biome-format.sh"; done; exit 0'''
 ---
 
 # react-developer
@@ -28,8 +28,9 @@ New code, or a rewrite deep enough that the structure is being decided again.
 | --- | --- |
 | is existing code correct? | `react-review` |
 | where the file lives, who imports whom | `react-structure` (decide it **before** writing the first file of a feature) |
-| a form with validation, conditionals, field arrays | `react-hook-form` |
-| a component **confirmed slow** | `react-component-performance` |
+| a form with validation, conditionals, field arrays | `react-form` |
+| a component **confirmed slow** (measures before optimizing) | `react-audit` |
+| writing faster code, composition, waterfalls | `react-best-practices` |
 | data from a server that someone else can change | `tanstack-query` |
 | state that belongs to the URL: filter, tab, page | `tanstack-router` |
 

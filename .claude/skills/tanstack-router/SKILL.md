@@ -13,7 +13,7 @@ hooks:
     - matcher: "Edit|Write|MultiEdit"
       hooks:
         - type: command
-          command: 'bash -c ''for d in "$CLAUDE_PROJECT_DIR/.claude/hooks" "$HOME/.claude/hooks" "${CLAUDE_PLUGIN_ROOT:-/nonexistent}/../../hooks"; do [ -x "$d/biome-format.sh" ] && exec "$d/biome-format.sh"; done; exit 0'''
+          command: 'bash -c ''for d in "$CLAUDE_PROJECT_DIR/.claude/hooks" "$HOME/.claude/hooks" "${CLAUDE_PLUGIN_ROOT:-/nonexistent}/hooks"; do [ -x "$d/biome-format.sh" ] && exec "$d/biome-format.sh"; done; exit 0'''
 ---
 
 # tanstack-router
@@ -29,7 +29,7 @@ Writes or changes routes, navigation, URL state and route loading.
 | why existing route code misbehaves, or a review of it | `tanstack-review` |
 | the inside of a component | `react-developer` |
 | where a file lives in the feature | `react-structure` |
-| a multi-step form (the step is the URL's, the values are the form's) | `react-hook-form` |
+| a multi-step form (the step is the URL's, the values are the form's) | `react-form` |
 
 ## Load one satellite per task
 

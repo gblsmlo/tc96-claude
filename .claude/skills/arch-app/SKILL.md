@@ -106,7 +106,7 @@ Before delivering:
 | across workspaces, capabilities | `arch-monorepo` |
 | inside a React feature folder | `react-structure` |
 | the route and its schema · the Eden call | `elysia-build`, `elysia-schema` · `elysia-eden` |
-| the component · the form | `react-developer` · `react-hook-form` |
+| the component · the form | `react-developer` · `react-form` |
 
 ## Example
 

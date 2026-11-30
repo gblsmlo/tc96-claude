@@ -14,7 +14,7 @@ hooks:
   Stop:
     - hooks:
         - type: command
-          command: 'bash -c ''for d in "$CLAUDE_PROJECT_DIR/.claude/hooks" "$HOME/.claude/hooks" "${CLAUDE_PLUGIN_ROOT:-/nonexistent}/../../hooks"; do [ -x "$d/bun-verify.sh" ] && exec "$d/bun-verify.sh"; done; exit 0'''
+          command: 'bash -c ''for d in "$CLAUDE_PROJECT_DIR/.claude/hooks" "$HOME/.claude/hooks" "${CLAUDE_PLUGIN_ROOT:-/nonexistent}/hooks"; do [ -x "$d/bun-verify.sh" ] && exec "$d/bun-verify.sh"; done; exit 0'''
           timeout: 900
 ---
 
@@ -35,7 +35,7 @@ Eden's promise is that the server's type is the client's type, with no code gene
 | a status that should appear on the client but is thrown on the server | `elysia-build` (`ELYSIA-CORE-03`) |
 | clients that are not TypeScript, or a published contract | `elysia-openapi` |
 | `staleTime`, invalidation strategy, optimistic updates | `tanstack-query` |
-| the React form around a mutation | `react-hook-form` |
+| the React form around a mutation | `react-form` |
 
 ---
 
