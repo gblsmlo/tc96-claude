@@ -199,6 +199,8 @@ The generated page shows, in order (each part and what feeds it):
 
 - No `Playground`: they are copied and adapted, not configured by props. The first story is `Default`.
 - They show realistic content, not placeholder boxes.
+- A Block is copied, so its code must be readable where the reader finds it. Keep the markup in the story file and do not hide it in a helper the reader would also have to copy. Check how the project shows a story's code (a code panel, the docs page) and that the block's code appears there.
+- A Template is one story per page, built on a page shell from `Patterns/Page`.
 - Templates use `parameters: { layout: 'fullscreen' }`. Other accepted values: `'centered'`, `'padded'`.
 - Providers (router, query client) go in `decorators`, or in the preview when global.
 - The story never calls the real backend. Setting up the data is the topic of sb-test.

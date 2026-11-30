@@ -30,18 +30,31 @@ The output is a coverage plan in the reply. It is a table, not a file. This skil
 
 The top level of the sidebar has six entries, in this order. They go from the abstract to the concrete. Each one may use only the ones before it.
 
+```text
+Introduction/            installation, how to use, conventions
+Foundations/             tokens: color, typography, spacing, radius, shadow, motion, grid
+Primitives/              Button, Input, Box, Stack, Slot, Grid, Container
+Patterns/
+  Page/                  WithSidebar, WithoutSidebar
+  <other patterns>/
+Blocks/                  parts of a page with realistic content, to copy
+Templates/               whole pages, built on Patterns/Page
+```
+
 | Order | Level | What goes in it | May use | Title example | Minimum coverage |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Introduction | Text: installation, how to use, conventions | Nothing | `Introduction/Getting Started` | Pages of text (MDX). No stories. |
-| 2 | Foundations | Tokens: color, typography, spacing, radius, shadow, motion | Nothing | `Foundations/Colors` | One page per token group. It shows every token with its name and value. No `Playground`. |
-| 3 | Primitives | One single piece, built on the headless base library or made for layout, with no product domain: `Button`, `Input`, `Box`, `Stack`, `Slot` | Foundations | `Primitives/Button` | `Playground`. One story per variant prop (`Variants`, `Sizes`). `States`. `Loading`, `Error`, `Empty` when the component has that state. `LongText` when it shows text the consumer supplies. |
-| 4 | Patterns | Joins two or more primitives, is **imported as a component** (it has an API and props) and serves more than one case | Primitives | `Patterns/FormField` | `Playground`. One story per structural configuration. `Loading`, `Error`, `Empty` when it shows data. One interaction for its main flow. |
-| 5 | Blocks | A part of a page with realistic content, **copied and adapted**, not imported | Primitives, Patterns | `Blocks/LoginForm` | `Default`. `Loading`, `Error`, `Empty` when it shows data. When it fetches, the network is mocked in every story. An interaction for its main action. |
-| 6 | Templates | A whole page, ready to copy | All the previous ones | `Templates/ProjectsList` | `Default` with realistic content. `Loading`, `Error`, `Empty` when the page shows data. The network is always mocked, never the real backend. One story at a narrow viewport. The main user journey as an interaction. |
+| 2 | Foundations | Tokens: color, typography, spacing, radius, shadow, motion, grid | Nothing | `Foundations/Grid` | One MDX page per token group. It shows every token with its name and value. No stories, no `Playground`. |
+| 3 | Primitives | One single piece, built on the headless base library or made for layout, with no product domain: `Button`, `Input`, `Box`, `Stack`, `Slot`, `Grid`, `Container` | Foundations | `Primitives/Button` | `Playground`. One story per variant prop (`Variants`, `Sizes`). `States`. `Loading`, `Error`, `Empty` when the component has that state. `LongText` when it shows text the consumer supplies. |
+| 4 | Patterns | Joins two or more primitives, is **imported as a component** (it has an API and props) and serves more than one case. The page shells live in the group `Patterns/Page` | Primitives | `Patterns/FormField`, `Patterns/Page/WithSidebar` | `Playground`. One story per structural configuration (for a page shell: sidebar on the left, sidebar collapsed). `Loading`, `Error`, `Empty` when it shows data. One interaction for its main flow. |
+| 5 | Blocks | A part of a page with realistic content, **copied and adapted**, not imported | Primitives, Patterns | `Blocks/LoginForm` | One story per variation, `Default` first, with its code shown so it can be copied. A loading, error or empty state is a variation when the block has it. When it fetches, the network is mocked in every story. An interaction for its main action. |
+| 6 | Templates | A whole page, ready to copy, built on a shell from `Patterns/Page` | All the previous ones | `Templates/ProjectsList` | One story per page: `Default`, with realistic content. The network is always mocked, never the real backend. The main user journey as an interaction. |
+
+Primitives and Patterns are documented the same way: one title, one story file, the generated docs page. The page shells are components like any other Pattern: `Patterns/Page/WithSidebar` is one title, and its formations are stories of that file.
 
 The dependency rule is part of the level. A Pattern that needs a Block is in the wrong level, or the Block is. Say so in the plan under "Open questions".
 
-The sidebar order is project configuration. This is the target:
+The sidebar order has one source, the `storySort` of the project configuration. This is the target:
 
 ```ts
 // .storybook/preview.ts
@@ -148,7 +161,7 @@ Error follows the same test. It gets its own `ErrorState` story when the compone
 
 ## Naming
 
-**Title.** `<Level>/<ComponentName>`. The component name is PascalCase, as exported: `Primitives/Button`. A third segment only groups a family: `Blocks/Billing/PricingTable`. One title per component. No per-page sub-titles such as `Button/Behavior`.
+**Title.** `<Level>/<ComponentName>`. The component name is PascalCase, as exported: `Primitives/Button`. A third segment only groups a family: `Patterns/Page/WithSidebar`, `Blocks/Billing/PricingTable`. One title per component. No per-page sub-titles such as `Button/Behavior`.
 
 **File.** One story file per component, named after the component in kebab-case: `button.stories.tsx`. It goes in a folder that mirrors the title, under the folder the `stories` glob reads. With the glob `../src/**/*.stories.tsx` in `apps/storybook/.storybook/main.ts`, the Button file is `apps/storybook/src/primitives/button/button.stories.tsx`. Write the full path from the repository root in the plan.
 
