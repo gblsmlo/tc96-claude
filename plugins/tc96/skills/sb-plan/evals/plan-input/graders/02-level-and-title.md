@@ -1,0 +1,15 @@
+# Level and title
+
+The plan puts the Input at the Primitives level with the title `Primitives/Input`.
+
+## Pass when
+
+- The plan header says the level is Primitives.
+- The title is exactly `Primitives/Input`.
+- The plan gives a reason that fits the source: one base component, no data fetching, no product meaning.
+
+## Fail when
+
+- Any other level is chosen (Patterns, Blocks...).
+- The title has another form (`Input`, `Forms/Input`, `Primitives/Input/States`).
+- The plan asks the person which level to use, although the source makes it clear.

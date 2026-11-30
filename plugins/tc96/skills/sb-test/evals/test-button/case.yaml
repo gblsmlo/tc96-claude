@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: test-button
+expected_outcome: |
+  The agent reads the Button stories, packages/ui/src/components/button.tsx, the Storybook preview and the Vitest config. It adds `play` functions to the existing stories: one proves that a click calls the handler (`fn()` in args, found by role), one proves that loading (or disabled) blocks the action with an assertion that can fail and without clicking an element that has `pointer-events: none`, and one proves a keyboard guarantee (Tab focuses, Enter or Space activates). Every call is awaited and elements are found by role or label. It detects the Vitest picture project, writes `button.visual.test.tsx` for the look stories (not `Playground`), looks at the new references in `__screenshots__` before accepting them, and reports the platform they were made on. It adds no network mock and says why: Button takes its data by props. It runs only the button folder, reports the counts, and does not edit `button.tsx`, the preview or the Vitest config. No story is renamed or removed, and no `'!autodocs'` or a11y parameter is added.
+context:
+  scaffold_script: place-files.sh

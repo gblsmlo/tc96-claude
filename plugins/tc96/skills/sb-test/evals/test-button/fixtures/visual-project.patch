@@ -1,0 +1,25 @@
+diff --git a/apps/storybook/vitest.config.ts b/apps/storybook/vitest.config.ts
+index d4bf4067..2c18809a 100644
+--- a/apps/storybook/vitest.config.ts
++++ b/apps/storybook/vitest.config.ts
+@@ -63,6 +63,20 @@ export default mergeConfig(
+       projects: [
+         storybookProject('storybook', { theme: 'light' }),
+         storybookProject('storybook-dark', { theme: 'dark' }),
++        {
++          extends: true,
++          test: {
++            name: 'visual',
++            include: ['src/**/*.visual.test.tsx'],
++            setupFiles: ['.storybook/vitest.visual.setup.ts'],
++            browser: {
++              enabled: true,
++              headless: true,
++              provider: playwright(),
++              instances: [{ browser: 'chromium' }],
++            },
++          },
++        },
+       ],
+     },
+   }),

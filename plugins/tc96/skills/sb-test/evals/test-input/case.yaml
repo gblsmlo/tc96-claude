@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: test-input
+expected_outcome: |
+  The agent reads the Input stories, packages/ui/src/components/input.tsx, the Storybook preview and the Vitest config. It adds `play` functions to the existing stories: one proves that typing changes the value (the input found by its label), one proves that the disabled input refuses typing or focus with an assertion that can fail, and one proves that Tab focuses the input. Every call is awaited and elements are found by role or label. It detects the Vitest picture project, writes `input.visual.test.tsx` for the look stories (not `Playground`), looks at the new references in `__screenshots__` before accepting them, and reports the platform they were made on. It adds no network mock and says why: Input takes its data by props. It runs only the input folder, reports the counts, and edits nothing outside the input story folder. No story is renamed or removed, and no `'!autodocs'` or a11y parameter is added.
+context:
+  scaffold_script: place-files.sh

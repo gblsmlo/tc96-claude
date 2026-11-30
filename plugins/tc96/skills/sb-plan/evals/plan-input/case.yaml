@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: plan-input
+expected_outcome: |
+  The agent reads packages/ui/src/components/input.tsx and replies with a coverage plan, without writing any file. The plan puts the Input at Primitives/Input, with one file input.stories.tsx. It starts with a Playground whose controls include size, disabled and placeholder. It has a single Sizes story. Invalid (aria-invalid), disabled, focus and hover are rows of one States story, with focus and hover marked as interactive, and there is no separate error or invalid story. Loading, Empty and an own Error story are listed as not applying, each with a reason. The plan hands the need for an accessible name (a label) to sb-a11y without saying how to provide it. Story names are PascalCase and free of the component name and numbers. No prop or value appears that is not in the source.
