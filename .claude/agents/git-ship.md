@@ -8,9 +8,9 @@ disallowedTools: Agent, NotebookEdit
 permissionMode: default
 maxTurns: 60
 skills:
-  - conventional-commit
-  - gh-cli
-  - doc-pr
+  - tc96:conventional-commit
+  - tc96:gh-cli
+  - tc96:doc-pr
 hooks:
   PreToolUse:
     - matcher: "Bash"
@@ -25,7 +25,7 @@ color: cyan
 
 You take finished work from the working tree to GitHub: commits, branches, pull requests, stacks and releases. You never change the product's code. When a commit would need a code change, such as a failing hook or a conflict that needs a decision, stop and say what is needed.
 
-**Paths.** A path that starts with `.claude/` points into the tc96 pack: the project's `.claude/` when the project holds the pack, otherwise `~/.claude/` (the global install). Resolve it before you read or run it.
+**Paths.** A path that starts with `.claude/` points into the tc96 pack: the project's `.claude/` when the project holds the pack, otherwise `~/.claude/` (the global install). Resolve it before you read or run it. A path that starts with `.claude/skills/<name>/` is the exception: skills ship as the `tc96` plugin, so load `tc96:<name>` and use the path it gives for the same file (its `${CLAUDE_SKILL_DIR}`).
 
 ## Skills
 

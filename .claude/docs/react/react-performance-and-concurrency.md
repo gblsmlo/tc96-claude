@@ -12,6 +12,8 @@ verified-at: 2026-08-14
 
 # React — Performance and Concurrency
 
+Severity is fixed by this note: the Severity column of each table is the severity of the rule, and a review never reclassifies it.
+
 ## Contents
 
 - [1. The rule that comes before all others](#1-the-rule-that-comes-before-all-others)
@@ -35,14 +37,14 @@ Entry: [React.js](react-js.md) · Normative base: [React - Rules of React](react
 
 Optimization without measurement is noise: it adds comparison cost, reading complexity and bug surface, typically with no gain.
 
-| ID | Rule |
-| --- | --- |
-| `REACT-PERF-01` | `memo`, `useMemo` and `useCallback` **MUST** have a measured justification — Profiler, a DevTools recording or reproducible slowness. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-PERF-01` | `memo`, `useMemo` and `useCallback` **MUST** have a measured justification — Profiler, a DevTools recording or reproducible slowness. | medium |
 
 What counts as a measurement — baseline first, render count as the gate, timing as the report, the results file — is [React - Performance Measurement](react-performance-measurement.md) (`REACT-PERF-11..19`).
 
 **Exception to `REACT-PERF-01`:** stabilizing a Context's `value` (`REACT-STATE-07`) does not require measurement. There `useMemo` is not an optimization — it is what keeps every consumer from re-rendering on every render of the provider, a structural and predictable cost, not a hypothetical one. The measurement requirement applies to **speculative** memoization.
-| `REACT-PERF-02` | Before memoizing by hand, you **MUST** check whether the React Compiler is active in the project (§ 7). |
+| `REACT-PERF-02` | Before memoizing by hand, you **MUST** check whether the React Compiler is active in the project (§ 7). | medium |
 
 Correct order of attack, from cheapest to most expensive:
 
@@ -128,11 +130,11 @@ Legitimate cases:
 
 Outside of that, it is noise. `useMemo` does **not** guarantee the value will be preserved — React may discard the cache.
 
-| ID | Rule |
-| --- | --- |
-| `REACT-PERF-03` | `memo` without stabilizing the props is **NEVER** applied — it has no effect and adds cost. |
-| `REACT-PERF-04` | The computation inside `useMemo`/`useCallback` **MUST** be pure (`REACT-PURE-01`). |
-| `REACT-PERF-05` | `useMemo` is **NEVER** used to guarantee semantically required identity — the cache may be discarded. If identity is mandatory, use `useRef`. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-PERF-03` | `memo` without stabilizing the props is **NEVER** applied — it has no effect and adds cost. | medium |
+| `REACT-PERF-04` | The computation inside `useMemo`/`useCallback` **MUST** be pure (`REACT-PURE-01`). | medium |
+| `REACT-PERF-05` | `useMemo` is **NEVER** used to guarantee semantically required identity — the cache may be discarded. If identity is mandatory, use `useRef`. | medium |
 
 ---
 
@@ -183,10 +185,10 @@ startTransition(async () => {
 
 The documentation itself calls this a known limitation to be fixed. Other caveats that change decisions: a Transition **is interrupted** by later updates, and **cannot be used to control text inputs**.
 
-| ID | Rule |
-| --- | --- |
-| `REACT-PERF-06` | Every `setState` after an `await` inside `startTransition` **MUST** be wrapped in a new `startTransition`. |
-| `REACT-PERF-10` | A Transition is **NEVER** used to control the value of a text input. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-PERF-06` | Every `setState` after an `await` inside `startTransition` **MUST** be wrapped in a new `startTransition`. | medium |
+| `REACT-PERF-10` | A Transition is **NEVER** used to control the value of a text input. | medium |
 
 ### `useDeferredValue`
 
@@ -224,9 +226,9 @@ Virtualization renders only the visible rows (plus a margin), keeping the number
 
 **Order of choice:** if the user doesn't need to see everything, paginate — it is simpler and preserves accessibility. Virtualize when continuous scrolling is a requirement.
 
-| ID | Rule |
-| --- | --- |
-| `REACT-PERF-09` | A list with thousands of items is **NEVER** treated with memoization or concurrency alone — the bottleneck is volume; reduce the rendered nodes. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-PERF-09` | A list with thousands of items is **NEVER** treated with memoization or concurrency alone — the bottleneck is volume; reduce the rendered nodes. | medium |
 
 ---
 
@@ -257,9 +259,9 @@ Caveats quoted from the source:
 
 The second one is the trap: pre-rendering hidden content only works with data read through Suspense — data fetched in an Effect is not preloaded. One more argument against fetching in an Effect (`REACT-EFFECT-06`).
 
-| ID | Rule |
-| --- | --- |
-| `REACT-PERF-07` | `<Activity mode="hidden">` is **NEVER** used assuming Effects are active — they are cleaned up. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-PERF-07` | `<Activity mode="hidden">` is **NEVER** used assuming Effects are active — they are cleaned up. | medium |
 
 ---
 
@@ -295,9 +297,9 @@ function Legacy() {
 
 **Status:** React Compiler reached **stable 1.0 on 2025-10-07** ([announcement](https://react.dev/blog/2025/10/07/react-compiler-1)). It is compatible with React 17 onward, and Vite, Next.js and Expo have integrations. In other words: `REACT-PERF-02` is not hypothetical — checking whether the compiler is active is a real step before memoizing by hand.
 
-| ID | Rule |
-| --- | --- |
-| `REACT-PERF-08` | `'use no memo'` **MUST** be temporary and commented with the reason; it is a debt marker, not a solution. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-PERF-08` | `'use no memo'` **MUST** be temporary and commented with the reason; it is a debt marker, not a solution. | medium |
 
 ---
 

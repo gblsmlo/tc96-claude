@@ -11,6 +11,8 @@ verified-at: 2026-08-14
 
 # React — Utility Hooks
 
+Severity is fixed by this note: the Severity column of each table is the severity of the rule, and a review never reclassifies it.
+
 ## Contents
 
 - [1. `useId`](#1-useid)
@@ -51,10 +53,10 @@ A global counter or `Math.random()` would produce different values on the server
 
 **One `useId` per component, with suffixes**, is the recommended pattern when there are several related elements — as in the example above. Calling the Hook several times works, but is unnecessary.
 
-| ID | Rule |
-| --- | --- |
-| `REACT-UTIL-01` | Accessibility IDs (`htmlFor`, `aria-describedby`, `aria-labelledby`) **MUST** come from `useId`, not from a counter or random. |
-| `REACT-UTIL-02` | `useId` is **NEVER** used as a list `key` — the key must come from the data's identity. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-UTIL-01` | Accessibility IDs (`htmlFor`, `aria-describedby`, `aria-labelledby`) **MUST** come from `useId`, not from a counter or random. | medium |
+| `REACT-UTIL-02` | `useId` is **NEVER** used as a list `key` — the key must come from the data's identity. | medium |
 
 `REACT-UTIL-02` is the most common mistake with this Hook. `key` identifies **which piece of data** that item is across renders; `useId` identifies a **position in the tree**. Using `useId` as a key does not solve the problem the key exists to solve. See [React - Patterns](react-patterns.md) § 8.
 
@@ -106,11 +108,11 @@ The naive alternative — `useEffect` + `useState` — allows **tearing**: durin
 () => store.getCachedState()
 ```
 
-| ID | Rule |
-| --- | --- |
-| `REACT-UTIL-03` | `getSnapshot` **MUST** return an immutable value with stable identity as long as the store does not change. |
-| `REACT-UTIL-04` | `subscribe` **MUST** have a stable identity — define it outside the component or memoize it, or React resubscribes on every render. |
-| `REACT-UTIL-05` | In an app with SSR, `getServerSnapshot` **MUST** be provided, without accessing browser APIs. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-UTIL-03` | `getSnapshot` **MUST** return an immutable value with stable identity as long as the store does not change. | medium |
+| `REACT-UTIL-04` | `subscribe` **MUST** have a stable identity — define it outside the component or memoize it, or React resubscribes on every render. | medium |
+| `REACT-UTIL-05` | In an app with SSR, `getServerSnapshot` **MUST** be provided, without accessing browser APIs. | medium |
 
 ### When you need it
 
@@ -142,10 +144,10 @@ The second parameter defers formatting — the function only runs when the Hook 
 useDebugValue(date, (d) => d.toISOString())
 ```
 
-| ID | Rule |
-| --- | --- |
-| `REACT-UTIL-06` | `useDebugValue` **MUST** appear only in shared custom Hooks; in a Hook used in a single place it is noise. |
-| `REACT-UTIL-07` | Costly formatting **MUST** go in the second parameter, not computed inline. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-UTIL-06` | `useDebugValue` **MUST** appear only in shared custom Hooks; in a Hook used in a single place it is noise. | medium |
+| `REACT-UTIL-07` | Costly formatting **MUST** go in the second parameter, not computed inline. | medium |
 
 It does not affect behavior in production and does not replace logging or tests.
 

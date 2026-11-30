@@ -11,22 +11,34 @@ Os agentes assumem esse fluxo. Se o repositório já decidiu outro layout, segue
 
 ## Início rápido
 
-### CLI (npx): escolha o que instalar
+### Skills: plugin `tc96`
+
+As skills são entregues como o plugin `tc96` e aparecem como `tc96:<nome>` (por exemplo `tc96:react-bundle`). Os agentes, hooks e docs continuam pelo CLI ou pelo `install.sh`, abaixo.
+
+```bash
+claude plugin marketplace add gblsmlo/tc96-claude        # ou o caminho de um clone local
+claude plugin install tc96@tc96-claude                     # escopo do usuário
+claude plugin install tc96@tc96-claude --scope project     # o time inteiro, pelo .claude/settings.json do projeto
+```
+
+- Com o marketplace adicionado a partir de um clone local, as edições valem na próxima sessão ou com `/reload-plugins`.
+- O plugin não traz agentes nem servidores MCP: só as skills, as notas em `docs/` e os scripts delas.
+
+### CLI (npx): agentes, hooks e permissões
 
 Sem clonar nada. O repositório é privado, então o `npx` precisa de acesso por SSH ao GitHub.
 
 ```bash
 npx github:gblsmlo/tc96-claude list                                  # o que existe
-npx github:gblsmlo/tc96-claude install --skills --agents             # global, tudo
+npx github:gblsmlo/tc96-claude install --agents                     # global, todos os agentes
 npx github:gblsmlo/tc96-claude install --agents=architect,backend-builder
-npx github:gblsmlo/tc96-claude install --local --skills --agents     # no projeto atual
+npx github:gblsmlo/tc96-claude install --local --agents              # no projeto atual
 ```
 
 Sem nenhuma seleção, o `install` não instala nada. O `settings.json` e o MCP só são tocados se você pedir.
 
 | Opção | Efeito |
 |---|---|
-| `--skills[=a,b]` | skills, todas ou as nomeadas |
 | `--agents[=a,b]` | agentes, todos ou os nomeados |
 | `--settings` | mescla as permissões do pacote no `settings.json`, com cópia de segurança datada ao lado |
 | `--mcp` | registra o `chrome-devtools`: no escopo do usuário (global) ou no `.mcp.json` (local) |
@@ -39,8 +51,9 @@ Sem nenhuma seleção, o `install` não instala nada. O `settings.json` e o MCP 
 | `--dry-run` | mostra o que faria e não altera nada |
 
 - Por padrão copia os arquivos. Um nome que já existe no destino é pulado e listado; para atualizar, rode de novo com `--force`.
-- `hooks`, `docs` e `referencias` vão junto, porque os agentes e as skills os usam. Use `--no-support` para não levar.
-- Links quebrados de instalações antigas em `skills/` e `agents/` são removidos.
+- `hooks`, `docs` e `referencias` vão junto com os agentes, porque eles os usam. Use `--no-support` para não levar.
+- `--skills` não existe mais: o comando falha e mostra como instalar o plugin.
+- Links quebrados de instalações antigas em `agents/` são removidos.
 - Precisa de Node 20 ou mais. Não precisa de `jq`.
 
 ### Script (install.sh)
@@ -58,7 +71,8 @@ cd ~/www/tc96-claude
 ./install.sh global
 ```
 
-- Cria symlinks em `~/.claude/` (skills, agentes, `hooks`, `docs`, `referencias`) apontando para o clone. Não mova o clone depois.
+- Cria symlinks em `~/.claude/` (agentes, `hooks`, `docs`, `referencias`) apontando para o clone. Não mova o clone depois.
+- Remove os links de skills que instalações antigas criaram em `~/.claude/skills/`, porque o plugin as entrega e elas apareceriam duas vezes.
 - Mescla as permissões do pacote no `~/.claude/settings.json`. O original fica em `settings.json.bak`.
 - Registra o servidor MCP `chrome-devtools` no escopo do usuário.
 - Nada é sobrescrito: um nome que já existe em `~/.claude/` é pulado e listado.
@@ -69,7 +83,7 @@ cd ~/www/tc96-claude
 ./install.sh project ~/caminho/do/projeto
 ```
 
-- Copia a `.claude/` do pacote para o projeto, menos o `settings.json`. Arquivos com o mesmo nome são sobrescritos.
+- Copia a `.claude/` do pacote para o projeto, menos o `settings.json` e as skills (que vêm do plugin). Arquivos com o mesmo nome são sobrescritos.
 - Mescla permissões no `.claude/settings.json` e o servidor MCP no `.mcp.json`, sem duplicar.
 - Acrescenta `.claude/worktrees/` e `.claude/settings.local.json` ao `.gitignore`.
 - Depois, commite `.claude/`, `.mcp.json` e `.gitignore` no projeto.
@@ -184,7 +198,7 @@ Cole este bloco no `CLAUDE.md` ou `AGENTS.md` do projeto (ou no `~/.claude/CLAUD
 | Família | Skills |
 |---|---|
 | Arquitetura | `arch-monorepo`, `arch-app` |
-| React | `react-developer`, `react-structure`, `react-review`, `react-audit`, `react-hook-form` |
+| React | `react-developer`, `react-structure`, `react-review`, `react-audit`, `react-hook`, `react-form`, `react-best-practices`, `react-bundle`, `react-security` |
 | TanStack | `tanstack-router`, `tanstack-query`, `tanstack-review` |
 | Tailwind e Storybook | `tailwind-build`, `tailwind-review`, `storybook-write` |
 | Drizzle | `drizzle-query`, `drizzle-mutation`, `drizzle-zod`, `drizzle-review` |

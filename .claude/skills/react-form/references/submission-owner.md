@@ -18,8 +18,11 @@ The precedent is `REACT-FORM-07` — when two layers describe the same state, on
 truth and the other is noise. It is the same mistake `RHF-BRIDGE-04` forbids for **optimism**,
 applied to the **waiting** state; they are distinct rules and citable separately (hub § 6.2).
 
-**Leave the choice recorded next to the handler**, in one line. Probe 11 in `probes.sh`
+**Leave the choice recorded next to the handler**, in one line. Probe 11 in `rhf-probes.sh`
 looks for exactly the `||` that appears when it was not made.
+
+This file chooses **which** state is the owner; `REACT-FRM-01` decides **how** every part of the form
+reads it (one provider over the form boundary, no prop drilling). Both hold at once.
 
 ---
 

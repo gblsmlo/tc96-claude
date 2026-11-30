@@ -12,6 +12,8 @@ verified-at: 2026-08-14
 
 # React — Hooks
 
+Severity is fixed by this note: the Severity column of each table is the severity of the rule, and a review never reclassifies it.
+
 ## Contents
 
 - [1. The three rules that apply to all of them](#1-the-three-rules-that-apply-to-all-of-them)
@@ -30,11 +32,11 @@ Entry: [React.js](react-js.md) · Normative basis: [React - Rules of React](reac
 
 Before any signature. Violating them breaks the correspondence between calls and internal state, and the result is state swapped between Hooks — not a clear error.
 
-| ID | Rule |
-| --- | --- |
-| `REACT-HOOK-01` | Call **only at the top level**. Never in a loop, condition, nested function or after an early return. |
-| `REACT-HOOK-02` | Call **only** from React components or from other Hooks. Never from a regular function. |
-| `REACT-HOOK-03` | `use` is the only exception: it can be called conditionally — and it is an API, not a Hook. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-HOOK-01` | Call **only at the top level**. Never in a loop, condition, nested function or after an early return. | blocking |
+| `REACT-HOOK-02` | Call **only** from React components or from other Hooks. Never from a regular function. | blocking |
+| `REACT-HOOK-03` | `use` is the only exception: it can be called conditionally — and it is an API, not a Hook. | blocking |
 
 The reason for `REACT-HOOK-01`: React identifies each Hook by the **order of the call** within the render, not by name. A conditional call shifts the order and the next Hook's state starts being read from the wrong slot.
 
@@ -161,12 +163,12 @@ function useOnlineStatus() {
 
 **Quality rules:**
 
-| ID | Rule |
-| --- | --- |
-| `REACT-HOOK-04` | The name **MUST** start with `use` and express the **feature's intent**, not the implementation — `useOnlineStatus`, not `useEventListener`. |
-| `REACT-HOOK-05` | Pure, stateless logic **NEVER** becomes a Hook — it is a regular function, testable without rendering. |
-| `REACT-HOOK-06` | The return **MUST** be small and explicit. A Hook that returns ten things is hiding a component. |
-| `REACT-HOOK-07` | A custom Hook **MUST** obey `REACT-HOOK-01` internally — it inherits all the restrictions of the Hooks it calls. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-HOOK-04` | The name **MUST** start with `use` and express the **feature's intent**, not the implementation — `useOnlineStatus`, not `useEventListener`. | blocking |
+| `REACT-HOOK-05` | Pure, stateless logic **NEVER** becomes a Hook — it is a regular function, testable without rendering. | blocking |
+| `REACT-HOOK-06` | The return **MUST** be small and explicit. A Hook that returns ten things is hiding a component. | blocking |
+| `REACT-HOOK-07` | A custom Hook **MUST** obey `REACT-HOOK-01` internally — it inherits all the restrictions of the Hooks it calls. | blocking |
 
 ---
 

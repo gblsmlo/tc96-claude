@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Form probes — they run BEFORE reading any code. Usage: bash probes.sh [target]
+# React Hook Form probes — they run BEFORE reading any code. Usage: bash rhf-probes.sh [target]
+# probes.sh calls this script when `useForm(` appears in the target.
 #
 # A probe is not a finding: it points at the file. Confirm by reading, and report with
 # an `RHF-*` ID (canonical — see references/id-map.md) + file:line + a concrete fix.

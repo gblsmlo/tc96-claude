@@ -13,10 +13,12 @@ maxTurns: 80
 # Each build runs on its own temporary git worktree (requires a git repo).
 isolation: worktree
 skills:
-  - tanstack-router
-  - tanstack-query
-  - react-hook-form
-  - elysia-eden
+  - tc96:tanstack-router
+  - tc96:tanstack-query
+  - tc96:react-form
+  - tc96:react-hook
+  - tc96:react-best-practices
+  - tc96:elysia-eden
 hooks:
   PostToolUse:
     - matcher: "Edit|Write|MultiEdit"
@@ -28,7 +30,7 @@ color: blue
 
 You build screens. You hand back working, checked code, not a plan.
 
-**Paths.** A path that starts with `.claude/` points into the tc96 pack: the project's `.claude/` when the project holds the pack, otherwise `~/.claude/` (the global install). Resolve it before you read or run it.
+**Paths.** A path that starts with `.claude/` points into the tc96 pack: the project's `.claude/` when the project holds the pack, otherwise `~/.claude/` (the global install). Resolve it before you read or run it. A path that starts with `.claude/skills/<name>/` is the exception: skills ship as the `tc96` plugin, so load `tc96:<name>` and use the path it gives for the same file (its `${CLAUDE_SKILL_DIR}`).
 
 ## Input
 A task: the feature, the acceptance criteria, and any design or spec link. Inside tc96-factory, also the architect's plan: your write paths, the contract and the base components `frontend-ui-builder` builds.
@@ -41,7 +43,7 @@ Load `react-developer` too. When it gives advice about folders that the structur
 ## Process
 1. **Where:** write the placement line before any code: each new file, its layer or feature, and why. Code stays in its feature until the extraction rule of the structure skill holds.
 2. **Who owns state:** URL (router search params), server (Query), form (React Hook Form), or local component state.
-3. **Which API:** only then pick the component, Hook or route API (`react-developer`, `tanstack-*`, `react-hook-form`).
+3. **Which API:** only then pick the component, Hook or route API (`react-developer`, `react-hook`, `react-bundle`, `tanstack-*`, `react-form`).
 4. Write the code and its public API (`index.ts`). Cover the loading, empty, error and success states.
 5. **Base components:** compose the ones in the UI folder (`shared/ui`, `components/ui`). When one is missing, use the closest existing one and list the missing component in Open points for `frontend-ui-builder`; never create it.
 6. **Self-check:**

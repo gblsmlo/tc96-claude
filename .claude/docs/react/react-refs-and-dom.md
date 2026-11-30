@@ -12,6 +12,8 @@ verified-at: 2026-08-14
 
 # React — Refs and DOM
 
+Severity is fixed by this note: the Severity column of each table is the severity of the rule, and a review never reclassifies it.
+
 ## Contents
 
 - [1. `useRef`: memory that does not redraw](#1-useref-memory-that-does-not-redraw)
@@ -72,10 +74,10 @@ return <input ref={inputRef} />
 | Readable during render | yes | **should not be** |
 | Immutable during render | yes (snapshot) | no (mutable) |
 
-| ID | Rule |
-| --- | --- |
-| `REACT-REF-01` | `ref.current` is **NEVER** read or written during render (violates `REACT-PURE-02`). Only in handlers and Effects. |
-| `REACT-REF-02` | If changing the value should update the UI, it **MUST** be state, not a ref. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-REF-01` | `ref.current` is **NEVER** read or written during render (violates `REACT-PURE-02`). Only in handlers and Effects. | medium |
+| `REACT-REF-02` | If changing the value should update the UI, it **MUST** be state, not a ref. | medium |
 
 The exception to `REACT-REF-01` is lazy, idempotent initialization on the first run — but prefer `useState` with an initializer when possible.
 
@@ -106,9 +108,9 @@ function TextField({ label, ref, ...props }: InputProps) {
 <TextField label="Name" ref={inputRef} />
 ```
 
-| ID | Rule |
-| --- | --- |
-| `REACT-REF-03` | New code **NEVER** uses `forwardRef`; `ref` is a prop. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-REF-03` | New code **NEVER** uses `forwardRef`; `ref` is a prop. | medium |
 
 ### Ref callback with cleanup
 
@@ -128,9 +130,9 @@ From the documentation, on the legacy behavior:
 
 In other words: **returning cleanup is the correct form now**; the call with `null` is compatibility on its way out.
 
-| ID | Rule |
-| --- | --- |
-| `REACT-REF-04` | A ref callback that registers an observer/listener **MUST** return cleanup instead of relying on the call with `null`. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-REF-04` | A ref callback that registers an observer/listener **MUST** return cleanup instead of relying on the call with `null`. | medium |
 
 ---
 
@@ -157,10 +159,10 @@ function VideoPlayer({ ref, src }: { ref: React.Ref<VideoHandle>; src: string })
 
 Legitimate when the imperative surface needs to be **deliberately smaller** than the DOM node — here the consumer cannot change `currentTime`, `volume` or the `src`.
 
-| ID | Rule |
-| --- | --- |
-| `REACT-REF-05` | `useImperativeHandle` **MUST** be justified by an intentional restriction of the API; exposing the whole node is a normal ref. |
-| `REACT-REF-06` | An imperative handle **NEVER** replaces props for what is expressible declaratively. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-REF-05` | `useImperativeHandle` **MUST** be justified by an intentional restriction of the API; exposing the whole node is a normal ref. | medium |
+| `REACT-REF-06` | An imperative handle **NEVER** replaces props for what is expressible declaratively. | medium |
 
 The frequent antipattern: exposing `setValue`, `setError`, `reset` through an imperative handle instead of controlling through props. That creates a second source of truth outside the one-way flow.
 
@@ -189,9 +191,9 @@ function Modal({ children, onClose }: { children: React.ReactNode; onClose: () =
 
 **The misleading consequence:** events keep propagating through the **React** tree, not the DOM one. A click inside the portal fires the handlers of React ancestors even though it is in `document.body`.
 
-| ID | Rule |
-| --- | --- |
-| `REACT-REF-07` | A portal **NEVER** waives accessibility: trapped focus, `Esc` to close, `role`/`aria-modal` and returning focus remain your responsibility. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-REF-07` | A portal **NEVER** waives accessibility: trapped focus, `Esc` to close, `role`/`aria-modal` and returning focus remain your responsibility. | medium |
 
 In practice, use a ready accessible primitive (Radix, the base of shadcn) instead of building the modal from scratch — `createPortal` is the mechanism, not the complete solution.
 
@@ -210,9 +212,9 @@ Forces React to process the update and apply the DOM **synchronously**, leaving 
 
 It hurts performance and disables concurrency optimizations. Legitimate only when you need to read the DOM right after an update.
 
-| ID | Rule |
-| --- | --- |
-| `REACT-REF-08` | `flushSync` **MUST** be a last resort, justified by reading the DOM immediately after an update. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-REF-08` | `flushSync` **MUST** be a last resort, justified by reading the DOM immediately after an update. | medium |
 
 ---
 

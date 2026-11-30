@@ -12,6 +12,8 @@ verified-at: 2026-08-14
 
 # React — Suspense and Async
 
+Severity is fixed by this note: the Severity column of each table is the severity of the rule, and a review never reclassifies it.
+
 ## Contents
 
 - [1. Concept: waiting as a position in the tree](#1-concept-waiting-as-a-position-in-the-tree)
@@ -61,10 +63,10 @@ The design consequence is what matters: **where you place the boundary defines w
 <Suspense fallback={<CommentsSkeleton />}><Comments /></Suspense>
 ```
 
-| ID | Rule |
-| --- | --- |
-| `REACT-ASYNC-01` | Suspense boundaries **MUST** be placed per UI region, not only at the root. |
-| `REACT-ASYNC-02` | The `fallback` **MUST** take up roughly the same space as the real content, to avoid layout shift. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-ASYNC-01` | Suspense boundaries **MUST** be placed per UI region, not only at the root. | medium |
+| `REACT-ASYNC-02` | The `fallback` **MUST** take up roughly the same space as the real content, to avoid layout shift. | medium |
 
 ### What triggers Suspense
 
@@ -77,9 +79,9 @@ Only sources integrated with it:
 
 **`useEffect` + `fetch` does not trigger Suspense.** A `<Suspense>` around a component that fetches data in an Effect never shows the fallback — this is the most common misunderstanding about the API.
 
-| ID | Rule |
-| --- | --- |
-| `REACT-ASYNC-03` | `<Suspense>` is **NEVER** combined with fetch in `useEffect` expecting a fallback — it does not work. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-ASYNC-03` | `<Suspense>` is **NEVER** combined with fetch in `useEffect` expecting a fallback — it does not work. | high |
 
 ---
 
@@ -115,10 +117,10 @@ const Settings = lazy(() =>
 )
 ```
 
-| ID | Rule |
-| --- | --- |
-| `REACT-ASYNC-04` | `lazy` **MUST** be called at module scope, never inside a component. |
-| `REACT-ASYNC-05` | Every `lazy` **MUST** have a `<Suspense>` ancestor. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-ASYNC-04` | `lazy` **MUST** be called at module scope, never inside a component. | medium |
+| `REACT-ASYNC-05` | Every `lazy` **MUST** have a `<Suspense>` ancestor. | medium |
 
 Where it pays off: routes, heavy modals, editors, charts. Where it does not: small components — the cost of the extra request outweighs the bundle cost.
 
@@ -159,10 +161,10 @@ function Comments() {
 
 The Promise must come from outside: from a Server Component, from a cache, or from a library that guarantees stable identity.
 
-| ID | Rule |
-| --- | --- |
-| `REACT-ASYNC-06` | The Promise passed to `use` is **NEVER** created during the render of the component that consumes it. |
-| `REACT-ASYNC-07` | `use` **MUST** be called from inside a component or Hook, even though it can be conditional. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-ASYNC-06` | The Promise passed to `use` is **NEVER** created during the render of the component that consumes it. | medium |
+| `REACT-ASYNC-07` | `use` **MUST** be called from inside a component or Hook, even though it can be conditional. | medium |
 
 In an SPA without RSC, this restriction is why `use` is rarely the right tool for data fetching — the stable cache is exactly what TanStack Query provides..
 
@@ -241,9 +243,9 @@ export class ErrorBoundary extends React.Component<Props, State> {
 
 The two methods have distinct roles: `getDerivedStateFromError` decides **what to render** and must be pure; `componentDidCatch` is where the **side effect** of reporting goes. Your own implementation also needs a way to reset — usually a `key` that changes, or a button that clears the state.
 
-| ID | Rule |
-| --- | --- |
-| `REACT-ASYNC-11` | A boundary with no recovery path (retry or reset) is **NEVER** enough — the user gets stuck on the fallback. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-ASYNC-11` | A boundary with no recovery path (retry or reset) is **NEVER** enough — the user gets stuck on the fallback. | medium |
 
 Concept developed in. Two operational points:
 
@@ -251,10 +253,10 @@ Concept developed in. Two operational points:
 
 **Boundaries do not catch** errors in event handlers, async code outside render, nor errors in the boundary itself. Handlers need their own `try/catch`.
 
-| ID | Rule |
-| --- | --- |
-| `REACT-ASYNC-08` | Every Suspense boundary at a data boundary **MUST** have an associated Error Boundary. |
-| `REACT-ASYNC-09` | An expected error is **NEVER** thrown to a boundary — it is state. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-ASYNC-08` | Every Suspense boundary at a data boundary **MUST** have an associated Error Boundary. | high |
+| `REACT-ASYNC-09` | An expected error is **NEVER** thrown to a boundary — it is state. | high |
 
 ---
 
@@ -269,9 +271,9 @@ startTransition(() => setTab('comments'))
 
 General rule: **navigation and switching already-visible content must be transitions.** See [React - Performance and Concurrency](react-performance-and-concurrency.md) § 4.
 
-| ID | Rule |
-| --- | --- |
-| `REACT-ASYNC-10` | An update that may suspend already-visible content **MUST** be wrapped in a transition. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-ASYNC-10` | An update that may suspend already-visible content **MUST** be wrapped in a transition. | medium |
 
 ---
 

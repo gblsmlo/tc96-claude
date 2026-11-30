@@ -1,6 +1,6 @@
 ---
 name: react-structure
-description: 'Decides where React code lives and who may import whom in a feature-based architecture, citing `REACT-ARCH-*` IDs, with eight executable import probes, a scan in the order that fails most and a staged migration. Use when creating a feature, placing a new file, reviewing a PR''s imports, layers or barrels, extracting code into the shared layer, or configuring and migrating a repository''s folder structure, aliases and Biome boundary rules. In a PR it runs before react-review, because moving a file can erase an interior finding. Not for the inside of a component: writing is react-developer, reviewing is react-review, and a whole-codebase health audit is react-audit.'
+description: 'Decides where React code lives and who may import whom in a feature-based architecture, citing `REACT-ARCH-*` IDs, with eight executable import probes, a scan in the order that fails most and a staged migration. Use when creating a feature, placing a new file, reviewing a PR''s imports, layers or barrels, extracting code into the shared layer, or configuring and migrating a repository''s folder structure, aliases and Biome boundary rules. In a PR it runs before react-review, because moving a file can erase an interior finding. Not for the inside of a component: writing is react-developer, reviewing is react-review, and a performance audit by impact tier is react-audit.'
 source: "[Feature-Based Architecture](../../docs/react/feature-based-architecture.md)"
 docs:
   - /reactjs/react.dev
@@ -22,7 +22,7 @@ tags:
 | where does this file live? who may import it? | **this skill** |
 | how do I write this component or Hook? | `react-developer` |
 | is this existing component correct? | `react-review` |
-| a form | `react-hook-form` |
+| a form | `react-form` |
 | how do I define this route or load its data? | `tanstack-router` |
 
 The skills compose in pairs: **creating a feature** — this one decides the structure, `react-developer` writes inside it; **extracting to shared** — this one picks the destination (`REACT-ARCH-08`), `react-developer` writes the module; **reviewing a PR** — this one covers the boundary, `react-review` the interior, and the structural finding comes first.

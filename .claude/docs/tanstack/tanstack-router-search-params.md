@@ -11,6 +11,8 @@ verified-at: 2026-08-14
 
 # TanStack Router - Search Params
 
+Severity is fixed by this note: the Severity column of each table is the severity of the rule, and a review never reclassifies it.
+
 ## Contents
 
 - [1. Concept: a search param is application state, not a URL string](#1-concept-a-search-param-is-application-state-not-a-url-string)
@@ -45,10 +47,10 @@ search={{ pageIndex: 3, includeCategories: ['electronics', 'gifts'], sortBy: 'pr
 // /shop?pageIndex=3&includeCategories=%5B%22electronics%22%2C%22gifts%22%5D&sortBy=price&desc=true
 ```
 
-| ID | Rule |
-| --- | --- |
-| `TSR-SEARCH-01` | A route that reads a search param **MUST** declare `validateSearch`: without a schema there is no type, no default and no shape guarantee. |
-| `TSR-SEARCH-02` | `window.location.search`, `URLSearchParams` and another library's `useSearchParams` are **NEVER** used to read search inside a router route: the source is `useSearch`. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSR-SEARCH-01` | A route that reads a search param **MUST** declare `validateSearch`: without a schema there is no type, no default and no shape guarantee. | medium |
+| `TSR-SEARCH-02` | `window.location.search`, `URLSearchParams` and another library's `useSearchParams` are **NEVER** used to read search inside a router route: the source is `useSearch`. | medium |
 
 ---
 
@@ -70,9 +72,9 @@ export const Route = createFileRoute('/shop/products')({
 
 Every key has defined behaviour for missing and for invalid, so `page` is never `undefined`: that is what makes the output type trustworthy, and why the input is `Record<string, unknown>`, not an already-typed object.
 
-| ID | Rule |
-| --- | --- |
-| `TSR-SEARCH-03` | Every key of the search schema **MUST** define behaviour for a missing value and for an invalid value: `.catch()`, `.default()` or an explicit fallback. A schema that only describes the happy path validates nothing. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSR-SEARCH-03` | Every key of the search schema **MUST** define behaviour for a missing value and for an invalid value: `.catch()`, `.default()` or an explicit fallback. A schema that only describes the happy path validates nothing. | medium |
 
 ---
 
@@ -107,11 +109,11 @@ const productSearchSchema = z.object({
 
 The symptom is silent: the schema works, `useSearch` returns `unknown`, and TypeScript stops flagging misuse. **Not verified:** configuring diverging `input`/`output` types in the adapter (mentioned upstream, signature not shown).
 
-| ID | Rule |
-| --- | --- |
-| `TSR-SEARCH-04` | The choice between `.catch()` and `.default()` **MUST** be deliberate: `.catch()` when a malformed value should degrade silently; `.default()` when it should become a visible error. |
-| `TSR-SEARCH-05` | With Zod v3, `.catch()` in the search schema **NEVER** appears without `fallback()` from `@tanstack/zod-adapter`: the type collapses to `unknown`. |
-| `TSR-SEARCH-06` | Zod v3 **MUST** go through `zodValidator`; libraries that implement Standard Schema (Zod v4, Valibot, ArkType, Effect/Schema) **MUST** be passed directly, without a wrapper. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSR-SEARCH-04` | The choice between `.catch()` and `.default()` **MUST** be deliberate: `.catch()` when a malformed value should degrade silently; `.default()` when it should become a visible error. | medium |
+| `TSR-SEARCH-05` | With Zod v3, `.catch()` in the search schema **NEVER** appears without `fallback()` from `@tanstack/zod-adapter`: the type collapses to `unknown`. | medium |
+| `TSR-SEARCH-06` | Zod v3 **MUST** go through `zodValidator`; libraries that implement Standard Schema (Zod v4, Valibot, ArkType, Effect/Schema) **MUST** be passed directly, without a wrapper. | medium |
 
 ---
 
@@ -174,12 +176,12 @@ router.navigate({ search: (prev) => ({ ...prev, page: 2 }) })
 
 The upstream `navigate` example above does **not** spread `prev`, so it drops `filter` and `sort`: intentional to reset filters on paging, a bug otherwise. The functional form does not merge by itself; it only gives access to the previous value.
 
-| ID | Rule |
-| --- | --- |
-| `TSR-SEARCH-07` | An update of a single search key **MUST** use the functional form with spread (`(prev) => ({ ...prev, page })`): an object literal and a function without spread replace the whole search. |
-| `TSR-SEARCH-08` | A component reused by several routes **MUST** navigate with `to="."` and the functional form, **NEVER** with the route path written by hand. |
-| `TSR-SEARCH-09` | A value that already lives in search is **NEVER** copied into `useState`: alias of `REACT-PAT-01` and `REACT-PAT-03` (skill `react-developer`). Two sources of truth diverge on the back button. |
-| `TSR-SEARCH-10` | Tokens, credentials, session ids and personal data **NEVER** go into a search param: the URL goes to history, server logs, `Referer` and shared links. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSR-SEARCH-07` | An update of a single search key **MUST** use the functional form with spread (`(prev) => ({ ...prev, page })`): an object literal and a function without spread replace the whole search. | medium |
+| `TSR-SEARCH-08` | A component reused by several routes **MUST** navigate with `to="."` and the functional form, **NEVER** with the route path written by hand. | medium |
+| `TSR-SEARCH-09` | A value that already lives in search is **NEVER** copied into `useState`: alias of `REACT-PAT-01` and `REACT-PAT-03` (skill `react-developer`). Two sources of truth diverge on the back button. | medium |
+| `TSR-SEARCH-10` | Tokens, credentials, session ids and personal data **NEVER** go into a search param: the URL goes to history, server logs, `Referer` and shared links. | medium |
 
 ---
 
@@ -217,11 +219,11 @@ search: { middlewares: [stripSearchParams({ one: 'abc', two: 'xyz' })] } // stri
 
 The object form gives clean URLs (`/shop/products` instead of `/shop/products?page=1&filter=&sort=newest`) but couples the middleware to the schema: if the schema default becomes `sort: 'price'` and `stripSearchParams` keeps `'newest'`, the URL carries `?sort=newest` as if the user chose it.
 
-| ID | Rule |
-| --- | --- |
-| `TSR-SEARCH-11` | A middleware that retains or strips a key **MUST** be declared on the same route that validates that key: the schema's scope is the policy's scope. |
-| `TSR-SEARCH-12` | The values passed to `stripSearchParams({ ... })` **MUST** be exactly the schema defaults. A mismatch turns the old default into an explicit URL param. |
-| `TSR-SEARCH-13` | `stripSearchParams` with an array **MUST** list only optional keys, and the `true` form **MUST** be used only when the schema has no required key. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSR-SEARCH-11` | A middleware that retains or strips a key **MUST** be declared on the same route that validates that key: the schema's scope is the policy's scope. | medium |
+| `TSR-SEARCH-12` | The values passed to `stripSearchParams({ ... })` **MUST** be exactly the schema defaults. A mismatch turns the old default into an explicit URL param. | medium |
+| `TSR-SEARCH-13` | `stripSearchParams` with an array **MUST** list only optional keys, and the `true` form **MUST** be used only when the schema has no required key. | medium |
 
 ---
 
@@ -241,10 +243,10 @@ Upstream warnings: Base64 over user input risks "a collision with the URL deseri
 
 **Serialization is part of your URLs' public contract.** Shared links, bookmarks, history and URLs in emails keep the old format; switching `JSON` to JSURL2 after launch breaks all of them at once, and the symptom is `validateSearch` falling into the fallback.
 
-| ID | Rule |
-| --- | --- |
-| `TSR-SEARCH-14` | `parseSearch`/`stringifySearch` **MUST** be decided once, in `createRouter`, before the app goes public: serialization is the contract of already-shared URLs. |
-| `TSR-SEARCH-15` | Base64 is **NEVER** applied to user input in the URL (deserialization collision risk), and native `atob`/`btoa` are **NEVER** used as the encoder: use the documented safe utilities. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSR-SEARCH-14` | `parseSearch`/`stringifySearch` **MUST** be decided once, in `createRouter`, before the app goes public: serialization is the contract of already-shared URLs. | medium |
+| `TSR-SEARCH-15` | Base64 is **NEVER** applied to user input in the URL (deserialization collision risk), and native `atob`/`btoa` are **NEVER** used as the encoder: use the documented safe utilities. | medium |
 
 ---
 
@@ -285,10 +287,10 @@ function Login() {
 
 **The `refine` is not optional.** Anyone can send `/login?redirect=https://evil.example/phish`; without validation your real login screen drops the authenticated user on a third-party domain (**open redirect**). Coming "from your own router" does not make the value trusted. Both checks matter: starts with `/` (internal path) and does **not** start with `//` (protocol-relative URL, an external host).
 
-| ID | Rule |
-| --- | --- |
-| `TSR-SEARCH-16` | A search param that becomes a navigation destination **MUST** be validated as an internal path (starts with `/`, not with `//`) before use. Without it, it is an open redirect. |
-| `TSR-SEARCH-17` | A navigation that consumes a stored destination **MUST** have a fallback defined for a missing or rejected value, never navigating to `undefined`. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSR-SEARCH-16` | A search param that becomes a navigation destination **MUST** be validated as an internal path (starts with `/`, not with `//`) before use. Without it, it is an open redirect. | medium |
+| `TSR-SEARCH-17` | A navigation that consumes a stored destination **MUST** have a fallback defined for a missing or rejected value, never navigating to `undefined`. | medium |
 
 **Not verified:** whether `location.href` in `beforeLoad` is the router's relative href or the browser's absolute one. `TSR-SEARCH-16` is safe either way: an absolute same-origin href is rejected and falls back (losing the destination). Confirm the format before relaxing the rule.
 

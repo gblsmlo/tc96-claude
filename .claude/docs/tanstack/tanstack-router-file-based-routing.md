@@ -12,6 +12,8 @@ verified-at: 2026-08-14
 
 # TanStack Router - File-Based Routing
 
+Severity is fixed by this note: the Severity column of each table is the severity of the rule, and a review never reclassifies it.
+
 ## Contents
 
 - [1. Concept: the file name is compiler input](#1-concept-the-file-name-is-compiler-input)
@@ -75,15 +77,15 @@ export const Route = createFileRoute('/posts/$postId')({
 
 The generator looks for the named export `Route`; a file in `routesDirectory` exporting something else is not a usable route.
 
-| ID | Rule |
-| --- | --- |
-| `TSR-FILE-01` | Every route file **MUST** export `const Route` as a named export. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSR-FILE-01` | Every route file **MUST** export `const Route` as a named export. | medium |
 
 `route` and `index` are **not fixed reserved words**: they are the defaults of `routeToken` and `indexToken`, configurable per project (§ 4). Same for the `-` of `routeFileIgnorePrefix`.
 
-| ID | Rule |
-| --- | --- |
-| `TSR-FILE-02` | A project's naming convention **MUST** be read from its configuration before being assumed: `routeToken`, `indexToken`, `routeFilePrefix` and `routeFileIgnorePrefix` change the grammar. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSR-FILE-02` | A project's naming convention **MUST** be read from its configuration before being assumed: `routeToken`, `indexToken`, `routeFilePrefix` and `routeFileIgnorePrefix` change the grammar. | medium |
 
 ---
 
@@ -112,9 +114,9 @@ export default defineConfig({
 
 Order matters: *"Please make sure that '@tanstack/router-plugin' is passed before '@vitejs/plugin-react'"*; otherwise the router transform does not run over the React plugin's output. Without a bundler: the CLI, configured by `tsr.config.json` with the same options.
 
-| ID | Rule |
-| --- | --- |
-| `TSR-FILE-03` | `tanstackRouter()` **MUST** come before `@vitejs/plugin-react` in the `plugins` array. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSR-FILE-03` | `tanstackRouter()` **MUST** come before `@vitejs/plugin-react` in the `plugins` array. | medium |
 
 ---
 
@@ -136,9 +138,9 @@ Order matters: *"Please make sure that '@tanstack/router-plugin' is passed befor
 
 `disableTypes` turns off exactly what this router is chosen for; a TypeScript project has no legitimate use for it.
 
-| ID | Rule |
-| --- | --- |
-| `TSR-FILE-04` | `disableTypes: true` **NEVER** in a TypeScript project: it removes the tree's type generation, the reason to use file-based routing. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSR-FILE-04` | `disableTypes: true` **NEVER** in a TypeScript project: it removes the tree's type generation, the reason to use file-based routing. | medium |
 
 > **Not verified:** `target` (`'react'` / `'solid'`) appears in every official `vite.config.ts` example but not in the file-based routing options reference consulted. Keep `target` (it is in the source), but do not assume the set of accepted values without checking.
 
@@ -148,9 +150,9 @@ Order matters: *"Please make sure that '@tanstack/router-plugin' is passed befor
 
 Generator output, rewritten on every dev and build. Editing it by hand is lost work and hides the real problem (some file name). A diff in it during review means the route structure changed: it shows a PR's real impact on the tree.
 
-| ID | Rule |
-| --- | --- |
-| `TSR-FILE-05` | `routeTree.gen.ts` is **NEVER** edited by hand. To change the tree, change the file names in `routesDirectory`. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSR-FILE-05` | `routeTree.gen.ts` is **NEVER** edited by hand. To change the tree, change the file names in `routesDirectory`. | medium |
 
 ---
 

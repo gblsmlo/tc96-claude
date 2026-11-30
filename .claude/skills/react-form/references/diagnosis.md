@@ -45,7 +45,7 @@ and `REACT-PERF-01`. The order in § 5.6 is mandatory and **does not start with 
 | the screen goes back to the old value after saving | the cache: `tanstack-query` |
 | the wizard loses the step on refresh | the step belongs to the URL: `tanstack-router` (`REACT-PAT-10`) |
 | the surrounding component violates purity or the Rules of Hooks | `react-review` — `REACT-PURE-*` and `REACT-HOOK-*` take precedence (hub § 7, invariant 4) |
-| the form should not be using RHF at all | Step 0 of the skill; if the answer is native Actions, `react-developer` |
+| the form should not be using RHF at all | the triage in `triage.md`; if the answer is native Actions, the native path of `react-form` |
 
 ---
 

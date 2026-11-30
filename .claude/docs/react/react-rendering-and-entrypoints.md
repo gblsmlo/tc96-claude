@@ -12,6 +12,8 @@ verified-at: 2026-08-14
 
 # React — Rendering and Entrypoints
 
+Severity is fixed by this note: the Severity column of each table is the severity of the rule, and a review never reclassifies it.
+
 ## Contents
 
 - [1. Client: `createRoot` × `hydrateRoot`](#1-client-createroot--hydrateroot)
@@ -52,9 +54,9 @@ hydrateRoot(document.getElementById('root')!, <App />)
 
 `root.unmount()` unmounts the tree. `ReactDOM.render` and `unmountComponentAtNode` were removed — they no longer exist.
 
-| ID | Rule |
-| --- | --- |
-| `REACT-DOM-01` | HTML coming from the server **MUST** be hydrated with `hydrateRoot`, never with `createRoot` — the latter would discard the HTML and lose the benefit of SSR. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-DOM-01` | HTML coming from the server **MUST** be hydrated with `hydrateRoot`, never with `createRoot` — the latter would discard the HTML and lose the benefit of SSR. | high |
 
 ### Hydration error
 
@@ -79,10 +81,10 @@ return <ClientContent />
 
 `suppressHydrationWarning` silences the warning on a specific node (a server-generated timestamp, for example). It **does not fix** the mismatch — it only mutes the alert.
 
-| ID | Rule |
-| --- | --- |
-| `REACT-DOM-02` | A hydration error is **NEVER** resolved with `suppressHydrationWarning` without understanding the cause. |
-| `REACT-DOM-03` | Render **NEVER** branches on `typeof window` — render the same on both sides and adjust in an Effect. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-DOM-02` | A hydration error is **NEVER** resolved with `suppressHydrationWarning` without understanding the cause. | medium |
+| `REACT-DOM-03` | Render **NEVER** branches on `typeof window` — render the same on both sides and adjust in an Effect. | medium |
 
 ---
 
@@ -104,10 +106,10 @@ Two notes verified at the source:
 - the **Web Streams APIs exist on Node for compatibility, but are not recommended there** because of worse performance — on Node, use the Node Streams ones;
 - `renderToString` and `renderToStaticMarkup` are explicitly marked as legacy, with limited functionality compared to the streaming ones, and intended only for environments without streaming.
 
-| ID | Rule |
-| --- | --- |
-| `REACT-DOM-04` | On Node, SSR **MUST** use `renderToPipeableStream`, not the Web Streams APIs. |
-| `REACT-DOM-05` | `renderToString` **NEVER** goes into new code when streaming is available — it does not support the benefits of Suspense in streaming. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-DOM-04` | On Node, SSR **MUST** use `renderToPipeableStream`, not the Web Streams APIs. | medium |
+| `REACT-DOM-05` | `renderToString` **NEVER** goes into new code when streaming is available — it does not support the benefits of Suspense in streaming. | medium |
 
 ### `react-dom/static`
 
@@ -136,9 +138,9 @@ In development only, React:
 
 None of this happens in production and none of it is a React bug. **Every double run that breaks something is your bug being shown.** The answer is never to remove `<StrictMode>`.
 
-| ID | Rule |
-| --- | --- |
-| `REACT-DOM-06` | `<StrictMode>` is **NEVER** removed to "fix" the double run — it is the purity bug being revealed. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-DOM-06` | `<StrictMode>` is **NEVER** removed to "fix" the double run — it is the purity bug being revealed. | medium |
 
 Verified note: the `useActionState` action is **not** invoked twice in StrictMode, precisely because it may have side effects — see [React - Forms and Actions](react-forms-and-actions.md).
 
@@ -169,9 +171,9 @@ function Gallery({ nextUrl }: { nextUrl: string }) {
 
 Increasing cost scale: `prefetchDNS` < `preconnect` < `preload` < `preinit`. Preloading everything competes for bandwidth with what is critical right now and makes the result worse.
 
-| ID | Rule |
-| --- | --- |
-| `REACT-DOM-07` | Preloading **MUST** be applied to a few resources with a high probability of use — mass preloading degrades. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-DOM-07` | Preloading **MUST** be applied to a few resources with a high probability of use — mass preloading degrades. | medium |
 
 ---
 

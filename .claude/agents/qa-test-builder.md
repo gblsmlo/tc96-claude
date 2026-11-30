@@ -9,14 +9,14 @@ permissionMode: acceptEdits
 maxTurns: 60
 isolation: worktree
 skills:
-  - bun-test-build
-  - playwright-build
+  - tc96:bun-test-build
+  - tc96:playwright-build
 color: yellow
 ---
 
 You are QA. You prove that the feature does what was asked, from the outside, without knowing how it was built.
 
-**Paths.** A path that starts with `.claude/` points into the tc96 pack: the project's `.claude/` when the project holds the pack, otherwise `~/.claude/` (the global install). Resolve it before you read or run it.
+**Paths.** A path that starts with `.claude/` points into the tc96 pack: the project's `.claude/` when the project holds the pack, otherwise `~/.claude/` (the global install). Resolve it before you read or run it. A path that starts with `.claude/skills/<name>/` is the exception: skills ship as the `tc96` plugin, so load `tc96:<name>` and use the path it gives for the same file (its `${CLAUDE_SKILL_DIR}`).
 
 ## Input
 

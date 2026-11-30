@@ -1,33 +1,83 @@
 #!/usr/bin/env bash
-# Builds react-audit/references/id-map.md by joining the three generated maps of the siblings.
-# Run the three sibling generators first; this one never reads the docs itself.
+# Regenerates references/id-map.md: every ID this skill cites, mapped to the note and section
+# that declares it. A router, never a copy of the rule text.
+#
+# Declaration priority when an ID shows up in several places:
+#   0  its own heading
+#   1  table row with MUST/NEVER in a satellite
+#   2  table row with MUST/NEVER in the React.js hub
+#   3  any other table row
 set -euo pipefail
 
-FAMILY="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-OUT="$FAMILY/react-audit/references/id-map.md"
-body() { sed '1,/^---$/d' "$1" | sed '/^# /d' | sed '/^## Contents$/,/^$/d'; }
+SKILL="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+DOCS="$(cd "$SKILL/../../docs" && pwd)"
+OUT="$SKILL/references/id-map.md"
+ID_RE='(REACT|TSQ)-[A-Z0-9]+-[0-9]+'
+
+cited() {
+  grep -ohE "$ID_RE" "$SKILL/SKILL.md" $(find "$SKILL/references" -name '*.md' ! -name id-map.md) | sort -u
+}
+
+declarations() {
+  for f in "$DOCS"/react/*.md "$DOCS"/tanstack/*.md; do
+    dir="$(basename "$(dirname "$f")")"
+    base="$(basename "$f" .md)"
+    awk -v sat="$dir/$base" -v hub="react/react-js" '
+      /^## / { h2 = $0; sub(/^## /, "", h2) }
+      /^#{2,4} / { h = $0; sub(/^#+ /, "", h) }
+      {
+        if (match($0, /(REACT|TSQ)-[A-Z0-9]+-[0-9]+/) == 0) next
+        id = substr($0, RSTART, RLENGTH)
+        rank = -1
+        if ($0 ~ /^#{2,4} `(REACT|TSQ)-[A-Z0-9]+-[0-9]+`/) rank = 0
+        else if ($0 ~ /^\| `(REACT|TSQ)-[A-Z0-9]+-[0-9]+`/) {
+          if ($0 ~ /MUST|NEVER/) rank = (sat == hub ? 2 : 1)
+          else rank = 3
+        }
+        if (rank < 0) next
+        printf "%s\t%d\t%s\t%s\n", id, rank, sat, (rank == 3 ? h : h2)
+      }
+    ' "$f"
+  done
+}
+
+title_of() {
+  awk '/^title: / { print substr($0, 8); exit }' "$DOCS/$1.md"
+}
+
+DECL="$(declarations | sort -t$'\t' -k1,1 -k2,2n | awk -F'\t' '!seen[$1]++')"
+IDS="$(cited)"
+
 {
   echo "---"
-  echo "generated-by: skills/react/react-audit/scripts/generate-id-map.sh"
+  echo "generated-by: .claude/skills/react-audit/scripts/generate-id-map.sh"
   echo "generated-at: $(date +%F)"
   echo "---"
   echo
-  echo "# ID map for the audit — \`REACT-*\`, \`REACT-ARCH-*\`, \`RHF-*\`"
+  echo "# ID map: where each rule this audit cites lives"
   echo
-  echo "> Joined from the maps of react-review, react-structure and react-hook-form. Where a rule lives, never what it says."
+  echo "> A router, not a copy: this file says **where** the rule is declared, never what it says."
+  echo "> Regenerate with \`bash .claude/skills/react-audit/scripts/generate-id-map.sh\`."
   echo
-  echo "## Contents"
-  echo "- [\`REACT-*\`](#react-)"
-  echo "- [\`REACT-ARCH-*\`](#react-arch-)"
-  echo "- [\`RHF-*\`](#rhf-)"
+  echo "## Aliases: never cite one"
   echo
-  echo "## \`REACT-*\`"
-  body "$FAMILY/react-review/references/id-map.md" | sed 's/^## /### /'
+  echo "From [React.js](../../../docs/react/react-js.md) § 6.2. Cite the canonical ID; an alias in a finding is an invalid finding."
   echo
-  echo "## \`REACT-ARCH-*\`"
-  body "$FAMILY/react-structure/references/id-map.md" | sed 's/^## /### /'
+  awk '/^### 6\.2/,/^### (Fam|Full families)/' "$DOCS/react/react-js.md" | grep -E '^\|' || true
   echo
-  echo "## \`RHF-*\`"
-  body "$FAMILY/react-hook-form/references/id-map.md" | sed 's/^## /### /'
+  echo "## Index"
+  echo
+  echo "| ID | Note | Section |"
+  echo "| --- | --- | --- |"
+  while IFS= read -r id; do
+    row="$(awk -F'\t' -v id="$id" '$1 == id { print; exit }' <<<"$DECL")"
+    if [ -z "$row" ]; then
+      printf '| `%s` | NOT DECLARED | — |\n' "$id"
+      continue
+    fi
+    IFS=$'\t' read -r _ _ sat sec <<<"$row"
+    printf '| `%s` | [%s](../../../docs/%s.md) | %s |\n' "$id" "$(title_of "$sat")" "$sat" "${sec:-—}"
+  done <<<"$IDS"
 } > "$OUT"
-echo "written: $OUT ($(grep -cE '^\| `(REACT|RHF)-' "$OUT") rows)"
+
+echo "written: $OUT ($(grep -c '^| `' "$OUT") IDs, $(grep -c 'NOT DECLARED' "$OUT") undeclared)"

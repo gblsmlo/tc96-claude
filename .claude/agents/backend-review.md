@@ -8,8 +8,8 @@ disallowedTools: Write, Edit, NotebookEdit, Agent
 permissionMode: default
 maxTurns: 30
 skills:
-  - drizzle-review
-  - http-review
+  - tc96:drizzle-review
+  - tc96:http-review
 color: pink
 ---
 

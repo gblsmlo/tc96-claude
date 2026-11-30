@@ -13,6 +13,8 @@ verified-at: 2026-08-15
 
 # React Hook Form — State and Performance
 
+Severity is fixed by this note: the Severity column of each table is the severity of the rule, and a review never reclassifies it.
+
 ## Contents
 
 - [1. Concept: the subscription is created by the read](#1-concept-the-subscription-is-created-by-the-read)
@@ -289,16 +291,16 @@ It is the right API for autosave, analytics and logging. None of those needs a r
 
 ### 3.7 Rules — reading
 
-| ID | Rule |
-| --- | --- |
-| `RHF-PERF-01` | `watch()` with no argument **NEVER** in a large component — it re-renders the root. Use `useWatch` in the smallest component that needs the value. |
-| `RHF-PERF-02` | A reaction with no UI (autosave, analytics, logging) **MUST** use `subscribe`. The `watch(callback)` overload is marked **Deprecated** in the source, with `subscribe` as the replacement. |
-| `RHF-PERF-03` | The return of `watch`/`useWatch` **NEVER** goes into a `useEffect` dependency array — it is optimized for the render phase. |
-| `RHF-PERF-04` | A read that does not affect the UI **MUST** use `getValues`, **NEVER** `watch`. |
-| `RHF-STATE-01` | In a nested component or under `FormProvider`, form state **MUST** come from `useFormState({ control })`, **NEVER** from destructuring `useFormContext`. |
-| `RHF-STATE-03` | A child component that calls `setValue` on mount **MUST** wait for `isReady`. |
-| `RHF-STATE-04` | When reading **non-destructured** `formState` inside a `useEffect`, the dependency **MUST** be the whole `formState` object — `[formState.errors]` does not fire, because the update is batched. A property **already destructured in the component body** (`const { isSubmitSuccessful } = formState`) is an ordinary value and goes into the list normally, as in `RHF-STATE-02`. |
-| `RHF-STATE-05` | The return of `subscribe` **MUST** be returned as the Effect's cleanup. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `RHF-PERF-01` | `watch()` with no argument **NEVER** in a large component — it re-renders the root. Use `useWatch` in the smallest component that needs the value. | medium |
+| `RHF-PERF-02` | A reaction with no UI (autosave, analytics, logging) **MUST** use `subscribe`. The `watch(callback)` overload is marked **Deprecated** in the source, with `subscribe` as the replacement. | medium |
+| `RHF-PERF-03` | The return of `watch`/`useWatch` **NEVER** goes into a `useEffect` dependency array — it is optimized for the render phase. | medium |
+| `RHF-PERF-04` | A read that does not affect the UI **MUST** use `getValues`, **NEVER** `watch`. | medium |
+| `RHF-STATE-01` | In a nested component or under `FormProvider`, form state **MUST** come from `useFormState({ control })`, **NEVER** from destructuring `useFormContext`. | medium |
+| `RHF-STATE-03` | A child component that calls `setValue` on mount **MUST** wait for `isReady`. | medium |
+| `RHF-STATE-04` | When reading **non-destructured** `formState` inside a `useEffect`, the dependency **MUST** be the whole `formState` object — `[formState.errors]` does not fire, because the update is batched. A property **already destructured in the component body** (`const { isSubmitSuccessful } = formState`) is an ordinary value and goes into the list normally, as in `RHF-STATE-02`. | medium |
+| `RHF-STATE-05` | The return of `subscribe` **MUST** be returned as the Effect's cleanup. | medium |
 
 ---
 
@@ -428,9 +430,9 @@ And there is a difference the table above does not cover. At the field level, th
 
 In other words: `shouldUnregister: true` on a field removes the **default** along with the value — which collides head-on with `RHF-CORE-01`. If the field mounts again, it does not go back to the default; it goes back to having no default at all.
 
-| ID | Rule |
-| --- | --- |
-| `RHF-STATE-12` | `shouldUnregister: true` at the field level **MUST** come with the awareness that the `defaultValue` also disappears on unmount — if the field can remount and needs the default, use an explicit `unregister` instead of the option. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `RHF-STATE-12` | `shouldUnregister: true` at the field level **MUST** come with the awareness that the `defaultValue` also disappears on unmount — if the field can remount and needs the default, use an explicit `unregister` instead of the option. | medium |
 
 The default is the right one for a multi-step form or one with conditional fields, where disappearing from the screen should not mean losing what was typed. And it is **incompatible with `useFieldArray`** — § 6.
 
@@ -457,12 +459,12 @@ Available since v7.25.0. Two verified requirements:
 
 ### 4.6 Rules — writing
 
-| ID | Rule |
-| --- | --- |
-| `RHF-STATE-02` | A post-submission `reset` **MUST** run in `useEffect`, **NEVER** inside `onSubmit`. And it **MUST** be conditioned on a **real** success signal, not just on `isSubmitSuccessful` — which stays `true` even when `onSubmit` caught a server error with `setError`. See `RHF-STATE-09` in [React Hook Form](react-hook-form.md) § 6.1: resetting there wipes the errors and what the user typed. |
-| `RHF-STATE-06` | `setValue` **MUST** target the leaf field; **NEVER** replace the parent object when one field is enough. |
-| `RHF-STATE-07` | Replacing a whole array **MUST** use `useFieldArray`'s `replace`, **NEVER** `setValue`. |
-| `RHF-STATE-08` | `getFieldState` **MUST** have `formState` subscribed — or receive it as the second argument —, otherwise it returns uninitialized state. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `RHF-STATE-02` | A post-submission `reset` **MUST** run in `useEffect`, **NEVER** inside `onSubmit`. And it **MUST** be conditioned on a **real** success signal, not just on `isSubmitSuccessful` — which stays `true` even when `onSubmit` caught a server error with `setError`. See `RHF-STATE-09` in [React Hook Form](react-hook-form.md) § 6.1: resetting there wipes the errors and what the user typed. | medium |
+| `RHF-STATE-06` | `setValue` **MUST** target the leaf field; **NEVER** replace the parent object when one field is enough. | medium |
+| `RHF-STATE-07` | Replacing a whole array **MUST** use `useFieldArray`'s `replace`, **NEVER** `setValue`. | medium |
+| `RHF-STATE-08` | `getFieldState` **MUST** have `formState` subscribed — or receive it as the second argument —, otherwise it returns uninitialized state. | medium |
 
 ### 4.7 Conditional field: `unregister` and `resetField`
 
@@ -524,10 +526,10 @@ And the third RULE on the `unregister` page, which makes the pattern above fail 
 
 The example's `return null` is not a rendering detail: without it, `register` runs again on the next render and the field re-registers right after the `unregister`.
 
-| ID | Rule |
-| --- | --- |
-| `RHF-STATE-10` | A field removed from the UI by a condition **MUST** be removed from the form state by `unregister` (or cleared by `resetField`) — otherwise the orphan value travels in the submit. |
-| `RHF-STATE-11` | The conditionality **MUST** also exist in the schema: `unregister` **NEVER** affects resolver validation. Prefer a discriminated union to an optional field. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `RHF-STATE-10` | A field removed from the UI by a condition **MUST** be removed from the form state by `unregister` (or cleared by `resetField`) — otherwise the orphan value travels in the submit. | medium |
+| `RHF-STATE-11` | The conditionality **MUST** also exist in the schema: `unregister` **NEVER** affects resolver validation. Prefer a discriminated union to an optional field. | medium |
 
 ---
 
@@ -633,14 +635,14 @@ Two official ways out: `FormProvider` + `useFormContext` in the virtualized rows
 
 ### 6.5 Rules — `RHF-ARRAY-*`
 
-| ID | Rule |
-| --- | --- |
-| `RHF-ARRAY-01` | The row's `key` **MUST** be `field.id`, **NEVER** the index. |
-| `RHF-ARRAY-02` | Each array entry **MUST** be an object; an array of primitives **NEVER**. |
-| `RHF-ARRAY-03` | `shouldUnregister: true` **NEVER** with `useFieldArray` — added fields lose their value on re-render. |
-| `RHF-ARRAY-04` | `append`/`prepend`/`insert`/`update` **MUST** receive all of the entry's `defaultValues`; `{}` or no argument **NEVER**. |
-| `RHF-ARRAY-05` | A `name` **MUST** have at most one `useFieldArray`, and the `name` is **NEVER** dynamic. |
-| `RHF-ARRAY-06` | Two array actions are **NEVER** stacked in the same handler — the second goes into a `useEffect`. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `RHF-ARRAY-01` | The row's `key` **MUST** be `field.id`, **NEVER** the index. | medium |
+| `RHF-ARRAY-02` | Each array entry **MUST** be an object; an array of primitives **NEVER**. | medium |
+| `RHF-ARRAY-03` | `shouldUnregister: true` **NEVER** with `useFieldArray` — added fields lose their value on re-render. | medium |
+| `RHF-ARRAY-04` | `append`/`prepend`/`insert`/`update` **MUST** receive all of the entry's `defaultValues`; `{}` or no argument **NEVER**. | medium |
+| `RHF-ARRAY-05` | A `name` **MUST** have at most one `useFieldArray`, and the `name` is **NEVER** dynamic. | medium |
+| `RHF-ARRAY-06` | Two array actions are **NEVER** stacked in the same handler — the second goes into a `useEffect`. | medium |
 
 > `RHF-CTRL-06`, in [React Hook Form - Registration and Control](react-hook-form-registration-and-control.md), states the same principle as `RHF-ARRAY-03` from the field's side. **`RHF-ARRAY-03` is the canonical one**; cite it in review.
 
@@ -797,13 +799,13 @@ In that case: `trigger(['a','b'])` to advance, `isValid` does **not** work for t
 
 ### 7.7 Rules — `RHF-STEP-*`
 
-| ID | Rule |
-| --- | --- |
-| `RHF-STEP-01` | A wizard **MUST** have one `useForm` per step, with its own schema, unless there is a cross rule that must warn before the last step. |
-| `RHF-STEP-02` | The complete schema **MUST** be the composition of the step schemas, **NEVER** a parallel declaration. Alias of `RHF-VAL-04`. |
-| `RHF-STEP-03` | Persistence between steps **MUST** live in an accumulator outside RHF, fed back through `values`; **NEVER** depend on the form remembering an unmounted field. |
-| `RHF-STEP-04` | Before sending, the accumulated object **MUST** be validated against the complete schema — the steps validated fragments. |
-| `RHF-STEP-05` | With a single form, `formState.errors` is **NEVER** assumed to be restricted to the visible step; filter by the step's fields. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `RHF-STEP-01` | A wizard **MUST** have one `useForm` per step, with its own schema, unless there is a cross rule that must warn before the last step. | medium |
+| `RHF-STEP-02` | The complete schema **MUST** be the composition of the step schemas, **NEVER** a parallel declaration. Alias of `RHF-VAL-04`. | medium |
+| `RHF-STEP-03` | Persistence between steps **MUST** live in an accumulator outside RHF, fed back through `values`; **NEVER** depend on the form remembering an unmounted field. | medium |
+| `RHF-STEP-04` | Before sending, the accumulated object **MUST** be validated against the complete schema — the steps validated fragments. | medium |
+| `RHF-STEP-05` | With a single form, `formState.errors` is **NEVER** assumed to be restricted to the visible step; filter by the step's fields. | medium |
 
 ---
 

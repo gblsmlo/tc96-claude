@@ -12,7 +12,7 @@
 > in another file. The probes measure the whole repository in seconds and say
 > **where to look**. They do not produce findings: a finding requires reading the passage and a `file:line`.
 
-Ready-made script: `scripts/probes.sh [target]` — runs all fifteen and prints the ID to cite in each block.
+Ready-made script: `scripts/probes.sh [target]` — runs all fifteen (`scripts/review.sh` runs it with the sibling families) and prints the ID to cite in each block.
 
 ```bash
 bash <skill-dir>/scripts/probes.sh src
@@ -56,19 +56,13 @@ Probe 0 accepts **two** implementations of the same protection — and the secon
 | **Biome** | `linter.domains.react` set to `"recommended"`/`"all"`, **or** `useHookAtTopLevel` and `useExhaustiveDependencies` declared | `recommended` switched on **is not enough**: the Hooks rules are recommended **within the react domain**, and without the domain they do not run |
 
 The Biome case produces **neither error nor warning**: `biome lint` passes, the other recommended rules
-fire normally, and the Hooks ones stay silent. The probe prints the fix alongside:
+fire normally, and the Hooks ones stay silent. The setting that turns them on:
 
 ```jsonc
 "linter": { "domains": { "react": "recommended" } }
 ```
 
-How to confirm without trusting a read of the config — it is worth thirty seconds:
-
-```bash
-printf 'import {useState} from "react"\nexport function C({a}:{a:boolean}){\n if(a) return null\n const [x]=useState(0)\n return <div>{x}</div>\n}\n' > src/__probe.tsx
-npx biome lint src/__probe.tsx # useHookAtTopLevel has to appear
-rm src/__probe.tsx
-```
+To confirm the net works without trusting a read of the config, point the report at it as a limitation ("not verified"): this skill writes no file, so it does not plant a probe file.
 
 ---
 
@@ -113,12 +107,12 @@ Regex cannot see scope. These require reading, and they are precisely the highes
 | a boolean prop for a content variation | `REACT-PAT-04` | read the signatures of the larger components |
 
 The practical order: probes first, to know **which files** to read; then
-`scan-grid.md` over those files, in the order that fails most.
+the reading by severity (`SKILL.md`, step 4).
 
 ---
 
 ## Related
 
-- `scan-grid.md` — the reading order after the probes
-- `severity-and-report.md` — how to classify and write up what was found
+- `severity.md` — the levels
+- `report-format.md` — how to write up what was found
 - `id-map.md` — where each ID is declared

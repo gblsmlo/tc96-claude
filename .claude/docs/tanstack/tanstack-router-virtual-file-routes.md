@@ -12,6 +12,8 @@ verified-at: 2026-08-14
 
 # TanStack Router - Virtual File Routes
 
+Severity is fixed by this note: the Severity column of each table is the severity of the rule, and a review never reclassifies it.
+
 ## Contents
 
 - [1. Concept: separating the tree from the folder](#1-concept-separating-the-tree-from-the-folder)
@@ -41,9 +43,9 @@ File-based routing ties **what the route tree is** to **where the files live**. 
 
 Virtual is **not** code-based: the generator still produces `routeTree.gen.ts` and type safety; only the source of the structure changes. So virtual, not code-based, answers "the convention does not fit" ([TanStack Router - Route Trees](tanstack-router-route-trees.md) § 4).
 
-| ID | Rule |
-| --- | --- |
-| `TSR-VIRTUAL-01` | Virtual file routes are **NEVER** the default choice. They enter only when the file-based convention cannot be adopted: existing structure, conflicting internal convention, or a bundler without a plugin. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSR-VIRTUAL-01` | Virtual file routes are **NEVER** the default choice. They enter only when the file-based convention cannot be adopted: existing structure, conflicting internal convention, or a bundler without a plugin. | medium |
 
 ---
 
@@ -105,10 +107,10 @@ layout('auth', 'auth-layout.tsx', [
 ])
 ```
 
-| ID | Rule |
-| --- | --- |
-| `TSR-VIRTUAL-02` | `route` without `file` **MUST** have `children`: with neither, the node renders nothing and contains nothing. |
-| `TSR-VIRTUAL-03` | `layout` **NEVER** takes a path. If the node must contribute a URL segment, it is `route`, not `layout`. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSR-VIRTUAL-02` | `route` without `file` **MUST** have `children`: with neither, the node renders nothing and contains nothing. | medium |
+| `TSR-VIRTUAL-03` | `layout` **NEVER** takes a path. If the node must contribute a URL segment, it is `route`, not `layout`. | medium |
 
 ---
 
@@ -147,9 +149,9 @@ export const routes = rootRoute('__root.tsx', [
 
 The feature's only real trap, per the source: *"ensure there are no conflicting route paths between your virtual routes and the physical directory routes."*
 
-| ID | Rule |
-| --- | --- |
-| `TSR-VIRTUAL-04` | When merging `physical` at the current level, the physical directory's paths and those of sibling virtual routes **NEVER** collide. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSR-VIRTUAL-04` | When merging `physical` at the current level, the physical directory's paths and those of sibling virtual routes **NEVER** collide. | medium |
 
 ---
 
@@ -193,9 +195,9 @@ routes/posts/lets-go/deeper/__virtual.ts  ← virtual again
 
 So virtual file routes are a **migration** tool: convert one section at a time.
 
-| ID | Rule |
-| --- | --- |
-| `TSR-VIRTUAL-05` | `__virtual.ts` **MUST** `export default` the return of `defineVirtualSubtreeConfig`. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSR-VIRTUAL-05` | `__virtual.ts` **MUST** `export default` the return of `defineVirtualSubtreeConfig`. | medium |
 
 ---
 
@@ -240,9 +242,9 @@ And via the CLI:
 
 The plugin still comes before `@vitejs/plugin-react` (`TSR-FILE-03`).
 
-| ID | Rule |
-| --- | --- |
-| `TSR-VIRTUAL-06` | `virtualRouteConfig` **MUST** be declared in one place: in the plugin option **or** in `tsr.config.json`, never both with diverging values. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSR-VIRTUAL-06` | `virtualRouteConfig` **MUST** be declared in one place: in the plugin option **or** in `tsr.config.json`, never both with diverging values. | medium |
 
 > **Not verified:** a literal JSON tree in `tsr.config.json` (objects with `"type": "root" | "index" | "route" | "layout"`, `"file"`, `"path"`, `"id"`, `"children"`). The source shows `virtualRouteConfig` pointing at a **file path**; the embedded-JSON variant was not confirmed. Prefer the `routes.ts` file.
 

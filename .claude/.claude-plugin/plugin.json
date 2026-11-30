@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "tc96",
+  "displayName": "tc96",
+  "version": "0.1.0",
+  "description": "tc96 skills for Bun + Elysia + Drizzle monorepos with React, TanStack, Tailwind, Storybook and Playwright clients",
+  "author": {
+    "name": "Gabriel Melo"
+  },
+  "repository": "https://github.com/gblsmlo/tc96-claude",
+  "keywords": ["bun", "elysia", "drizzle", "react", "tanstack", "skills"],
+  "agents": []
+}

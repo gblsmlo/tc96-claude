@@ -12,6 +12,8 @@ verified-at: 2026-08-14
 
 # React — Effects and Synchronization
 
+Severity is fixed by this note: the Severity column of each table is the severity of the rule, and a review never reclassifies it.
+
 ## Contents
 
 - [1. Concept: an Effect is synchronization, not "code that runs afterwards"](#1-concept-an-effect-is-synchronization-not-code-that-runs-afterwards)
@@ -54,9 +56,9 @@ useEffect(() => {
 
 When `roomId` changes: React disconnects from the old room and connects to the new one. The same code covers mount, update and unmount — because it describes synchronization, not lifecycle events.
 
-| ID | Rule |
-| --- | --- |
-| `REACT-EFFECT-01` | Every Effect that creates a subscription, connection, timer, listener **or in-flight request** **MUST** return a cleanup that undoes exactly the setup. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-EFFECT-01` | Every Effect that creates a subscription, connection, timer, listener **or in-flight request** **MUST** return a cleanup that undoes exactly the setup. | medium |
 
 ### The Effect callback is never `async`
 
@@ -78,9 +80,9 @@ useEffect(() => {
 
 React expects the setup to return **a cleanup function or nothing**. An `async` function always returns a Promise, so the cleanup silently disappears — no error, no warning.
 
-| ID | Rule |
-| --- | --- |
-| `REACT-EFFECT-12` | The `useEffect` callback is **NEVER** `async` — declare the async function inside it. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-EFFECT-12` | The `useEffect` callback is **NEVER** `async` — declare the async function inside it. | medium |
 
 ### Why `<StrictMode>` runs the Effect twice
 
@@ -100,10 +102,10 @@ Every reactive value (props, state, and anything derived from them) used inside 
 | `[]` | runs on mount and on the unmount cleanup |
 | `[a, b]` | re-synchronizes when `a` or `b` change by identity |
 
-| ID | Rule |
-| --- | --- |
-| `REACT-EFFECT-02` | Dependencies **MUST** list every reactive value read by the Effect. |
-| `REACT-EFFECT-03` | `eslint-disable` on `exhaustive-deps` is **NEVER** the fix — it is a sign the Effect is wrong. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-EFFECT-02` | Dependencies **MUST** list every reactive value read by the Effect. | medium |
+| `REACT-EFFECT-03` | `eslint-disable` on `exhaustive-deps` is **NEVER** the fix — it is a sign the Effect is wrong. | medium |
 
 ### How to really remove a dependency
 
@@ -132,10 +134,10 @@ The table that fixes the most generated code.
 | Fetch data | `useEffect` + `fetch` | TanStack Query |
 | Notify the parent of a change | Effect calling `onChange` | call it in the handler that caused it |
 
-| ID | Rule |
-| --- | --- |
-| `REACT-EFFECT-04` | An Effect **NEVER** derives state from other state or a prop. |
-| `REACT-EFFECT-05` | Logic that responds to a specific interaction **MUST** live in the event handler. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-EFFECT-04` | An Effect **NEVER** derives state from other state or a prop. | high |
+| `REACT-EFFECT-05` | Logic that responds to a specific interaction **MUST** live in the event handler. | high |
 
 ### Data fetching: why it is the worst case
 
@@ -186,9 +188,9 @@ Even fixed, it still has no cache, no revalidation, no dedupe and no retry. **Br
 
 It is `<StrictMode>` doing what it should: mounting, unmounting and remounting to check the cleanup. With `AbortController` or a flag in the cleanup, the duplicate is harmless. **Without cleanup, the double run is the warning that a race condition is waiting for a real user.** Do not remove StrictMode — see [React - Rendering and Entrypoints](react-rendering-and-entrypoints.md) § 3.
 
-| ID | Rule |
-| --- | --- |
-| `REACT-EFFECT-06` | Fetch in `useEffect` **NEVER** goes into new code. If it is unavoidable, it **MUST** handle the race condition with a flag or `AbortController`. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-EFFECT-06` | Fetch in `useEffect` **NEVER** goes into new code. If it is unavoidable, it **MUST** handle the race condition with a flag or `AbortController`. | high |
 
 **What counts as "unavoidable"** — without a criterion, the rule becomes negotiable in a PR. Accept only: (a) the project does not have and will not adopt a data fetching library, a decision already made and recorded; (b) it is a one-off call, with no cache, no revalidation and no other consumer of the same data — telemetry, health check, warm-up. Outside that, "it would be a lot of work to migrate" is not unavoidability. For legacy code that already works, the rule does not force a refactor: it forbids repeating it, and requires fixing the race condition if the Effect is touched.
 
@@ -231,11 +233,11 @@ And the warning that matters most:
 
 > "Do not use `useEffectEvent` to avoid specifying dependencies in your Effect's dependency array. This hides bugs and makes your code harder to understand. Only use it for logic that is genuinely an event fired from Effects."
 
-| ID | Rule |
-| --- | --- |
-| `REACT-EFFECT-07` | An Effect Event is **NEVER** called during render, nor passed as a prop to another component or Hook. |
-| `REACT-EFFECT-08` | An Effect Event **NEVER** goes into the dependency array. |
-| `REACT-EFFECT-09` | `useEffectEvent` is **NEVER** used to silence the linter — only for logic that is genuinely an event fired by an Effect. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-EFFECT-07` | An Effect Event is **NEVER** called during render, nor passed as a prop to another component or Hook. | medium |
+| `REACT-EFFECT-08` | An Effect Event **NEVER** goes into the dependency array. | medium |
+| `REACT-EFFECT-09` | `useEffectEvent` is **NEVER** used to silence the linter — only for logic that is genuinely an event fired by an Effect. | medium |
 
 `eslint-plugin-react-hooks` enforces these restrictions.
 
@@ -259,10 +261,10 @@ useLayoutEffect(() => {
 
 `useLayoutEffect` **blocks paint**. Using it out of habit degrades visible performance. `useInsertionEffect` should not appear in application code — there is no access to refs, and updates cannot be scheduled from it.
 
-| ID | Rule |
-| --- | --- |
-| `REACT-EFFECT-10` | `useLayoutEffect` **MUST** be justified by measuring layout before paint. |
-| `REACT-EFFECT-11` | `useInsertionEffect` **NEVER** appears in application code. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-EFFECT-10` | `useLayoutEffect` **MUST** be justified by measuring layout before paint. | medium |
+| `REACT-EFFECT-11` | `useInsertionEffect` **NEVER** appears in application code. | medium |
 
 ---
 

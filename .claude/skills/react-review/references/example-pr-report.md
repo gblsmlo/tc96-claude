@@ -1,130 +1,79 @@
-# Worked example — reviewing a PR
+# Worked example — the Record Dialog of tc96-parttens
 
 ## Contents
 
-- [Step 1 — probes before opening any file](#step-1--probes-before-opening-any-file)
-- [Step 2 — reading, in the grid's order](#step-2--reading-in-the-grids-order)
-- [Step 3 — the report](#step-3--the-report)
-- [What this example demonstrates](#what-this-example-demonstrates)
+- [Step 1 — scope and probes](#step-1--scope-and-probes)
+- [Step 2 — reading](#step-2--reading)
+- [Step 3 — the decision tables](#step-3--the-decision-tables)
+- [Step 4 — the report](#step-4--the-report)
+- [What this example shows](#what-this-example-shows)
 
-PR: *"adds customer search with a filter and export"*. Three files touched.
+Scope: `packages/ui/src/patterns/records/dialog` (13 `.ts`/`.tsx` files). The review reads; it writes nothing.
 
 ---
 
-## Step 1 — probes before opening any file
+## Step 1 — scope and probes
 
 ```
-$ bash scripts/probes.sh src
+$ bash scripts/review.sh packages/ui/src/patterns/records/dialog
 
-== 0. Environment
- "react": "^19.1.0"
- -- React Compiler: (nothing)
- -- lint net for REACT-HOOK-* and REACT-EFFECT-02/03:
- Biome present (biome.json), but the react domain is NOT switched on
- NO active net ← already a finding
- -- <StrictMode>: src/main.tsx
-== 1. Fetch inside an Effect
- src/features/customers/CustomerList.tsx:31
-== 2. State derived through an Effect
- src/features/customers/CustomerList.tsx:44
-== 6. Memoization — inventory
- src/features/customers/CustomerList.tsx:3
-== 7. index as a key
- src/features/customers/CustomerList.tsx:78
-== 9. Suspense without an Error Boundary
- src/features/customers/route.tsx
-== 12. Server Function — boundary validation
- no apparent validation: src/features/customers/export.ts
+== blocking (0 lead(s))
+== high (5 lead(s))
+   REACT-PERF-01   .../hooks/use-record-draft.ts:2                          [rules-of-react]
+   REACT-RSC-03    .../components/dialog-shell.tsx:-                         [rules-of-react]
+   REACT-RSC-03    .../composition/record-dialog/record-dialog-create-more.tsx:-  [rules-of-react]
+   REACT-RSC-03    .../composition/record-dialog/record-dialog-headline.tsx:-     [rules-of-react]
+   REACT-RSC-03    .../composition/record-dialog/record-dialog.tsx:-         [rules-of-react]
+== medium (1 lead(s))
+   REACT-HK-03     .../composition/record-dialog/record-dialog.tsx:26        [hook]
 ```
 
-Five minutes, and the review already knows **which** files to read and in what order. None of those
-six is a finding yet — they are candidates.
+No probe sees the finding below: it comes from reading. The `react-hook` hit on line 26 is a lead to check against the decision tables.
 
-## Step 2 — reading, in the grid's order
+## Step 2 — reading
 
-Level 1 first. Reading `CustomerList.tsx` finds what the probe cannot see:
+Line 60 of `record-dialog.tsx`: `const { pending, run } = useSettledAction(...)` sits inside `RecordDialog`. `RecordDialogCreateMore` is rendered by the consumer through `footerStart` (`core.ts:17`, `AGENTS.md:55`) and takes `disabled` as a prop, so it stays enabled while the dialog saves: the state that says "saving" has no owner that every part reads. The notes put the submission state in one provider over the dialog boundary: `REACT-FRM-01`, placed by `REACT-BP-34`.
 
-```tsx
-export function CustomerList({ term }: { term: string }) {
- const [customers, setCustomers] = useState<Customer[]>([]);
- if (!term) return <Empty />; // ← early return
- const [page, setPage] = useState(1); // ← a Hook after it
- …
-```
+Line 26: `useModifierHint` calls `setApple` in an Effect that depends on `enabled`. The hook probe reads it as "reset state through an Effect on a dependency". The code does something else: it reads `navigator.userAgent`, which does not exist on the server, and adjusts after mount. `REACT-DOM-03` says render never branches on `typeof window`, and the Effect is the way to adjust after the first render.
 
-That changes the report's order: `REACT-HOOK-01` is blocking and comes before everything the probe found.
+## Step 3 — the decision tables
 
-## Step 3 — the report
+| Lead | Table consulted | Result |
+| --- | --- | --- |
+| line 60: `REACT-BP-34`, `REACT-FRM-01` | `react-form/references/precedence.md`: the provider exposes `isPending` and never copies remote data | holds: `pending` is local submit state, not remote data |
+| line 26: `REACT-HK-03` | `REACT-DOM-03` in [React - Rendering and Entrypoints](../../../docs/react/react-rendering-and-entrypoints.md) § 1 | dropped: the Effect is what `REACT-DOM-03` asks for |
+
+## Step 4 — the report
 
 ```markdown
-## React review — PR #482 (customer search)
+## React review — packages/ui/src/patterns/records/dialog
 
-**Environment** (probe 0): react 19.1.0 · React Compiler absent ·
-lint net **ABSENT** (Biome without the react domain) · StrictMode ok
+**Scope:** 13 files, read from `packages/ui/src/patterns/records/dialog`
+**Environment:** react 19 · React Compiler absent · lint net Biome+react domain · StrictMode not in scope
 
-### Blocking (1)
+### High (1)
 
-`REACT-HOOK-01` — src/features/customers/CustomerList.tsx:12
-`useState(1)` is called after the early return on line 10; the Hook order changes between renders.
-Fix: move both `useState` calls above the `if (!term)`.
-See React - Rules of React.
+[HIGH] `REACT-BP-34` — packages/ui/src/patterns/records/dialog/composition/record-dialog/record-dialog.tsx:60
+`pending` lives in `useSettledAction` inside `RecordDialog`, so `RecordDialogCreateMore` stays enabled while the dialog saves.
+Source: react-best-practices.md § 3.2 · Owner of the fix: tc96:react-best-practices
 
-### High (3)
+[HIGH] `REACT-FRM-01` — packages/ui/src/patterns/records/dialog/composition/record-dialog/record-dialog.tsx:60
+The submission state has no owner that every part of the form reads; the control that changes the outcome sits outside it.
+Source: react-form-authoring.md § 3 · Owner of the fix: tc96:react-form
 
-`REACT-EFFECT-06` — src/features/customers/CustomerList.tsx:31
-`fetch('/api/customers?q=' + term)` inside a `useEffect`, with no cancellation: two searches
-in flight return out of order and the old one overwrites the new.
-Fix: replace it with `useQuery(customersQuery(term))`; remove `customers`, `loading` and `error`.
-See React - Effects and Synchronization.
+### Dropped by a decision
 
-`REACT-RSC-06` — src/features/customers/export.ts:4
-The Server Function `exportCustomers(filter)` uses `filter` straight in the query, with no session and no validation.
-Fix: read the session, validate `filter` with Zod in the function itself and filter by the session's `orgId`.
-See React - Server Components and Directives.
-
-`REACT-ASYNC-08` — src/features/customers/route.tsx:18
-A `<Suspense>` at the data boundary with no Error Boundary: a query failure becomes a white screen.
-Fix: wrap it with the feature's `<ErrorBoundary>`, with a retry button.
-See React - Suspense and Async.
-
-### Medium (3)
-
-`REACT-PAT-01` — src/features/customers/CustomerList.tsx:44
-`totalPages` is state synchronized through an Effect from `customers.length`.
-Fix: `const totalPages = Math.ceil(customers.length / PER_PAGE)` in the render; remove the state and the Effect.
-See React - Patterns.
-
-`REACT-PAT-10` — src/features/customers/CustomerList.tsx:13
-`page` in `useState`: it does not survive a refresh and is not shareable by link.
-Fix: move it to the route's search param (`Route.useSearch`).
-See React - Patterns.
-
-antipattern from React - Patterns § 8 — src/features/customers/CustomerList.tsx:78
-`key={i}` in a list that is reordered by the sort selector.
-Fix: `key={customer.id}`.
-
-### Suggestions (no rule)
-
-- `CustomerList.tsx` has 210 lines and three responsibilities. There is no ID for that;
- the extraction is only justified if each part has a domain name (`REACT-PAT-05` is about
- the opposite: extracting with no justification).
+- `REACT-HK-03` at record-dialog.tsx:26 (`useModifierHint`, probe of react-hook): `REACT-DOM-03` makes the Effect correct; the hook reads `navigator`, which a render must not branch on.
 
 ### Not verified
 
-- `export.ts` uses the framework runtime's `after` — it is not in React.js § 4,
- so it has not been verified in this doc. I did not opine on its behavior.
-- The project uses Biome with `recommended`, but **without the `react` domain**: `useHookAtTopLevel` and
- `useExhaustiveDependencies` do not run, and nothing warns. `REACT-HOOK-*` and part of
- `REACT-CALL-*` depend on human review. Switching on `linter.domains.react` is one line, and it is the
- highest-return item in this PR.
+- the stories and tests of the pattern were not in the scope.
+
+Verdict: request changes
 ```
 
-## What this example demonstrates
+## What this example shows
 
-| Decision | Where the rule is |
-| --- | --- |
-| the `REACT-HOOK-01` finding came from **reading**, not from the probe | `probes.md` § *What the probes do not catch* |
-| the memoization from probe 6 did **not** become a finding — the `useMemo` had a comment with a measurement | `REACT-PERF-01` |
-| the file's size went to "Suggestions", not to findings | `severity-and-report.md` § *The cut* |
-| the unknown `after` became a declaration of limitation, not an opinion | [React.js](../../../docs/react/react-js.md) § 7, invariant 1 |
-| the absence of lint came in as the closing, not as a footnote | `severity-and-report.md` § *The report's structure* |
+- Two IDs on one line are two findings only when each rule is broken in its own way: `REACT-BP-34` places the state, `REACT-FRM-01` says who owns "saving".
+- A probe hit is dropped when a rule of the notes makes the code correct, and the report says so in one line.
+- No finding carries a replacement line: the owner skill and the note section are the way to the fix.

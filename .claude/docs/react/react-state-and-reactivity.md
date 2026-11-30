@@ -12,6 +12,8 @@ verified-at: 2026-08-14
 
 # React — State and Reactivity
 
+Severity is fixed by this note: the Severity column of each table is the severity of the rule, and a review never reclassifies it.
+
 ## Contents
 
 - [1. Concept: state is a snapshot](#1-concept-state-is-a-snapshot)
@@ -56,11 +58,11 @@ setCount((c) => c + 1)   // 0 → 1
 setCount((c) => c + 1)   // 1 → 2
 ```
 
-| ID | Rule |
-| --- | --- |
-| `REACT-STATE-01` | When the next state depends on the previous one, you **MUST** use the updater form. |
-| `REACT-STATE-02` | State is **NEVER** mutated — always a new object/array (`REACT-PURE-03`). |
-| `REACT-STATE-03` | State derivable from existing props/state is **NEVER** created (`REACT-PAT-01`). |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-STATE-01` | When the next state depends on the previous one, you **MUST** use the updater form. | medium |
+| `REACT-STATE-02` | State is **NEVER** mutated — always a new object/array (`REACT-PURE-03`). | medium |
+| `REACT-STATE-03` | State derivable from existing props/state is **NEVER** created (`REACT-PAT-01`). | medium |
 
 ### Batching
 
@@ -76,9 +78,9 @@ const [state, setState] = useState(createInitialState(items))
 const [state, setState] = useState(() => createInitialState(items))
 ```
 
-| ID | Rule |
-| --- | --- |
-| `REACT-STATE-04` | An expensive initializer **MUST** be passed as a function, not as an already computed value. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-STATE-04` | An expensive initializer **MUST** be passed as a function, not as an already computed value. | medium |
 
 ---
 
@@ -125,10 +127,10 @@ The real gain is in the **discriminated union**: contradictory states stop being
 
 **The reducer is a pure function** — same inputs, same output, no side effects. `REACT-PURE-01` and `REACT-PURE-02` apply. In `<StrictMode>` it runs twice in development precisely to reveal impurity.
 
-| ID | Rule |
-| --- | --- |
-| `REACT-STATE-05` | The reducer **MUST** be pure; no request, log or write inside it. |
-| `REACT-STATE-06` | Mutually exclusive states **MUST** be modeled as a discriminated union, not as parallel booleans. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-STATE-05` | The reducer **MUST** be pure; no request, log or write inside it. | medium |
+| `REACT-STATE-06` | Mutually exclusive states **MUST** be modeled as a discriminated union, not as parallel booleans. | medium |
 
 ---
 
@@ -178,10 +180,10 @@ const auth = useMemo(() => ({ user, login, logout }), [user, login, logout])
 <AuthContext value={auth}>
 ```
 
-| ID | Rule |
-| --- | --- |
-| `REACT-STATE-07` | A provider value built inline **MUST** have its identity stabilized when there are expensive consumers. This is an explicit exception to `REACT-PERF-01`: it does not require prior measurement, because the cost is structural. |
-| `REACT-STATE-08` | Context is **NEVER** used for frequently written state — use an external store. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-STATE-07` | A provider value built inline **MUST** have its identity stabilized when there are expensive consumers. This is an explicit exception to `REACT-PERF-01`: it does not require prior measurement, because the cost is structural. | medium |
+| `REACT-STATE-08` | Context is **NEVER** used for frequently written state — use an external store. | medium |
 
 ### Context × external store
 

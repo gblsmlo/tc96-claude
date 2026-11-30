@@ -11,6 +11,8 @@ verified-at: 2026-08-14
 
 # TanStack Router - Routing Concepts
 
+Severity is fixed by this note: the Severity column of each table is the severity of the rule, and a review never reclassifies it.
+
 ## Contents
 
 - [1. Concept: a route is a node, not a screen](#1-concept-a-route-is-a-node-not-a-screen)
@@ -51,9 +53,9 @@ Route types are combinations of two independent questions:
 
 *"Paths are automatically written and managed by the router for you via the TanStack Router Bundler Plugin or Router CLI."* The literal in `createFileRoute('/posts/$postId')` is written back by the generator from the file name; editing it is editing a generated artifact.
 
-| ID | Rule |
-| --- | --- |
-| `TSR-ROUTE-01` | The path literal passed to `createFileRoute` is **NEVER** written or fixed by hand: it is generated from the file name. To change the path, rename the file. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSR-ROUTE-01` | The path literal passed to `createFileRoute` is **NEVER** written or fixed by hand: it is generated from the file name. To change the path, rename the file. | medium |
 
 ---
 
@@ -92,10 +94,10 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 
 Note the **double call** `createRootRouteWithContext<T>()(routeOptions)`, required by the source instead of `createRootRoute()`. Required context properties not passed in the initial router context are a TypeScript error. How context flows: [TanStack Router - Route Context and Code Splitting](tanstack-router-route-context-and-code-splitting.md).
 
-| ID | Rule |
-| --- | --- |
-| `TSR-ROUTE-02` | The root route file **MUST** be named `__root.tsx` and sit at the root of `routesDirectory`. |
-| `TSR-ROUTE-03` | Typed router context **MUST** be declared with `createRootRouteWithContext<T>()(...)`, never with `createRootRoute()` plus a cast. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSR-ROUTE-02` | The root route file **MUST** be named `__root.tsx` and sit at the root of `routesDirectory`. | medium |
+| `TSR-ROUTE-03` | Typed router context **MUST** be declared with `createRootRouteWithContext<T>()(...)`, never with `createRootRoute()` plus a cast. | medium |
 
 ---
 
@@ -126,9 +128,9 @@ Recurring bug: at `/posts`, `posts.tsx` with children renders only its layout an
 /posts/123    → PostsLayout (posts.tsx) + PostDetail (posts.$postId.tsx)
 ```
 
-| ID | Rule |
-| --- | --- |
-| `TSR-ROUTE-04` | Every route with children that must show content at its own exact URL **MUST** have a sibling index route (`.index.tsx` / `index.tsx`). Without it, the `<Outlet />` stays empty. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSR-ROUTE-04` | Every route with children that must show content at its own exact URL **MUST** have a sibling index route (`.index.tsx` / `index.tsx`). Without it, the `<Outlet />` stays empty. | medium |
 
 ---
 
@@ -187,11 +189,11 @@ A braced parameter can take only part of a segment:
 
 The `[x]` escape remains for fully static segments: `script[.]js.tsx` yields `/script.js`.
 
-| ID | Rule |
-| --- | --- |
-| `TSR-ROUTE-05` | Params read outside the route's own file **MUST** pass `from` (or use `getRouteApi`): `useParams()` with neither `from` nor `strict: false` is not typed for that route. |
-| `TSR-ROUTE-06` | A consumer of `{-$param}` **MUST** handle `undefined`; the type is `string \| undefined`, not `string`. |
-| `TSR-ROUTE-07` | A special character that must appear literally in the URL **MUST** be escaped with `[x]` in the file name (`script[.]js.tsx` → `/script.js`). |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSR-ROUTE-05` | Params read outside the route's own file **MUST** pass `from` (or use `getRouteApi`): `useParams()` with neither `from` nor `strict: false` is not typed for that route. | medium |
+| `TSR-ROUTE-06` | A consumer of `{-$param}` **MUST** handle `undefined`; the type is `string \| undefined`, not `string`. | medium |
+| `TSR-ROUTE-07` | A special character that must appear literally in the URL **MUST** be escaped with `[x]` in the file name (`script[.]js.tsx` → `/script.js`). | medium |
 
 ---
 
@@ -209,9 +211,9 @@ export const Route = createFileRoute('/files/$')({
 
 The source records the legacy form: *"In v1 of the router, splat routes are also denoted with a `*`"*. Splat is the last route tried, see [TanStack Router - Route Matching](tanstack-router-route-matching.md).
 
-| ID | Rule |
-| --- | --- |
-| `TSR-ROUTE-08` | A splat route's value **MUST** be read from `params._splat`; the `*` key **NEVER** enters new code. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSR-ROUTE-08` | A splat route's value **MUST** be read from `params._splat`; the `*` key **NEVER** enters new code. | medium |
 
 ---
 
@@ -288,11 +290,11 @@ Same URL, different component tree: how a full-screen edit page drops the list s
 | `_prefix` (pathless layout) | removes the segment | **adds** a wrapper level |
 | `suffix_` (non-nested) | no change | **removes** the ancestor wrappers |
 
-| ID | Rule |
-| --- | --- |
-| `TSR-ROUTE-09` | Every route with children **MUST** render `<Outlet />` in its `component`. |
-| `TSR-ROUTE-10` | A pathless layout (`_prefix`) **NEVER** contains a dynamic segment in its own path: it does not match by URL segment. |
-| `TSR-ROUTE-11` | `_` as prefix and `_` as suffix are **NEVER** treated as the same feature: the prefix adds a layout without changing the URL; the suffix removes layouts without changing the URL. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSR-ROUTE-09` | Every route with children **MUST** render `<Outlet />` in its `component`. | medium |
+| `TSR-ROUTE-10` | A pathless layout (`_prefix`) **NEVER** contains a dynamic segment in its own path: it does not match by URL segment. | medium |
+| `TSR-ROUTE-11` | `_` as prefix and `_` as suffix are **NEVER** treated as the same feature: the prefix adds a layout without changing the URL; the suffix removes layouts without changing the URL. | medium |
 
 ---
 
@@ -329,10 +331,10 @@ import { PostsTable } from './-posts-table'
 
 The prefix is the configurable `routeFileIgnorePrefix` default ([TanStack Router - File-Based Routing](tanstack-router-file-based-routing.md)).
 
-| ID | Rule |
-| --- | --- |
-| `TSR-ROUTE-12` | A route group `(name)` is **NEVER** used to get a shared layout or shared data: it creates no tree node. Use a pathless layout. |
-| `TSR-ROUTE-13` | A helper file inside `routesDirectory` **MUST** use the `-` prefix; otherwise it becomes a route. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSR-ROUTE-12` | A route group `(name)` is **NEVER** used to get a shared layout or shared data: it creates no tree node. Use a pathless layout. | medium |
+| `TSR-ROUTE-13` | A helper file inside `routesDirectory` **MUST** use the `-` prefix; otherwise it becomes a route. | medium |
 
 ---
 

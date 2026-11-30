@@ -11,6 +11,8 @@ verified-at: 2026-08-14
 
 # TanStack Query - Cache and Freshness
 
+Severity is fixed by this note: the Severity column of each table is the severity of the rule, and a review never reclassifies it.
+
 ## Contents
 
 - [1. Concept: freshness is a domain decision, not a default](#1-concept-freshness-is-a-domain-decision-not-a-default)
@@ -98,10 +100,10 @@ export const featureFlagsOptions = queryOptions({
 })
 ```
 
-| ID | Rule |
-| --- | --- |
-| `TSQ-CACHE-01` | `staleTime` **MUST** appear explicitly on the query or in the `QueryClient` `defaultOptions`; accepting `0` is a decision, not an omission. |
-| `TSQ-CACHE-02` | `staleTime: 'static'` is **NEVER** used on data some mutation can change; it blocks `invalidateQueries`. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSQ-CACHE-01` | `staleTime` **MUST** appear explicitly on the query or in the `QueryClient` `defaultOptions`; accepting `0` is a decision, not an omission. | medium |
+| `TSQ-CACHE-02` | `staleTime: 'static'` is **NEVER** used on data some mutation can change; it blocks `invalidateQueries`. | medium |
 
 ---
 
@@ -115,9 +117,9 @@ Calibrate `staleTime` first. If one trigger still bothers you (a dashboard open 
 
 Outside the browser: `focusManager.setEventListener()` replaces the default listener (`visibilitychange` + `document.visibilityState === 'visible'`), `focusManager.setFocused(true | false | undefined)` forces the state; React Native uses `AppState`.
 
-| ID | Rule |
-| --- | --- |
-| `TSQ-CACHE-03` | Excess refetching **MUST** be fixed with `staleTime` before any `refetchOnMount`/`refetchOnWindowFocus`/`refetchOnReconnect: false`. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSQ-CACHE-03` | Excess refetching **MUST** be fixed with `staleTime` before any `refetchOnMount`/`refetchOnWindowFocus`/`refetchOnReconnect: false`. | medium |
 
 ---
 
@@ -145,10 +147,10 @@ const { data, isLoading } = useQuery(todosOptions())
 
 Explicit tuning when needed: `notifyOnChangeProps`.
 
-| ID | Rule |
-| --- | --- |
-| `TSQ-CACHE-04` | `queryFn` **MUST** return JSON-compatible data; `Date`, `Map`, `Set` and class instances break structural sharing. Convert in the consumer or in `select`. |
-| `TSQ-CACHE-05` | The `useQuery` result is **NEVER** destructured with rest (`const { data, ...rest }`); it disables tracked properties. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSQ-CACHE-04` | `queryFn` **MUST** return JSON-compatible data; `Date`, `Map`, `Set` and class instances break structural sharing. Convert in the consumer or in `select`. | medium |
+| `TSQ-CACHE-05` | The `useQuery` result is **NEVER** destructured with rest (`const { data, ...rest }`); it disables tracked properties. | medium |
 
 ---
 
@@ -197,11 +199,11 @@ const { data, isPlaceholderData } = useQuery({
 
 Ignoring the flag turns the optimization into a bug: "next page" clicked on a provisional count, a form submitted with skeleton values.
 
-| ID | Rule |
-| --- | --- |
-| `TSQ-CACHE-06` | `initialData` **NEVER** receives partial, incomplete or skeleton data; it is persisted to the cache and other instances read it. |
-| `TSQ-CACHE-07` | `initialData` derived from another cache entry **MUST** come with `initialDataUpdatedAt`. |
-| `TSQ-CACHE-08` | A `placeholderData` consumer **MUST** check `isPlaceholderData` before enabling an action or decision based on it. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSQ-CACHE-06` | `initialData` **NEVER** receives partial, incomplete or skeleton data; it is persisted to the cache and other instances read it. | medium |
+| `TSQ-CACHE-07` | `initialData` derived from another cache entry **MUST** come with `initialDataUpdatedAt`. | medium |
+| `TSQ-CACHE-08` | A `placeholderData` consumer **MUST** check `isPlaceholderData` before enabling an action or decision based on it. | medium |
 
 ---
 
