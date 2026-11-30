@@ -145,13 +145,13 @@ Group long flows with `step('label', async () => { ... })`.
 | Dialog, popover | It opens from its trigger. Focus moves inside. Escape closes it. Focus returns to the trigger. |
 | List or table with data | The rows from the data are there. Sorting or filtering changes the rows. Selecting a row calls the handler. |
 | Form | Submit with valid data calls the handler with the typed values. Submit with invalid data shows the error and does not call it. |
-| Screen | The main journey end to end, one `step` per stage. |
+| Template (a whole page) | The main journey end to end, one `step` per stage. |
 
 ## Visual comparison
 
 ### Which stories get a picture
 
-Every story that shows a look: `Variants`, `Sizes`, `States`, `Loading`, `Empty`, the error story, `LongText`, each Screen and Template story. Not `Playground`: its look is whatever the controls say. Not a story that exists only to prove behavior.
+Every story that shows a look: `Variants`, `Sizes`, `States`, `Loading`, `Empty`, the error story, `LongText`, each Block and Template story. Not `Playground`: its look is whatever the controls say. Not a story that exists only to prove behavior.
 
 One picture per story, per theme the project supports. If the picture tool covers only one theme, say which one in the report.
 
@@ -212,7 +212,7 @@ Never loosen the comparison (a threshold) to make a diff pass.
 
 ### When
 
-Only for things that fetch, usually Blocks and Screens. A component that takes its data by props gets its states from `args`, not from a mock.
+Only for things that fetch, usually Blocks and Templates. A component that takes its data by props gets its states from `args`, not from a mock.
 
 Every request a story makes is answered by a handler. No story depends on a running API, a real URL or a seed database.
 

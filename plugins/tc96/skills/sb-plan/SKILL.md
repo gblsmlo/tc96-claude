@@ -1,6 +1,6 @@
 ---
 name: sb-plan
-description: Use when something needs a Storybook coverage plan before any story is written — "plan the stories for this component", "what stories does Button need", "which Storybook level does this belong to", "what should the title be", "story or control", "how many stories for this state", "name these stories". Reads the source of the component, pattern, block, template or screen, picks the sidebar level, decides which states and props become a story and which become a control, names everything, and replies with a coverage plan as a table. It creates and edits no file. Not for writing the story files (sb-write), play functions, visual comparison or network mocks (sb-test), or accessibility guarantees (sb-a11y).
+description: Use when something needs a Storybook coverage plan before any story is written — "plan the stories for this component", "what stories does Button need", "which Storybook level does this belong to", "what should the title be", "story or control", "how many stories for this state", "name these stories". Reads the source of the primitive, pattern, block or template, picks the sidebar level, decides which states and props become a story and which become a control, names everything, and replies with a coverage plan as a table. It creates and edits no file. Not for writing the story files (sb-write), play functions, visual comparison or network mocks (sb-test), or accessibility guarantees (sb-a11y).
 tags:
   - skill
   - storybook
@@ -28,16 +28,33 @@ The output is a coverage plan in the reply. It is a table, not a file. This skil
 
 ## Sidebar levels
 
-The top level of the sidebar has six entries, in this order.
+The top level of the sidebar has six entries, in this order. They go from the abstract to the concrete. Each one may use only the ones before it.
 
-| Level | What goes in it | Title example | Minimum coverage |
-| --- | --- | --- | --- |
-| Foundations | Design tokens, not components: colors, typography, spacing, radius, shadows, icons, motion | `Foundations/Colors` | One page per token group. It shows every token with its name and value. No `Playground`. |
-| Primitives | One base component with no data fetching and no product knowledge (Button, Input, Checkbox) | `Primitives/Button` | `Playground`. One story per variant prop (`Variants`, `Sizes`). `States`. `Loading`, `Error`, `Empty` when the component has that state. `LongText` when it renders text the consumer supplies. |
-| Patterns | A composition of primitives that solves a recurring UI problem. Data comes in through props (a form field with label and error message, a page header, a data table) | `Patterns/FormField` | `Playground`. One story per structural configuration. `Loading`, `Error`, `Empty` when it shows data. One interaction for its main flow. |
-| Blocks | A ready section of a page with product meaning (login form, pricing table, project card). May fetch data | `Blocks/LoginForm` | `Default`, `Loading`, `Error`, `Empty`. When it fetches, the network is mocked in every story. An interaction for its main action. |
-| Screens | One real screen as the user sees it at one route: a template plus blocks plus mocked data | `Screens/Projects/List` | `Default` (data loaded), `Loading`, `Error`, `Empty`. One story per role or permission that changes what is shown. The main user journey as an interaction. The network is always mocked, never the real backend. |
-| Templates | A page skeleton: where the regions go, with placeholder content and no data (app shell, auth layout, settings layout) | `Templates/AppShell` | `Default`. One story per layout variation (sidebar collapsed). One story at a narrow viewport. |
+| Order | Level | What goes in it | May use | Title example | Minimum coverage |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Introduction | Text: installation, how to use, conventions | Nothing | `Introduction/Getting Started` | Pages of text (MDX). No stories. |
+| 2 | Foundations | Tokens: color, typography, spacing, radius, shadow, motion | Nothing | `Foundations/Colors` | One page per token group. It shows every token with its name and value. No `Playground`. |
+| 3 | Primitives | One single piece, built on the headless base library or made for layout, with no product domain: `Button`, `Input`, `Box`, `Stack`, `Slot` | Foundations | `Primitives/Button` | `Playground`. One story per variant prop (`Variants`, `Sizes`). `States`. `Loading`, `Error`, `Empty` when the component has that state. `LongText` when it shows text the consumer supplies. |
+| 4 | Patterns | Joins two or more primitives, is **imported as a component** (it has an API and props) and serves more than one case | Primitives | `Patterns/FormField` | `Playground`. One story per structural configuration. `Loading`, `Error`, `Empty` when it shows data. One interaction for its main flow. |
+| 5 | Blocks | A part of a page with realistic content, **copied and adapted**, not imported | Primitives, Patterns | `Blocks/LoginForm` | `Default`. `Loading`, `Error`, `Empty` when it shows data. When it fetches, the network is mocked in every story. An interaction for its main action. |
+| 6 | Templates | A whole page, ready to copy | All the previous ones | `Templates/ProjectsList` | `Default` with realistic content. `Loading`, `Error`, `Empty` when the page shows data. The network is always mocked, never the real backend. One story at a narrow viewport. The main user journey as an interaction. |
+
+The dependency rule is part of the level. A Pattern that needs a Block is in the wrong level, or the Block is. Say so in the plan under "Open questions".
+
+The sidebar order is project configuration. This is the target:
+
+```ts
+// .storybook/preview.ts
+parameters: {
+  options: {
+    storySort: {
+      order: ['Introduction', 'Foundations', 'Primitives', 'Patterns', 'Blocks', 'Templates'],
+    },
+  },
+},
+```
+
+Confirm the option in the installed Storybook version. This skill does not edit the config. When the project's order differs, write it under "Project changes needed".
 
 ### Which level?
 
@@ -45,15 +62,21 @@ Ask these questions in this order. Stop at the first "yes".
 
 | Question | Level |
 | --- | --- |
-| Is it one base component, with no data and no product meaning? It may be built on a headless library, and it may use a small primitive inside, such as a spinner. | Primitive |
-| Does it compose several primitives into a recurring piece of UI, with data coming by props? | Pattern |
-| Does it have product meaning, or does it fetch? | Block |
-| Is it a whole page with placeholder content? | Template |
-| Is it a whole page with data? | Screen |
+| Is it only text: installation, usage, conventions? | Introduction |
+| Is it a token, not a component? | Foundations |
+| Is it one single piece with no product domain? It may be built on a headless library, it may be a layout piece, and it may use a small primitive inside, such as a spinner. | Primitives |
+| Does it join two or more primitives, is it imported as a component with its own props, and does it serve more than one case? | Patterns |
+| Is it a part of a page with realistic content, meant to be copied and adapted? | Blocks |
+| Is it a whole page, ready to copy? | Templates |
 
 A story sits under the level of what it renders. A `LoginForm` rendered inside a page belongs to `Blocks/LoginForm`, not to the page.
 
-If two answers fit, ask one question. Example: "`PriceTag` formats a number and has no product meaning. Should it be a Primitive or a Pattern?"
+Two tests settle most doubts between Patterns and Blocks:
+
+- **Imported or copied?** A Pattern is imported and configured by props. A Block is copied into the product and edited there.
+- **One case or several?** A Pattern serves more than one case. A piece that serves one case with fixed content is a Block.
+
+If two answers still fit, ask one question. Example: "`PriceTag` formats a number and has no product domain. Should it be a Primitive or a Pattern?"
 
 ## When stories already exist
 
@@ -81,7 +104,7 @@ Three things, in this order:
 
 A state the component does not have goes in the plan as "does not apply", with the reason. Button has no `Empty`: it shows no data. Never invent a state the component cannot be in.
 
-At Blocks, Screens and Templates there is no `Playground`. The first story is `Default`.
+At Blocks and Templates there is no `Playground`: they are copied, not configured by props. The first story is `Default`.
 
 ## Story or control
 
@@ -125,7 +148,7 @@ Error follows the same test. It gets its own `ErrorState` story when the compone
 
 ## Naming
 
-**Title.** `<Level>/<ComponentName>`. The component name is PascalCase, as exported: `Primitives/Button`. A third segment only groups a family: `Screens/Projects/List`. One title per component. No per-page sub-titles such as `Button/Behavior`.
+**Title.** `<Level>/<ComponentName>`. The component name is PascalCase, as exported: `Primitives/Button`. A third segment only groups a family: `Blocks/Billing/PricingTable`. One title per component. No per-page sub-titles such as `Button/Behavior`.
 
 **File.** One story file per component, named after the component in kebab-case: `button.stories.tsx`. It goes in a folder that mirrors the title, under the folder the `stories` glob reads. With the glob `../src/**/*.stories.tsx` in `apps/storybook/.storybook/main.ts`, the Button file is `apps/storybook/src/primitives/button/button.stories.tsx`. Write the full path from the repository root in the plan.
 
@@ -140,7 +163,7 @@ Error follows the same test. It gets its own `ErrorState` story when the compone
 | `Loading` | Loading state |
 | `ErrorState` (shown as "Error") | Error state |
 | `Empty` | Empty state |
-| `Default` | Only at Blocks, Screens and Templates |
+| `Default` | Only at Blocks and Templates |
 
 The error story is exported as `ErrorState` and shown as "Error". A module-level binding called `Error` shadows the JavaScript global, and linters reject it. In the plan, write it as `ErrorState (shown as "Error")`.
 

@@ -193,22 +193,22 @@ The generated page shows, in order (each part and what feeds it):
 
 **Story descriptions.** A story gets `parameters.docs.description.story` only when its name does not explain it. Say what the component really does, read from its source or seen in the story. For `LongText`, check whether the text wraps or is cut before you write either.
 
-**MDX.** MDX pages are for Foundations and for standalone guides. A component does not get an MDX page unless the plan asks for one.
+**MDX.** MDX pages are for Introduction, Foundations and standalone guides. A component does not get an MDX page unless the plan asks for one.
 
-## Blocks, Screens and Templates
+## Blocks and Templates
 
-- No `Playground`. The first story is `Default`.
-- Screens and Templates use `parameters: { layout: 'fullscreen' }`. Other accepted values: `'centered'`, `'padded'`.
+- No `Playground`: they are copied and adapted, not configured by props. The first story is `Default`.
+- They show realistic content, not placeholder boxes.
+- Templates use `parameters: { layout: 'fullscreen' }`. Other accepted values: `'centered'`, `'padded'`.
 - Providers (router, query client) go in `decorators`, or in the preview when global.
 - The story never calls the real backend. Setting up the data is the topic of sb-test.
-- Placeholders for a Template are plain boxes with the region name.
 
 ```tsx
 const meta = {
-  title: 'Screens/Projects/List',
-  component: ProjectsScreen,
+  title: 'Templates/ProjectsList',
+  component: ProjectsListPage,
   parameters: { layout: 'fullscreen' },
-} satisfies Meta<typeof ProjectsScreen>
+} satisfies Meta<typeof ProjectsListPage>
 
 export default meta
 export const Default: StoryObj<typeof meta> = {}
