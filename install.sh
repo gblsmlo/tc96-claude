@@ -8,11 +8,15 @@ HOME_CLAUDE="$HOME/.claude"
 usage() {
   cat <<'EOF'
 Usage:
-  ./install.sh global          link agents, skills and hooks into ~/.claude
-  ./install.sh project <dir>   copy .claude/ into <dir> and merge its settings
+  ./install.sh global          link agents and hooks into ~/.claude
+  ./install.sh project <dir>   copy .claude/ (without skills) into <dir> and merge its settings
   ./install.sh uninstall       remove what "global" linked and registered
 
 Run the same command again after "git pull" to update.
+
+Skills ship as the tc96 plugin, not through this script:
+  claude plugin marketplace add <path or gblsmlo/tc96-claude>
+  claude plugin install tc96@tc96-claude
 EOF
 }
 
@@ -77,15 +81,16 @@ mcp_server_names() {
 
 install_global() {
   require jq
-  mkdir -p "$HOME_CLAUDE/skills" "$HOME_CLAUDE/agents"
+  mkdir -p "$HOME_CLAUDE/agents"
 
-  local l s a d name out
-  while IFS= read -r l; do [ -e "$l" ] || rm "$l"; done < <(package_links)
+  local l a d name out
+  while IFS= read -r l; do
+    case "$l" in
+      "$HOME_CLAUDE"/skills/*) rm "$l" ;;
+      *) [ -e "$l" ] || rm "$l" ;;
+    esac
+  done < <(package_links)
 
-  for s in "$SRC"/skills/*/; do
-    s=${s%/}
-    link "$s" "$HOME_CLAUDE/skills/$(basename "$s")"
-  done
   for a in "$SRC"/agents/*.md; do link "$a" "$HOME_CLAUDE/agents/$(basename "$a")"; done
   for d in hooks docs referencias; do link "$SRC/$d" "$HOME_CLAUDE/$d"; done
 
@@ -105,6 +110,7 @@ install_global() {
 
   warn_missing_tools
   echo "done: linked into $HOME_CLAUDE"
+  echo "skills: claude plugin marketplace add $PKG && claude plugin install tc96@tc96-claude"
 }
 
 install_project() {
@@ -115,7 +121,8 @@ install_project() {
   [ "$dir" != "$PKG" ] || die "the target is this package itself"
 
   mkdir -p "$dir/.claude"
-  git -C "$PKG" archive --format=tar HEAD .claude | tar -x -C "$dir" --exclude .claude/settings.json
+  git -C "$PKG" archive --format=tar HEAD .claude | tar -x -C "$dir" \
+    --exclude .claude/settings.json --exclude .claude/skills --exclude .claude/.claude-plugin
 
   merge_settings "$dir/.claude/settings.json" with-mcp
 
@@ -131,6 +138,7 @@ install_project() {
 
   warn_missing_tools
   echo "done: commit .claude/, .mcp.json and .gitignore in $dir"
+  echo "skills: claude plugin marketplace add gblsmlo/tc96-claude && claude plugin install tc96@tc96-claude --scope project"
 }
 
 uninstall_global() {

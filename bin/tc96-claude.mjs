@@ -26,7 +26,6 @@ const USAGE = `Usage:
   tc96-claude install [selection] [options]
 
 Selection (at least one is required, nothing is installed by default):
-  --skills[=a,b]   skills, all of them or the named ones
   --agents[=a,b]   agents, all of them or the named ones
   --settings       merge the package permissions into settings.json
   --mcp            register the package MCP servers in the user scope
@@ -43,6 +42,10 @@ Options:
   --no-support     do not install hooks, docs and referencias
   --force          replace what already exists at the destination
   --dry-run        print what would happen and change nothing
+
+Skills ship as the tc96 plugin:
+  claude plugin marketplace add gblsmlo/tc96-claude
+  claude plugin install tc96@tc96-claude
 `
 
 const fail = (message) => {
@@ -200,17 +203,19 @@ const updateGitignore = (projectDir, { dryRun }) => {
 }
 
 const list = () => {
-  console.log(`skills (${available.skills().length}):\n  ${available.skills().join('\n  ')}`)
+  console.log(`skills, from the tc96 plugin as tc96:<name> (${available.skills().length}):\n  ${available.skills().join('\n  ')}`)
   console.log(`\nagents (${available.agents().length}):\n  ${available.agents().join('\n  ')}`)
 }
 
 const install = (flags) => {
-  const skills = parseSelection('skills', flags.skills)
+  if (flags.skills !== undefined) {
+    fail('skills ship as the tc96 plugin: claude plugin marketplace add gblsmlo/tc96-claude && claude plugin install tc96@tc96-claude')
+  }
   const agents = parseSelection('agents', flags.agents)
   const wantsSettings = flags.settings === true
   const wantsMcp = flags.mcp === true
-  if (!skills && !agents && !wantsSettings && !wantsMcp) {
-    console.error('nothing selected: pass --skills, --agents, --settings or --mcp\n')
+  if (!agents && !wantsSettings && !wantsMcp) {
+    console.error('nothing selected: pass --agents, --settings or --mcp\n')
     fail(USAGE)
   }
 
@@ -224,26 +229,19 @@ const install = (flags) => {
   const notes = []
 
   const items = []
-  if (skills) {
-    for (const name of resolveNames('skills', skills)) {
-      items.push([join(SRC, 'skills', name), join(target, 'skills', name)])
-    }
-  }
   if (agents) {
     for (const name of resolveNames('agents', agents)) {
       items.push([join(SRC, 'agents', `${name}.md`), join(target, 'agents', `${name}.md`)])
     }
-  }
-  if ((skills || agents) && flags['no-support'] !== true) {
-    for (const dir of SUPPORT_DIRS) items.push([join(SRC, dir), join(target, dir)])
+    if (flags['no-support'] !== true) {
+      for (const dir of SUPPORT_DIRS) items.push([join(SRC, dir), join(target, dir)])
+    }
   }
 
   if (!common.dryRun) {
-    if (skills) mkdirSync(join(target, 'skills'), { recursive: true })
     if (agents) mkdirSync(join(target, 'agents'), { recursive: true })
     if (items.length) mkdirSync(target, { recursive: true })
   }
-  if (skills) pruneDanglingLinks(join(target, 'skills'), common, report)
   if (agents) pruneDanglingLinks(join(target, 'agents'), common, report)
   for (const [source, dest] of items) place({ source, dest, ...common }, report)
 

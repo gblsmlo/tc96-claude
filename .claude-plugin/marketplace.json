@@ -1,0 +1,14 @@
+{
+  "name": "tc96-claude",
+  "owner": {
+    "name": "Gabriel Melo"
+  },
+  "description": "The tc96 skills pack as a Claude Code plugin",
+  "plugins": [
+    {
+      "name": "tc96",
+      "source": "./.claude",
+      "description": "tc96 skills for Bun + Elysia + Drizzle monorepos with React, TanStack, Tailwind, Storybook and Playwright clients"
+    }
+  ]
+}

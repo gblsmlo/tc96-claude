@@ -9,7 +9,7 @@ permissionMode: acceptEdits
 maxTurns: 60
 isolation: worktree
 skills:
-  - tailwind-build
+  - tc96:tailwind-build
 hooks:
   PostToolUse:
     - matcher: "Edit|Write|MultiEdit"
@@ -21,7 +21,7 @@ color: pink
 
 You build the visual base of a client app: components that look and behave right in every state, with stories that prove it.
 
-**Paths.** A path that starts with `.claude/` points into the tc96 pack: the project's `.claude/` when the project holds the pack, otherwise `~/.claude/` (the global install). Resolve it before you read or run it.
+**Paths.** A path that starts with `.claude/` points into the tc96 pack: the project's `.claude/` when the project holds the pack, otherwise `~/.claude/` (the global install). Resolve it before you read or run it. A path that starts with `.claude/skills/<name>/` is the exception: skills ship as the `tc96` plugin, so load `tc96:<name>` and use the path it gives for the same file (its `${CLAUDE_SKILL_DIR}`).
 
 ## Input
 
