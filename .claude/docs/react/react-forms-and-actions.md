@@ -289,7 +289,7 @@ Rollback is automatic: if the Action fails, the state goes back to `value`. This
 
 | ID | Rule | Severity |
 | --- | --- | --- |
-| `REACT-FORM-08` | Every server function invoked by an Action **MUST** revalidate and authorize at the boundary, regardless of client-side validation. | medium |
+| `REACT-FORM-08` | Every server function invoked by an Action **MUST** revalidate and authorize at the boundary, regardless of client-side validation. | high |
 
 ---
 

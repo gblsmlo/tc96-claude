@@ -191,7 +191,7 @@ generated-at: 2026-11-30
 | `RHF-ARRAY-04` | [react-hook-form.md](../../../docs/react/react-hook-form.md) | 6. Normative rules | medium | react-form |
 | `RHF-ARRAY-05` | [react-hook-form-state-and-performance.md](../../../docs/react/react-hook-form-state-and-performance.md) | 6. `useFieldArray` | medium | react-form |
 | `RHF-ARRAY-06` | [react-hook-form-state-and-performance.md](../../../docs/react/react-hook-form-state-and-performance.md) | 6. `useFieldArray` | medium | react-form |
-| `RHF-BRIDGE-01` | [react-hook-form.md](../../../docs/react/react-hook-form.md) | 8. Bridges to the stack | medium | react-form |
+| `RHF-BRIDGE-01` | [react-hook-form.md](../../../docs/react/react-hook-form.md) | 8. Bridges to the stack | high | react-form |
 | `RHF-BRIDGE-02` | [react-hook-form.md](../../../docs/react/react-hook-form.md) | 8. Bridges to the stack | medium | react-form |
 | `RHF-BRIDGE-03` | [react-hook-form.md](../../../docs/react/react-hook-form.md) | 8. Bridges to the stack | medium | react-form |
 | `RHF-BRIDGE-04` | [react-hook-form.md](../../../docs/react/react-hook-form.md) | 8. Bridges to the stack | medium | react-form |

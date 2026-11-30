@@ -706,7 +706,7 @@ useForm({
 
 | ID | Rule | Severity |
 | --- | --- | --- |
-| `RHF-BRIDGE-01` | The submission **MUST** have a single owner: `handleSubmit` **or** `<form action>`, never both on the same `<form>`. | medium |
+| `RHF-BRIDGE-01` | The submission **MUST** have a single owner: `handleSubmit` **or** `<form action>`, never both on the same `<form>`. | high |
 | `RHF-BRIDGE-02` | With a Server Action, the dispatch **MUST** be called from inside `handleSubmit`; the action's state is **NEVER** copied into the form via `useEffect`. | medium |
 | `RHF-BRIDGE-03` | Remote data **NEVER** becomes static `defaultValues` — use `values` with `resetOptions.keepDirtyValues`. | medium |
 | `RHF-BRIDGE-04` | An optimistic update over a remote cache **NEVER** belongs to the form — it belongs to the mutation. **Canonical** — see § 6.2; `REACT-FORM-07` deals with something else and does not replace it. | medium |
