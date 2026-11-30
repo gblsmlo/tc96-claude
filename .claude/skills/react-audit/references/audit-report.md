@@ -1,55 +1,55 @@
 # Audit report template
 
-Fill every section. An empty tier is written as "none", never deleted, so the reader can tell "checked and clean" from "not checked".
+Fill every block. An empty tier is written "none", never deleted, so the reader can tell "checked and clean" from "not checked".
 
 ```markdown
-# React audit — <app or package> — <date>
+# React performance audit — <app or package> — <date>
 
 ## Coverage
-- Target: `<path>` · <n> source files · <n> components · <n> tests · <n> stories
-- Probe sets run: review · structure · forms (or "skipped: no useForm") · re-render
-- Sampled: <k> of <n> rows with hits, up to 3 occurrences each · Hotspots read in full: <files>
-- Not covered: runtime performance, behavior without tests, APIs outside React.js § 4
+- Target: `<path>` · <n> source files · <n> components
+- Probe families: react-bundle · react-best-practices · tanstack-review (or "skipped: no @tanstack/")
+- Sampled: <k> of <n> IDs with hits, up to 3 occurrences each · Hotspots read in full: <files>
+- Not covered: runtime behavior not measured, real bundle sizes without an analyzer run, rules of React, structure and forms
 
-## Environment and enforcement
+## Environment (tier 0)
 | Item | State | Effect on this audit |
 | --- | --- | --- |
 | React version | 19.x | |
-| React Compiler | off | memoization rows count |
-| Lint net for Hooks | none / ESLint / Biome react domain | |
-| Boundary rules | none / noRestrictedImports / noImportCycles | |
-| `<StrictMode>` | absent / present | |
-| Aliases | consistent / diverge in <file> | |
+| React Compiler | on / off | on: manual-memo rows dropped |
+| `<StrictMode>` | present / absent | |
+| SSR or server code | yes / no | no: tier 3 skipped |
+| Zustand | yes / no | |
+| TanStack Query / Router | yes / no | yes: tier 4 reads the bridge |
 
-## Backlog
+## Tier 1 — Waterfalls (CRITICAL)
+- `<ID>` — `src/x.tsx:12` — <what> · 3/3 sampled confirmed · systemic (4 files). Fix: <change>. Owner: `react-bundle`.
 
-### Tier 0 — enforcement
-1. **<gap>** — <one-sentence effect>. Fix: <exact config change>. Owner: `react-structure` / `react-review`.
+## Tier 2 — Bundle size (CRITICAL)
+## Tier 3 — Server (HIGH)
+## Tier 4 — Client data fetching (MEDIUM-HIGH)
+## Tier 5 — Re-renders (MEDIUM)
+- `<ID>` — `src/y.tsx:30` — <what> · 2/2 sampled confirmed · local · **suspected, unmeasured**: measure with <harness> before changing.
 
-### Tier 1 — Blocking
-1. `REACT-HOOK-01` — confirmed 1/1 · `src/x.tsx:12` — <what>. Fix: <change>. Owner: `react-developer`. Lint-enforceable: yes (`useHookAtTopLevel`).
-
-### Tier 2 — Systemic High
-1. `REACT-EFFECT-06` — 4 hit lines, confirmed 2/2 in 2 files · `src/a.tsx:14` — <what>. Fix: move to a query (`tanstack-query`). Lint-enforceable: no.
-
-### Tier 3 — Isolated High and forms
-### Tier 4 — Medium
+## Tier 6 — Rendering (MEDIUM)
+## Tier 7 — JS micro-optimization (LOW-MEDIUM)
 
 ## Dropped as false positives
-- forms#7 in `src/list.tsx` — `key={index}` outside `useFieldArray`; counted under the index-key antipattern instead.
+- <ID> in `src/list.tsx` — <why, one line>
 
 ## Suggestions (no rule)
 - <observation without an ID, kept apart>
 
 ## Next three actions
-1. <tier 0 item, when tier 0 is not empty>
-2. <highest systemic item>
+1. <highest non-empty tier>
+2. <next>
 3. <next>
 ```
 
 ## Writing rules
 
-- One item per **pattern**, not per occurrence. List extra files on the same line.
-- Every item has a canonical ID from `id-map.md` or a doc section; without either it goes to "Suggestions (no rule)".
-- Counts are always "hit lines" from the probe, and "confirmed k/m" from sampling. Never present a hit count as the number of defects.
-- The owner is the skill that will carry the fix, so the backlog can be handed out as is.
+- One item per **pattern**, not per occurrence; list extra files on the same line.
+- Every item has an ID from `id-map.md`; without one it goes to "Suggestions (no rule)". Never invent an ID, never cite an alias.
+- Counts are "hit lines" from the probe and "k/m sampled confirmed" from reading. A hit count is never the number of defects.
+- Tiers 5 to 7: a measurement taken by the procedure in `react-performance-measurement.md`, or the words "suspected, unmeasured". Tiers 1 and 2 need no timing.
+- Severity is the tier's and never changes.
+- The owner is the skill that carries the fix, so the backlog can be handed out as is.

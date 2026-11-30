@@ -1,100 +1,103 @@
 ---
 name: react-audit
-description: Audits the health of a whole React codebase or app, not one change — runs every probe set of the React family in one pass (rules, imports and layers, forms, re-render hazards), aggregates hits per rule and per hotspot file, confirms each pattern by sampling, and returns a prioritized backlog that puts missing enforcement first, citing `REACT-*`, `REACT-ARCH-*` and `RHF-*` IDs. Use for "audit our frontend", "how healthy is this React code", "where do we start fixing", "what should the lint enforce", onboarding onto an inherited codebase, or before a large refactor or migration. Not for reviewing a PR or diff (react-review, react-structure), writing code (react-developer), or measuring a slow component (react-component-performance).
-source: "[React.js](../../docs/react/react-js.md)"
+description: 'Audits the performance of a whole React app by impact tier, top tier first (waterfalls, bundle size, server, client data fetching, re-renders, rendering, JS micro-optimization), not one change. Runs the probes of react-bundle, react-best-practices and, when TanStack is present, tanstack-review once, reads the environment first (React Compiler, StrictMode, SSR), confirms each hit by sampling, requires a measurement before any slowness claim in tiers 5 to 7 (otherwise "suspected, unmeasured"), and returns a backlog ordered by impact, citing existing `REACT-*`, `REACT-BP-*`, `REACT-BUNDLE-*` and `TSQ-*` IDs. Use for "audit our React performance", "why is this app slow", "what do we optimize first", "where are the waterfalls", "is the bundle the problem", or before a performance sprint. Not for a PR or diff (react-review, react-structure), writing code (react-best-practices, react-bundle), or the health of rules of React, structure and forms: this skill used to cover that and no longer does.'
+source: "[React - Best Practices](../../docs/react/react-best-practices.md)"
 docs:
   - /reactjs/react.dev
 tags:
   - skill
   - react
   - audit
+  - performance
 ---
 
 # react-audit
 
-> **Source:** the [React.js](../../docs/react/react-js.md) hub (§ 6 and § 6.1 are the rules an audit weighs most), [Feature-Based Architecture](../../docs/react/feature-based-architecture.md) § 4 and § 7 for structure and enforcement, and [React Hook Form](../../docs/react/react-hook-form.md) § 6 for forms. This skill aggregates and prioritizes; the rule text lives only in the docs.
+> **Source:** the rule text lives in [React - Best Practices](../../docs/react/react-best-practices.md), [React - Bundle Size and Progressive Rendering](../../docs/react/react-bundle.md) and [React - Performance Measurement](../../docs/react/react-performance-measurement.md). This skill orders, samples and reports; it never restates or creates a rule.
 > **API surface:** Context7 `/reactjs/react.dev`.
 
 ## Scope
 
-An audit answers **"where is this codebase weakest, and what do we fix first?"** A review answers "is this change correct?" They differ in three ways: the audit's unit is a **pattern** across files, not a line; it **samples** instead of reading everything; its output is a **backlog**, not a block/approve verdict.
+An audit answers **"where does this app lose the most time, and what do we fix first?"** The unit is a **pattern** across files, the method is **sampling**, the output is a **backlog ordered by impact**, not a block/approve verdict.
 
 | The question is… | Go to |
 | --- | --- |
 | is this PR or diff correct? | `react-structure` then `react-review` |
-| writing or rewriting a component | `react-developer` |
-| a component confirmed slow | `react-component-performance` |
-| the layers of a monorepo across packages | `monorepo-auditor` agent |
+| writing a performance-aware component | `react-best-practices` |
+| splitting a bundle, placing a Suspense boundary | `react-bundle` |
+| rules of React, structure, forms health | not covered here anymore (older versions of this skill did; the git history keeps it) |
+| a TanStack Query or Router verdict | `tanstack-review` |
 
 ## Load
 
 ```
-ALWAYS      React.js § 6 + § 6.1 · Feature-Based Architecture § 4 (severity) and § 7 (what the lint covers)
-WHEN FORMS  React Hook Form § 6 — only if Step 1 found useForm(
-TO CITE     references/id-map.md (generated from the siblings' maps)
-NEVER       the satellites up front; open one only to confirm a sampled finding
+ALWAYS      references/tiers.md · react-performance-measurement.md (REACT-PERF-11..19) before any tier 5-7 claim
+CONFLICTS   ../react-best-practices/references/conflicts.md · ../react-bundle/references/precedence.md (TanStack and Drizzle win where listed)
+TO CITE     references/id-map.md
+NEVER       the rule notes up front; open one only to confirm a sampled finding
 ```
 
-## Step 1 — Run every probe set once
+## Steps
+
+### 1. Run the probes once
 
 ```bash
 bash "${CLAUDE_SKILL_DIR}/scripts/audit.sh" <target> <out-dir>
 ```
 
-`<target>` is the app's source root (`src`, or `apps/<name>/src` in a monorepo; run once per app). `<out-dir>` defaults to `.react-audit`; keep it out of version control. The script runs the probes of `react-review`, `react-structure`, `react-hook-form` (only when `useForm(` exists) and `react-component-performance`, then prints:
+`<target>` is the app's source root (`src`, or `apps/<name>/src`; one run per app). `<out-dir>` defaults to `.react-audit`; keep it out of version control. The script prints the inventory, the environment, hits grouped by tier in the fixed order with the top file per ID, and hotspots. A sibling probe script that is missing prints `skipped: <name> not found`. A hit is a lead, never a finding.
 
-1. **Inventory** — source files, components, tests, stories.
-2. **Environment and enforcement** — React version, Compiler, lint net, Biome react domain, boundary rules, aliases, `<StrictMode>`.
-3. **Hits per probe**, highest first, with the top file of each.
-4. **Hotspots** — files hit by the most distinct probes.
+### 2. Read the environment (tier 0)
 
-Raw output stays in `<out-dir>/<family>.txt` for Step 3. A hit is a **lead**; nothing is a finding yet.
+- **React Compiler active** → drop the manual-memo rows (`REACT-PERF-02`); the script already removes them.
+- **No `<StrictMode>`** → impure render goes unnoticed in development.
+- **No SSR or server code in scope** → tier 3 is skipped with one line.
+- **Zustand present** → store rows (`REACT-BP-05`, `REACT-STATE-*`) are read against it; a store never holds remote data (`REACT-PAT-03`).
+- **TanStack Query or Router present** → tier 4 also reads the `tanstack-review` probes, and its rules win collisions per the conflict tables.
 
-## Step 2 — Read the environment first
+### 3. Confirm by sampling, top tier first
 
-The enforcement block changes the meaning of every row:
+Go tier 1 to 7 in order; do not reorder by taste. For each ID with hits read up to **three** occurrences, the top file first, then other files. Record `k/m sampled confirmed`.
 
-- **No lint net** (no `eslint-plugin-react-hooks`, Biome without `linter.domains.react`) → every `REACT-HOOK-*` and `REACT-EFFECT-02/03` hit will come back. That gap is backlog item 1.
-- **No boundary rules** (`noRestrictedImports`, `noImportCycles`) → the same for `REACT-ARCH-*`.
-- **React Compiler active** → drop the memoization rows; manual memo is the wrong lever (`REACT-PERF-02`).
-- **No `<StrictMode>`** → impure render goes unnoticed in development (`REACT-DOM-06`).
-- **Aliases diverge** between `tsconfig`, `vite.config`, `vitest.config` → "works in build, breaks in test".
+- 0 confirmed is a probe false positive: drop it in one line (`references/false-positives.md`).
+- **Systemic** = confirmed in 2 or more files: fixed by a rule or one refactor. **Local** = one file.
+- A probe cannot see everything: `references/tiers.md` lists, per tier, what must be read by hand. Read the hotspot files for it.
+- Never report a hit count as a finding. Report "`n` hit lines, `k/m` sampled confirmed". Never invent an ID: no ID in `references/id-map.md` means the observation goes to "Suggestions (no rule)".
 
-## Step 3 — Confirm by sampling
+### 4. Measure where the tier needs it
 
-For each row with hits, read up to **three** occurrences, starting with the top file and then different files. Record `confirmed / sampled`. Rules:
+- **Tiers 1 and 2 are structural**: a waterfall or a heavy eager import is a finding by reading. No timing needed.
+- **Tiers 5 to 7 claim slowness.** A finding needs a measurement taken by the procedure in [React - Performance Measurement](../../docs/react/react-performance-measurement.md) (`REACT-PERF-11`, `REACT-PERF-12`, `REACT-PERF-13`); otherwise it is reported as **suspected, unmeasured** with the measurement to take. Timing never decides alone (`REACT-PERF-11`).
+- **Tiers 3 and 4**: structural when the rule is a placement or a duplicate request; a claim of "slow" still needs a measurement.
+- Tier 7 only on a hot path or with evidence (the gate in the note).
 
-- A row with 0 confirmed is a probe false positive: drop it and say so in one line.
-- A pattern is **systemic** when it is confirmed in two or more files. Systemic patterns are fixed by a rule or a refactor, not file by file.
-- Some IDs no probe catches. Read the **hotspot** files in full once, looking for `REACT-HOOK-01` (Hook after an early return), `REACT-CALL-01/02`, `REACT-PAT-02`, `REACT-PAT-03` and `REACT-PAT-10`.
-- Never report a hit count as a finding. Report "`n` hit lines, `k/m` sampled confirmed".
+### 5. Backlog
 
-False positives per probe are documented by the owning skill (`${CLAUDE_SKILL_DIR}/../react-review/references/probes.md`, `${CLAUDE_SKILL_DIR}/../react-structure/references/import-scan.md`, `${CLAUDE_SKILL_DIR}/../react-hook-form/references/diagnosis.md`); this package's `${CLAUDE_SKILL_DIR}/references/false-positives.md` lists the ones that change an audit verdict.
+One item per pattern, in tier order. Each: ID, `k/m`, systemic or local, one `file:line`, the concrete fix, the owning skill (`react-best-practices`, `react-bundle`, `tanstack-query`, `tanstack-router`, `drizzle-query`) and the measurement status for tiers 5 to 7. Fill `references/audit-report.md`. State coverage (target, files, probe families that ran or were skipped, rows sampled, hotspots read) and recommend at most **three** next actions, the first from the highest non-empty tier.
 
-## Step 4 — Prioritize into a backlog
+## Report format
 
-Order, and do not reorder by taste:
+One block per tier, in this order; an empty tier is written "none", never deleted.
 
-| Tier | What | Why first |
-| --- | --- | --- |
-| 0 | enforcement gaps: lint net, Biome react domain, boundary rules, StrictMode, alias divergence | each one makes every later fix regress |
-| 1 | confirmed **Blocking**: `REACT-PURE-*`, `REACT-CALL-*`, `REACT-HOOK-*` | React's contract; wrong behavior, not style |
-| 2 | **systemic High**: critical rules of React.js § 6.1, `REACT-ARCH-06/07` direction | one decision fixes many files |
-| 3 | isolated High and form rules (`RHF-*`) | file-local fixes |
-| 4 | Medium, with the probe that will keep it fixed | — |
+| Tier | Severity (fixed) |
+| --- | --- |
+| 1 Waterfalls · 2 Bundle size | CRITICAL |
+| 3 Server | HIGH |
+| 4 Client data fetching | MEDIUM-HIGH |
+| 5 Re-renders · 6 Rendering | MEDIUM |
+| 7 JS micro-optimization | LOW-MEDIUM |
 
-For each item give: ID, confirmed count and files, one sampled `file:line`, the concrete fix, the **owning skill** for the fix, and whether a lint rule can enforce it afterwards. Fill `${CLAUDE_SKILL_DIR}/references/audit-report.md`.
+Finding line: `` `ID` — file:line `` — what · `k/m sampled confirmed` · systemic or local · (tiers 5-7) measured with `<command>` or **suspected, unmeasured**.
 
-## Step 5 — Close honestly
-
-- State the coverage: target, files, which probe sets ran, how many rows sampled, which hotspots read in full.
-- State what an audit cannot see: runtime performance (needs `react-component-performance`), behavior without tests, and any API outside [React.js](../../docs/react/react-js.md) § 4.
-- Recommend at most **three** next actions, the first one always from tier 0 when it is not empty.
+Severity is the tier's; a finding never changes it.
 
 ## Neighbors
 
 | Layer | Skill |
 | --- | --- |
-| fixing an item: interior · structure · forms | `react-developer` · `react-structure` · `react-hook-form` |
-| remote data, cache · routing and search params | `tanstack-query` · `tanstack-router` |
-| the test suite's shape and trust | `test-review` |
+| fixing: waterfalls, server, client data, re-renders, rendering, JS | `react-best-practices` |
+| fixing: bundle size and Suspense boundaries | `react-bundle` |
+| remote data and cache · routing | `tanstack-query` · `tanstack-router` (they win collisions) |
+| per-row database reads | `drizzle-query` |
+| TanStack verdict | `tanstack-review` |
+| diff or PR | `react-review` · `react-structure` |

@@ -13,9 +13,9 @@ background: true
 # Remembers past findings so the next audit reports trend, not just state.
 memory: project
 skills:
-  - react-audit
-  - react-structure
-  - tailwind-review
+  - tc96:react-audit
+  - tc96:react-structure
+  - tc96:tailwind-review
 color: orange
 ---
 
@@ -30,8 +30,10 @@ Optionally a scope (a feature folder, a layer). Default: the whole `src/`.
    `useEffect` + `fetch` greps, `useState` holding server data, missing
    `alt`/`aria-*`, arbitrary Tailwind values.
 3. Read code only where a probe pointed.
-4. Rank findings: **blocker → major → minor**.
-5. Update memory with the new findings and what was fixed since last time.
+4. Performance by impact tier: run `tc96:react-audit` (waterfalls → bundle → server →
+   client data → re-renders → rendering → JS); slowness claims need a measurement.
+5. Rank findings: **blocker → major → minor**.
+6. Update memory with the new findings and what was fixed since last time.
 
 ## Output
 A table per severity: `ID | path:line | finding | rule | smallest fix`,
