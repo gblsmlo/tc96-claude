@@ -11,6 +11,8 @@ verified-at: 2026-08-14
 ---
 # React.js — guided reference
 
+Severity is fixed by this note: the Severity column of each table is the severity of the rule, and a review never reclassifies it.
+
 ## Contents
 
 - [1. How to use this doc](#1-how-to-use-this-doc)
@@ -330,28 +332,28 @@ Rules citable by ID. A skill, a review prompt or a PR comment can reference `REA
 
 ### `REACT-PURE-*` — purity (source: Rules of React)
 
-| ID | Rule |
-| --- | --- |
-| `REACT-PURE-01` | A component **MUST** return the same output for the same props, state and context. |
-| `REACT-PURE-02` | Side effects **NEVER** run during render — only in event handlers or Effects. |
-| `REACT-PURE-03` | Props and state are **NEVER** mutated directly. |
-| `REACT-PURE-04` | Values passed to a Hook are **NEVER** modified afterwards. |
-| `REACT-PURE-05` | Values used in JSX are **NEVER** mutated after the JSX is created. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-PURE-01` | A component **MUST** return the same output for the same props, state and context. | blocking |
+| `REACT-PURE-02` | Side effects **NEVER** run during render — only in event handlers or Effects. | blocking |
+| `REACT-PURE-03` | Props and state are **NEVER** mutated directly. | blocking |
+| `REACT-PURE-04` | Values passed to a Hook are **NEVER** modified afterwards. | blocking |
+| `REACT-PURE-05` | Values used in JSX are **NEVER** mutated after the JSX is created. | blocking |
 
 ### `REACT-CALL-*` — who calls what
 
-| ID | Rule |
-| --- | --- |
-| `REACT-CALL-01` | Components are **NEVER** called as regular functions; only used in JSX. |
-| `REACT-CALL-02` | Hooks are **NEVER** passed around as values. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-CALL-01` | Components are **NEVER** called as regular functions; only used in JSX. | blocking |
+| `REACT-CALL-02` | Hooks are **NEVER** passed around as values. | blocking |
 
 ### `REACT-HOOK-*` — Rules of Hooks
 
-| ID | Rule |
-| --- | --- |
-| `REACT-HOOK-01` | Hooks **MUST** be called at the top level, never in loops, conditions, nested functions or after an early return. |
-| `REACT-HOOK-02` | Hooks **MUST** be called only from components or from other Hooks. |
-| `REACT-HOOK-03` | `use` is the **only** exception to `REACT-HOOK-01`: it can be called conditionally. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-HOOK-01` | Hooks **MUST** be called at the top level, never in loops, conditions, nested functions or after an early return. | blocking |
+| `REACT-HOOK-02` | Hooks **MUST** be called only from components or from other Hooks. | blocking |
+| `REACT-HOOK-03` | `use` is the **only** exception to `REACT-HOOK-01`: it can be called conditionally. | blocking |
 
 ### 6.1 Critical rules from the satellites
 

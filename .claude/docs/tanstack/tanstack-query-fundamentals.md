@@ -12,6 +12,8 @@ verified-at: 2026-08-14
 
 # TanStack Query - Fundamentals
 
+Severity is fixed by this note: the Severity column of each table is the severity of the rule, and a review never reclassifies it.
+
 ## Contents
 
 - [Version covered](#version-covered)
@@ -80,9 +82,9 @@ The `QueryClient` **is** the cache; created in a component body, it is recreated
 
 > **With TanStack Router**, module-scope creation is still correct, but you **NEVER** *read* that singleton inside `beforeLoad`/`loader`: there the `queryClient` arrives through the router `context` (`TSR-CTX-05`), or SSR breaks. Create it in the module **and** inject it into `createRouter` (creation × access). See [TanStack Router - Route Context and Code Splitting](tanstack-router-route-context-and-code-splitting.md).
 
-| ID | Rule |
-| --- | --- |
-| `TSQ-BASE-01` | The `QueryClient` is **NEVER** constructed in the render body; use module scope or `useState(() => new QueryClient())`. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSQ-BASE-01` | The `QueryClient` is **NEVER** constructed in the render body; use module scope or `useState(() => new QueryClient())`. | medium |
 
 ---
 
@@ -127,10 +129,10 @@ function Todo({ todoId }: { todoId: string }) {
 
 Omitting `todoId` raises no error: item B shows item A's data because both write to one cache entry.
 
-| ID | Rule |
-| --- | --- |
-| `TSQ-BASE-02` | The query key **MUST** be an array at the top level, serializable by `JSON.stringify` and unique to that query's data. |
-| `TSQ-BASE-03` | Every variable read by the `queryFn` **MUST** appear in the `queryKey`. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSQ-BASE-02` | The query key **MUST** be an array at the top level, serializable by `JSON.stringify` and unique to that query's data. | medium |
+| `TSQ-BASE-03` | Every variable read by the `queryFn` **MUST** appear in the `queryKey`. | medium |
 
 ---
 
@@ -167,11 +169,11 @@ Not optional: forwarding `signal` (cancellation, [Suspense and SSR](tanstack-que
 | `pageParam` | `TPageParam` | infinite queries only |
 | `direction` | `'forward' \| 'backward'` | **deprecated**: encode direction inside `pageParam` |
 
-| ID | Rule |
-| --- | --- |
-| `TSQ-BASE-04` | `queryFn` **NEVER** resolves `undefined`; for "no data", resolve `null`. |
-| `TSQ-BASE-05` | A `fetch`-based `queryFn` **MUST** check `response.ok` and throw; `fetch` does not reject on HTTP errors. |
-| `TSQ-BASE-06` | `queryFn` **MUST** return the result of a schema `parse`/`safeParse`, never raw JSON. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSQ-BASE-04` | `queryFn` **NEVER** resolves `undefined`; for "no data", resolve `null`. | medium |
+| `TSQ-BASE-05` | A `fetch`-based `queryFn` **MUST** check `response.ok` and throw; `fetch` does not reject on HTTP errors. | medium |
+| `TSQ-BASE-06` | `queryFn` **MUST** return the result of a schema `parse`/`safeParse`, never raw JSON. | medium |
 
 ---
 
@@ -208,10 +210,10 @@ return <List todos={data} />
 
 For a discreet background-refetch indicator: `isFetching` per query, `useIsFetching()` globally.
 
-| ID | Rule |
-| --- | --- |
-| `TSQ-BASE-07` | A first-load loader on a query that can be disabled **MUST** use `isLoading`, never `isPending`. |
-| `TSQ-BASE-08` | In `networkMode: 'online'`, the spinner **NEVER** depends on `status === 'pending'` alone; handle `fetchStatus: 'paused'` separately. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSQ-BASE-07` | A first-load loader on a query that can be disabled **MUST** use `isLoading`, never `isPending`. | medium |
+| `TSQ-BASE-08` | In `networkMode: 'online'`, the spinner **NEVER** depends on `status === 'pending'` alone; handle `fetchStatus: 'paused'` separately. | medium |
 
 ---
 
@@ -282,10 +284,10 @@ TypeScript, confirmed on the official page:
 - `error` is `Error` by default. For custom errors, prefer narrowing (e.g. `axios.isAxiosError`) over generics, which break the rest of inference.
 - The `Register` interface registers global types: `defaultError`, `queryMeta`, `mutationMeta`, `queryKey`, `mutationKey`.
 
-| ID | Rule |
-| --- | --- |
-| `TSQ-BASE-09` | `queryKey` and `queryFn` **MUST** be co-located in an exported `queryOptions` when the query has more than one consumer. |
-| `TSQ-BASE-10` | The `@tanstack/react-query` version **MUST** be pinned to an exact patch; type changes are published as patches. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSQ-BASE-09` | `queryKey` and `queryFn` **MUST** be co-located in an exported `queryOptions` when the query has more than one consumer. | medium |
+| `TSQ-BASE-10` | The `@tanstack/react-query` version **MUST** be pinned to an exact patch; type changes are published as patches. | medium |
 
 ---
 

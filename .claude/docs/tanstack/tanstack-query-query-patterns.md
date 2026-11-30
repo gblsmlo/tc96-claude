@@ -11,6 +11,8 @@ verified-at: 2026-08-14
 
 # TanStack Query - Query Patterns
 
+Severity is fixed by this note: the Severity column of each table is the severity of the rule, and a review never reclassifies it.
+
 ## Contents
 
 - [1. Concept: the shape of the query is a latency decision](#1-concept-the-shape-of-the-query-is-a-latency-decision)
@@ -93,11 +95,11 @@ It accepts `combine` to reduce the result array to one value, and handles dynami
 
 > **Typing caveat:** an inline `select` inside a `useQueries` query object does not infer `data` from that object's `queryFn`. Extract the function with an explicit type.
 
-| ID | Rule |
-| --- | --- |
-| `TSQ-PATTERN-01` | A dependent query via `enabled` **MUST** carry, in a comment or ADR, why the API cannot return both pieces of data in one call. |
-| `TSQ-PATTERN-02` | A variable number of queries **MUST** use `useQueries`; Hooks **NEVER** in a loop (`REACT-HOOK-01`). |
-| `TSQ-PATTERN-03` | Parallel queries under `<Suspense>` **MUST** use `useSuspenseQueries`; side-by-side hooks suspend serially. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSQ-PATTERN-01` | A dependent query via `enabled` **MUST** carry, in a comment or ADR, why the API cannot return both pieces of data in one call. | medium |
+| `TSQ-PATTERN-02` | A variable number of queries **MUST** use `useQueries`; Hooks **NEVER** in a loop (`REACT-HOOK-01`). | medium |
+| `TSQ-PATTERN-03` | Parallel queries under `<Suspense>` **MUST** use `useSuspenseQueries`; side-by-side hooks suspend serially. | medium |
 
 ---
 
@@ -128,10 +130,10 @@ const { data, isPlaceholderData, isFetching } = useQuery({
 
 Page state is a natural candidate for the URL instead of `useState`: [TanStack Router - Search Params](tanstack-router-search-params.md) (`REACT-PAT-10`, skill `react-developer`).
 
-| ID | Rule |
-| --- | --- |
-| `TSQ-PATTERN-04` | A paginated query **MUST** include the page in the `queryKey` and use `placeholderData: keepPreviousData`. |
-| `TSQ-PATTERN-05` | The page navigation control **MUST** stay disabled while `isPlaceholderData` is `true`. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSQ-PATTERN-04` | A paginated query **MUST** include the page in the `queryKey` and use `placeholderData: keepPreviousData`. | medium |
+| `TSQ-PATTERN-05` | The page navigation control **MUST** stay disabled while `isPlaceholderData` is `true`. | medium |
 
 ---
 
@@ -161,11 +163,11 @@ useEffect(() => {
 }, [inView, hasNextPage, isFetchingNextPage, fetchNextPage])
 ```
 
-| ID | Rule |
-| --- | --- |
-| `TSQ-PATTERN-06` | `useInfiniteQuery` **MUST** declare `initialPageParam` and `getNextPageParam`. |
-| `TSQ-PATTERN-07` | `fetchNextPage` is **NEVER** called while `isFetchingNextPage` is true. |
-| `TSQ-PATTERN-08` | An infinite query with no natural page ceiling **MUST** declare `maxPages`: refetch reloads every page serially. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSQ-PATTERN-06` | `useInfiniteQuery` **MUST** declare `initialPageParam` and `getNextPageParam`. | medium |
+| `TSQ-PATTERN-07` | `fetchNextPage` is **NEVER** called while `isFetchingNextPage` is true. | medium |
+| `TSQ-PATTERN-08` | An infinite query with no natural page ceiling **MUST** declare `maxPages`: refetch reloads every page serially. | medium |
 
 ---
 
@@ -198,10 +200,10 @@ const { data } = useQuery({
 
 Needs manual triggering → `enabled: false`. Otherwise → `skipToken`, for the typing.
 
-| ID | Rule |
-| --- | --- |
-| `TSQ-PATTERN-09` | A query that needs manual triggering **MUST** use `enabled: false`: `refetch()` with `skipToken` throws `Missing queryFn`. |
-| `TSQ-PATTERN-10` | A disabled query is **NEVER** used for data a mutation must keep fresh: it ignores `invalidateQueries`. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSQ-PATTERN-09` | A query that needs manual triggering **MUST** use `enabled: false`: `refetch()` with `skipToken` throws `Missing queryFn`. | medium |
+| `TSQ-PATTERN-10` | A disabled query is **NEVER** used for data a mutation must keep fresh: it ignores `invalidateQueries`. | medium |
 
 ---
 
@@ -233,10 +235,10 @@ function Article({ id }: { id: string }) {
 
 With a router, the route `loader` is the most robust path: prefetch starts on navigation, before any component mounts ([TanStack Router - Data Loading](tanstack-router-data-loading.md)). The exported `queryOptions` (`TSQ-BASE-09`) lets loader and component share the exact same definition.
 
-| ID | Rule |
-| --- | --- |
-| `TSQ-PATTERN-11` | `prefetchQuery` is **NEVER** used for data rendering requires: it returns `Promise<void>` and does not throw. Outside a route loader, use `fetchQuery`; **inside** a loader, use `ensureQueryData` (`TSR-LOAD-16`). |
-| `TSQ-PATTERN-12` | Prefetch and the matching `useQuery` **MUST** share the same `queryOptions`. Alias of `TSQ-BASE-09`. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSQ-PATTERN-11` | `prefetchQuery` is **NEVER** used for data rendering requires: it returns `Promise<void>` and does not throw. Outside a route loader, use `fetchQuery`; **inside** a loader, use `ensureQueryData` (`TSR-LOAD-16`). | medium |
+| `TSQ-PATTERN-12` | Prefetch and the matching `useQuery` **MUST** share the same `queryOptions`. Alias of `TSQ-BASE-09`. | medium |
 
 | Function | Returns | Refetches if already fresh? | Where |
 | --- | --- | --- | --- |
@@ -267,10 +269,10 @@ A throwing `select` yields an apparently successful query with no data. Validate
 
 Stability: the docs suggest wrapping `select` in `useCallback`; a function defined outside the component works the same without a hook.
 
-| ID | Rule |
-| --- | --- |
-| `TSQ-PATTERN-13` | `select` **NEVER** validates or throws: an error in `select` yields `data: undefined` with `isSuccess: true`. Validate in the `queryFn`. |
-| `TSQ-PATTERN-14` | An inline `select` with an expensive computation **MUST** be stabilized (`useCallback` or a function outside the component). |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSQ-PATTERN-13` | `select` **NEVER** validates or throws: an error in `select` yields `data: undefined` with `isSuccess: true`. Validate in the `queryFn`. | medium |
+| `TSQ-PATTERN-14` | An inline `select` with an expensive computation **MUST** be stabilized (`useCallback` or a function outside the component). | medium |
 
 ---
 

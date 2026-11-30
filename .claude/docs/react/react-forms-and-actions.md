@@ -12,6 +12,8 @@ verified-at: 2026-08-14
 
 # React — Forms and Actions
 
+Severity is fixed by this note: the Severity column of each table is the severity of the rule, and a review never reclassifies it.
+
 ## Contents
 
 - [1. Concept: Action](#1-concept-action)
@@ -79,10 +81,10 @@ The function receives the form's `FormData`. React:
 
 `formAction` on `<button>` and `<input type="submit">` allows different actions in the same form.
 
-| ID | Rule |
-| --- | --- |
-| `REACT-FORM-01` | With `<form action>`, **NEVER** call `e.preventDefault()` — React already prevents it. |
-| `REACT-FORM-02` | Fields the Action reads **MUST** have a `name`; `FormData` is keyed by `name`, not by id or by state. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-FORM-01` | With `<form action>`, **NEVER** call `e.preventDefault()` — React already prevents it. | medium |
+| `REACT-FORM-02` | Fields the Action reads **MUST** have a `name`; `FormData` is keyed by `name`, not by id or by state. | medium |
 
 ---
 
@@ -184,10 +186,10 @@ The key pattern: **an expected error is returned as state, not thrown.** Throwin
 | With Server Functions, `initialState` and payload **MUST** be serializable | no classes or functions in the state |
 | When setting state after an `await`, wrap it in a new `startTransition` | `REACT-PERF-06` |
 
-| ID | Rule |
-| --- | --- |
-| `REACT-FORM-03` | Every **expected** error **MUST** be returned in the action's state, never thrown. This applies to validation, but also to conflict (409), not found (404), forbidden (403) and network failure — anything the form knows how to present. Only a genuinely unexpected error goes up to the boundary. Alias of `REACT-ASYNC-09`. |
-| `REACT-FORM-04` | A dispatch outside `<form action>` **MUST** happen inside `startTransition`. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-FORM-03` | Every **expected** error **MUST** be returned in the action's state, never thrown. This applies to validation, but also to conflict (409), not found (404), forbidden (403) and network failure — anything the form knows how to present. Only a genuinely unexpected error goes up to the boundary. Alias of `REACT-ASYNC-09`. | high |
+| `REACT-FORM-04` | A dispatch outside `<form action>` **MUST** happen inside `startTransition`. | medium |
 
 ---
 
@@ -216,9 +218,9 @@ function SubmitButton() {
 
 **The restriction that breaks naive use:** the Hook reads an ancestor form. Called in the same component that renders the `<form>`, it does not see that form and `pending` is always `false`. A child component is mandatory.
 
-| ID | Rule |
-| --- | --- |
-| `REACT-FORM-05` | `useFormStatus` **MUST** be called in a component that is a descendant of the `<form>`, never in the component that renders it. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-FORM-05` | `useFormStatus` **MUST** be called in a component that is a descendant of the `<form>`, never in the component that renders it. | medium |
 
 **Which one to use, with a precedence rule:** if the component already has `isPending` from `useActionState` in scope, use it — it is one less dependency and does not depend on position in the tree. `useFormStatus` exists for the case where that information **cannot be passed as a prop**: a design-system `<SubmitButton>`, used in forms you don't control. If the button is reusable **and** you control the form, prefer passing `isPending` as a prop; explicit beats implicit.
 
@@ -265,10 +267,10 @@ Verified caveats:
 
 Rollback is automatic: if the Action fails, the state goes back to `value`. This differs from an optimistic cache mutation, where snapshot and rollback are explicit.
 
-| ID | Rule |
-| --- | --- |
-| `REACT-FORM-06` | The `useOptimistic` setter **MUST** be called inside an Action or Transition. |
-| `REACT-FORM-07` | `useOptimistic` is **NEVER** a source of truth — the truth is `value`, which converges at the end of the Action. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-FORM-06` | The `useOptimistic` setter **MUST** be called inside an Action or Transition. | medium |
+| `REACT-FORM-07` | `useOptimistic` is **NEVER** a source of truth — the truth is `value`, which converges at the end of the Action. | medium |
 
 ---
 
@@ -285,9 +287,9 @@ Rollback is automatic: if the Action fails, the state goes back to `value`. This
 
 **No-stacking criterion:** `useOptimistic` and the Query's optimistic mutation solve the same problem in different layers. If the data lives in the Query cache, the optimism belongs to the mutation. Using both produces two diverging sources of truth.
 
-| ID | Rule |
-| --- | --- |
-| `REACT-FORM-08` | Every server function invoked by an Action **MUST** revalidate and authorize at the boundary, regardless of client-side validation. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-FORM-08` | Every server function invoked by an Action **MUST** revalidate and authorize at the boundary, regardless of client-side validation. | medium |
 
 ---
 

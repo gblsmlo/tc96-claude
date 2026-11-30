@@ -12,6 +12,8 @@ verified-at: 2026-08-14
 
 # React — Patterns
 
+Severity is fixed by this note: the Severity column of each table is the severity of the rule, and a review never reclassifies it.
+
 ## Contents
 
 - [1. The axis that organizes everything](#1-the-axis-that-organizes-everything)
@@ -91,15 +93,15 @@ A question most code skips. State belongs in the URL when it needs to **survive 
 
 When it does, the source of truth is the route — in my stack, the typed search params of `tanstack-router` — and not `useState`. Ephemeral UI state (open menu, hover, focus, field draft) stays in `useState`.
 
-| ID | Rule |
-| --- | --- |
-| `REACT-PAT-10` | State that needs to survive a refresh, be shareable by link or respond to the back button **MUST** live in the URL, not in `useState`. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-PAT-10` | State that needs to survive a refresh, be shareable by link or respond to the back button **MUST** live in the URL, not in `useState`. | medium |
 
-| ID             | Rule                                                                                                         |
-| -------------- | ------------------------------------------------------------------------------------------------------------ |
-| `REACT-PAT-01` | A value derivable from existing props/state **NEVER** becomes its own state.                                 |
-| `REACT-PAT-02` | State **MUST** live in the closest common ancestor of the components that read it — not above, not duplicated. |
-| `REACT-PAT-03` | Remote data is **NEVER** stored in `useState` as the source of truth.                                        |
+| ID             | Rule                                                                                                         | Severity |
+| -------------- | ------------------------------------------------------------------------------------------------------------ | --- |
+| `REACT-PAT-01` | A value derivable from existing props/state **NEVER** becomes its own state.                                 | high |
+| `REACT-PAT-02` | State **MUST** live in the closest common ancestor of the components that read it — not above, not duplicated. | medium |
+| `REACT-PAT-03` | Remote data is **NEVER** stored in `useState` as the source of truth.                                        | high |
 
 ### Placement: lift the minimum
 
@@ -161,10 +163,10 @@ The house criterion, in: extract when the component represents a concept, repeat
 
 For visual variants.
 
-| ID | Rule |
-| --- | --- |
-| `REACT-PAT-04` | Content variation **MUST** be solved by composition before a new boolean prop. |
-| `REACT-PAT-05` | Component extraction **MUST** have a conceptual justification, not just file size. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-PAT-04` | Content variation **MUST** be solved by composition before a new boolean prop. | medium |
+| `REACT-PAT-05` | Component extraction **MUST** have a conceptual justification, not just file size. | medium |
 
 ---
 
@@ -231,12 +233,12 @@ Marks where code starts going into the client bundle. Everything imported from t
 
 A Server Function runs on the server, but still receives untrusted input: always validate, authenticate and authorize..
 
-| ID             | Rule                                                                                                           |
-| -------------- | -------------------------------------------------------------------------------------------------------------- |
-| `REACT-PAT-06` | Error Boundaries **MUST** exist at the feature level, not only at the root.                                    |
-| `REACT-PAT-07` | An expected error is **NEVER** thrown to a boundary — it is UI state.                                          |
-| `REACT-PAT-08` | The `'use client'` boundary **MUST** sit as low as possible in the tree.                                       |
-| `REACT-PAT-09` | Every server function **MUST** validate input at its own boundary, regardless of client-side validation.      |
+| ID             | Rule                                                                                                           | Severity |
+| -------------- | -------------------------------------------------------------------------------------------------------------- | --- |
+| `REACT-PAT-06` | Error Boundaries **MUST** exist at the feature level, not only at the root.                                    | medium |
+| `REACT-PAT-07` | An expected error is **NEVER** thrown to a boundary — it is UI state.                                          | medium |
+| `REACT-PAT-08` | The `'use client'` boundary **MUST** sit as low as possible in the tree.                                       | medium |
+| `REACT-PAT-09` | Every server function **MUST** validate input at its own boundary, regardless of client-side validation.      | medium |
 
 ---
 

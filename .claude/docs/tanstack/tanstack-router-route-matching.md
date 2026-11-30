@@ -11,6 +11,8 @@ verified-at: 2026-08-14
 
 # TanStack Router - Route Matching
 
+Severity is fixed by this note: the Severity column of each table is the severity of the rule, and a review never reclassifies it.
+
 ## Contents
 
 - [1. Concept: declaration order does not exist](#1-concept-declaration-order-does-not-exist)
@@ -40,9 +42,9 @@ Precedence order, from the source:
 
 Plus: *"Routes with optional parameters are ranked lower in priority than exact matches"*, so `{-$param}` loses to the matching static segment.
 
-| ID | Rule |
-| --- | --- |
-| `TSR-MATCH-01` | Route declaration order is **NEVER** used as a precedence mechanism: the router re-sorts by specificity. Code that depends on order is wrong. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSR-MATCH-01` | Route declaration order is **NEVER** used as a precedence mechanism: the router re-sorts by specificity. Code that depends on order is wrong. | medium |
 
 ---
 
@@ -67,9 +69,9 @@ Root                  Root
 
 So `/blog/new` works with no special care next to `/blog/$postId`.
 
-| ID | Rule |
-| --- | --- |
-| `TSR-MATCH-02` | A static route sibling of a dynamic one **NEVER** needs a workaround (artificial prefix, manual order, guard inside the component): the static one already wins by specificity. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSR-MATCH-02` | A static route sibling of a dynamic one **NEVER** needs a workaround (artificial prefix, manual order, guard inside the component): the static one already wins by specificity. | medium |
 
 ---
 
@@ -82,10 +84,10 @@ So `/blog/new` works with no special care next to `/blog/$postId`.
 
 The splat is **the last line of defence**, not "a route that catches anything". Using it to capture URLs that could have their own routes means routing by hand in the component and losing typed params, per-route loader and code splitting.
 
-| ID | Rule |
-| --- | --- |
-| `TSR-MATCH-03` | A splat route is **NEVER** used to route by hand, inside the component, a set of URLs that could have their own routes. It is a fallback, not a dispatcher. |
-| `TSR-MATCH-04` | Code **NEVER** counts on `{-$param}` beating a static segment: an optional parameter ranks below an exact match. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSR-MATCH-03` | A splat route is **NEVER** used to route by hand, inside the component, a set of URLs that could have their own routes. It is a fallback, not a dispatcher. | medium |
+| `TSR-MATCH-04` | Code **NEVER** counts on `{-$param}` beating a static segment: an optional parameter ranks below an exact match. | medium |
 
 ---
 

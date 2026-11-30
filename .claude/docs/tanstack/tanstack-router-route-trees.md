@@ -11,6 +11,8 @@ verified-at: 2026-08-14
 
 # TanStack Router - Route Trees
 
+Severity is fixed by this note: the Severity column of each table is the severity of the rule, and a review never reclassifies it.
+
 ## Contents
 
 - [1. Concept: the URL is a tree, not a string](#1-concept-the-url-is-a-tree-not-a-string)
@@ -53,9 +55,9 @@ Each ancestor of the match is a place to hang UI, data, validation and fallback:
 
 **Draw the tree from which UI and data must be shared, not from the URL.** Two screens with the same URL prefix and no common layout should not be siblings: use the `_` suffix (non-nested, [TanStack Router - Routing Concepts](tanstack-router-routing-concepts.md) § 6).
 
-| ID | Rule |
-| --- | --- |
-| `TSR-TREE-01` | The tree hierarchy **MUST** be decided by shared layout, data and context, not by path similarity. An equal URL prefix does not force nesting. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSR-TREE-01` | The tree hierarchy **MUST** be decided by shared layout, data and context, not by path similarity. An equal URL prefix does not force nesting. | medium |
 
 ---
 
@@ -124,10 +126,10 @@ Supported and normal (the docs' own example):
 
 The risk is defining the same route twice (`posts.index.tsx` and `posts/index.tsx`): the generator cannot choose.
 
-| ID | Rule |
-| --- | --- |
-| `TSR-TREE-02` | The same route is **NEVER** defined by two files (flat and directory at once). Pick one style per subtree. |
-| `TSR-TREE-03` | A shared layout in a directory **MUST** come from a `route.tsx` (or the same-name flat sibling); the folder alone only contributes a path segment. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSR-TREE-02` | The same route is **NEVER** defined by two files (flat and directory at once). Pick one style per subtree. | medium |
+| `TSR-TREE-03` | A shared layout in a directory **MUST** come from a `route.tsx` (or the same-name flat sibling); the folder alone only contributes a path segment. | medium |
 
 The generated `routeTree.gen.ts` and the generator config belong to [TanStack Router - File-Based Routing](tanstack-router-file-based-routing.md), including `TSR-FILE-05`, which forbids editing it by hand.
 
@@ -211,13 +213,13 @@ const authLayoutRoute = createRoute({
 })
 ```
 
-| ID | Rule |
-| --- | --- |
-| `TSR-TREE-04` | Code-based routing **NEVER** enters a new project without a recorded decision: the source explicitly discourages it for most applications. |
-| `TSR-TREE-05` | Every `createRoute` **MUST** declare `getParentRoute: () => parent`; without it there is no ancestor type inference. |
-| `TSR-TREE-06` | The root **MUST** come from `createRootRoute` / `createRootRouteWithContext`, **NEVER** from `createRoute`. |
-| `TSR-TREE-07` | A code-based index route **MUST** be `path: '/'`. |
-| `TSR-TREE-08` | A code-based pathless layout **MUST** use `id` and omit `path`. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSR-TREE-04` | Code-based routing **NEVER** enters a new project without a recorded decision: the source explicitly discourages it for most applications. | medium |
+| `TSR-TREE-05` | Every `createRoute` **MUST** declare `getParentRoute: () => parent`; without it there is no ancestor type inference. | medium |
+| `TSR-TREE-06` | The root **MUST** come from `createRootRoute` / `createRootRouteWithContext`, **NEVER** from `createRoute`. | medium |
+| `TSR-TREE-07` | A code-based index route **MUST** be `path: '/'`. | medium |
+| `TSR-TREE-08` | A code-based pathless layout **MUST** use `id` and omit `path`. | medium |
 
 ---
 

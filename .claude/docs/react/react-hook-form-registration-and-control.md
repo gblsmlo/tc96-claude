@@ -13,6 +13,8 @@ verified-at: 2026-08-15
 
 # React Hook Form — Registration and Control
 
+Severity is fixed by this note: the Severity column of each table is the severity of the rule, and a review never reclassifies it.
+
 ## Contents
 
 - [1. Concept: why there are two paths](#1-concept-why-there-are-two-paths)
@@ -163,13 +165,13 @@ To freeze an entire block while keeping the values, use `<fieldset disabled>` wi
 
 ### 2.6 Rules — `RHF-REG-*`
 
-| ID | Rule |
-| --- | --- |
-| `RHF-REG-01` | A field name **MUST** use dot notation (`items.0.name`); brackets **NEVER**. |
-| `RHF-REG-02` | A name **NEVER** starts with a number, and **NEVER** uses `type`, `root`, `ref`, `types`, `message`, `form` or `_f`. |
-| `RHF-REG-03` | A numeric or date field value **MUST** have explicit coercion — `valueAsNumber`, `valueAsDate`, `setValueAs` or `z.coerce.*`. |
-| `RHF-REG-04` | To remove a rule on re-registration, the value **MUST** be `false`; `undefined` **NEVER** removes. |
-| `RHF-REG-05` | `disabled: true` **MUST** be used only when the intent is to exclude the field from submission; otherwise, `readOnly`. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `RHF-REG-01` | A field name **MUST** use dot notation (`items.0.name`); brackets **NEVER**. | medium |
+| `RHF-REG-02` | A name **NEVER** starts with a number, and **NEVER** uses `type`, `root`, `ref`, `types`, `message`, `form` or `_f`. | medium |
+| `RHF-REG-03` | A numeric or date field value **MUST** have explicit coercion — `valueAsNumber`, `valueAsDate`, `setValueAs` or `z.coerce.*`. | medium |
+| `RHF-REG-04` | To remove a rule on re-registration, the value **MUST** be `false`; `undefined` **NEVER** removes. | medium |
+| `RHF-REG-05` | `disabled: true` **MUST** be used only when the intent is to exclude the field from submission; otherwise, `readOnly`. | medium |
 
 ---
 
@@ -485,21 +487,21 @@ If the field accepts the **raw** value and only needs to change type (`"42"` →
 
 ### 3.5 Rules — `RHF-CTRL-*`
 
-| ID | Rule |
-| --- | --- |
-| `RHF-CTRL-01` | When overriding `onChange` or `value`, `field` **MUST** be spread first — `onBlur`, `name` and `ref` need to keep arriving. |
-| `RHF-CTRL-02` | `field.onChange` **NEVER** receives `undefined`. Use `null` or `''`. Alias of `RHF-CORE-06`. |
-| `RHF-CTRL-03` | `useController` **SHOULD** be called at most once per component — each call creates its own subscription and pays a re-render. It is a performance recommendation from the source, not a correctness rule: two `useController` calls in one component work. |
-| `RHF-CTRL-04` | A controlled field **MUST** be updated through `field.onChange`, **NEVER** through `setValue`. |
-| `RHF-CTRL-05` | `field.ref` **MUST** reach the focusable element, otherwise `shouldFocusError` and `setFocus` do not work on that field. |
-| `RHF-CTRL-06` | `shouldUnregister` is **NEVER** used on a field inside `useFieldArray` — remount and reordering break the state. |
-| `RHF-CTRL-07` | The `name` of a reusable field component **MUST** be typed as `FieldPath<T>`, **NEVER** as `string`. |
-| `RHF-CTRL-08` | `Controller`/`useController` on a native field **MUST** have a stated reason — encapsulating accessibility in a reusable component counts; convenience does not. Without a reason, use `register`. |
-| `RHF-CTRL-09` | A **two-way** transformation (displayed ≠ stored) **MUST** use `Controller` with `input`/`output` functions; `setValueAs` **NEVER** handles it, because it only transforms the input. |
-| `RHF-CTRL-10` | A numeric value with **fixed decimal places** (money, rate, weight) **MUST** be stored as an integer in the smallest unit — cents, basis points. `float` **NEVER**. A formatted identifier (phone, CPF, CEP) **MUST** be stored as a string of digits: a leading zero is significant. |
-| `RHF-CTRL-11` | A field with a mask or formatting **MUST** use `type="text"` with an appropriate `inputMode` (`numeric` for quantity, `tel` for phone, `decimal` for a value with a decimal comma), **NEVER** `type="number"` — which rejects the formatted value. |
-| `RHF-CTRL-12` | A unit **suffix** (`%`, `kg`) **MUST** stay outside the `value`, as adjacent text with `aria-hidden`; inside the `value` it forces you to manage the cursor. A prefix (`R$`) may stay inside. |
-| `RHF-CTRL-13` | Length truncation **MUST** happen in the `output` (what is stored), **NEVER** only in the `input` — otherwise what is displayed and what is stored diverge. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `RHF-CTRL-01` | When overriding `onChange` or `value`, `field` **MUST** be spread first — `onBlur`, `name` and `ref` need to keep arriving. | medium |
+| `RHF-CTRL-02` | `field.onChange` **NEVER** receives `undefined`. Use `null` or `''`. Alias of `RHF-CORE-06`. | medium |
+| `RHF-CTRL-03` | `useController` **SHOULD** be called at most once per component — each call creates its own subscription and pays a re-render. It is a performance recommendation from the source, not a correctness rule: two `useController` calls in one component work. | medium |
+| `RHF-CTRL-04` | A controlled field **MUST** be updated through `field.onChange`, **NEVER** through `setValue`. | medium |
+| `RHF-CTRL-05` | `field.ref` **MUST** reach the focusable element, otherwise `shouldFocusError` and `setFocus` do not work on that field. | medium |
+| `RHF-CTRL-06` | `shouldUnregister` is **NEVER** used on a field inside `useFieldArray` — remount and reordering break the state. | medium |
+| `RHF-CTRL-07` | The `name` of a reusable field component **MUST** be typed as `FieldPath<T>`, **NEVER** as `string`. | medium |
+| `RHF-CTRL-08` | `Controller`/`useController` on a native field **MUST** have a stated reason — encapsulating accessibility in a reusable component counts; convenience does not. Without a reason, use `register`. | medium |
+| `RHF-CTRL-09` | A **two-way** transformation (displayed ≠ stored) **MUST** use `Controller` with `input`/`output` functions; `setValueAs` **NEVER** handles it, because it only transforms the input. | medium |
+| `RHF-CTRL-10` | A numeric value with **fixed decimal places** (money, rate, weight) **MUST** be stored as an integer in the smallest unit — cents, basis points. `float` **NEVER**. A formatted identifier (phone, CPF, CEP) **MUST** be stored as a string of digits: a leading zero is significant. | medium |
+| `RHF-CTRL-11` | A field with a mask or formatting **MUST** use `type="text"` with an appropriate `inputMode` (`numeric` for quantity, `tel` for phone, `decimal` for a value with a decimal comma), **NEVER** `type="number"` — which rejects the formatted value. | medium |
+| `RHF-CTRL-12` | A unit **suffix** (`%`, `kg`) **MUST** stay outside the `value`, as adjacent text with `aria-hidden`; inside the `value` it forces you to manage the cursor. A prefix (`R$`) may stay inside. | medium |
+| `RHF-CTRL-13` | Length truncation **MUST** happen in the `output` (what is stored), **NEVER** only in the `input` — otherwise what is displayed and what is stored diverge. | medium |
 
 > **The caveat the § 3.3 example requires.** `TextField` uses `useController` on a **native** `<input>`, which by the tree in § 5.1 would be a `register` case. The reason is `RHF-CTRL-08`: `fieldState.error` is local to the field and does not force the component to receive `errors` by prop nor to subscribe to the whole form — which is the point of a reusable field component.
 >
@@ -607,12 +609,12 @@ export const ConnectForm = ({ children }: { children: (m: UseFormReturn) => Reac
 
 ### 4.5 Rules — `RHF-CTX-*`
 
-| ID | Rule |
-| --- | --- |
-| `RHF-CTX-01` | Inside `FormProvider`, `formState` **MUST** come from `useFormState`, **NEVER** from destructuring `useFormContext`. Alias of `RHF-STATE-01`. |
-| `RHF-CTX-02` | The return of `useFormContext`/`useForm` **NEVER** goes whole into a `useEffect` dependency array — destructure the specific method. |
-| `RHF-CTX-03` | `useFormContext` **MUST** be called with the form's generic (`useFormContext<Profile>()`) whenever the component knows the type. Without it the return is `Control<FieldValues>` and `RHF-CTRL-07` has no effect. |
-| `RHF-CTX-04` | A field component **reusable across forms** **MUST** receive `control` by prop, **NEVER** read it from the context — it is the prop that carries the type `T`. A **section** component does the opposite: reads from the context with a generic. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `RHF-CTX-01` | Inside `FormProvider`, `formState` **MUST** come from `useFormState`, **NEVER** from destructuring `useFormContext`. Alias of `RHF-STATE-01`. | medium |
+| `RHF-CTX-02` | The return of `useFormContext`/`useForm` **NEVER** goes whole into a `useEffect` dependency array — destructure the specific method. | medium |
+| `RHF-CTX-03` | `useFormContext` **MUST** be called with the form's generic (`useFormContext<Profile>()`) whenever the component knows the type. Without it the return is `Control<FieldValues>` and `RHF-CTRL-07` has no effect. | medium |
+| `RHF-CTX-04` | A field component **reusable across forms** **MUST** receive `control` by prop, **NEVER** read it from the context — it is the prop that carries the type `T`. A **section** component does the opposite: reads from the context with a generic. | medium |
 
 > `RHF-CTX-02` comes from an explicit warning in the source: the object returned by `useForm` will become memoized, and depending on it whole is fragile. `useEffect(() => reset(x), [reset])`, not `[methods]`.
 
@@ -649,12 +651,12 @@ const error = errors.name
 
 ### 5.1 Rules — `RHF-A11Y-*`
 
-| ID | Rule |
-| --- | --- |
-| `RHF-A11Y-01` | A field with an error **MUST** have `aria-invalid` and the message tied by `aria-describedby`. |
-| `RHF-A11Y-02` | An error message **MUST** use `role="alert"`; a success confirmation, `role="status"`. |
-| `RHF-A11Y-03` | Every field **MUST** have a `<label htmlFor>` associated by a stable `id` (`useId`), **NEVER** only a `placeholder`. |
-| `RHF-A11Y-04` | In a form with a multi-column layout, registration order **MUST** be checked against visual order, or error focus jumps. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `RHF-A11Y-01` | A field with an error **MUST** have `aria-invalid` and the message tied by `aria-describedby`. | medium |
+| `RHF-A11Y-02` | An error message **MUST** use `role="alert"`; a success confirmation, `role="status"`. | medium |
+| `RHF-A11Y-03` | Every field **MUST** have a `<label htmlFor>` associated by a stable `id` (`useId`), **NEVER** only a `placeholder`. | medium |
+| `RHF-A11Y-04` | In a form with a multi-column layout, registration order **MUST** be checked against visual order, or error focus jumps. | medium |
 
 ---
 

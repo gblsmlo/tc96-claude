@@ -14,6 +14,8 @@ verified-at: 2026-08-15
 
 # React Hook Form — guided reference
 
+Severity is fixed by this note: the Severity column of each table is the severity of the rule, and a review never reclassifies it.
+
 ## Contents
 
 - [1. How to use this doc](#1-how-to-use-this-doc)
@@ -403,14 +405,14 @@ Rules citable by ID. A skill, a review prompt or a PR comment can reference `RHF
 
 ### `RHF-CORE-*` — the core
 
-| ID | Rule |
-| --- | --- |
-| `RHF-CORE-01` | `defaultValues` **MUST** cover every field in the form. `isDirty`, `dirtyFields`, `reset()` and controlled components depend on it; a missing field compares against `undefined`. |
-| `RHF-CORE-02` | Every `formState` property the render depends on **MUST** be read unconditionally during render. The Proxy subscribes to what was **read**: access behind `&&`/`||`/a ternary or inside an `if` does not subscribe, and that property never updates. Destructuring at the top is the simplest way to guarantee this — but the defect is the conditional access, not the fact of keeping the object. |
-| `RHF-CORE-03` | A component that does not forward `ref` **MUST** be connected through `Controller`/`useController`, never through spread `register`. |
-| `RHF-CORE-04` | A field under `Controller`/`useController` is **NEVER** registered again with `register`. Double registration. |
-| `RHF-CORE-05` | Client validation is **NEVER** a guarantee. Every mutation **MUST** revalidate and authorize on the server. Alias of `REACT-RSC-06`. |
-| `RHF-CORE-06` | `field.onChange` **NEVER** receives `undefined`. Use `null` or `''` — `undefined` makes the input go back to being uncontrolled. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `RHF-CORE-01` | `defaultValues` **MUST** cover every field in the form. `isDirty`, `dirtyFields`, `reset()` and controlled components depend on it; a missing field compares against `undefined`. | medium |
+| `RHF-CORE-02` | Every `formState` property the render depends on **MUST** be read unconditionally during render. The Proxy subscribes to what was **read**: access behind `&&`/`||`/a ternary or inside an `if` does not subscribe, and that property never updates. Destructuring at the top is the simplest way to guarantee this — but the defect is the conditional access, not the fact of keeping the object. | medium |
+| `RHF-CORE-03` | A component that does not forward `ref` **MUST** be connected through `Controller`/`useController`, never through spread `register`. | medium |
+| `RHF-CORE-04` | A field under `Controller`/`useController` is **NEVER** registered again with `register`. Double registration. | medium |
+| `RHF-CORE-05` | Client validation is **NEVER** a guarantee. Every mutation **MUST** revalidate and authorize on the server. Alias of `REACT-RSC-06`. | medium |
+| `RHF-CORE-06` | `field.onChange` **NEVER** receives `undefined`. Use `null` or `''` — `undefined` makes the input go back to being uncontrolled. | medium |
 
 ### 6.1 Critical rules from the satellites
 
@@ -474,9 +476,9 @@ useEffect(() => {
 }, [savedSuccessfully, reset])
 ```
 
-| ID | Rule |
-| --- | --- |
-| `RHF-STATE-09` | `isSubmitSuccessful` is **NEVER** used alone as the `reset` condition when `onSubmit` catches a server error — it indicates the absence of an exception, not acceptance by the server. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `RHF-STATE-09` | `isSubmitSuccessful` is **NEVER** used alone as the `reset` condition when `onSubmit` catches a server error — it indicates the absence of an exception, not acceptance by the server. | medium |
 
 > The `RHF-BRIDGE-*` rules are defined in § 8.3, together with the context that justifies them.
 
@@ -612,9 +614,9 @@ Choosing `isSubmitting` re-enables the button while the list still shows stale d
 
 **Rule:** when there is a mutation with invalidation, **the owner is `isPending`**. `isSubmitting` is only enough in a form with no cache to invalidate. Never combine the two in an `||` — that is not defensive redundancy, it is two owners for the same state. (The pattern is analogous to `REACT-FORM-07`'s, but that rule is about optimism; do not cite it for submission state — see § 6.2.)
 
-| ID | Rule |
-| --- | --- |
-| `RHF-BRIDGE-05` | With a mutation that invalidates cache, the submission state in the UI **MUST** come from the mutation's `isPending`, not from `formState.isSubmitting`. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `RHF-BRIDGE-05` | With a mutation that invalidates cache, the submission state in the UI **MUST** come from the mutation's `isPending`, not from `formState.isSubmitting`. | medium |
 
 ### 8.1 RHF × Server Actions
 
@@ -702,9 +704,9 @@ useForm({
 
 ### 8.3 Bridge rules
 
-| ID | Rule |
-| --- | --- |
-| `RHF-BRIDGE-01` | The submission **MUST** have a single owner: `handleSubmit` **or** `<form action>`, never both on the same `<form>`. |
-| `RHF-BRIDGE-02` | With a Server Action, the dispatch **MUST** be called from inside `handleSubmit`; the action's state is **NEVER** copied into the form via `useEffect`. |
-| `RHF-BRIDGE-03` | Remote data **NEVER** becomes static `defaultValues` — use `values` with `resetOptions.keepDirtyValues`. |
-| `RHF-BRIDGE-04` | An optimistic update over a remote cache **NEVER** belongs to the form — it belongs to the mutation. **Canonical** — see § 6.2; `REACT-FORM-07` deals with something else and does not replace it. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `RHF-BRIDGE-01` | The submission **MUST** have a single owner: `handleSubmit` **or** `<form action>`, never both on the same `<form>`. | medium |
+| `RHF-BRIDGE-02` | With a Server Action, the dispatch **MUST** be called from inside `handleSubmit`; the action's state is **NEVER** copied into the form via `useEffect`. | medium |
+| `RHF-BRIDGE-03` | Remote data **NEVER** becomes static `defaultValues` — use `values` with `resetOptions.keepDirtyValues`. | medium |
+| `RHF-BRIDGE-04` | An optimistic update over a remote cache **NEVER** belongs to the form — it belongs to the mutation. **Canonical** — see § 6.2; `REACT-FORM-07` deals with something else and does not replace it. | medium |

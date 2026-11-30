@@ -12,6 +12,8 @@ verified-at: 2026-08-14
 
 # TanStack Query - Suspense and SSR
 
+Severity is fixed by this note: the Severity column of each table is the severity of the rule, and a review never reclassifies it.
+
 ## Contents
 
 - [1. Concept: who answers for loading and error](#1-concept-who-answers-for-loading-and-error)
@@ -106,11 +108,11 @@ A recovering Error Boundary needs the query to forget the error too: `QueryError
 
 Without `reset`, the button remounts the component, the query is still in error, and the boundary fires again immediately.
 
-| ID | Rule |
-| --- | --- |
-| `TSQ-SSR-01` | `useSuspenseQuery` is **NEVER** used for a conditional query: it does not accept `enabled`. Use `useQuery`. |
-| `TSQ-SSR-02` | Two or more independent suspense queries in one component **MUST** become `useSuspenseQueries` or sibling components: they run serially. |
-| `TSQ-SSR-03` | An Error Boundary with retry over queries **MUST** be wrapped by `QueryErrorResetBoundary` or use `useQueryErrorResetBoundary`. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSQ-SSR-01` | `useSuspenseQuery` is **NEVER** used for a conditional query: it does not accept `enabled`. Use `useQuery`. | medium |
+| `TSQ-SSR-02` | Two or more independent suspense queries in one component **MUST** become `useSuspenseQueries` or sibling components: they run serially. | medium |
+| `TSQ-SSR-03` | An Error Boundary with retry over queries **MUST** be wrapped by `QueryErrorResetBoundary` or use `useQueryErrorResetBoundary`. | medium |
 
 ---
 
@@ -153,12 +155,12 @@ export default function Page({ dehydratedState }: Props) {
 | No `gcTime: 0` | *"it may result in a hydration error"* |
 | Safe serialization | the serializer must prevent XSS; raw `JSON.stringify()` into HTML is discouraged |
 
-| ID | Rule |
-| --- | --- |
-| `TSQ-SSR-04` | On the server, the `QueryClient` **MUST** be created per request; **NEVER** in module scope. A cache shared across requests leaks data between users. |
-| `TSQ-SSR-05` | An SSR app **MUST** set `staleTime` > 0 on the client, or the pre-rendered HTML is discarded at hydration. |
-| `TSQ-SSR-06` | `gcTime: 0` **NEVER** in an app with hydration: the docs tie the value to hydration errors. |
-| `TSQ-SSR-07` | Dehydrated state **MUST** be consumed by `<HydrationBoundary state={...}>`, not spread as `initialData` through the tree. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSQ-SSR-04` | On the server, the `QueryClient` **MUST** be created per request; **NEVER** in module scope. A cache shared across requests leaks data between users. | high |
+| `TSQ-SSR-05` | An SSR app **MUST** set `staleTime` > 0 on the client, or the pre-rendered HTML is discarded at hydration. | medium |
+| `TSQ-SSR-06` | `gcTime: 0` **NEVER** in an app with hydration: the docs tie the value to hydration errors. | medium |
+| `TSQ-SSR-07` | Dehydrated state **MUST** be consumed by `<HydrationBoundary state={...}>`, not spread as `initialData` through the tree. | medium |
 
 ---
 
@@ -183,10 +185,10 @@ shouldDehydrateQuery: (query) =>
 
 `@tanstack/react-query-next-experimental` (`ReactQueryStreamedHydration`) fetches on the server from a Client Component via `useSuspenseQuery`, no manual prefetch, streaming as boundaries resolve. Still labelled **experimental**: an option with a recorded decision, not a default.
 
-| ID | Rule |
-| --- | --- |
-| `TSQ-SSR-08` | A Server Function / Server Action is **NEVER** used as a `queryFn`: they run serially. |
-| `TSQ-SSR-09` | `@tanstack/react-query-next-experimental` **NEVER** enters production without a recorded decision: the docs keep it marked experimental. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSQ-SSR-08` | A Server Function / Server Action is **NEVER** used as a `queryFn`: they run serially. | medium |
+| `TSQ-SSR-09` | `@tanstack/react-query-next-experimental` **NEVER** enters production without a recorded decision: the docs keep it marked experimental. | medium |
 
 ---
 
@@ -217,9 +219,9 @@ If you consume it, the Promise is cancelled and so is the query, whose state is 
 
 Not forwarding `signal` breaks nothing visible: obsolete requests keep travelling, holding connections and, in type-ahead search, keeping N requests in flight for results nobody will see.
 
-| ID | Rule |
-| --- | --- |
-| `TSQ-SSR-10` | Every `queryFn` doing cancellable I/O **MUST** forward the `signal` from the `QueryFunctionContext`. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSQ-SSR-10` | Every `queryFn` doing cancellable I/O **MUST** forward the `signal` from the `QueryFunctionContext`. | medium |
 
 ---
 
@@ -233,9 +235,9 @@ Not forwarding `signal` breaks nothing visible: obsolete requests keep travellin
 
 UI caveat, already rule `TSQ-BASE-08`: a query mounting for the first time with no network is `status: 'pending'` with `fetchStatus: 'paused'`; checking only `isPending` shows an infinite spinner in airplane mode. The `online` default also explains why a `queryFn` reading local storage never runs offline: the library does not even try.
 
-| ID | Rule |
-| --- | --- |
-| `TSQ-SSR-11` | A `queryFn` that does not depend on the network (local storage, memory, mock) **MUST** declare `networkMode: 'always'`. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSQ-SSR-11` | A `queryFn` that does not depend on the network (local storage, memory, mock) **MUST** declare `networkMode: 'always'`. | medium |
 
 ---
 

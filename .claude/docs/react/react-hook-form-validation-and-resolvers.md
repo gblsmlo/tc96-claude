@@ -14,6 +14,8 @@ verified-at: 2026-08-15
 
 # React Hook Form — Validation and Resolvers
 
+Severity is fixed by this note: the Severity column of each table is the severity of the rule, and a review never reclassifies it.
+
 ## Contents
 
 - [1. Concept: three layers, one source](#1-concept-three-layers-one-source)
@@ -77,10 +79,10 @@ Since v7.56.0, `mode` and `reValidateMode` are **reactive** — changing them at
 
 ### 2.3 Rules — `RHF-VAL-*` (when)
 
-| ID | Rule |
-| --- | --- |
-| `RHF-VAL-01` | `resolver` and `useForm`'s `validate` **NEVER** coexist — the source states that `validate` does not run with a resolver present. |
-| `RHF-VAL-03` | `mode: 'onChange'` **MUST** have a recorded justification; the working default is `'onSubmit'` or `'onTouched'`. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `RHF-VAL-01` | `resolver` and `useForm`'s `validate` **NEVER** coexist — the source states that `validate` does not run with a resolver present. | medium |
+| `RHF-VAL-03` | `mode: 'onChange'` **MUST** have a recorded justification; the working default is `'onSubmit'` or `'onTouched'`. | medium |
 
 ---
 
@@ -242,14 +244,14 @@ const canProceed = await trigger(['name', 'email'])
 
 ### 3.4 Rules — `RHF-VAL-*` (schema)
 
-| ID | Rule |
-| --- | --- |
-| `RHF-VAL-02` | A schema with `.transform()` or `.default()` **MUST** declare the three generics: `useForm<z.input<S>, unknown, z.output<S>>`. |
-| `RHF-VAL-04` | The form's type **MUST** derive from the schema (`z.infer`/`z.input`); **NEVER** be written in parallel. |
-| `RHF-VAL-05` | A rule that crosses fields **MUST** use `.refine()`/`.superRefine()` with `path`, **NEVER** a `validate` duplicated on both fields. |
-| `RHF-VAL-06` | With a `resolver` active, `register` `rules` — `validate` and `deps` included — are **NEVER** used. A rule that requires I/O **MUST** go into the schema (async `.refine()`) or into submission (`setError`). |
-| `RHF-VAL-10` | Per-field async validation **MUST** have debounce and cancellation, or be moved to submission. |
-| `RHF-VAL-07` | `trigger` with an array or no argument **MUST** be restricted to step transitions; **NEVER** in a typing handler. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `RHF-VAL-02` | A schema with `.transform()` or `.default()` **MUST** declare the three generics: `useForm<z.input<S>, unknown, z.output<S>>`. | medium |
+| `RHF-VAL-04` | The form's type **MUST** derive from the schema (`z.infer`/`z.input`); **NEVER** be written in parallel. | medium |
+| `RHF-VAL-05` | A rule that crosses fields **MUST** use `.refine()`/`.superRefine()` with `path`, **NEVER** a `validate` duplicated on both fields. | medium |
+| `RHF-VAL-06` | With a `resolver` active, `register` `rules` — `validate` and `deps` included — are **NEVER** used. A rule that requires I/O **MUST** go into the schema (async `.refine()`) or into submission (`setError`). | medium |
+| `RHF-VAL-10` | Per-field async validation **MUST** have debounce and cancellation, or be moved to submission. | medium |
+| `RHF-VAL-07` | `trigger` with an array or no argument **MUST** be restricted to step transitions; **NEVER** in a typing handler. | medium |
 
 ---
 
@@ -355,15 +357,15 @@ It is the right place for form telemetry — and it avoids the `useEffect` obser
 
 ### 4.6 Rules — `RHF-ERR-*`
 
-| ID | Rule |
-| --- | --- |
-| `RHF-ERR-01` | An expected error **MUST** be displayed by the form; **NEVER** by an uncaught exception. |
-| `RHF-ERR-02` | A server error **MUST** come in through `setError`: a field error on the field, one with no field in `root.serverError`. |
-| `RHF-ERR-03` | An expected error is **NEVER** thrown from inside `onSubmit` — `handleSubmit` does not swallow it and `isSubmitSuccessful` ends up wrong. Alias of `REACT-ASYNC-09`. |
-| `RHF-ERR-04` | A server error that needs to survive revalidation **MUST** go to `root.*`. An error set on a field is erased when **that field** revalidates — and in a project with a `resolver` this holds for every field, since the schema validates all of them. See the scope note below. |
-| `RHF-ERR-05` | `isValid` is **NEVER** used as proof of acceptance by the server. |
-| `RHF-ERR-06` | The object passed to the `errors` option **MUST** have a stable reference — an inline literal causes infinite re-render. |
-| `RHF-ERR-07` | Validation-failure telemetry **MUST** use `handleSubmit`'s second callback, **NEVER** a `useEffect` observing `errors`. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `RHF-ERR-01` | An expected error **MUST** be displayed by the form; **NEVER** by an uncaught exception. | medium |
+| `RHF-ERR-02` | A server error **MUST** come in through `setError`: a field error on the field, one with no field in `root.serverError`. | medium |
+| `RHF-ERR-03` | An expected error is **NEVER** thrown from inside `onSubmit` — `handleSubmit` does not swallow it and `isSubmitSuccessful` ends up wrong. Alias of `REACT-ASYNC-09`. | medium |
+| `RHF-ERR-04` | A server error that needs to survive revalidation **MUST** go to `root.*`. An error set on a field is erased when **that field** revalidates — and in a project with a `resolver` this holds for every field, since the schema validates all of them. See the scope note below. | medium |
+| `RHF-ERR-05` | `isValid` is **NEVER** used as proof of acceptance by the server. | medium |
+| `RHF-ERR-06` | The object passed to the `errors` option **MUST** have a stable reference — an inline literal causes infinite re-render. | medium |
+| `RHF-ERR-07` | Validation-failure telemetry **MUST** use `handleSubmit`'s second callback, **NEVER** a `useEffect` observing `errors`. | medium |
 
 ---
 
@@ -380,10 +382,10 @@ Two distinct options that are often confused — and that the source declares **
 
 `progressive` is what serves progressive enhancement: the HTML leaves the server already carrying the attributes, and the form validates in the browser before hydration happens. It does not depend on `shouldUseNativeValidation`, nor the other way around.
 
-| ID | Rule |
-| --- | --- |
-| `RHF-VAL-08` | `shouldUseNativeValidation` **MUST** come with `mode` `'onSubmit'` or `'onChange'` and string messages. |
-| `RHF-VAL-09` | `progressive` is **NEVER** assumed to be equivalent to `shouldUseNativeValidation` — they are independent. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `RHF-VAL-08` | `shouldUseNativeValidation` **MUST** come with `mode` `'onSubmit'` or `'onChange'` and string messages. | medium |
+| `RHF-VAL-09` | `progressive` is **NEVER** assumed to be equivalent to `shouldUseNativeValidation` — they are independent. | medium |
 
 ---
 

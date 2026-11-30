@@ -11,6 +11,8 @@ verified-at: 2026-08-14
 
 # TanStack Router - Navigation
 
+Severity is fixed by this note: the Severity column of each table is the severity of the rule, and a review never reclassifies it.
+
 ## Contents
 
 - [1. Concept: every navigation is relative and typed](#1-concept-every-navigation-is-relative-and-typed)
@@ -73,9 +75,9 @@ type LinkOptions = NavigateOptions & {
 
 `<Link>` takes all of it; `navigate()` and `redirect()` take `NavigateOptions`. Upstream: do not interpolate path params, hash or search into `to`; `params` is "the only way to interpolate dynamic parameters into the final URL."
 
-| ID | Rule |
-| --- | --- |
-| `TSR-NAV-01` | `to` **NEVER** takes an interpolated string (`` `/posts/${id}` ``): path params go in `params`, query in `search`, fragment in `hash`. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSR-NAV-01` | `to` **NEVER** takes an interpolated string (`` `/posts/${id}` ``): path params go in `params`, query in `search`, fragment in `hash`. | medium |
 
 Interpolation drops the string out of the literal union, the type degrades to `string`, and no destination error is caught at build time.
 
@@ -85,9 +87,9 @@ Interpolation drops the string out of the literal union, the type degrades to `s
 
 `<Link>` renders a real anchor with `href`, which gives for free: Ctrl/Cmd + click and middle click to a new tab, "copy link address", the destination in the status bar, the `link` role for screen readers, intent preload (§ 4) and active state (§ 3). `onClick={() => navigate(...)}` on a `<button>` or `<div>` loses all of them. Upstream recommends `Link` "for anything the user can interact with", and `useNavigate` only for "side-effect navigations".
 
-| ID | Rule |
-| --- | --- |
-| `TSR-NAV-02` | An element the user clicks to change route **MUST** be a `<Link>`. `useNavigate` in `onClick` is **NEVER** used when the destination is already known at render time. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSR-NAV-02` | An element the user clicks to change route **MUST** be a `<Link>`. `useNavigate` in `onClick` is **NEVER** used when the destination is already known at render time. | medium |
 
 **Side-effect navigation criterion:** `navigate()` is fine when the destination only exists after an effect (id returned by a mutation, auth result, session expiry, end of a wizard, `setTimeout`). If you can write `to` and `params` during render, it is `<Link>`.
 
@@ -108,10 +110,10 @@ const link = <Link from={postIdRoute.fullPath} to="../categories">Categories</Li
 
 `from="/posts"` with `to=".."` goes to the root: relativity is always against `from`, and a missing `from` means `/`. In a pathless layout route, "the `from` location is regarded as the parent of the pathless layout route."
 
-| ID | Rule |
-| --- | --- |
-| `TSR-NAV-03` | A link with a relative `to` (`.`, `..`, `../something`) **MUST** declare `from`: without it the origin is `/`, not the current route. |
-| `TSR-NAV-04` | `from` **MUST** come from `Route.fullPath` / `route.fullPath`, **NEVER** from a string literal repeated in JSX. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSR-NAV-03` | A link with a relative `to` (`.`, `..`, `../something`) **MUST** declare `from`: without it the origin is `/`, not the current route. | medium |
+| `TSR-NAV-04` | `from` **MUST** come from `Route.fullPath` / `route.fullPath`, **NEVER** from a string literal repeated in JSX. | medium |
 
 ### `params`: object replaces, function inherits
 
@@ -129,9 +131,9 @@ With optional params (`{-$param}`), "not mentioned" and "passed `undefined`" dif
 
 The browser never sends the fragment to the server, so under SSR "the hash fragment will not be available on the server-side, and hydration mismatches can occur when using the hash for rendering markup". Problem patterns: echoing the hash in markup, conditional rendering on it, active link state from it.
 
-| ID | Rule |
-| --- | --- |
-| `TSR-NAV-05` | In an SSR app, `hash` **NEVER** decides rendered markup, conditional rendering or active state: only a scroll target. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSR-NAV-05` | In an SSR app, `hash` **NEVER** decides rendered markup, conditional rendering or active state: only a scroll target. | medium |
 
 ### `state`: history API, not URL
 
@@ -171,9 +173,9 @@ Defaults: the resulting **pathname** is checked as a prefix of the current route
 <Link to="/" activeOptions={{ exact: true }}>Home</Link>
 ```
 
-| ID | Rule |
-| --- | --- |
-| `TSR-NAV-06` | A link whose `to` is a prefix of other routes (`/`, any parent route with children) **MUST** declare `activeOptions={{ exact: true }}` if the highlight should apply only to it. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSR-NAV-06` | A link whose `to` is a prefix of other routes (`/`, any parent route with children) **MUST** declare `activeOptions={{ exact: true }}` if the highlight should apply only to it. | medium |
 
 ---
 
@@ -204,10 +206,10 @@ const router = createRouter({
 })
 ```
 
-| ID | Rule |
-| --- | --- |
-| `TSR-NAV-07` | `preload="render"` is **NEVER** applied to a link inside an unbounded list: every link mounts and fires the target's loader. |
-| `TSR-NAV-08` | If the `loader` uses TanStack Query, `defaultPreloadStaleTime` **MUST** be `0`, so freshness is decided in one cache. **Alias of `TSR-LOAD-14`**: cite the canonical in review. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSR-NAV-07` | `preload="render"` is **NEVER** applied to a link inside an unbounded list: every link mounts and fires the target's loader. | medium |
+| `TSR-NAV-08` | If the `loader` uses TanStack Query, `defaultPreloadStaleTime` **MUST** be `0`, so freshness is decided in one cache. **Alias of `TSR-LOAD-14`**: cite the canonical in review. | medium |
 
 ---
 
@@ -240,9 +242,9 @@ const handleSubmit = async (e: React.FormEvent) => {
 | `reloadDocument` | full page load |
 | `href` | used in place of `to` with a full built href |
 
-| ID | Rule |
-| --- | --- |
-| `TSR-NAV-09` | A navigation that consumes the current route (post-login, post-wizard submit, redirect from an intermediate route) **MUST** use `replace: true`, or the back button returns the user to an already-consumed state. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSR-NAV-09` | A navigation that consumes the current route (post-login, post-wizard submit, redirect from an intermediate route) **MUST** use `replace: true`, or the back button returns the user to an already-consumed state. | medium |
 
 ---
 
@@ -275,11 +277,11 @@ try {
 
 `Route.redirect` and `getRouteApi().redirect` are preferred upstream over the standalone `redirect` (type safety, automatic path resolution). None of these replaces a server-side redirect: to redirect before the app mounts, redirect on the server.
 
-| ID | Rule |
-| --- | --- |
-| `TSR-NAV-10` | `redirect()` **MUST** be thrown (`throw redirect(...)`) or receive `throw: true`: a call without either is a no-op. |
-| `TSR-NAV-11` | A `try/catch` around code that calls `redirect` **MUST** re-throw when `isRedirect(error)` is true. |
-| `TSR-NAV-12` | Access control **NEVER** exists only as a client-side redirect: the protected data is still served if the server does not deny it. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSR-NAV-10` | `redirect()` **MUST** be thrown (`throw redirect(...)`) or receive `throw: true`: a call without either is a no-op. | medium |
+| `TSR-NAV-11` | A `try/catch` around code that calls `redirect` **MUST** re-throw when `isRedirect(error)` is true. | medium |
+| `TSR-NAV-12` | Access control **NEVER** exists only as a client-side redirect: the protected data is still served if the server does not deny it. | medium |
 
 ---
 
@@ -291,9 +293,9 @@ try {
 
 Reactive state comes from `useRouterState`. `useRouter` is for the instance: `router.navigate`, `router.matchRoute`, `router.invalidate`.
 
-| ID | Rule |
-| --- | --- |
-| `TSR-NAV-13` | `router.state` is **NEVER** read during render to derive UI: use `useRouterState`, `useMatch` or `useMatches`. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSR-NAV-13` | `router.state` is **NEVER** read during render to derive UI: use `useRouterState`, `useMatch` or `useMatches`. | medium |
 
 ### `useMatch` and `useMatches`
 
@@ -325,9 +327,9 @@ const router = useRouter()
 </button>
 ```
 
-| ID | Rule |
-| --- | --- |
-| `TSR-NAV-14` | A route check inside an event handler or an effect dependency **MUST** use `router.matchRoute`: `useMatchRoute` changes identity on every relevant state change. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSR-NAV-14` | A route check inside an event handler or an effect dependency **MUST** use `router.matchRoute`: `useMatchRoute` changes identity on every relevant state change. | medium |
 
 ---
 
@@ -355,10 +357,10 @@ const { proceed, reset, status } = useBlocker({
 
 Leaving the document (close tab, reload) is a separate channel: "even if `shouldBlockFn` returns `false`, the browser's `beforeunload` event may still be triggered". `enableBeforeUnload` takes a boolean or a function. **Not verified:** the default of `enableBeforeUnload` and the exact behaviour of `disabled`. `navigate({ ..., ignoreBlocker: true })` bypasses blockers.
 
-| ID | Rule |
-| --- | --- |
-| `TSR-NAV-15` | A form with unsaved changes **MUST** block both internal navigation (`shouldBlockFn`) and document exit (`enableBeforeUnload`): they are two separate channels. |
-| `TSR-NAV-16` | The navigation the flow itself fires after saving **MUST** use `ignoreBlocker: true`, or the user sees the discard dialog on the happy path. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSR-NAV-15` | A form with unsaved changes **MUST** block both internal navigation (`shouldBlockFn`) and document exit (`enableBeforeUnload`): they are two separate channels. | medium |
+| `TSR-NAV-16` | The navigation the flow itself fires after saving **MUST** use `ignoreBlocker: true`, or the user sees the discard dialog on the happy path. | medium |
 
 ---
 
@@ -387,9 +389,9 @@ const router = createRouter({ routeTree, routeMasks: [photoModalToPhotoMask] })
 
 **Mechanism.** The real location lives in history `location.state` under `__tempLocation`; the original URL stays in `location.maskedLocation`. Sharing the link unmasks (state does not travel); reloading does **not** unmask by default (state survives in history). `unmaskOnReload` changes that, at three priority levels: router default option, `createRouteMask()` return, direct prop on `<Link>`/`navigate()`.
 
-| ID | Rule |
-| --- | --- |
-| `TSR-NAV-17` | A mask is **NEVER** used to hide sensitive information from the URL: the shared link opens the real route, unmasked. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSR-NAV-17` | A mask is **NEVER** used to hide sensitive information from the URL: the shared link opens the real route, unmasked. | medium |
 
 ---
 
@@ -407,9 +409,9 @@ const options = linkOptions([
 ])
 ```
 
-| ID | Rule |
-| --- | --- |
-| `TSR-NAV-18` | A navigation object declared outside JSX (menus, constants, config) **MUST** go through `linkOptions`: without it the destination is not checked until the spread. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSR-NAV-18` | A navigation object declared outside JSX (menus, constants, config) **MUST** go through `linkOptions`: without it the destination is not checked until the spread. | medium |
 
 ---
 

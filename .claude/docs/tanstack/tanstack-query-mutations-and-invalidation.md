@@ -11,6 +11,8 @@ verified-at: 2026-08-14
 
 # TanStack Query - Mutations and Invalidation
 
+Severity is fixed by this note: the Severity column of each table is the severity of the rule, and a review never reclassifies it.
+
 ## Contents
 
 - [1. Concept: reads and writes are not symmetric](#1-concept-reads-and-writes-are-not-symmetric)
@@ -58,9 +60,9 @@ createTodo.mutate({ title: 'Do laundry' })
 
 A POST through `useQuery` runs on mount, window focus, reconnect and automatic retry: four paths that execute the write with nobody asking.
 
-| ID | Rule |
-| --- | --- |
-| `TSQ-MUT-01` | A server write **MUST** use `useMutation`; `useQuery` **NEVER** fires POST/PUT/PATCH/DELETE. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSQ-MUT-01` | A server write **MUST** use `useMutation`; `useQuery` **NEVER** fires POST/PUT/PATCH/DELETE. | medium |
 
 ### Callback signatures
 
@@ -127,13 +129,13 @@ Mutations are not retried on error by default, the opposite of queries: retrying
 
 Mutations run in parallel by default; *"All mutations with the same `scope.id` will run in serial"*. Two parallel writes on the same resource arrive at the server in undefined order and, with an optimistic update, nest snapshots that restore the wrong state on rollback. `scope: { id }` is a direct `useMutation` option.
 
-| ID | Rule |
-| --- | --- |
-| `TSQ-MUT-02` | A callback that triggers invalidation or refetch **MUST** return the Promise, so the mutation stays `pending` until the refetch finishes. |
-| `TSQ-MUT-03` | A callback passed to `mutate(vars, {...})` **NEVER** carries cache sync, invalidation or rollback: it does not run if the component unmounts. |
-| `TSQ-MUT-04` | `mutateAsync` **MUST** have `catch` or `try/catch`: it throws, unlike `mutate`. |
-| `TSQ-MUT-05` | `retry` on a mutation is **NEVER** enabled without guaranteed server-side idempotency. |
-| `TSQ-MUT-06` | Mutations writing the same cache entry **MUST** declare `scope: { id }` to run serially. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSQ-MUT-02` | A callback that triggers invalidation or refetch **MUST** return the Promise, so the mutation stays `pending` until the refetch finishes. | medium |
+| `TSQ-MUT-03` | A callback passed to `mutate(vars, {...})` **NEVER** carries cache sync, invalidation or rollback: it does not run if the component unmounts. | medium |
+| `TSQ-MUT-04` | `mutateAsync` **MUST** have `catch` or `try/catch`: it throws, unlike `mutate`. | medium |
+| `TSQ-MUT-05` | `retry` on a mutation is **NEVER** enabled without guaranteed server-side idempotency. | medium |
+| `TSQ-MUT-06` | Mutations writing the same cache entry **MUST** declare `scope: { id }` to run serially. | medium |
 
 ---
 
@@ -173,9 +175,9 @@ The default is almost always right: refetch what is on screen, mark the rest for
 
 `queryClient.invalidateQueries()` marks **the whole cache** stale: it hides "I forgot to invalidate something" at the cost of refetching every active query on every write. If you do not know what a mutation affects, the key hierarchy is the problem.
 
-| ID | Rule |
-| --- | --- |
-| `TSQ-MUT-07` | `invalidateQueries()` without a filter **NEVER** enters new code; invalidate by the most specific prefix covering the write's effect. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSQ-MUT-07` | `invalidateQueries()` without a filter **NEVER** enters new code; invalidate by the most specific prefix covering the write's effect. | medium |
 
 ---
 
@@ -201,10 +203,10 @@ const edit = useMutation({
 
 An updater returning `undefined` does not update; receiving `undefined` and returning `undefined` bails out without creating an entry. `(old) => old?.map(...)` already behaves. Creating an entry from a write that was never fetched serves partial data as if complete.
 
-| ID | Rule |
-| --- | --- |
-| `TSQ-MUT-08` | `setQueryData` **MUST** be immutable; **NEVER** mutate in place the object read from the cache. |
-| `TSQ-MUT-09` | A `setQueryData` updater **MUST** return `undefined` when it receives `undefined`: do not create a cache entry from a write. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSQ-MUT-08` | `setQueryData` **MUST** be immutable; **NEVER** mutate in place the object read from the cache. | medium |
+| `TSQ-MUT-09` | A `setQueryData` updater **MUST** return `undefined` when it receives `undefined`: do not create a cache entry from a write. | medium |
 
 ---
 
@@ -266,11 +268,11 @@ No snapshot, no rollback, no temporary ID left in the cache. To read mutations f
 
 Choice: if the optimistic data must appear in more than one place or survive navigation, optimism belongs in the cache. One place only: use `variables`, which cannot roll back wrong.
 
-| ID | Rule |
-| --- | --- |
-| `TSQ-MUT-10` | An optimistic update on the cache **MUST** have the full cycle: `cancelQueries` → snapshot → `setQueryData` → rollback in `onError` → invalidation in `onSettled`. |
-| `TSQ-MUT-11` | The snapshot **MUST** travel through the `onMutate` return (`onMutateResult`); **NEVER** through `useRef`, a module variable or component state. |
-| `TSQ-MUT-12` | Post-optimism invalidation **MUST** be in `onSettled`, never only in `onSuccess`. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSQ-MUT-10` | An optimistic update on the cache **MUST** have the full cycle: `cancelQueries` → snapshot → `setQueryData` → rollback in `onError` → invalidation in `onSettled`. | medium |
+| `TSQ-MUT-11` | The snapshot **MUST** travel through the `onMutate` return (`onMutateResult`); **NEVER** through `useRef`, a module variable or component state. | medium |
+| `TSQ-MUT-12` | Post-optimism invalidation **MUST** be in `onSettled`, never only in `onSuccess`. | medium |
 
 ---
 

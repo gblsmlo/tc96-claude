@@ -12,6 +12,8 @@ verified-at: 2026-08-14
 
 # React — Server Components and Directives
 
+Severity is fixed by this note: the Severity column of each table is the severity of the rule, and a review never reclassifies it.
+
 ## Contents
 
 - [1. Server Components](#1-server-components)
@@ -66,10 +68,10 @@ async function Notes() {
 
 What reaches the client is the **rendered result**, not the component.
 
-| ID | Rule |
-| --- | --- |
-| `REACT-RSC-01` | A Server Component **NEVER** uses state, Effects, handlers or browser APIs. |
-| `REACT-RSC-02` | Server data **MUST** be fetched in the Server Component, not handed to the client to fetch again. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-RSC-01` | A Server Component **NEVER** uses state, Effects, handlers or browser APIs. | medium |
+| `REACT-RSC-02` | Server data **MUST** be fetched in the Server Component, not handed to the client to fetch again. | medium |
 
 ---
 
@@ -119,9 +121,9 @@ export function OpenButton() {
 }
 ```
 
-| ID | Rule |
-| --- | --- |
-| `REACT-RSC-03` | `'use client'` **MUST** sit as low as possible in the tree — never at the top of the page for convenience. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-RSC-03` | `'use client'` **MUST** sit as low as possible in the tree — never at the top of the page for convenience. | medium |
 
 ### Composition across the boundary
 
@@ -134,9 +136,9 @@ A Client Component **can** render Server Components — as long as they are rece
 </Expandable>
 ```
 
-| ID | Rule |
-| --- | --- |
-| `REACT-RSC-04` | A Client Component **NEVER** imports a Server Component directly — it receives it as `children`/props. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-RSC-04` | A Client Component **NEVER** imports a Server Component directly — it receives it as `children`/props. | medium |
 
 ### Props must be serializable
 
@@ -153,9 +155,9 @@ A Client Component **can** render Server Components — as long as they are rece
 
 Promises crossing is what enables the pattern of starting the fetch on the server and reading it on the client with `use` — see [React - Suspense and Async](react-suspense-and-async.md) § 3.
 
-| ID | Rule |
-| --- | --- |
-| `REACT-RSC-05` | Props that cross the boundary **MUST** be serializable — a class instance or a plain function throws an exception. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-RSC-05` | Props that cross the boundary **MUST** be serializable — a class instance or a plain function throws an exception. | medium |
 
 ---
 
@@ -178,10 +180,10 @@ export async function createTopic(formData: FormData) {
 
 **Every Server Function is a public HTTP endpoint.** The bundler generates a route for it; any client can call it with any payload. Client-side validation protects nothing.
 
-| ID | Rule |
-| --- | --- |
-| `REACT-RSC-06` | Every Server Function **MUST** authenticate, validate and authorize in the function itself — it is a public endpoint. |
-| `REACT-RSC-07` | Arguments and return value **MUST** be serializable. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-RSC-06` | Every Server Function **MUST** authenticate, validate and authorize in the function itself — it is a public endpoint. | high |
+| `REACT-RSC-07` | Arguments and return value **MUST** be serializable. | medium |
 
 Developed in; schema validation in. Form integration in [React - Forms and Actions](react-forms-and-actions.md).
 
@@ -199,9 +201,9 @@ It memoizes the result by arguments **within a single server render pass**. Two 
 
 It is not a cross-request cache, nor a persistent cache. It only applies in Server Components.
 
-| ID | Rule |
-| --- | --- |
-| `REACT-RSC-08` | `cache` is **NEVER** used as a cross-request cache — the scope is one render pass. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-RSC-08` | `cache` is **NEVER** used as a cross-request cache — the scope is one render pass. | medium |
 
 ---
 
@@ -226,10 +228,10 @@ And the warning that defines how to treat them, quoted literally:
 
 > "Do not rely on just tainting for security. Tainting an object doesn't prevent leaking of every possible derived value. For example, the clone of a tainted object will create a new untainted object. Using data from a tainted object (e.g. `{secret: taintedObj.secret}`) will create a new value or object that is not tainted. Tainting is a layer of protection; a secure app will have multiple layers of protection, well designed APIs, and isolation patterns."
 
-| ID | Rule |
-| --- | --- |
-| `REACT-RSC-09` | Taint is **NEVER** the primary defense against leaks — it is an extra layer. The defense is not assembling the sensitive object in the first place. |
-| `REACT-RSC-10` | Experimental APIs **NEVER** go into production. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `REACT-RSC-09` | Taint is **NEVER** the primary defense against leaks — it is an extra layer. The defense is not assembling the sensitive object in the first place. | medium |
+| `REACT-RSC-10` | Experimental APIs **NEVER** go into production. | medium |
 
 In practice: build an explicit DTO with the fields the client may see, instead of passing the whole entity and hoping.
 

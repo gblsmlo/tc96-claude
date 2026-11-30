@@ -11,6 +11,8 @@ verified-at: 2026-08-14
 
 # TanStack Router - Data Loading
 
+Severity is fixed by this note: the Severity column of each table is the severity of the rule, and a review never reclassifies it.
+
 ## Contents
 
 - [1. Concept: the loader exists to kill the waterfall](#1-concept-the-loader-exists-to-kill-the-waterfall)
@@ -40,9 +42,9 @@ The `loader` is declared **on the route**, not in the component. The router know
 
 This is the concrete counterpart of `REACT-EFFECT-06` (skill `react-developer`), which forbids `fetch` in `useEffect` in new code. The replacement is not another hook: the fetch moves out of the component, onto the route. Server-cache data with a freshness policy is delegated to Query (§ 8).
 
-| ID | Rule |
-| --- | --- |
-| `TSR-LOAD-01` | Data needed for a route's first render **MUST** come from the `loader` (or `beforeLoad`), and **NEVER** from `fetch` in `useEffect` in the route component. Alias of `REACT-EFFECT-06`. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSR-LOAD-01` | Data needed for a route's first render **MUST** come from the `loader` (or `beforeLoad`), and **NEVER** from `fetch` in `useEffect` in the route component. Alias of `REACT-EFFECT-06`. | medium |
 
 ### The cycle, in order
 
@@ -86,9 +88,9 @@ function PostPage() {
 
 When the invocation goes stale (the user navigated again) the signal is cancelled, so the race condition is structurally impossible. Same fix as `REACT-EFFECT-06`, with the router doing the bookkeeping.
 
-| ID | Rule |
-| --- | --- |
-| `TSR-LOAD-02` | A network request made **directly** inside a `loader` **MUST** pass `abortController.signal`. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSR-LOAD-02` | A network request made **directly** inside a `loader` **MUST** pass `abortController.signal`. | medium |
 
 **Scope, to avoid conflicting with Query.** `TSR-LOAD-02` applies when the loader calls `fetch` or an HTTP client itself. When it **delegates** to Query (`context.queryClient.ensureQueryData(...)`), cancellation belongs to Query: the `queryFn` receives its own `signal` in `QueryFunctionContext` and passes it there. There is no documented chaining between the router's and Query's abort controllers, and none is needed: each layer cancels what it started. So `loader: ({ context }) => context.queryClient.ensureQueryData(opts)` satisfies `TSR-LOAD-02` vacuously; the obligation moves to the `queryFn`, under `TSQ-SSR-10`. See § 8.
 
@@ -124,10 +126,10 @@ export const Route = createFileRoute('/posts')({
 
 Returning the whole `search` object is the mistake upstream flags explicitly. `loaderDeps` must be **deterministic and serializable**: a `Date.now()`, a new object per call or a function inside silently breaks the cache (the key never matches) and the loader runs on every navigation.
 
-| ID | Rule |
-| --- | --- |
-| `TSR-LOAD-03` | `loaderDeps` **MUST** return only the search params the loader actually reads; **NEVER** return the whole `search` object. |
-| `TSR-LOAD-04` | A search param consumed by the loader **MUST** be declared in `loaderDeps`; the loader **NEVER** reads search from `location` directly. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSR-LOAD-03` | `loaderDeps` **MUST** return only the search params the loader actually reads; **NEVER** return the whole `search` object. | medium |
+| `TSR-LOAD-04` | A search param consumed by the loader **MUST** be declared in `loaderDeps`; the loader **NEVER** reads search from `location` directly. | medium |
 
 ---
 
@@ -151,10 +153,10 @@ export const Route = createFileRoute('/_authed')({
 
 `beforeLoad` runs **before** child loaders, so the redirect happens before any protected loader fires. A guard in `useEffect` runs after everything was fetched and rendered. Upstream caveat that must survive any review: route guards protect UI only; backend endpoints must authorize independently, since they can be called outside the routing layer.
 
-| ID | Rule |
-| --- | --- |
-| `TSR-LOAD-05` | `beforeLoad` **MUST** contain only context, guard and redirect; screen-data fetching **NEVER** goes there (it is serial and blocks the parallel loaders). |
-| `TSR-LOAD-06` | An access guard **MUST** be `throw redirect(...)` in `beforeLoad`, **NEVER** a `navigate()` inside a component or effect. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSR-LOAD-05` | `beforeLoad` **MUST** contain only context, guard and redirect; screen-data fetching **NEVER** goes there (it is serial and blocks the parallel loaders). | medium |
+| `TSR-LOAD-06` | An access guard **MUST** be `throw redirect(...)` in `beforeLoad`, **NEVER** a `navigate()` inside a component or effect. | medium |
 
 Where `context.auth` comes from, typed: [TanStack Router - Route Context and Code Splitting](tanstack-router-route-context-and-code-splitting.md) § 1.
 
@@ -177,9 +179,9 @@ Hook options: `from` (route id of the nearest parent match, recommended for type
 
 `getRouteApi(id)` exposes `useLoaderData`, `useLoaderDeps`, `useMatch`, `useParams`, `useRouteContext`, `useSearch`. It keeps types in components outside the route file, which is what code splitting needs.
 
-| ID | Rule |
-| --- | --- |
-| `TSR-LOAD-07` | A component in a file separate from the route file **MUST** access data through `getRouteApi('<id>')`; **NEVER** import `Route` back (import cycle). |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSR-LOAD-07` | A component in a file separate from the route file **MUST** access data through `getRouteApi('<id>')`; **NEVER** import `Route` back (import cycle). | medium |
 
 **If that component navigates:** `getRouteApi` does not expose `fullPath`, which seems to collide with `TSR-NAV-04` (`from` from `Route.fullPath`, not a repeated string literal). The collision is only apparent: `TSR-NAV-04` forbids **repeating** the literal in each JSX, not using the route id. Declare it once and reuse:
 
@@ -218,9 +220,9 @@ export const Route = createFileRoute('/posts')({
 })
 ```
 
-| ID | Rule |
-| --- | --- |
-| `TSR-LOAD-08` | When lowering `pendingMs` below the default, `pendingMinMs` **MUST** stay greater than `0`. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSR-LOAD-08` | When lowering `pendingMs` below the default, `pendingMinMs` **MUST** stay greater than `0`. | medium |
 
 `wrapInSuspense` exists as a route option. The async-boundary mental model is React's (skill `react-developer`); the router only decides **where** the boundary falls.
 
@@ -241,10 +243,10 @@ export const Route = createFileRoute('/posts')({
 
 Router defaults: `defaultErrorComponent`, `defaultOnCatch`. There is also `onCatch: (error: Error, errorInfo: ErrorInfo) => void`. For **loader errors**, `reset` alone is not enough: `router.invalidate()` coordinates the loader reload with the error boundary reset.
 
-| ID | Rule |
-| --- | --- |
-| `TSR-LOAD-09` | A route with a `loader` **MUST** have its own `errorComponent` or a `defaultErrorComponent` configured on the router. |
-| `TSR-LOAD-10` | Loader error recovery **MUST** call `router.invalidate()`, not only the `errorComponent`'s `reset`. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSR-LOAD-09` | A route with a `loader` **MUST** have its own `errorComponent` or a `defaultErrorComponent` configured on the router. | medium |
+| `TSR-LOAD-10` | Loader error recovery **MUST** call `router.invalidate()`, not only the `errorComponent`'s `reset`. | medium |
 
 ### `notFoundComponent` and `notFound()`
 
@@ -264,9 +266,9 @@ export const Route = createFileRoute('/posts/$postId')({
 - `notFound` and `notFoundComponent` do not work with `NotFoundRoute`.
 - Router `notFoundMode`: `'fuzzy'` (default, nearest matched route with a `notFoundComponent`) or `'root'` (everything goes to the root).
 
-| ID | Rule |
-| --- | --- |
-| `TSR-LOAD-11` | `notFoundComponent` is **NEVER** declared on a leaf route: it renders no `Outlet` and will never show the component. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSR-LOAD-11` | `notFoundComponent` is **NEVER** declared on a leaf route: it renders no `Outlet` and will never show the component. | medium |
 
 ---
 
@@ -321,10 +323,10 @@ Consequences:
 
 `router.invalidate()` selects matching committed, cached and in-flight loader generations for invalidation and retires matching active preload lanes.
 
-| ID | Rule |
-| --- | --- |
-| `TSR-LOAD-12` | `beforeLoad` **NEVER** has an observable side effect (analytics, store write): it runs on hover preload. |
-| `TSR-LOAD-13` | A mutation that invalidates data served by the native loader **MUST** call `router.invalidate()`. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSR-LOAD-12` | `beforeLoad` **NEVER** has an observable side effect (analytics, store write): it runs on hover preload. | medium |
+| `TSR-LOAD-13` | A mutation that invalidates data served by the native loader **MUST** call `router.invalidate()`. | medium |
 
 ---
 
@@ -380,11 +382,11 @@ const router = createRouter({
 
 Without it the router treats the preload result as fresh for 30 seconds and **does not call the loader**, so `ensureQueryData` never runs and Query's `staleTime` is never consulted. Symptom: stale data after a mutation, with Query "correct" and the router holding it. For Suspense errors, upstream points at `useQueryErrorResetBoundary` to reset queries before re-rendering.
 
-| ID | Rule |
-| --- | --- |
-| `TSR-LOAD-14` | With TanStack Query in the loader, the router **MUST** be created with `defaultPreloadStaleTime: 0`. Canonical for this principle; `TSR-NAV-08` is an alias. |
-| `TSR-LOAD-15` | Loader and component **MUST** share the same `queryOptions` object (same `queryKey` and same `queryFn`), **NEVER** two parallel constructions. |
-| `TSR-LOAD-16` | In the loader, Query cache warming **MUST** respect the cache: `ensureQueryData`, or `queryClient.query({ ...options, staleTime: 'static' })` where `ensureQueryData` is deprecated (or `prefetchQuery` when blocking is not wanted), **NEVER** `fetchQuery`. |
+| ID | Rule | Severity |
+| --- | --- | --- |
+| `TSR-LOAD-14` | With TanStack Query in the loader, the router **MUST** be created with `defaultPreloadStaleTime: 0`. Canonical for this principle; `TSR-NAV-08` is an alias. | medium |
+| `TSR-LOAD-15` | Loader and component **MUST** share the same `queryOptions` object (same `queryKey` and same `queryFn`), **NEVER** two parallel constructions. | medium |
+| `TSR-LOAD-16` | In the loader, Query cache warming **MUST** respect the cache: `ensureQueryData`, or `queryClient.query({ ...options, staleTime: 'static' })` where `ensureQueryData` is deprecated (or `prefetchQuery` when blocking is not wanted), **NEVER** `fetchQuery`. | medium |
 
 ---
 
