@@ -130,13 +130,15 @@ The central rule: **a state that only changes the appearance is a control, not i
 
 A **variant prop** is a prop with a fixed list of values where each value gives a different look: `variant`, `size`, `tone`. An HTML attribute counts when the component styles some of its values. An Input that has its own classes for `type="search"` and `type="file"` gets a `Types` story with the values it styles, plus the plain one. When the type is open (`size` also accepts any number), show the fixed values. Add one open value only if it looks different.
 
+A component that fills the whole page (a page shell, a Template) cannot be shown side by side: each instance brings its own `main` landmark. Give it one story per value instead (`FullWidth`, `SidebarOnRight`).
+
 A **state** goes in `States` only when the component styles it. Look for it in the source: a class, an attribute selector, a `data-*` attribute. "Filled" or "placeholder shown" is not a state unless the source styles it. A boolean prop that only changes the look (`unstyled`) is a control and a row in `States`.
 
 A state the browser sets by itself (autofill) is listed with the interactive ones.
 
-A prop that changes behavior but not what is seen is a control only. It gets no story, even when it swaps the element underneath. Name the behavior under "Handed to other skills".
+A prop that changes behavior but not what is seen is a control only. It gets no story, even when it swaps the element underneath. A prop that swaps the rendered element gets a story only when the result looks or acts differently for the user: a Button rendered as a link navigates, so `AsLink` is a story; a layout box rendered as a `ul` looks the same, so it is a control. Name the behavior under "Handed to other skills".
 
-**Playground controls** are the props that change what is seen: the variant props, the state props the component styles, and the text props (`children`, `placeholder`). A prop that changes only behavior may be a control too. Callbacks and props that take an element are not controls.
+**Playground controls** are the props that change what is seen: the variant props, the state props the component styles, and the text props (`children`, `placeholder`). A prop that changes only behavior may be a control too. Callbacks and props that take an element are not controls. A prop that only sets the first value (`defaultOpen`) is not a control either: changing it after the first render does nothing. Give that value a story.
 
 A state becomes its own story only when at least one of these is true:
 
@@ -182,7 +184,7 @@ The error story is exported as `ErrorState` and shown as "Error". A module-level
 
 More names:
 
-- Another variant prop: the plural of the prop. `tone` gives `Tones`, `type` gives `Types`.
+- Another variant prop: the plural of the prop. `tone` gives `Tones`, `type` gives `Types`. When the plural reads badly, use the noun: `align` gives `Alignments`, `justify` gives `Justifications`.
 - `LongText`: when the component shows text the consumer supplies (a label, a value) that can be longer than its box.
 - A structural story: what the component becomes. `AsLink`, `WithIcon`, `Collapsed`.
 - A story that exists only to prove behavior: what is guaranteed, verb first. `SubmitsOnEnter`, `BlocksClickWhileLoading`.

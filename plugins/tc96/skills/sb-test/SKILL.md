@@ -61,7 +61,7 @@ It does not prove looks. That is the picture. It does not re-check the accessibi
 - Add a new story only when no existing story sets up the situation. Name it after what it guarantees, verb first (`SubmitsOnEnter`). The full naming rule is in sb-plan.
 - One guarantee per `play`. Several assertions are fine when they prove the same guarantee. When one story must prove two close guarantees (a click activates, and so do Enter and Space), use one `step` per guarantee.
 - Find elements the way a user does: by role and accessible name, or by label. Never by class, test id or DOM position. If a form control cannot be found because the story gives it no label, add the label to the story and say so in the report. Do not fall back to the placeholder.
-- Every assertion must be able to fail. Do not assert what the story wrote itself. If the story passes `disabled`, `toBeDisabled()` alone proves little. Assert the consequence: the handler was not called, or the element cannot take focus. Never assert a class name.
+- Every assertion must be able to fail. Do not assert what the story wrote itself. If the story passes `disabled`, `toBeDisabled()` alone proves little. Assert the consequence: the handler was not called, or the element cannot take focus. Never assert a class name. For a layout component, the consequence is the layout itself: assert the computed style (`getComputedStyle(element).gap`) or where the children sit (`getBoundingClientRect()`).
 - Callbacks are `fn()` in `args`. Assert the call with `toHaveBeenCalledOnce()` or `not.toHaveBeenCalled()`.
 - Await every `expect` and every `userEvent` call.
 - `userEvent.click(element)` from the `play` context took one argument in the checked version: a second argument failed the type check (`Expected 1 arguments, but got 2`).
@@ -132,6 +132,12 @@ await userEvent.keyboard('{Enter}')
 ```
 
 For hover, `userEvent.hover(element)` exists. Read a computed style before and after, inside `waitFor`, because a transition may delay it. If the style cannot be read reliably, leave the state to the picture and say so in the report.
+
+Three cases found on a page shell:
+
+- `userEvent.tab()` does not respect the `inert` attribute. To prove an inert region is skipped, call `element.focus()` and assert `not.toHaveFocus()`.
+- Content rendered in a portal (a sheet, a dialog) is outside `canvas`. Query it with `within(document.body)`.
+- Right after something opens with a fade, wrap the visibility assertion in `waitFor`.
 
 Group long flows with `step('label', async () => { ... })`.
 

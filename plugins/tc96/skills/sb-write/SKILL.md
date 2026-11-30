@@ -147,6 +147,7 @@ export const Loading: Story = {
 - **Values.** List the values of a variant prop once, in a `const` array `as const`, in the order the plan gives. Reuse it for the `argTypes` options and for the side-by-side story. Read them from the component source. Never type one that is not there.
 - **Labels.** In a side-by-side story, the visible text of each instance is its value, so the picture explains itself. An instance with no text (an icon-only button) carries the value in its accessible name. A form control gets a visible `<label htmlFor="input-sm">sm</label>` and a matching unique `id`. Wrapping the control in the `<label>` can fail a linter that does not know the component is an input. Every story of a form control renders its label, `Playground` included: a placeholder is not a label.
 - **Real state, no styling.** Set the real prop or attribute (`disabled`, `aria-invalid`). Never fake a state with a class. No color or theme classes. Layout classes only: flex, gap, width. The look comes from the component.
+- **A layout component needs something to lay out.** A stack, a grid or a container shows nothing by itself. Fill it with plain placeholder boxes from one small helper in the story file. The boxes may use the project's token classes for border and background, so the layout can be seen. This is the one exception to the rule above.
 - **The environment is not an arg.** Width limits, theme, router and data providers go in `decorators`. Global ones belong to the preview.
 - **No comments** in the story file that narrate what the code does.
 
@@ -201,7 +202,8 @@ The generated page shows, in order (each part and what feeds it):
 - They show realistic content, not placeholder boxes.
 - A Block is copied, so its code must be readable where the reader finds it. Keep the markup in the story file and do not hide it in a helper the reader would also have to copy. Check how the project shows a story's code (a code panel, the docs page) and that the block's code appears there.
 - A Template is one story per page, built on a page shell from `Patterns/Page`.
-- Templates use `parameters: { layout: 'fullscreen' }`. Other accepted values: `'centered'`, `'padded'`.
+- Templates and page shells use `parameters: { layout: 'fullscreen' }`. Other accepted values: `'centered'`, `'padded'`. Setting it overrides the preview's default; that is not repeating the preview.
+- A full-page story with fixed or full-height parts can cover the generated docs page. Check how the project's other full-page stories are shown there and do the same.
 - Providers (router, query client) go in `decorators`, or in the preview when global.
 - The story never calls the real backend. Setting up the data is the topic of sb-test.
 
