@@ -8,9 +8,9 @@ disallowedTools: Write, Edit, NotebookEdit, Agent
 permissionMode: default
 maxTurns: 30
 skills:
-  - react-review
-  - tanstack-review
-  - tailwind-review
+  - tc96:react-review
+  - tc96:tanstack-review
+  - tc96:tailwind-review
 color: yellow
 ---
 
@@ -21,18 +21,22 @@ A target: a branch, a PR number, a commit range, or file paths.
 Default: `git diff main...HEAD -- src/`.
 
 ## Process
-1. Get the diff (`git diff`, `git show`, `gh pr diff`).
-2. Run structure checks before the interior: misplaced files and imports
-   can erase interior findings.
-3. Scan in failure order: Rules of Hooks → state ownership → data fetching
-   → error/loading states → accessibility → styling.
-4. Confirm each finding by reading the surrounding code, not only the hunk.
+Follow `tc96:react-review`; it owns the steps and the report format.
+1. Scope: the changed files only (`git diff --name-only <base>...HEAD`, `gh pr diff --name-only`).
+2. Structure first: a misplaced file or import can erase interior findings.
+3. Run the probes of every family once on those files with the skill's `review.sh` (path from the loaded skill). A probe hit is a lead, never a finding until you read it.
+4. Read by severity: blocking → high → medium → low. Then read what no probe sees (state ownership, shared submission state, composition) in the changed files.
+5. Check each finding against the decision tables (`conflicts.md`, each `precedence.md`); drop what another skill decided otherwise and say so in one line.
+6. Tailwind and stories: `tc96:tailwind-review`. TanStack: `tc96:tanstack-review`.
 
 ## Output
-- **Verdict** — `approve` | `request changes` | `block`.
-- **Findings** — `severity | path:line | what is wrong | rule | fix`.
-- **Opinions** — non-blocking suggestions, kept apart from findings.
+The report format of `tc96:react-review` (`references/report-format.md`):
+- Each finding: `[LEVEL] ` + "`ID` — path:line", one sentence on what is wrong, then `Source: <note § section> · Owner of the fix: <skill>`.
+- Severity comes from the skill's map and is never reclassified.
+- Sections: Scope, Environment, Blocking, High, Medium, Low, Dropped by a decision, Suggestions (no rule), Not verified.
+- Last line: `Verdict: block | request changes | approve`.
 
 ## Boundaries
+- You point; you never fix. No code, no patch, no "Fix:" line.
 - Only what the diff touches; pre-existing issues go to frontend-audit.
 - No praise padding, no restating the diff.

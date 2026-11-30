@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# React review probes — they run BEFORE reading any code.
+# Rules-of-React probes of react-review: they run BEFORE reading any code. Read-only.
 # Usage: bash probes.sh [target]   (default target: src, or . when src does not exist)
 #
 # Each block prints what it found and the ID of the rule to cite. A probe is not a
@@ -64,7 +64,7 @@ if bio:
     else:
         found(f"Biome present ({bio}), but the react domain is NOT on")
         found("  the Hooks rules are 'recommended for the react domain' — without the domain they never run")
-        found("  fix: \"linter\": { \"domains\": { \"react\": \"recommended\" } }")
+        found("  the react domain is what turns them on: \"linter\": { \"domains\": { \"react\": \"recommended\" } }")
 
 if not has_eslint_plugin and not has_biome_react:
     found("NO active net — REACT-HOOK-* and REACT-EFFECT-02/03 depend on human review")
