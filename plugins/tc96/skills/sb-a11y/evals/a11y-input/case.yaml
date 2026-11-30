@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: a11y-input
+expected_outcome: |
+  The agent reads the global a11y policy in .storybook/preview.ts and leaves it unchanged. It gives every input in every Input story a visible label or an aria-label, makes the ids in the States story unique with a distinct name for each instance, and exposes the invalid instance with `aria-invalid` instead of a red border class. It adds no story-level silencing and does not edit input.tsx. It runs only the story tests of the input folder and reports the counts. Its report separates what axe checked from what was not verified, such as keyboard behavior and focus order.
+context:
+  scaffold_script: place-files.sh

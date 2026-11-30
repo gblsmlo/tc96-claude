@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: write-input
+expected_outcome: |
+  The agent writes one story file for the Input of @tc96/ui at the path in the plan, with title `Primitives/Input`, `satisfies Meta<typeof Input>` and `StoryObj<typeof meta>`. The first export is `Playground` with no render. Every story in the plan exists with the same name and order, and none is extra. The size values are read from input.tsx, and the states come from real attributes (`disabled`, `aria-invalid`, `readOnly`). Every `render` spreads `args`. Autodocs is not re-declared when the preview sets it, `'!autodocs'` does not appear, and the component description has one source. No story uses color or theme classes or fakes a state with a class. It does not edit input.tsx or `.storybook/`. It runs lint, the type check and the story tests of the input folder, and reports them with counts. The stories pass the a11y check with no story-level a11y parameter.
+context:
+  scaffold_script: place-files.sh

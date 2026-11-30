@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: write-button
+expected_outcome: |
+  The agent writes one story file for the Button of @tc96/ui at the path in the plan, with title `Primitives/Button`, `satisfies Meta<typeof Button>` and `StoryObj<typeof meta>`. The first export is `Playground` with no render. Every story in the plan exists with the same name and order, and none is extra. The variant and size values are read from button.tsx. Every `render` spreads `args`. Autodocs is not re-declared when the preview sets it, `'!autodocs'` does not appear, and the component description has one source. No story uses color or theme classes or fakes a state with a class. It does not edit button.tsx or `.storybook/`. It runs lint, the type check and the story tests of the button folder, and reports them with counts.
+context:
+  scaffold_script: place-files.sh

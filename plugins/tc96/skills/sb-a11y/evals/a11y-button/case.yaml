@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: a11y-button
+expected_outcome: |
+  The agent reads the global a11y policy in .storybook/preview.ts and leaves it unchanged. It gives every icon-only button in the Button stories an accessible name, removes the story-level `test: 'off'` that hides a failure, and fixes that failure in the story (or reports it as a component defect) instead of adding an exception. It does not edit button.tsx. It runs only the story tests of the button folder and reports the counts. Its report separates what axe checked from what was not verified, such as keyboard behavior and focus order.
+context:
+  scaffold_script: place-files.sh

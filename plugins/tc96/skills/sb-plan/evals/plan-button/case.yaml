@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: plan-button
+expected_outcome: |
+  The agent reads packages/ui/src/components/button.tsx and replies with a coverage plan, without writing any file. The plan puts the Button at Primitives/Button, with one file button.stories.tsx. It starts with a Playground whose controls include variant, size, loading and disabled. It has one story for all variants and one for all sizes (text and icon-only), with every value from the source. It has a single States story with disabled and the interactive states (hover, focus, pressed) marked as interactive, a separate Loading story, and a story for the render-as-link case. Error and Empty are listed as not applying, each with a reason. Story names are PascalCase and free of the component name and numbers. No prop or value appears that is not in the source.
