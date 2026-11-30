@@ -198,7 +198,7 @@ Cole este bloco no `CLAUDE.md` ou `AGENTS.md` do projeto (ou no `~/.claude/CLAUD
 | Família | Skills |
 |---|---|
 | Arquitetura | `arch-monorepo`, `arch-app` |
-| React | `react-developer`, `react-structure`, `react-review`, `react-audit`, `react-hook`, `react-form`, `react-best-practices`, `react-bundle` |
+| React | `react-developer`, `react-structure`, `react-review`, `react-audit`, `react-hook`, `react-form`, `react-best-practices`, `react-bundle`, `react-security` |
 | TanStack | `tanstack-router`, `tanstack-query`, `tanstack-review` |
 | Tailwind e Storybook | `tailwind-build`, `tailwind-review`, `storybook-write` |
 | Drizzle | `drizzle-query`, `drizzle-mutation`, `drizzle-zod`, `drizzle-review` |

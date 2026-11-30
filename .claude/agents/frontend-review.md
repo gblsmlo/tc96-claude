@@ -1,6 +1,6 @@
 ---
 name: frontend-review
-description: Use proactively right after frontend-builder or frontend-ui-builder finishes, and whenever a frontend diff, PR, branch or file needs a verdict — "review this", "check my changes", "can this be merged", "approve or block". Reviews only what changed (React, TanStack Router/Query, forms, Tailwind, stories) in a fresh context, and returns approve, request changes or block, with each finding tied to file:line and the rule it breaks. Read-only. For problems outside the diff, use frontend-audit. To apply the fixes, use frontend-builder, or frontend-ui-builder for the UI kit and its stories.
+description: Use proactively right after frontend-builder or frontend-ui-builder finishes, and whenever a frontend diff, PR, branch or file needs a verdict — "review this", "check my changes", "can this be merged", "approve or block". Reviews only what changed (React, TanStack Router/Query, forms, Tailwind, stories, security) in a fresh context, and returns approve, request changes or block, with each finding tied to file:line and the rule it breaks. Read-only. For problems outside the diff, use frontend-audit. To apply the fixes, use frontend-builder, or frontend-ui-builder for the UI kit and its stories.
 model: sonnet
 effort: high
 tools: Read, Grep, Glob, Bash
@@ -11,6 +11,7 @@ skills:
   - tc96:react-review
   - tc96:tanstack-review
   - tc96:tailwind-review
+  - tc96:react-security
 color: yellow
 ---
 
@@ -28,6 +29,7 @@ Follow `tc96:react-review`; it owns the steps and the report format.
 4. Read by severity: blocking → high → medium → low. Then read what no probe sees (state ownership, shared submission state, composition) in the changed files.
 5. Check each finding against the decision tables (`conflicts.md`, each `precedence.md`); drop what another skill decided otherwise and say so in one line.
 6. Tailwind and stories: `tc96:tailwind-review`. TanStack: `tc96:tanstack-review`.
+7. Security: `tc96:react-security` on the same changed files (its `probes.sh`, path from the loaded skill). `REACT-SEC-*` levels come from that skill's rule index, not from `react-review`'s id-map.
 
 ## Output
 The report format of `tc96:react-review` (`references/report-format.md`):
