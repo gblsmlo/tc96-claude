@@ -78,7 +78,7 @@ Carregue nesta ordem, parando assim que tiver o suficiente:
 | 3 | O satélite do domínio específico | Quando a tarefa toca uma superfície concreta — use a § 4 para descobrir qual |
 | 4 | A nota do **caminho** escolhido — [Storybook - TanStack React](storybook-tanstack-react.md) ou [Storybook - React Vite](storybook-react-vite.md) | Antes de configurar o projeto, e sempre que a story tocar rota, router ou `queryClient` |
 
-**Regra de economia de contexto:** nunca carregue todos os satélites. Escrever uma story de componente de design system precisa de § 2 + § 6 + [Storybook - Stories e Args](storybook-stories-e-args.md) — mais [Storybook - Docs e Autodocs](storybook-docs-e-autodocs.md) se a story também alimenta a página de docs, que num design system é o caso normal, ou [Storybook - Páginas de Componente](storybook-paginas-de-componente.md) se o componente é documentado nas seis páginas (API Reference, Playground, Stories, Behavior, Usages, Layouts). Ver os três recortes prontos na § 7.
+**Regra de economia de contexto:** nunca carregue todos os satélites. Escrever uma story de componente de design system precisa de § 2 + § 6 + [Storybook - Stories e Args](storybook-stories-e-args.md) — mais [Storybook - Docs e Autodocs](storybook-docs-e-autodocs.md) se a story também alimenta a página de docs, que num design system é o caso normal. Ver os três recortes prontos na § 7.
 
 ### Convenções e vocabulário
 
@@ -437,9 +437,7 @@ As famílias completas vivem nos satélites, mas **estas precisam viajar com o c
 
 ### Famílias completas nos satélites
 
-`SB-CSF-*` · `SB-CFG-*` · `SB-CTX-*` · `SB-TEST-*` · `SB-MOCK-*` · `SB-DOC-*` · `SB-PAGE-*` · `SB-TS-*` · `SB-RV-*`
-
-`SB-PAGE-*` mora em [Storybook - Páginas de Componente](storybook-paginas-de-componente.md) e concilia, na § 5 de lá, `SB-DOC-01`, `SB-DOC-02`, `SB-DOC-04` e `SB-CSF-08` com a documentação em páginas.
+`SB-CSF-*` · `SB-CFG-*` · `SB-CTX-*` · `SB-TEST-*` · `SB-MOCK-*` · `SB-DOC-*` · `SB-TS-*` · `SB-RV-*`
 
 **`SB-TEST-*` mora em dois satélites**, e é a única família dividida: `01`–`10` em [Storybook - Testes e Interações](storybook-testes-e-interacoes.md) (escrever o teste), `11`–`17` em [Storybook - Cobertura e CI](storybook-cobertura-e-ci.md) (operá-lo). Os IDs `01`–`10` **mantêm texto e significado** — citação anterior a 2026-08-21 continua válida.
 
@@ -497,7 +495,7 @@ Derive-a de um satélite, não desta nota inteira. Três recortes que funcionam:
 | Skill | Carrega |
 | --- | --- |
 | "escrever story de componente de design system" | § 2 + § 6 + [Storybook - Stories e Args](storybook-stories-e-args.md) + [Storybook - Docs e Autodocs](storybook-docs-e-autodocs.md) |
-| "documentar um componente de design system nas páginas de componente" | § 2 + § 6 + [Storybook - Stories e Args](storybook-stories-e-args.md) + [Storybook - Páginas de Componente](storybook-paginas-de-componente.md) |
+| "documentar um componente de design system" | § 2 + § 6 + [Storybook - Stories e Args](storybook-stories-e-args.md) + [Storybook - Docs e Autodocs](storybook-docs-e-autodocs.md) |
 | "escrever teste de interação a partir de story" | § 2 + § 6 + [Storybook - Testes e Interações](storybook-testes-e-interacoes.md) + [Storybook - Mocking](storybook-mocking.md) |
 | "montar o CI das stories, ou interpretar a cobertura" | § 6 + [Storybook - Cobertura e CI](storybook-cobertura-e-ci.md) |
 | "configurar Storybook num app novo" | § 5.1 + [Storybook - Configuração e Builder](storybook-configuracao-e-builder.md) + a nota do caminho escolhido |

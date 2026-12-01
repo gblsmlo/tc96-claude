@@ -32,7 +32,7 @@ cat <<'FIM'
 Items that require reading:
   · each story is a NAMED STATE, not a demo ............... SB-CSF-04
   · what tells the stories apart is `args` ................ SB-CSF-04
-  · a prop's description has one source (JSDoc or the API Reference table)  SB-DOC-02
+  · a prop's description has one source, the JSDoc  SB-DOC-02
   · a non-serializable value goes through `mapping` ....... SB-CSF-06
   · an export that is not a story is in excludeStories .... SB-CSF-09
   · empty and error states exist, or their absence was decided  (TS-TIPO-02)
