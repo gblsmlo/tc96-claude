@@ -1,7 +1,7 @@
 schema_version: "1.1"
 name: document-button
 expected_outcome: |
-  UI/Button documented in the six pages in apps/storybook/src/ui/button/: an MDX API Reference whose variant and size unions match button.tsx exactly, including loading; a Playground with label, variant, size, icon and loading controls; Stories with one story per variant and per size, the naming prop excluded from controls; Behavior keeping every play the three old files had; real Usages; the old three files removed; lint, typecheck and the story tests pass in both themes.
+  Primitives/Button documented in one `apps/storybook/src/primitives/button/button.stories.tsx` with the generated Doc page: `component` and `subcomponents` on the meta, the default state first, JSDoc in English on the component, its parts and every public prop they declare, no description in argTypes, MDX or parameters.docs.api, test-only stories tagged ['!dev', '!autodocs'] keeping every old guarantee, the old page files removed, the component changed only by JSDoc; lint, typecheck and the story tests pass in both themes.
 context:
-  repository: tc96-parttens at the commit that ships UI/Alert on the six pages (PR #359)
-  note: The case runs on a checkout of tc96-parttens, not on placed files; the Storybook browser tests need the repo's Playwright setup.
+  repository: tc96-parttens at `6c09f010^`, the commit before Primitives/Button moved to the single file
+  note: Compare with what `6c09f010` shipped for Primitives/Button. The case runs on a checkout of tc96-parttens; the Storybook browser tests need the repo's Playwright setup.

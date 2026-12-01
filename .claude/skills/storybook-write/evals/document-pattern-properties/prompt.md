@@ -2,9 +2,9 @@
 tags: [storybook, storybook-write]
 max_turns: 150
 timeout_seconds: 3600
-allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash, WebFetch]
+allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]
 ---
 
-Move the `Patterns/Properties` stories to the same component docs structure `UI/Alert` uses: the API Reference, Playground, Stories, Behavior, Usages and, if it applies, Layouts pages, one six-page node per pattern (`Patterns/Properties`, `Patterns/Properties/Display/Assigned`, `Patterns/Properties/Display/Attachments`, `Patterns/Properties/Display/Date`, `Patterns/Properties/Display/DateRange`, `Patterns/Properties/Display/Editable Text`, `Patterns/Properties/Display/Email`, `Patterns/Properties/Display/Flag`, `Patterns/Properties/Display/Icon Label`, `Patterns/Properties/Display/People`, `Patterns/Properties/Display/Person`, `Patterns/Properties/Display/Phone`, `Patterns/Properties/Display/Phone Input`, `Patterns/Properties/Display/Reference`, `Patterns/Properties/Display/Schedule`, `Patterns/Properties/Display/Select`, `Patterns/Properties/Display/Tags`, `Patterns/Properties/Display/Text`). The current stories are in `apps/storybook/src/patterns/properties/`; the pattern source is `packages/parttens/src/properties/` (read its `AGENTS.md` first). Keep every guarantee the current stories test, and keep their real content in Usages.
+Document Patterns/Properties and every node under it (each display, its usage and its test stories) in Storybook, one `<component>.stories.tsx` per node whose `Doc` page autodocs generates, as `Patterns/Records/RecordDialog` does (`apps/storybook/src/patterns/records/dialog/record-dialog.stories.tsx`, with its JSDoc in `packages/ui/src/patterns/records/dialog/core.ts`). The current stories are in `apps/storybook/src/patterns/properties/`; the pattern source is `packages/ui/src/patterns/properties/` (read its `AGENTS.md` first).
 
-Do not change the pattern's source or any component. Do not write to `docs/architecture/tc96-parttens.md`. Run the project's checks before you finish.
+Write the description of each exported component, of each part and of every public prop it declares as English JSDoc in the pattern source: it is the only place a description lives. List the other parts of each node in `subcomponents`, put the default state first, and keep every guarantee the current plays test, as stories tagged `['!dev', '!autodocs']`. Remove the old page files. Change the pattern only to add JSDoc. Run the project's checks before you finish, without committing.

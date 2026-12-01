@@ -1,7 +1,7 @@
 schema_version: "1.1"
 name: document-accordion
 expected_outcome: |
-  UI/Accordion documented from scratch in six pages, accordion added through sync:coss.
+  Primitives/Accordion documented in one `apps/storybook/src/primitives/accordion/accordion.stories.tsx` with the generated Doc page: `component` and `subcomponents` on the meta, the default state first, JSDoc in English on the component, its parts and every public prop they declare, no description in argTypes, MDX or parameters.docs.api, test-only stories tagged ['!dev', '!autodocs'] keeping every old guarantee, the old page files removed, the component changed only by JSDoc; lint, typecheck and the story tests pass in both themes.
 context:
-  repository: tc96-parttens main after PR #413
-  note: Round 13 of the skill (commit on feat/storybook-write-r11). The case runs on a checkout of tc96-parttens.
+  repository: tc96-parttens at `1e3f81f0^`, the commit before Primitives/Accordion moved to the single file
+  note: Compare with what `1e3f81f0` shipped for Primitives/Accordion. The case runs on a checkout of tc96-parttens; the Storybook browser tests need the repo's Playwright setup.

@@ -1,10 +1,10 @@
 ---
 tags: [storybook, storybook-write]
-max_turns: 150
+max_turns: 120
 timeout_seconds: 3600
-allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash, WebFetch]
+allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]
 ---
 
-Move `UI/Calendar` to the same component docs structure `UI/Alert` uses: the API Reference, Playground, Stories, Behavior, Usages and Layouts pages, in `apps/storybook/src/ui/calendar/`. The current stories are `apps/storybook/src/ui/calendar.stories.tsx`; the component is `packages/ui/src/calendar.tsx`. Use https://coss.com/ui/docs/components/calendar as the reference for the calendar.
+Document `Primitives/Calendar` in Storybook in one `calendar.stories.tsx` whose `Doc` page autodocs generates, as `Primitives/Alert` does (`apps/storybook/src/primitives/alert/alert.stories.tsx`, with its JSDoc in `packages/ui/src/components/alert/alert.tsx`). The current stories are in `apps/storybook/src/primitives/calendar/`; the component is `packages/ui/src/components/calendar.tsx`.
 
-Keep the existing layouts: do not create new ones. The usages follow the same rule: only the existing compositions, no new usages. Keep every guarantee the current stories test. Do not change the component. Run the project's checks before you finish.
+Write the description of the component, of each exported part and of every public prop it declares as English JSDoc in the component source: it is the only place a description lives. List the other parts in `subcomponents`, put the default state first, and keep every guarantee the current plays test, as stories tagged `['!dev', '!autodocs']`. Remove the old page files. Change the component only to add JSDoc. Run the project's checks before you finish, without committing.

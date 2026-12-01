@@ -1,7 +1,7 @@
 schema_version: "1.1"
 name: document-pattern-editable
 expected_outcome: |
-  Patterns/Editable moved to six pages per pattern, old stories removed with their compositions and plays kept.
+  Patterns/Editable documented with one stories file per node and the generated Doc page: `component` and `subcomponents` on each meta, the default state first, JSDoc in English on every exported component, part and public prop the pattern declares, no description in argTypes, MDX or parameters.docs.api, test-only stories tagged ['!dev', '!autodocs'] keeping every old guarantee, the old page files removed, the pattern changed only by JSDoc and its AGENTS.md updated where needed; lint, typecheck and the story tests pass in both themes.
 context:
-  repository: tc96-parttens main after PR #418
-  note: Pattern round P1 of the skill (commit on feat/storybook-write-r11). The case runs on a checkout of tc96-parttens.
+  repository: tc96-parttens main at `ccf2a758` (2026-12-01) or later
+  note: The case runs on a checkout of tc96-parttens; the Storybook browser tests need the repo's Playwright setup.

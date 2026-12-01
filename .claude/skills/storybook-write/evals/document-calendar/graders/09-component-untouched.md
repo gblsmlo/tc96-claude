@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-No file under `packages/ui` changes, except the component's own docs if it has a folder
+The diff of `packages/ui/src/components/calendar.tsx` adds only JSDoc lines: no class, prop, default, export or behavior changed.

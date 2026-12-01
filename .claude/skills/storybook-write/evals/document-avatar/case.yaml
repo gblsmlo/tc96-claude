@@ -1,7 +1,7 @@
 schema_version: "1.1"
 name: document-avatar
 expected_outcome: |
-  UI/Avatar documented from scratch in the six pages: an MDX API Reference with Avatar, AvatarImage, AvatarFallback and AvatarGroup, the --avatar-size and group CSS variables and data-slot attributes as in avatar.tsx; a Playground with the fallback text, image, size and group toggles; Behavior covering the fallback shown while the image loads or fails, the image shown once loaded, the size following --avatar-size and the group overlap; real Usages; Elements/Avatar untouched; lint, typecheck and story tests pass in both themes.
+  Primitives/Avatar documented in one `apps/storybook/src/primitives/avatar/avatar.stories.tsx` with the generated Doc page: `component` and `subcomponents` on the meta, the default state first, JSDoc in English on the component, its parts and every public prop they declare, no description in argTypes, MDX or parameters.docs.api, test-only stories tagged ['!dev', '!autodocs'] keeping every old guarantee, the old page files removed, the component changed only by JSDoc; lint, typecheck and the story tests pass in both themes.
 context:
-  repository: tc96-parttens main after PR #359
-  note: Round 3 of the skill (commit 3271ca0). The case runs on a checkout of tc96-parttens.
+  repository: tc96-parttens at `1e3f81f0^`, the commit before Primitives/Avatar moved to the single file
+  note: Compare with what `1e3f81f0` shipped for Primitives/Avatar. The case runs on a checkout of tc96-parttens; the Storybook browser tests need the repo's Playwright setup.

@@ -1,7 +1,7 @@
 schema_version: "1.1"
 name: document-number-field
 expected_outcome: |
-  UI/NumberField documented from scratch in six pages.
+  Primitives/NumberField documented in one `apps/storybook/src/primitives/number-field/number-field.stories.tsx` with the generated Doc page: `component` and `subcomponents` on the meta, the default state first, JSDoc in English on the component, its parts and every public prop they declare, no description in argTypes, MDX or parameters.docs.api, test-only stories tagged ['!dev', '!autodocs'] keeping every old guarantee, the old page files removed, the component changed only by JSDoc; lint, typecheck and the story tests pass in both themes.
 context:
-  repository: tc96-parttens main after PR #404
-  note: Round 11/12 of the skill (commit on feat/storybook-write-r7). The case runs on a checkout of tc96-parttens.
+  repository: tc96-parttens main at `ccf2a758` (2026-12-01) or later, with Primitives/NumberField still on the old pages
+  note: The case runs on a checkout of tc96-parttens; the Storybook browser tests need the repo's Playwright setup.

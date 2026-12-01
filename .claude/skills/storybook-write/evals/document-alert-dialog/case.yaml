@@ -1,7 +1,7 @@
 schema_version: "1.1"
 name: document-alert-dialog
 expected_outcome: |
-  UI/AlertDialog documented from scratch in the six pages: an MDX API Reference with a section per exported part in anatomy order, matching alert-dialog.tsx; a Playground with title, description, action labels and open-state controls; Behavior covering opening from the trigger, the alertdialog role and name, focus moving into the popup, Escape and Cancel closing and returning focus, and the action callback; real Usages (destructive confirmation, unsaved changes); lint, typecheck and the story tests pass in both themes.
+  Primitives/AlertDialog documented in one `apps/storybook/src/primitives/alert-dialog/alert-dialog.stories.tsx` with the generated Doc page: `component` and `subcomponents` on the meta, the default state first, JSDoc in English on the component, its parts and every public prop they declare, no description in argTypes, MDX or parameters.docs.api, test-only stories tagged ['!dev', '!autodocs'] keeping every old guarantee, the old page files removed, the component changed only by JSDoc; lint, typecheck and the story tests pass in both themes.
 context:
-  repository: tc96-parttens at the commit that ships UI/Alert on the six pages (PR #359)
-  note: Round 2 of the skill (commit 20dfab6). The case runs on a checkout of tc96-parttens.
+  repository: tc96-parttens at `1e3f81f0^`, the commit before Primitives/AlertDialog moved to the single file
+  note: Compare with what `1e3f81f0` shipped for Primitives/AlertDialog. The case runs on a checkout of tc96-parttens; the Storybook browser tests need the repo's Playwright setup.

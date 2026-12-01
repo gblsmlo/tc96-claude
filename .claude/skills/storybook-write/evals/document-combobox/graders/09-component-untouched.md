@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-No file under `packages/ui` changes
+The diff of `packages/ui/src/components/combobox.tsx` adds only JSDoc lines: no class, prop, default, export or behavior changed.

@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-The only change under `packages/ui` is the `checkbox-group` item added by `bun run sync:coss checkbox-group` (its file and its `ui.manifest.json` entry), and `bun run check:coss` passes
+The diff of `packages/ui/src/components/checkbox-group.tsx` adds only JSDoc lines: no class, prop, default, export or behavior changed.

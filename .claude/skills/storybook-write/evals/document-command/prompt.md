@@ -1,10 +1,10 @@
 ---
 tags: [storybook, storybook-write]
-max_turns: 150
+max_turns: 120
 timeout_seconds: 3600
-allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash, WebFetch]
+allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]
 ---
 
-Create the Storybook docs for `UI/Command` from scratch, with the same component docs structure `UI/Alert` uses: the API Reference, Playground, Stories, Behavior, Usages and, if it applies, Layouts pages. The component is `packages/ui/src/command.tsx`; put the pages in `apps/storybook/src/ui/command/`. Use https://coss.com/ui/docs/components/command as the reference for what the component is for and how it is used.
+Document `Primitives/Command` in Storybook in one `command.stories.tsx` whose `Doc` page autodocs generates, as `Primitives/Alert` does (`apps/storybook/src/primitives/alert/alert.stories.tsx`, with its JSDoc in `packages/ui/src/components/alert/alert.tsx`). The current stories are in `apps/storybook/src/primitives/command/`; the component is `packages/ui/src/components/command.tsx`.
 
-Do not change the component. Do not write to `docs/architecture/tc96-parttens.md`. Run the project's checks before you finish.
+Write the description of the component, of each exported part and of every public prop it declares as English JSDoc in the component source: it is the only place a description lives. List the other parts in `subcomponents`, put the default state first, and keep every guarantee the current plays test, as stories tagged `['!dev', '!autodocs']`. Remove the old page files. Change the component only to add JSDoc. Run the project's checks before you finish, without committing.
