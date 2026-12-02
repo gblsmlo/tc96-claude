@@ -11,7 +11,7 @@ A skill `.claude/skills/conventional-commit/` parte da skill `conventional-commi
 
 O texto original foi reescrito quase todo. Ficaram dele o fluxo (`git status`, `git diff`, staging, mensagem, commit), a lista de tipos e a estrutura tipo, escopo, descrição, corpo e rodapé.
 
-- **A descrição** começa pelo "quando usar", diz o que a skill devolve e o que fica com a `doc-pr` e com a `tlc-spec-driven`.
+- **A descrição** começa pelo "quando usar", diz o que a skill devolve e o que fica com a `tlc-spec-driven`.
 - **O commit só acontece quando a pessoa pede.** O original mandava o Copilot rodar `git commit` "sem confirmação". A skill nunca faz push, nunca usa `--no-verify` e nunca faz `--amend` de um commit publicado.
 - **`git commit -F <arquivo>` em vez de `-m`.** O `-m` com uma linha só perde o corpo e os rodapés. Além disso, uma mensagem que cite uma flag proibida no `settings.json` (como as de regravar snapshots) seria negada, porque a regra de deny compara a linha de comando inteira.
 - **Correção de um exemplo.** O original tinha `feat!: send email on registration (BREAKING CHANGE: email service required)`. Pela especificação (itens 12, 13 e 16), a explicação vai num rodapé `BREAKING CHANGE:`, não no título.
