@@ -7,7 +7,6 @@ tools: Read, Write, Edit, Grep, Glob, Bash, Skill
 disallowedTools: Agent
 permissionMode: acceptEdits
 maxTurns: 60
-isolation: worktree
 skills:
   - tc96:tailwind-build
 hooks:

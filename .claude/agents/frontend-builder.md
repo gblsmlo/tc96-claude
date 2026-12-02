@@ -10,8 +10,6 @@ disallowedTools: Agent
 # other Bash still follows settings.json allow/deny.
 permissionMode: acceptEdits
 maxTurns: 80
-# Each build runs on its own temporary git worktree (requires a git repo).
-isolation: worktree
 skills:
   - tc96:tanstack-router
   - tc96:tanstack-query
