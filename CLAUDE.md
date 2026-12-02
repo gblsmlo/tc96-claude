@@ -8,8 +8,9 @@
 
 ## Commits and PRs
 
-- PR title: a Conventional Commits header. PR body: follows `doc-pr`. Do not
-  look for a template in `.github/`.
+- PR title: a Conventional Commits header. Do not look for a
+  template in `.github/`.
+- PR title and body are always written by `git-ship` on haiku.
 - No `Co-Authored-By` or other attribution line in commits or PRs.
 - Commit message: imperative subject under 72 characters; body only when the
   "why" is not obvious from the diff.

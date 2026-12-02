@@ -128,7 +128,7 @@ An automatic approval is written in the run log and in a signed comment on the c
 
 ## Merge
 
-1. Push the branch and open the pull request through `git-ship`, after the person's go-ahead for the push. The title is a Conventional Commits header that carries the issue key; the body follows `doc-pr` and links the issue.
+1. Push the branch and open the pull request through `git-ship`, after the person's go-ahead for the push. The title is a Conventional Commits header that carries the issue key; the body links the issue.
 2. Board: `board-sync` moves the issue to `in_review`; its sub-issues are already there from the build and the junction.
 3. Merge through `gh-cli` only when the person asks (`GH-05`), with the repository's merge method.
 4. After the merge: each issue to `done` with its evidence (command, output, date, environment), through `board-sync`. The factory never sets `published`. Write the lessons of the run to the run log, then remove the worktree (`git worktree remove`), which removes `.specs/` with it.

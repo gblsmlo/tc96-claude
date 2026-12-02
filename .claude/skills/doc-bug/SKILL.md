@@ -1,6 +1,6 @@
 ---
 name: doc-bug
-description: Use when a bug, defect, issue or incident needs to be written up from facts the reporter already has — "file this bug", "turn this stack trace into a ticket", "clean up this issue", or a pasted error, screenshot description or Slack complaint to turn into a proper report. Writes a specific title, summary, environment, numbered steps to reproduce, expected versus actual result, the behavior that must stay unchanged, frequency, severity and priority as separate fields, evidence copied verbatim and a workaround, as a tracker-ready body or a file, with every missing fact marked as a gap. A writer only — it does not reproduce the bug, read the code, find the root cause or propose a fix. Not for a new behavior (doc-story), the fix's task list (doc-tasks) or the fix's PR (doc-pr).
+description: Use when a bug, defect, issue or incident needs to be written up from facts the reporter already has — "file this bug", "turn this stack trace into a ticket", "clean up this issue", or a pasted error, screenshot description or Slack complaint to turn into a proper report. Writes a specific title, summary, environment, numbered steps to reproduce, expected versus actual result, the behavior that must stay unchanged, frequency, severity and priority as separate fields, evidence copied verbatim and a workaround, as a tracker-ready body or a file, with every missing fact marked as a gap. A writer only — it does not reproduce the bug, read the code, find the root cause or propose a fix. Not for a new behavior (doc-story) or the fix's task list (doc-tasks).
 source: "[Template: Bug](references/template.md)"
 model: haiku
 effort: medium
@@ -34,7 +34,6 @@ A bug report answers one question: **what fails, where, and how does someone els
 | --- | --- |
 | behavior that never existed and is wanted | `doc-story` |
 | the steps to fix it | `doc-tasks` |
-| the fix, once written | `doc-pr` |
 
 **Anchor:** what happened, and what was expected instead (`DD-CORE-06`). "It's broken" with no actual or expected result is `blocked`: return "what did you see, and what did you expect to see?"
 
