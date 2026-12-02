@@ -1,6 +1,6 @@
 ---
 name: conventional-commit
-description: Use when staged or pending changes need a commit message, or a commit — "commit this", "write the commit message", "make a conventional commit", "is this message right", "split this into commits", "how do I mark a breaking change". Reads the diff and the repository's own convention (recent log, commitlint config), picks the type, scope and imperative description, adds a body that says why and footers for breaking changes and issue references, validates the message with an executable checker, and commits with `git commit -F` only when asked. Returns the message, the checker output and the commit hash. Never pushes. Not for a pull request title and description (doc-pr), rewriting published history, or the per-task commits of the tlc-spec-driven flow (that flow's check_commit.py decides).
+description: Use when staged or pending changes need a commit message, or a commit — "commit this", "write the commit message", "make a conventional commit", "is this message right", "split this into commits", "how do I mark a breaking change". Reads the diff and the repository's own convention (recent log, commitlint config), picks the type, scope and imperative description, adds a body that says why and footers for breaking changes and issue references, validates the message with an executable checker, and commits with `git commit -F` only when asked. Returns the message, the checker output and the commit hash. Never pushes. Not for rewriting published history, or the per-task commits of the tlc-spec-driven flow (that flow's check_commit.py decides).
 source: "[Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)"
 tags:
   - skill
@@ -11,7 +11,7 @@ hooks:
       hooks:
         - type: command
           if: "Bash(git *commit*)"
-          command: 'bash -c ''for d in "$CLAUDE_PROJECT_DIR/.claude/hooks" "$HOME/.claude/hooks" "${CLAUDE_PLUGIN_ROOT:-/nonexistent}/hooks"; do [ -f "$d/git-commit-check.py" ] && exec python3 -I "$d/git-commit-check.py"; done; exit 0'''
+          command: 'bash -c ''for d in "${CLAUDE_SKILL_DIR:-/nonexistent}/scripts" "$CLAUDE_PROJECT_DIR/.claude/skills/conventional-commit/scripts" "$HOME/.claude/skills/conventional-commit/scripts" "${CLAUDE_PLUGIN_ROOT:-/nonexistent}/skills/conventional-commit/scripts"; do [ -f "$d/git-commit-check.py" ] && exec python3 -I "$d/git-commit-check.py"; done; exit 0'''
           timeout: 30
           onFailure: block
 ---
@@ -90,7 +90,7 @@ hooks:
      - **Secret:** take it out, or unstage the file. Add a `gitleaks:allow` comment only when the person confirms it is not a secret.
      - **Message:** fix the file and commit again. Never look for another way to get the same commit through.
    - Never `--amend` a commit that was already pushed.
-   - Never push from this skill. Pushing belongs to the person, or to the `git-ship` agent within its limits.
+   - Never push from this skill. Pushing belongs to the person, or to the `git-ship` skill within its limits.
 
 ### Version and changelog
 

@@ -9,7 +9,7 @@ A skill `.claude/skills/gh-cli/` parte da skill `gh-cli` do GitHub Awesome Copil
 
 ## O que mudou
 
-A original era uma referência de 2.187 linhas (40 KB) que cobria todo o `gh`, de `codespace` a `attestation`. Esta versão tem cerca de 120 linhas e só o que o agente `git-ship` usa:
+A original era uma referência de 2.187 linhas (40 KB) que cobria todo o `gh`, de `codespace` a `attestation`. Esta versão tem cerca de 120 linhas e só o que a skill `git-ship` usa:
 - `auth status`;
 - `repo view`;
 - `pr create`, `list`, `view`, `diff`, `edit`, `ready`, `checks` e `merge`;

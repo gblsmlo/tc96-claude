@@ -38,7 +38,7 @@ the document, and the owner reviews one thing: whether the page says what was de
 "Files the request names" includes what the caller points at by reference: "the PRD", "the notes
 in `docs/meeting.md`", "this branch's diff". It does not include the code those files mention. The
 one command a writer may run is the read of a named diff (`git log` and `git diff` of the range the
-caller named, in `doc-pr`): the diff is the input, and it says *what* changed, never *why*.
+caller named): the diff is the input, and it says *what* changed, never *why*.
 
 A document the input mentions without giving it ("see the link spec") is not hunted for — no
 `grep`, no `find` over the project: what the writer needs from it is a gap ("the shape of the link
@@ -96,7 +96,6 @@ Each skill names its anchor — the one input without which the document has no 
 | `doc-tasks` | the source being broken down (a story, feature, spec or request with its acceptance) |
 | `doc-bug` | what happened, and what was expected instead |
 | `doc-spec` | what the feature provides or changes |
-| `doc-pr` | the change, from a diff, a commit list or the caller's summary |
 
 ## 4. Status and lifecycle
 
@@ -155,7 +154,6 @@ document needs, not how important it is. Each skill declares its tier in the fro
 | `doc-epic` · `doc-feature` · `doc-story` | `rapido` | `medio` | rewording into a fixed format, with criteria to keep observable |
 | `doc-tasks` | `rapido` | `medio` | ordering and slicing from stated dependencies |
 | `doc-bug` | `rapido` | `medio` | the reporter's facts in a fixed order |
-| `doc-pr` | `rapido` | `medio` | summarizes a diff and a checklist the caller already holds |
 
 The two `medio` writers are the ones where the fast tier lost points in the evals: it added unmarked
 scope to a PRD and went looking for a spec it was not given. The other seven held on the fast tier
@@ -170,10 +168,8 @@ list is the read list of §1 — `Read`, `Write`, `Glob` and `Skill`, with no `G
 
 | Agent | Model · effort | Skills |
 | --- | --- | --- |
-| `doc-writer` | `rapido` · `medio` | the seven above |
+| `doc-writer` | `rapido` · `medio` | the six above |
 | `doc-writer-deep` | `medio` · `alto` | `doc-prd`, `doc-spec` |
-
-With no shell, `doc-pr` reads the diff from a file the caller writes and names.
 
 ## 8. IDs across documents
 

@@ -1,6 +1,6 @@
 ---
 name: doc-tasks
-description: Use when specified work needs an ordered task list for an implementer — "break this into tasks", "write the tasks.md", "turn these acceptance criteria into ordered work", for a story, feature, spec or plan. Writes small verb-first tasks (T1, T2…), each tracing the acceptance criteria it enables, with its surface, its dependencies, a parallel marker and a done-when line, grouped in phases (setup, foundation, one per story or criterion, polish) and ordered by the dependencies the input states; an order it derives is marked proposed. A writer only — it does not read the code to find files, estimate or decide the design. Not for the story or feature itself (doc-story, doc-feature), the technical design (doc-spec) or a PR description (doc-pr).
+description: Use when specified work needs an ordered task list for an implementer — "break this into tasks", "write the tasks.md", "turn these acceptance criteria into ordered work", for a story, feature, spec or plan. Writes small verb-first tasks (T1, T2…), each tracing the acceptance criteria it enables, with its surface, its dependencies, a parallel marker and a done-when line, grouped in phases (setup, foundation, one per story or criterion, polish) and ordered by the dependencies the input states; an order it derives is marked proposed. A writer only — it does not read the code to find files, estimate or decide the design. Not for the story or feature itself (doc-story, doc-feature) or the technical design (doc-spec).
 source: "[Template: Tasks](references/template.md)"
 model: haiku
 effort: medium
@@ -34,7 +34,6 @@ A task list answers one question: **in what order is this built, in pieces small
 | --- | --- |
 | what the user can do, and its criteria | `doc-story` or `doc-feature` |
 | the shapes and design the tasks implement | `doc-spec` |
-| describing the finished change | `doc-pr` |
 
 **Anchor:** the source being broken down, with its acceptance (`DD-CORE-06`). Work with no acceptance criteria is `blocked`: return "what must be true when this is done?"
 

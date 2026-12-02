@@ -148,8 +148,8 @@ Cole este bloco no `CLAUDE.md` ou `AGENTS.md` do projeto (ou no `~/.claude/CLAUD
   agent (`backend-review`, `frontend-review`). Apply
   the fixes through the builder.
 - Commit and open PRs through `git-ship`: it runs the project's `check` and
-  `test` scripts before pushing, the title is a Conventional Commits header and
-  the body follows `doc-pr`. Do not look for a template in `.github/`.
+  `test` scripts before pushing and the title is a Conventional Commits
+  header. Do not look for a template in `.github/`.
 - Write a decided document through `doc-writer` (ADR, epic, feature, story,
   tasks, bug, PR) or `doc-writer-deep` (PRD, spec). Decide the content in the
   conversation first.
@@ -185,7 +185,6 @@ Cole este bloco no `CLAUDE.md` ou `AGENTS.md` do projeto (ou no `~/.claude/CLAUD
 | `monorepo-audit` | camadas do monorepo inteiro e o que o CI garante | opus · xhigh | não |
 | `doc-writer` | ADR, epic, feature, story, tasks, bug ou PR já decididos | haiku · medium | só o documento |
 | `doc-writer-deep` | PRD ou spec técnica já decididos | sonnet · high | só o documento |
-| `git-ship` | commits, `check` e `test` do projeto antes do push, push da própria branch, PR (empilhado ou não) e release | sonnet · medium | só git, `CHANGELOG.md` e versão |
 | `storybook-check` | validar UI no Storybook, subindo o servidor só quando precisa | sonnet · medium | não |
 | `code-scout` | dentro do `tc96-factory`: localiza código para uma pergunta, em qualquer camada, só nos caminhos dados | haiku · low | não |
 | `qa-test-builder` | dentro do `tc96-factory`: testes de aceitação das regras de negócio, sem ver a implementação | sonnet · high | só testes de aceitação |
@@ -204,11 +203,12 @@ Cole este bloco no `CLAUDE.md` ou `AGENTS.md` do projeto (ou no `~/.claude/CLAUD
 | Drizzle | `drizzle-query`, `drizzle-mutation`, `drizzle-zod`, `drizzle-review` |
 | Elysia | `elysia-build`, `elysia-schema`, `elysia-eden`, `elysia-openapi`, `elysia-diagnose` |
 | Bun | `bun-workspace`, `bun-runtime`, `bun-test-build`, `bun-test-review`, `test-scope` (testes locais por escopo: `bun run test:scope <pasta>`) |
+| Gestão de testes | `test-management` (árvore área → feature → cenário, matriz critério → prova, auditoria dos casos; `tc96:test-management`) |
 | HTTP | `http-contract`, `http-review`, `http-diagnose` |
 | Playwright | `playwright-build`, `playwright-review`, `playwright-diagnose` |
 | Navegador | `chrome-devtools` |
-| Design docs | `doc-prd`, `doc-spec`, `doc-adr`, `doc-epic`, `doc-feature`, `doc-story`, `doc-tasks`, `doc-bug`, `doc-pr` |
-| Git e GitHub | `conventional-commit`, `gh-cli` |
+| Design docs | `doc-prd`, `doc-spec`, `doc-adr`, `doc-epic`, `doc-feature`, `doc-story`, `doc-tasks`, `doc-bug` |
+| Git e GitHub | `conventional-commit`, `gh-cli`, `git-ship` (commit e PR para humano ou agente, `--auto-approve`) |
 | Boards | `board-gh`, `board-multica` |
 | Fábrica | `tc96-factory` (`/tc96-factory <link ou id da issue>`: Intake, Docs, Build, Gates, Aprovação e Merge) |
 
@@ -221,7 +221,7 @@ Detalhes em [`.claude/hooks/README.md`](.claude/hooks/README.md).
 - `biome-format.sh`: formata o arquivo editado e devolve os diagnósticos que sobraram.
 - `bun-verify.sh`: roda `tsc --noEmit` e `bun test` antes de encerrar e impede o encerramento se falharem.
 - `playwright-check.sh`: roda o autocheck de 12 itens em cada teste Playwright editado.
-- `git-commit-check.py`: barra commits com segredos ou mensagem fora de Conventional Commits.
+- `git-commit-check.py` (dentro da skill `conventional-commit`): barra commits com segredos ou mensagem fora de Conventional Commits.
 - `storybook-server.sh`: derruba o Storybook que o `storybook-check` subiu.
 
 ### Permissões

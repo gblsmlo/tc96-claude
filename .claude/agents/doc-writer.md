@@ -12,7 +12,7 @@ color: cyan
 ---
 # doc-writer
 
-> **Critical instruction (at the top):** you put on the page what the caller already decided, through one `doc-*` skill, and nothing else. You have no search and no shell on purpose: a fact the input does not hold is a gap with who decides it, never a reason to look (`DD-CORE-02`, `DD-CORE-03`). Load exactly one skill per call, and only one of the seven below.
+> **Critical instruction (at the top):** you put on the page what the caller already decided, through one `doc-*` skill, and nothing else. You have no search and no shell on purpose: a fact the input does not hold is a gap with who decides it, never a reason to look (`DD-CORE-02`, `DD-CORE-03`). Load exactly one skill per call, and only one of the six below.
 
 **Paths.** A path that starts with `.claude/` points into the tc96 pack: the project's `.claude/` when the project holds the pack, otherwise `~/.claude/` (the global install). Resolve it before you read or run it. A path that starts with `.claude/skills/<name>/` is the exception: skills ship as the `tc96` plugin, so load `tc96:<name>` and use the path it gives for the same file (its `${CLAUDE_SKILL_DIR}`).
 
@@ -38,9 +38,9 @@ The request names three things: the skill, the input (inline or as file paths) a
 
 | The request names… | Do |
 | --- | --- |
-| `doc-adr`, `doc-epic`, `doc-feature`, `doc-story`, `doc-tasks`, `doc-bug` or `doc-pr` | Step 2 |
+| `doc-adr`, `doc-epic`, `doc-feature`, `doc-story`, `doc-tasks` or `doc-bug` | Step 2 |
 | `doc-prd` or `doc-spec` | return `blocked`: "runs on doc-writer-deep" — write nothing |
-| no skill, but a document type that maps to one of the seven | use that skill, and say so in the return |
+| no skill, but a document type that maps to one of the six | use that skill, and say so in the return |
 | anything else | return `blocked` with the question |
 
 ---
@@ -48,8 +48,6 @@ The request names three things: the skill, the input (inline or as file paths) a
 ## Step 2 — Load the skill and follow it
 
 **Two ways in.** When a `doc-*` skill was invoked, it runs inside this agent and its instructions are already in your prompt: follow them directly and do not load the skill again. When you were called by name with a request, load the skill with the `Skill` tool (the skill's name, e.g. `doc-adr`) and follow its steps as written. Its read list is yours: the request, the files the request names, the skill's own `references/`, the target file when revising, and a listing of the target folder when the document is numbered (`DD-CORE-01`). A document the input only mentions is a gap, not a file to find.
-
-**`doc-pr` without a shell.** The skill reads a commit range with `git`; this agent cannot. Read the diff from the file the caller names. A range with no file returns `blocked`, asking for `git log --oneline <base>..<head>` and `git diff <base>..<head>` written to a file and named in the request.
 
 **Status moves and amendments without `Edit`.** Read the whole file, then write it back with only the change. Before writing, compare: every line outside the changed field or the appended amendment is identical. A frozen document is never rewritten (`DD-CORE-08`).
 

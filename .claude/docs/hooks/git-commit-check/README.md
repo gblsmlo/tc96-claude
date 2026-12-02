@@ -1,8 +1,8 @@
 # git-commit-check
 
-Script: [`.claude/hooks/git-commit-check.py`](../../../hooks/git-commit-check.py)
+Script: [`.claude/skills/conventional-commit/scripts/git-commit-check.py`](../../../skills/conventional-commit/scripts/git-commit-check.py), interno da skill `conventional-commit`
 
-Antes de cada `git commit` feito pelo agente `git-ship` ou com a skill `conventional-commit`, o hook varre o que o commit vai acrescentar em busca de segredos e valida a mensagem com o `check_message.py`. Se achar um problema, nega o comando e devolve o motivo ao Claude.
+Antes de cada `git commit` feito pela skill `git-ship` ou com a skill `conventional-commit`, o hook varre o que o commit vai acrescentar em busca de segredos e valida a mensagem com o `check_message.py`. Se achar um problema, nega o comando e devolve o motivo ao Claude.
 
 **Por que existe:** a documentação do Claude Code dá a varredura de segredos no commit como o exemplo de hook que deve bloquear mesmo quando ele próprio falha ([best practices](https://code.claude.com/docs/en/best-practices.md), "Enforce steps with hooks"): melhor barrar o commit do que deixá-lo passar sem varredura. Antes, a validação da mensagem dependia de o agente lembrar de rodar o `check_message.py`.
 
@@ -12,9 +12,10 @@ Antes de cada `git commit` feito pelo agente `git-ship` ou com a skill `conventi
 - **`timeout`:** 30 s.
 - **`onFailure: block`:** se o próprio hook falha (erro ou timeout), o commit é barrado.
 - **Onde está ligado** (frontmatter):
-  - agente `git-ship`: só enquanto ele roda;
+  - skill `git-ship`: só enquanto ela roda;
   - skill `conventional-commit`: pelo resto da sessão, depois que a skill é invocada.
-- O comando procura o script, nesta ordem, em `$CLAUDE_PROJECT_DIR/.claude/hooks` (pacote no projeto), `~/.claude/hooks` (pacote na máquina) e `$CLAUDE_PLUGIN_ROOT/../../hooks` (pacote como plugin). Se não achar em nenhum, sai com 0.
+- O comando procura o script, nesta ordem, em `${CLAUDE_SKILL_DIR}/scripts`, `$CLAUDE_PROJECT_DIR/.claude/skills/conventional-commit/scripts` (pacote no projeto), `~/.claude/skills/conventional-commit/scripts` (pacote na máquina) e `$CLAUDE_PLUGIN_ROOT/skills/conventional-commit/scripts` (pacote como plugin). Se não achar em nenhum, sai com 0.
+- O script fica ao lado do `check_message.py` e o chama pelo caminho vizinho.
 - **O `if` é só um filtro de desempenho.** A documentação avisa que ele é best-effort. O script confere sozinho se o comando é um `git commit` e sai em silêncio quando não é.
 
 ## O que faz
@@ -89,7 +90,7 @@ Antes de cada `git commit` feito pelo agente `git-ship` ou com a skill `conventi
 ```bash
 jq -n --arg c 'git commit -m "Added stuff"' --arg d "$PWD" \
   '{tool_name:"Bash",tool_input:{command:$c},cwd:$d,hook_event_name:"PreToolUse"}' \
-  | python3 -I .claude/hooks/git-commit-check.py
+  | python3 -I .claude/skills/conventional-commit/scripts/git-commit-check.py
 ```
 
 Num repositório que segue Conventional Commits, a saída é um `deny` com `CC-04`.

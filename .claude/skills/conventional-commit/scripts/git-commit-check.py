@@ -302,12 +302,8 @@ def scan(lines, files):
 
 # ---------- message check --------------------------------------------------------------
 def checker_path():
-    here = Path(__file__).resolve().parent
-    cands = [here.parent / "skills/conventional-commit/scripts/check_message.py"]
-    for root in (os.environ.get("CLAUDE_PROJECT_DIR"), str(Path.home())):
-        if root:
-            cands.append(Path(root, ".claude/skills/conventional-commit/scripts/check_message.py"))
-    return next((p for p in cands if p.is_file()), None)
+    checker = Path(__file__).resolve().parent / "check_message.py"
+    return checker if checker.is_file() else None
 
 
 def uses_conventional_commits(wd):

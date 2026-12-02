@@ -24,11 +24,11 @@
       "Skill(tc96:doc-bug)",
       "Skill(tc96:doc-epic)",
       "Skill(tc96:doc-feature)",
-      "Skill(tc96:doc-pr)",
       "Skill(tc96:doc-prd)",
       "Skill(tc96:doc-spec)",
       "Skill(tc96:doc-story)",
       "Skill(tc96:doc-tasks)",
+      "Skill(tc96:git-ship)",
       "Skill(tc96:drizzle-mutation)",
       "Skill(tc96:drizzle-query)",
       "Skill(tc96:drizzle-review)",
@@ -55,7 +55,6 @@
       "Skill(tc96:board-gh)",
       "Skill(tc96:board-multica)",
       "Skill(tc96:tc96-factory)",
-
       "mcp__chrome-devtools__list_pages",
       "mcp__chrome-devtools__take_snapshot",
       "mcp__chrome-devtools__take_screenshot",
@@ -66,7 +65,6 @@
       "mcp__chrome-devtools__performance_start_trace",
       "mcp__chrome-devtools__performance_stop_trace",
       "mcp__chrome-devtools__performance_analyze_insight",
-
       "Bash(bash .claude/skills/*)",
       "Bash(bash */.claude/skills/*)",
       "Bash(python3 -I .claude/skills/*)",
@@ -74,7 +72,6 @@
       "Bash(bash .claude/hooks/storybook-server.sh *)",
       "Bash(bash */.claude/hooks/storybook-server.sh *)",
       "Bash(node_modules/.bin/steiger*)",
-
       "Bash(git status*)",
       "Bash(git diff*)",
       "Bash(git log*)",
@@ -95,12 +92,10 @@
       "Bash(gh repo view*)",
       "Bash(gh release view*)",
       "Bash(gh run list*)",
-
       "Bash(ls*)",
       "Bash(cat *)",
       "Bash(grep *)",
       "Bash(echo *)",
-
       "Bash(bunx tsc --noEmit*)",
       "Bash(bunx biome check*)",
       "Bash(bunx biome lint*)",
@@ -136,34 +131,18 @@
       "Bash(git push* master *)",
       "Bash(git push*:main*)",
       "Bash(git push*:master*)",
+      "Bash(git commit*--no-verify*)",
       "Bash(gh pr merge*--admin*)",
       "Bash(gh repo delete*)",
       "Bash(gh release delete*)",
       "Bash(git reset --hard*)",
       "Bash(git clean*)",
       "Bash(git stash*)",
-
       "Bash(rm -rf*)",
-
       "Bash(*--update-snapshots*)",
       "Bash(*playwright test* -u*)",
-
       "Read(./.env)",
       "Read(./.env.*)"
-    ]
-  },
-  "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Bash|Agent|Task|mcp__.*[Gg]it[Hh]ub.*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash -c 'for d in \"$CLAUDE_PROJECT_DIR/.claude/hooks\" \"$HOME/.claude/hooks\"; do [ -f \"$d/git-ship-guard.py\" ] && exec python3 -I \"$d/git-ship-guard.py\"; done; exit 0'",
-            "timeout": 10
-          }
-        ]
-      }
     ]
   }
 }
