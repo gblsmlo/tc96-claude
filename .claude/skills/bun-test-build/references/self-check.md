@@ -7,7 +7,10 @@ Do not deliver a test without going through this list. Every line is a failure t
 - [ ] Does every `spyOn` have guaranteed restoration? → `BUN-TEST-02`
 - [ ] Does no `mock.module` rely on automatic restoration? → `BUN-TEST-03`
 - [ ] No `.only`, and is a known bug in `test.failing`? → `BUN-TEST-08`, `BUN-TEST-11`
-- [ ] No `Bun.sleep` waiting on a render or a timer?
+- [ ] No fixed delay (`Bun.sleep`, a `setTimeout` promise) waiting on a render, an effect or a hook? → `BUN-TEST-32`
+- [ ] Does every wait target what only the ready state shows, not something the loading render also satisfies? → `BUN-TEST-30`
+- [ ] Does the polling helper the test uses throw at its deadline? → `BUN-TEST-31`
+- [ ] Before asserting on a log or event written after the call, does the test wait for that entry? → `BUN-TEST-33`
 - [ ] Does an object snapshot with a varying field use property matchers? → `BUN-TEST-19`
 - [ ] Component: is `cleanup` present and every `userEvent` awaited? → `BUN-TEST-26`
 - [ ] Does a formatted date have a fixed timezone? → `BUN-TEST-21`
@@ -45,4 +48,4 @@ bash <skill-dir>/scripts/self-check.sh test/session.test.ts
 ```
 
 It covers the mechanical items and marks as **heuristic** the four that require reading
-(assertion in `catch`, timezone, `cleanup`, awaited `userEvent`).
+(assertion in `catch`, a fixed delay, timezone, `cleanup`, awaited `userEvent`, a presence-only wait, an absence assertion).

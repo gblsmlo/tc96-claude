@@ -1,13 +1,13 @@
 ---
 generated-by: skills/bun/bun-test-review/scripts/generate-id-map.sh
-generated-at: 2026-10-24
+generated-at: 2026-12-03
 ---
 
 # ID map `BUN-TEST-*`
 
 > An index, not a copy: it says **where** the rule is declared, never what it says.
 > The whole family lives in § 6 of the `Bun - Tests` hub, and the body in the owning satellite.
-> It runs from `BUN-TEST-01` to `BUN-TEST-29` — **never invent an ID outside that range**.
+> It runs from `BUN-TEST-01` to `BUN-TEST-33` — **never invent an ID outside that range**.
 > Regenerate with `bash skills/bun/bun-test-review/scripts/generate-id-map.sh`.
 
 | ID | Declared in | Body in the satellite | Section of the body |
@@ -41,3 +41,7 @@ generated-at: 2026-10-24
 | `BUN-TEST-27` | [Bun - Tests](../../../docs/bun/bun-tests.md) | [Bun - Tests - Coverage and CI](../../../docs/bun/bun-tests-coverage-and-ci.md) | 3. `coverageThreshold`: the gate, and the two conditions that silently turn it off |
 | `BUN-TEST-28` | [Bun - Tests](../../../docs/bun/bun-tests.md) | [Bun - Tests - Coverage and CI](../../../docs/bun/bun-tests-coverage-and-ci.md) | 3. `coverageThreshold`: the gate, and the two conditions that silently turn it off |
 | `BUN-TEST-29` | [Bun - Tests](../../../docs/bun/bun-tests.md) | [Bun - Tests - Coverage and CI](../../../docs/bun/bun-tests-coverage-and-ci.md) | 4. Result reporters |
+| `BUN-TEST-30` | [Bun - Tests](../../../docs/bun/bun-tests.md) | [Bun - Tests - DOM and Components](../../../docs/bun/bun-tests-dom-and-components.md) | 3. Interaction: click, type, wait |
+| `BUN-TEST-31` | [Bun - Tests](../../../docs/bun/bun-tests.md) | [Bun - Tests - DOM and Components](../../../docs/bun/bun-tests-dom-and-components.md) | 3. Interaction: click, type, wait |
+| `BUN-TEST-32` | [Bun - Tests](../../../docs/bun/bun-tests.md) | [Bun - Tests - Writing and Assertions](../../../docs/bun/bun-tests-writing-and-assertions.md) | 2. `test`, `describe` and the asynchronous contour |
+| `BUN-TEST-33` | [Bun - Tests](../../../docs/bun/bun-tests.md) | [Bun - Tests - Writing and Assertions](../../../docs/bun/bun-tests-writing-and-assertions.md) | 2. `test`, `describe` and the asynchronous contour |

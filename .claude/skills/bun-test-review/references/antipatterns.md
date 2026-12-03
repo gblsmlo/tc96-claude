@@ -37,5 +37,9 @@
 | `bun@latest` in CI | `BUN-TEST-15` | [Bun - Tests - Execution and Configuration](../../../docs/bun/bun-tests-execution-and-configuration.md) |
 | `--changed` as a merge gate | § 3.4 of the satellite | [Bun - Tests - Execution and Configuration](../../../docs/bun/bun-tests-execution-and-configuration.md) |
 | Global `--retry` in the CI command | § 4 of the satellite | [Bun - Tests - Execution and Configuration](../../../docs/bun/bun-tests-execution-and-configuration.md) |
-| `Bun.sleep` waiting on a render or a timer | no ID — see Step 6 | [Bun - Tests - DOM and Components](../../../docs/bun/bun-tests-dom-and-components.md) |
+| A fixed delay (`Bun.sleep`, a `setTimeout` promise) waiting on a render, an effect or a hook | `BUN-TEST-32` | [Bun - Tests - Writing and Assertions](../../../docs/bun/bun-tests-writing-and-assertions.md) |
+| A wait on "the container exists" or "the list is not empty", which the loading render already satisfies | `BUN-TEST-30` | [Bun - Tests - DOM and Components](../../../docs/bun/bun-tests-dom-and-components.md) |
+| A polling helper that returns silently when its budget runs out | `BUN-TEST-31` | [Bun - Tests - DOM and Components](../../../docs/bun/bun-tests-dom-and-components.md) |
+| A log or event asserted right after the call, when a post-response hook writes it | `BUN-TEST-33` | [Bun - Tests - Writing and Assertions](../../../docs/bun/bun-tests-writing-and-assertions.md) |
+| `not.toContain` on a collection the effect may not have reached yet | `BUN-TEST-33` | [Bun - Tests - Writing and Assertions](../../../docs/bun/bun-tests-writing-and-assertions.md) |
 

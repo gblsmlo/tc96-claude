@@ -16,7 +16,7 @@ verificado-em: 2026-08-20
 >
 > **Does not cover:** what to assert in a component test · stories and tests in a real browser (`Storybook - Testes e Interações`) · resolution of `paths` and `import.meta.env` in general ([Bun - Runtime and APIs](bun-runtime-and-apis.md)).
 
-Entry: [Bun - Tests](bun-tests.md) · Normative base: [Bun - Tests](bun-tests.md) § 6 · Family: `BUN-TEST-*` (this note owns `07`, `12`, `25`, `26`)
+Entry: [Bun - Tests](bun-tests.md) · Normative base: [Bun - Tests](bun-tests.md) § 6 · Family: `BUN-TEST-*` (this note owns `07`, `12`, `25`, `26`, `30`, `31`)
 
 ---
 
@@ -163,6 +163,45 @@ test("adds the item to the cart on click", async () => {
 
 **On the clock:** `@testing-library/react` detects fake timers and advances the clock instead of waiting real time — which makes `useFakeTimers` viable in a component test with debounce ([Bun - Tests - Mocks and Time](bun-tests-mocks-and-time.md) § 5).
 
+### 3.1 Wait for the final state, and fail loudly at the deadline
+
+A wait is only as good as its condition. Two mistakes make a wait pass while proving nothing, and both stay green on a fast machine and turn red on a slower CI runner.
+
+**The condition is already true while loading.** A loading frame often renders the same container as the ready screen: the same region, a group with no title and no rows, a list with one skeleton item. A wait on "the container exists", "the list is not empty" or "the element is not `null`" passes on the first render, and the next assertion reads the skeleton. The CI diff shows it plainly: `"title": undefined`, `"rows": []`. Wait for what **only the ready state shows** (the heading, the first real row), or for the loading marker to leave:
+
+```tsx
+// Wrong: the loading frame renders the same region, so this passes at once
+await waitFor(() => expect(screen.getByRole("region", { name: "Preview" })).toBeTruthy());
+
+// Right: wait for what only the ready state has
+expect(await screen.findByRole("heading", { name: "Summary" })).toBeTruthy();
+// or for the loading marker to go
+await waitForElementToBeRemoved(() => screen.queryByRole("status", { name: /loading/i }));
+```
+
+**The helper gives up silently.** A home-made polling loop that stops after its budget and returns leaves the failure to the next assertion, with a message about the data ("expected 'Summary', received undefined") instead of the wait. The budget, tuned on a laptop, becomes the flake. `waitFor` does the opposite: it retries the assertion and, at the deadline, throws the **last** failure. A project helper keeps that contract:
+
+```ts
+export async function waitUntil(check: () => void, { timeout = 2_000, interval = 10 } = {}) {
+  const deadline = Date.now() + timeout;
+  for (;;) {
+    try {
+      return check();                       // an assertion, not a boolean
+    } catch (error) {
+      if (Date.now() >= deadline) throw error; // the last observed failure, with its own message
+    }
+    await act(() => Bun.sleep(interval));   // the poll interval, not a guess at the duration
+  }
+}
+```
+
+Taking an assertion instead of a boolean is what gives the timeout a useful message. One helper per suite, in `test/support`: copies in each file drift apart in budget and in behavior.
+
+| ID | Rule |
+| --- | --- |
+| `BUN-TEST-30` | A wait **MUST** target what only the ready state shows (a heading, a real row, the loading marker gone) — **NEVER** a condition the loading render already satisfies (the container exists, a list is not empty, an element is not `null`): the wait passes on the skeleton and the assertion reads it. † |
+| `BUN-TEST-31` | A polling helper **MUST** fail at its deadline with the last observed failure, as `waitFor` does — a helper that returns silently moves the failure to the next assertion, with a message about the data instead of the wait. † |
+
 ---
 
 ## 4. What the component imports and `bun test` does not resolve like Vite does
@@ -256,7 +295,9 @@ The upside is large: DOM leaking between files — the `getByRole` that finds tw
 | `@testing-library/react` without `cleanup()` in `afterEach` | the `document` is shared; `getByRole` finds elements from the previous test | `cleanup()` + clear `document.body` — `BUN-TEST-26` |
 | `user.click(...)` without `await` | `userEvent` is asynchronous; the assertion runs before the re-render | `await user.click(...)` — § 3 |
 | `waitFor` + `getBy*` to wait for an element to appear | more verbose and with a worse error message than the ready-made form | `await screen.findBy*` — § 3 |
-| `await Bun.sleep(300)` to wait for a render | a test with sleep is flaky and slow | `findBy*` / `waitFor` — § 3 |
+| `await Bun.sleep(300)` to wait for a render | a test with sleep is flaky and slow | `findBy*` / `waitFor` — `BUN-TEST-32` |
+| `waitFor` on "the container exists" or "the list is not empty" | the loading frame already satisfies it; the assertion reads the skeleton | wait for what only the ready state shows — `BUN-TEST-30` |
+| A polling helper that returns when its budget runs out | the failure moves to the next assertion, with a misleading message | throw the last failure at the deadline — `BUN-TEST-31` |
 | Asserting on `import.meta.env.MODE`/`.DEV` in a component under `bun test` | they are Vite constants; under Bun, `import.meta.env` is `process.env` and they are `undefined` | receive configuration by prop — § 4 |
 | Relying on `resolve.alias` from `vite.config.ts` in the test | Bun does not read `vite.config`; the import does not resolve | declare it in `compilerOptions.paths` — § 4 |
 | Assertion on the `src` of an imported image expecting Vite's URL | the `file` loader resolves to the absolute path on disk | assert on presence/`alt`, not on the path string — § 4 |
@@ -273,7 +314,9 @@ The upside is large: DOM leaking between files — the `getByRole` that finds tw
 - [ ] Are happy-dom and Testing Library in separate preloads, in this order? → `BUN-TEST-25`
 - [ ] Is there `cleanup()` in `afterEach`? → `BUN-TEST-26`
 - [ ] Is every `userEvent` awaited? → § 3
-- [ ] Do the waits use `findBy*`/`waitFor`, never `sleep`? → § 3
+- [ ] Do the waits use `findBy*`/`waitFor`, never `sleep`? → `BUN-TEST-32`
+- [ ] Does each wait target what only the ready state shows, not something the loading frame also renders? → `BUN-TEST-30`
+- [ ] Does the suite's polling helper throw at its deadline, and is there only one? → `BUN-TEST-31`
 - [ ] Does the component under test receive configuration by prop, instead of reading `import.meta.env`? → § 4
 - [ ] Are the aliases in `compilerOptions.paths`, and is `compilerOptions.jsx` not `"preserve"`? → § 4
 - [ ] Are the necessary stubs (`ResizeObserver`, `matchMedia`, and `IntersectionObserver` if used) in the preload? → § 5
@@ -292,3 +335,5 @@ The upside is large: DOM leaking between files — the `getByRole` that finds tw
 ## Sources consulted
 
 Verified on **2026-08-20**: [DOM testing](https://bun.com/docs/test/dom) · [Using Testing Library with Bun](https://bun.com/docs/guides/test/testing-library) · [Parallel & isolated test runs](https://bun.com/docs/test/parallel) · [Loaders](https://bun.com/docs/bundler/loaders) · [JSX](https://bun.com/docs/runtime/jsx) · [Bun 1.4](https://bun.com/blog/bun-v1.4) (fake timers and Testing Library).
+
+Added on **2026-12-03** for § 3.1 (`BUN-TEST-30`, `BUN-TEST-31`), both † decisions of this doc: [Common mistakes with React Testing Library](https://kentcdodds.com/blog/common-mistakes-with-react-testing-library) (`findBy*`, `waitFor` retrying an assertion) · [prefer-find-by](https://github.com/testing-library/eslint-plugin-testing-library/blob/e31fe036fda16fdc5b218d13c38bce2745d33525/docs/rules/prefer-find-by.md) · [Eradicating Non-Determinism in Tests](https://www.martinfowler.com/articles/nonDeterminism.html) (asynchronous behavior). The two patterns were observed as CI-only failures in a production monorepo: a 500 ms helper that returned silently, and waits satisfied by the loading frame.

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# `bun test` suite probes — S1 to S7. Usage: bash probes.sh [--run]
+# `bun test` suite probes — S1 to S8. Usage: bash probes.sh [--run]
 #
-# Without --run it runs only the mechanical probes (S1, partial S5, S6, S7).
+# Without --run it runs only the mechanical probes (S1, partial S5, S6, S7, S8).
 # With --run it also runs the ones that need a working suite (S2, S3, S4, full S5).
 set -uo pipefail
 
@@ -28,6 +28,14 @@ echo "   -- committed .only / .skip:"
 rg -n --no-messages -g '*.{test,spec}.*' '\.(only|skip)\(' . 2>/dev/null | head -8 | ou_vazio
 echo "   -- -u / global --retry / typecheck in CI:"
 rg -n --no-messages 'update-snapshots| -u\b|--retry|tsc --noEmit' package.json .github/workflows/*.y*ml 2>/dev/null || vazio
+
+titulo "S8. Fixed delays and waits that prove nothing" "BUN-TEST-30 to -33 — green on a laptop, red on a slower runner"
+echo "   -- fixed delays in test files (BUN-TEST-32; keep only a delay that is the subject of the test):"
+rg -n --no-messages -g '*.{test,spec}.*' 'Bun\.sleep|new Promise\(\s*\(?\w*\)?\s*=>\s*setTimeout' . 2>/dev/null | head -10 | ou_vazio
+echo "   -- waits on mere presence, which a loading render may satisfy (BUN-TEST-30):"
+rg -n --no-messages -g '*.{test,spec}.*' '(waitFor|waitUntil)\(\s*\(\)\s*=>.*(\.length\s*>\s*0|!==?\s*null|toBeTruthy\(\)|toBeDefined\(\))' . 2>/dev/null | head -10 | ou_vazio
+echo "   -- home-made polling helpers: read each one for a throw at its deadline (BUN-TEST-31):"
+rg -n --no-messages -g '*{test,support,setup}*' '(function|const)\s+(waitUntil|waitFor\w*|eventually|poll\w*)\b' . 2>/dev/null | head -10 | ou_vazio
 
 titulo "S5. Does the coverage gate close?" "BUN-TEST-27, -28 — a threshold without the text reporter never fails"
 rg -n --no-messages 'coverageThreshold|coverageReporter|coverage' bunfig.toml 2>/dev/null || echo "   no [test] coverage in bunfig.toml"

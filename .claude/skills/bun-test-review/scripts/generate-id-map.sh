@@ -49,7 +49,7 @@ TMP="$(mktemp)"
   echo
   echo "> An index, not a copy: it says **where** the rule is declared, never what it says."
   echo "> The whole family lives in § 6 of the \`Bun - Tests\` hub, and the body in the owning satellite."
-  echo "> It runs from \`BUN-TEST-01\` to \`BUN-TEST-29\` — **never invent an ID outside that range**."
+  echo "> It runs from \`BUN-TEST-01\` to \`BUN-TEST-33\` — **never invent an ID outside that range**."
   echo "> Regenerate with \`bash skills/bun/bun-test-review/scripts/generate-id-map.sh\`."
   echo
   echo "| ID | Declared in | Body in the satellite | Section of the body |"
