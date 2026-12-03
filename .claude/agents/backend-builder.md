@@ -7,7 +7,6 @@ tools: Read, Write, Edit, Grep, Glob, Bash, Skill
 disallowedTools: Agent
 permissionMode: acceptEdits
 maxTurns: 80
-isolation: worktree
 skills:
   - tc96:bun-runtime
   - tc96:bun-test-build

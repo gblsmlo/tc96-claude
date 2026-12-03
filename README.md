@@ -115,7 +115,7 @@ O `install.sh` precisa de `git` e `jq`, e avisa no fim quais ferramentas opciona
 | Ferramenta | Para quê | Sem ela |
 |---|---|---|
 | Claude Code (testado na 2.1.318) | tudo | nada funciona |
-| `git`, com ao menos um commit no repositório | agentes de build, que rodam num worktree | o agente de build não inicia |
+| `git`, com ao menos um commit no repositório | `qa-test-builder`, que roda num worktree | o `qa-test-builder` não inicia |
 | `jq` | hooks | os hooks não leem a entrada |
 | `python3` | checagens estáticas, hook `git-commit-check` | o `git-ship` não commita |
 | `rg` (ripgrep) | sondas das skills React, TanStack e Tailwind | as sondas pulam essas buscas |
@@ -159,7 +159,7 @@ Cole este bloco no `CLAUDE.md` ou `AGENTS.md` do projeto (ou no `~/.claude/CLAUD
 
 ### Fluxos
 
-- Feature frontend: `frontend-explore` levanta o contexto, `frontend-ui-builder` faz os componentes base, `frontend-builder` monta a tela num worktree, `frontend-review` dá o veredito.
+- Feature frontend: `frontend-explore` levanta o contexto, `frontend-ui-builder` faz os componentes base, `frontend-builder` monta a tela, `frontend-review` dá o veredito.
 - Domínio novo: `architect` planeja camadas e contrato, `backend-builder` escreve core e API, `backend-review` revisa, `frontend-builder` consome com `import type { App }`.
 - Issue do board até o PR: `/tc96-factory <issue>`. Desenho da esteira em [.claude/docs/factory/esteira-engenharia.html](.claude/docs/factory/esteira-engenharia.html).
 - Processo tc96 em três pilares (research, intake, delivery), topologia de agentes, camadas e artefatos: [gblsmlo/tc96-handbook](https://github.com/gblsmlo/tc96-handbook).
@@ -175,12 +175,12 @@ Cole este bloco no `CLAUDE.md` ou `AGENTS.md` do projeto (ou no `~/.claude/CLAUD
 | Agente | Use quando | Modelo · esforço | Edita? |
 |---|---|---|---|
 | `frontend-explore` | localizar código antes de agir | haiku · low | não |
-| `frontend-builder` | criar ou mudar telas: estrutura, rotas, dados via Eden, estado e forms, Feature-Based | opus · high | sim, num worktree |
-| `frontend-ui-builder` | componentes visuais base, variantes, acessibilidade e stories | sonnet · high | sim, num worktree |
+| `frontend-builder` | criar ou mudar telas: estrutura, rotas, dados via Eden, estado e forms, Feature-Based | opus · high | sim |
+| `frontend-ui-builder` | componentes visuais base, variantes, acessibilidade e stories | sonnet · high | sim |
 | `frontend-review` | veredito num diff frontend | sonnet · high | não |
 | `frontend-audit` | saúde do frontend inteiro | opus · xhigh | não |
 | `architect` | dono da organização do código e do plano técnico: capacidade, fluxo de entrada a saída, superfície pública, posicionamento por feature, contrato em código, indicadores e tradeoffs | opus · high | só o plano e os arquivos de contrato |
-| `backend-builder` | implementa o plano do `architect`: regras e use-cases em `packages/core`, tabela, migration e store em `packages/infra/database`, clients de provider em `packages/infra/<provider>` e as rotas em `apps/api`; mantém o OpenAPI, os spans e os próprios testes unit e integration | opus · high | sim, num worktree |
+| `backend-builder` | implementa o plano do `architect`: regras e use-cases em `packages/core`, tabela, migration e store em `packages/infra/database`, clients de provider em `packages/infra/<provider>` e as rotas em `apps/api`; mantém o OpenAPI, os spans e os próprios testes unit e integration | opus · high | sim |
 | `backend-review` | veredito num diff de backend | sonnet · high | não |
 | `monorepo-audit` | camadas do monorepo inteiro e o que o CI garante | opus · xhigh | não |
 | `doc-writer` | ADR, epic, feature, story, tasks, bug ou PR já decididos | haiku · medium | só o documento |

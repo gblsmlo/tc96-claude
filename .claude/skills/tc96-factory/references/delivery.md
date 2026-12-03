@@ -68,7 +68,7 @@ A repository rule that forbids running or writing e2e is recorded as a divergenc
 
 ## Build and QA
 
-1. The session's working directory must be the target repository: the agents work in git worktrees cut from it. If it is not, stop and tell the person which folder to open the session in; the run folder lets the next session resume.
+1. The session's working directory must be the target repository: `qa-test-builder` works in a git worktree cut from it and the builders work in the `factory/<key>` worktree. If it is not, stop and tell the person which folder to open the session in; the run folder lets the next session resume.
 2. Check out `factory/<key>` at the contract commit, then dispatch in one message, each fresh:
 
    | Agent | Brief | Writes |
@@ -85,7 +85,7 @@ A repository rule that forbids running or writing e2e is recorded as a divergenc
 
 ## Junction
 
-1. **Join.** After every agent finished, merge each worktree branch into `factory/<key>` with `git merge --ff-only` when possible, otherwise `git merge --no-ff`. A conflict means two agents wrote the same path: that is a plan defect, sent to `architect`, never resolved by hand.
+1. **Join.** After every agent finished, merge the `qa-test-builder` worktree branch into `factory/<key>` with `git merge --ff-only` when possible, otherwise `git merge --no-ff`. A conflict means two agents wrote the same path: that is a plan defect, sent to `architect`, never resolved by hand.
 2. **Unit and integration.** Run the project's test command, type check and lint once on HEAD: the acceptance tests of `qa-test-builder` and the builders' own tests. Write the command, its output and the date in `.specs/features/<key>/proofs.md`.
 3. **The browser proof, once.** Only now, with no agent running, start the stack and run the feature's `*.e2e.ts` files as `## The browser proof` says. Record the command, its output, the duration and the date in `proofs.md`, and append the history line. When `## Proofs` has a `browser` row and no `*.e2e.ts` file exists, or the run did not happen, the junction is red: the missing spec goes back to `qa-test-builder`.
 4. **Indicators.** Run each command `plan.md` lists under `## Indicators` and record the value against the target. An indicator that needs the running stack is measured in the same window as the browser proof.
