@@ -65,5 +65,15 @@ section "Required checks (CI-18)"
 if command -v gh >/dev/null 2>&1; then
   repo=$(gh repo view --json nameWithOwner --jq .nameWithOwner 2>/dev/null)
   branch=${branch:-main}
-  gh api "repos/$repo/branches/$branch/protection/required_status_checks" --jq '.contexts' 2>&1 | head -3
+  if ! checks=$(gh api "repos/$repo/branches/$branch/protection/required_status_checks" --jq '.contexts' 2>&1); then
+    case "$checks" in
+      *"HTTP 403"*) echo "unavailable (HTTP 403): a private repository on a free plan has no branch protection" ;;
+      *"HTTP 404"*) echo "none: $branch has no required status checks" ;;
+      *) echo "$checks" | head -3 ;;
+    esac
+  else
+    echo "$checks"
+  fi
 fi
+
+exit 0
