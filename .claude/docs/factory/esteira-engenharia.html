@@ -199,7 +199,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
 <div class="wrap">
 
 <header>
-  <p class="eyebrow">Desenho · tc96-delivery · GitHub + Multica · monorepo</p>
+  <p class="eyebrow">Desenho · tc96:delivery · GitHub + Multica · monorepo</p>
   <h1>Esteira de engenharia</h1>
   <p class="lede">Da issue no board até o merge. O repositório guarda só código e testes; o board guarda o pedido, as decisões e a evidência; spec e plano existem só durante a execução. O fluxo de produto termina onde este começa: uma issue pronta para o Intake.</p>
   <div class="orch">
@@ -217,7 +217,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   <div class="tbl"><table>
     <thead><tr><th>Tema</th><th>Hoje</th><th>Proposta</th></tr></thead>
     <tbody>
-      <tr><td>Busca</td><td>As buscas do Intake usam <code>frontend-explore</code>, que só procura frontend (<code>tc96-delivery/references/intake.md:55-58</code>).</td><td><code>code-scout</code>, só leitura, limitado às camadas que o arquiteto definiu. Modelo por pergunta.</td></tr>
+      <tr><td>Busca</td><td>As buscas do Intake usam <code>frontend-explore</code>, que só procura frontend (<code>delivery/references/intake.md:55-58</code>).</td><td><code>code-scout</code>, só leitura, limitado às camadas que o arquiteto definiu. Modelo por pergunta.</td></tr>
       <tr><td>Desenho técnico</td><td>Sem dono: o contrato entre camadas sai do orquestrador e do <code>doc-writer-deep</code>, em texto.</td><td><code>architect</code> escreve o plano técnico e o contrato em código, e responde pela entrega.</td></tr>
       <tr><td>Builders</td><td><code>frontend-build</code> com 8 skills; <code>frontend-sliced-build</code> duplica o anterior; <code>backend-build</code> decide o contrato sozinho (<code>backend-build.md:64-67</code>).</td><td><code>backend-builder</code>, <code>frontend-builder</code> e <code>frontend-ui-builder</code>, cada um com caminhos de escrita próprios.</td></tr>
       <tr><td>Testes</td><td>O builder escreve o código e o teste que o prova (<code>backend-build.md:68</code>).</td><td><code>qa-test-builder</code> isolado escreve testes de regra de negócio e "pronto quando". O nível sai de análise. O e2e roda uma vez, no fim.</td></tr>
