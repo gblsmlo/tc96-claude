@@ -211,6 +211,7 @@ Cole este bloco no `CLAUDE.md` ou `AGENTS.md` do projeto (ou no `~/.claude/CLAUD
 | Navegador | `chrome-devtools` |
 | Design docs | `doc-prd`, `doc-spec`, `doc-adr`, `doc-epic`, `doc-feature`, `doc-story`, `doc-tasks`, `doc-bug` |
 | Git e GitHub | `conventional-commit`, `gh-cli`, `git-ship` (commit e PR para humano ou agente, `--auto-approve`) |
+| CI | `ci` (auditoria e plano de CI no GitHub Actions: jobs por mudança em paralelo, review por agente via label, prova local com actionlint, zizmor e act; `tc96:ci`) |
 | Boards | `board-gh`, `board-multica` |
 | Fábrica | `eng-delivery` (`/eng-delivery <link ou id da feature>`: Intake, Search, Contrato, Docs, Build, Gates, Aprovação e Merge, numa única sessão por delivery) |
 
