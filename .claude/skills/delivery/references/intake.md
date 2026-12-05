@@ -25,13 +25,23 @@ Classify the issue before anything else:
 
 A task with no parent feature is an orphan: say so, and stop.
 
-## 2. Fix the target repository
+## 2. Fix the target: a repository or a domain
 
-1. Multica: `multica project get <project-id>` and `multica project resource list <project-id>` name the repository of the issue's project; `multica repo list` lists the workspace's. GitHub: the issue's repository.
-2. Find its local clone: the working directory, then its siblings, then ask the person for the path. Confirm with `git -C <path> remote get-url origin`.
-3. Record the default branch, the current branch and whether the tree is dirty (`git -C <path> status --short`). A dirty tree or a branch of another feature is noted now: the factory never writes there (`FAC-06`).
-4. One issue, one target repository. If the issue needs two, ask which one this run is for.
-5. The session's working directory must be the target repository, because this session runs the whole delivery (`FAC-13`). If it is not, stop before the run folder exists and tell the person which folder to open the session in.
+1. One issue, one target: a repository, or one domain of a monorepo (a capability, `arch-monorepo`). The domain's owner is the capability whose contract changes; the other capabilities it reaches are used only through their public surface. An issue that needs two repositories, or a change to a second capability's contract, is a question for the person: which one this run is for.
+2. Multica: `multica project get <project-id>` and `multica project resource list <project-id>` name the repository of the issue's project; `multica repo list` lists the workspace's. GitHub: the issue's repository.
+3. Find its local clone: the working directory, then its siblings, then ask the person for the path. Confirm with `git -C <path> remote get-url origin`.
+4. Record the default branch, the current branch and whether the tree is dirty (`git -C <path> status --short`). A dirty tree or a branch of another feature is noted now: the factory never writes there (`FAC-06`).
+5. Map the workspaces by kind, from the root manifest's `workspaces` and each package's manifest:
+
+   | Kind | Examples | Builder |
+   | --- | --- | --- |
+   | apps | `apps/web`, `apps/admin`, `apps/api`, `apps/worker` | `frontend-builder` for a client app, `backend-builder` for the api and the workers |
+   | packages | `packages/core/<c>`, `packages/infra/*`, `packages/ui`, `packages/env`, `packages/helpers` | `backend-builder` for core and infra, `frontend-ui-builder` for the UI kit and its stories |
+   | tooling | the Storybook and Playwright config, `tsconfig`, Biome, CI workflows, repository scripts | none yet |
+   | infra | Docker, infrastructure as code, deploy | none yet |
+
+   For each workspace: its path, its package name, its scoped check commands (type check, lint, tests) and the builder that owns it. The map goes to the manifest; the architect confirms in step 5 which workspaces the issue changes. A changed workspace with no builder is an open item in the run log and a question at the card loop, never handed to the closest builder.
+6. The session's working directory must be the target repository's root, because this session runs the whole delivery (`FAC-13`). If it is not, stop before the run folder exists and tell the person which folder to open the session in.
 
 ## 3. Prior work, before any search
 
@@ -43,15 +53,20 @@ ls <repo>/.specs <repo>/.specs/features <repo>/docs 2>/dev/null
 rg -n -i "<term>|<term>" <repo>/.specs <repo>/docs --glob '*.md' | head -50
 rg -n -i "<term>|<term>" <repo> --glob '*.test.ts' --glob '*.spec.ts' | head -50
 multica issue search "<term>" --workspace-id <id> --include-closed --output json   # or: gh issue list -R <repo> --state all --search "<term>"
+ls -d <repo>/.storybook <repo>/apps/*/.storybook <repo>/.github/workflows 2>/dev/null
+ls <repo>/playwright.config.* <repo>/apps/*/playwright.config.* <repo>/biome.json* <repo>/tsconfig*.json 2>/dev/null
 ```
 
 The terms are the nouns of the issue and their synonyms in both languages (`rbac`, `role`, `papel`, `permission`, `permissão`). Every issue, test whose name describes the use case, feature folder, ADR or decision (`STATE.md`) that matches goes to the manifest as prior work. The board and the tests are the record (`FAC-11`); a `.specs/` or `docs/` folder already committed is read as legacy. A search that times out is rerun narrower, never read as "nothing".
+
+The tooling of each workspace in step 2's map is prior work too: the Storybook and Playwright config, the CI workflows that run its checks, its `tsconfig` and Biome config. Each check the CI runs on a workspace the issue may change goes to the manifest, with its file and the command it runs.
 
 ## 4. The manifest
 
 Write `<run>/manifest.md`:
 
-- the target repository: path, remote, default branch, current branch, dirty or clean;
+- the target: the repository (path, remote, default branch, current branch, dirty or clean) and, in a monorepo, the domain and its owner capability;
+- the workspace map of step 2, and the tooling and CI checks of step 3;
 - the workspaces the issue touches (folders), and the contract files between them;
 - the prior work found in step 3, with paths;
 - the browser tests: the e2e command, the folder that holds the specs, how the stack starts for them, the seed and fixtures, and the stored-session setup, each with its `file:line`, or "none" with the search that found nothing;

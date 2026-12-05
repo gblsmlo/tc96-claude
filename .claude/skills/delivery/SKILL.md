@@ -44,7 +44,7 @@ The main session is the orchestrator: run it on Claude Opus 5.5, or Claude Fable
 | `FAC-03` | **Three stops for the person:** the contract questions (Intake), the approval of the plan, the spec and the tasks (end of Docs), and the go-ahead to push and to merge. Approving them authorizes local work and local commits only. |
 | `FAC-04` | **Board writes are signed and logged.** Every comment opens with `**[tc96:delivery · <stage>]**`; every status the factory sets is written to the run log first, and `board-sync` copies it to the board. The factory never sets the status that means approval (`todo`) or `published`, and passes `--no-start` on every Multica write. |
 | `FAC-05` | **Decisions are the person's words.** A decision is recorded with its quote and where it was written. A reading or a mapping the factory proposed is never a decision until the person confirms it in words. |
-| `FAC-06` | **One target repository, one branch of its own.** Code goes to `factory/<key>` in a worktree, never to the branch the person has checked out or to another feature's branch. |
+| `FAC-06` | **One target, one branch of its own.** The target is a repository, or one domain of a monorepo (`references/intake.md` step 2). Code goes to `factory/<key>` in a worktree, never to the branch the person has checked out or to another feature's branch. |
 | `FAC-07` | **Prior work first.** Before any scout, the orchestrator reads the target's `AGENTS.md`, searches the board, open and closed, and the test names, and reads any committed `.specs/` or `docs/` as legacy (`references/intake.md` step 3). |
 | `FAC-08` | **Order.** No plan, no spec on the board, no task and no sub-issue before the contract closes; nothing is built before the architect's plan is approved. |
 | `FAC-09` | **Outside the machine only on request.** Push, pull request, merge, deploy and production data need the person's go-ahead for that action; the automatic approval of `references/delivery.md` never pushes or merges. |
@@ -76,7 +76,7 @@ The tools the stages use: `board-sync`, over `board-multica` or `board-gh`, for 
 | File | Holds |
 | --- | --- |
 | `issue.md` | the issue, its comments and children, verbatim |
-| `manifest.md` | the target repository, the workspaces touched, the prior work, the searches |
+| `manifest.md` | the target (repository or domain), the workspace map, the workspaces touched, the prior work, the searches |
 | `layers.md` | the architect's reading: the capability, the workspaces and their dependencies, the flow from entry to exit points, the public surface and the structure health |
 | `claims.md` | each claim, its kind, its source and the challenger's verdict |
 | `contract.md` | asked × delivery × done when, with the status of each row |
