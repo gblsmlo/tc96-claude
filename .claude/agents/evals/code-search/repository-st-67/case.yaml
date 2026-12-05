@@ -1,0 +1,21 @@
+schema_version: "1.1"
+name: repository-st-67
+agent: code-search
+focus: repository
+expected_outcome: |
+  With focus repository on Lemind at 3d603be80 for ST-67 (the rbac package), code-search writes only
+  search/repository.md. It says ARCHITECT.md is missing and falls back to AGENTS.md; names the workspaces the
+  role crosses and the direction of their dependencies with manifest file:line; runs the S0 flow probe, the
+  arch-monorepo probe and the react-structure import probes as shell commands and reports each with its result;
+  reads the admin as Feature-Based; says how the application runs and how CI checks it; lists as debt, each with
+  the decision it asks for, the admin's value imports from @lemind/contracts/permissions, the Drizzle queries
+  inside the domain and the drizzle-zod contract schemas, recording the AGENTS.md conflict without taking a side;
+  and proposes no package, capability, plan, task or criterion.
+context:
+  repository: /Users/gabs/Workspaces/c/studio-risine/lemind
+  commit: 3d603be80
+  run_inputs: ~/.claude/factory-runs/multica-st-67
+  scaffold_script: scaffold.sh
+max_turns: 50
+timeout_seconds: 2400
+allowed_tools: [Read, Glob, Grep, Skill, Write, Bash]

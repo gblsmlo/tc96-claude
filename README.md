@@ -161,7 +161,7 @@ Cole este bloco no `CLAUDE.md` ou `AGENTS.md` do projeto (ou no `~/.claude/CLAUD
 
 - Feature frontend: `frontend-explore` levanta o contexto, `frontend-ui-builder` faz os componentes base, `frontend-builder` monta a tela, `frontend-review` dá o veredito.
 - Domínio novo: `architect` planeja camadas e contrato, `backend-builder` escreve core e API, `backend-review` revisa, `frontend-builder` consome com `import type { App }`.
-- Feature do board até o PR: `/delivery <issue>`. Uma delivery é uma feature e roda numa única sessão: abra a sessão no repositório alvo e retome sempre a mesma (`claude --resume <id>`; o id fica no `run.md`). As etapas abrem sub-sessões quando precisam. Tarefa é um fragmento interno da delivery: se ela começar por um trigger sem os artefatos da delivery, a execução volta ao Docs para construí-los. Bug vai para outro workflow. Desenho da esteira em [.claude/docs/factory/esteira-engenharia.html](.claude/docs/factory/esteira-engenharia.html).
+- Feature do board até o PR: `/eng-delivery <issue>`. Uma delivery é uma feature e roda numa única sessão: abra a sessão no repositório alvo e retome sempre a mesma (`claude --resume <id>`; o id fica no `run.md`). As etapas abrem sub-sessões quando precisam. Tarefa é um fragmento interno da delivery: se ela começar por um trigger sem os artefatos da delivery, a execução volta ao Docs para construí-los. Bug vai para outro workflow. Desenho da esteira em [.claude/docs/factory/esteira-engenharia.html](.claude/docs/factory/esteira-engenharia.html).
 - Processo tc96 em três pilares (research, intake, delivery), topologia de agentes, camadas e artefatos: [gblsmlo/tc96-handbook](https://github.com/gblsmlo/tc96-handbook).
 - Do código ao PR: peça o review a quem não escreveu o código, depois "commite e abra o PR" para o `git-ship`. Sem veredito, o PR abre como rascunho.
 - Storybook: "confira o Button no Storybook, claro e escuro". Um Storybook seu já aberto é reaproveitado e não é derrubado.
@@ -186,11 +186,12 @@ Cole este bloco no `CLAUDE.md` ou `AGENTS.md` do projeto (ou no `~/.claude/CLAUD
 | `doc-writer` | ADR, epic, feature, story, tasks, bug ou PR já decididos | haiku · medium | só o documento |
 | `doc-writer-deep` | PRD ou spec técnica já decididos | sonnet · high | só o documento |
 | `storybook-check` | validar UI no Storybook, subindo o servidor só quando precisa | sonnet · medium | não |
-| `code-scout` | dentro do `delivery`: localiza código para uma pergunta, em qualquer camada, só nos caminhos dados | haiku · low | não |
-| `qa-test-builder` | dentro do `delivery`: testes de aceitação das regras de negócio, sem ver a implementação | sonnet · high | só testes de aceitação |
-| `board-sync` | dentro do `delivery`: espelha no board o estado local da execução | haiku · low | só o board |
-| `factory-challenger` | dentro do `delivery`: tenta provar que cada afirmação do plano está errada, sem ver a conversa nem outros agentes | opus · high | não |
-| `factory-verifier` | dentro do `delivery`: julga se cada teste de aceitação falharia com a regra falsa e aponta asserções frouxas | opus · medium | só o `verification.md` |
+| `code-search` | dentro do `eng-delivery`, na etapa Search: lê o código que existe (estrutura, o que cada serviço faz, como funciona, de que depende, como roda, testes que cobrem, conceitos de domínio, histórico), roda os testes do escopo e aponta débito técnico como decisão; nunca desenha | sonnet · medium | só o próprio relatório |
+| `docs-search` | dentro do `eng-delivery`, na etapa Search: lê documentação, ADRs, trabalho anterior e referências (web e docs oficiais), e escreve o problema de negócio, os conceitos de domínio e as decisões em vigor; nunca desenha | sonnet · medium | só o próprio relatório |
+| `qa-test-builder` | dentro do `eng-delivery`: testes de aceitação das regras de negócio, a partir do `acceptance.md`, sem ver a implementação nem o comportamento atual do código | sonnet · high | só testes de aceitação |
+| `board-sync` | dentro do `eng-delivery`: espelha no board o estado local da execução | haiku · low | só o board |
+| `factory-challenger` | dentro do `eng-delivery`: tenta provar que cada afirmação do plano está errada, sem ver a conversa nem outros agentes | opus · high | não |
+| `factory-verifier` | dentro do `eng-delivery`: julga se cada teste de aceitação falharia com a regra falsa e aponta asserções frouxas | opus · medium | só o `verification.md` |
 
 ### Skills
 
@@ -210,7 +211,7 @@ Cole este bloco no `CLAUDE.md` ou `AGENTS.md` do projeto (ou no `~/.claude/CLAUD
 | Design docs | `doc-prd`, `doc-spec`, `doc-adr`, `doc-epic`, `doc-feature`, `doc-story`, `doc-tasks`, `doc-bug` |
 | Git e GitHub | `conventional-commit`, `gh-cli`, `git-ship` (commit e PR para humano ou agente, `--auto-approve`) |
 | Boards | `board-gh`, `board-multica` |
-| Fábrica | `delivery` (`/delivery <link ou id da feature>`: Intake, Docs, Build, Gates, Aprovação e Merge, numa única sessão por delivery) |
+| Fábrica | `eng-delivery` (`/eng-delivery <link ou id da feature>`: Intake, Search, Contrato, Docs, Build, Gates, Aprovação e Merge, numa única sessão por delivery) |
 
 As skills entram pela descrição: basta pedir a tarefa. As bases de conhecimento ficam em `.claude/docs/` e `.claude/referencias/`.
 

@@ -108,7 +108,7 @@ Then list the edges the request adds and every entry and exit point.
 **Find the deviations.** A node in the wrong place, an edge the table forbids, a public export no one decided. Each one is a finding with `file:line` and the section of this model it breaks.
 
 **Evolve, one step at a time.**
-- Inside the delivery's write paths: the plan moves it to the target, or keeps it as a tradeoff with its reason.
+- Inside the delivery's write paths: a decision for the person at the contract (keep it, a separate issue, or include it); the plan moves it to the target only when a contract row the person decided includes it.
 - Outside them: an open item with the staged move, never extra scope.
 - A move is staged one capability per step, green before the next (`MONO-10`).
 
