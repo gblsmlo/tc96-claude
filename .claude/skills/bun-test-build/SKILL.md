@@ -12,7 +12,7 @@ tags:
 
 # bun-test-build
 
-> **Source of this skill:** [Bun - Tests](../../docs/bun/bun-tests.md) — the normative § 6 (`BUN-TEST-01` to `BUN-TEST-29`), with the body of each rule in the owning satellite.
+> **Source of this skill:** [Bun - Tests](../../docs/bun/bun-tests.md) — the normative § 6 (`BUN-TEST-01` to `BUN-TEST-33`), with the body of each rule in the owning satellite.
 > This skill **does not contain** the text of the rules nor the API surface — it says what to load, in what order to decide, and what to run before delivering.
 > **API surface:** resolve it through Context7 — `/oven-sh/bun`. Signature, option and per-version behavior come from there; the rule and the ID come from the family docs.
 
@@ -41,7 +41,7 @@ The order comes from the contract ([Bun - Tests](../../docs/bun/bun-tests.md) §
 | Order | Load | Why |
 | --- | --- | --- |
 | 1 | [Bun - Tests](../../docs/bun/bun-tests.md) § 2 | the default is **one global shared by every file** — whoever writes a test without knowing that produces a suite that passes by accident |
-| 2 | [Bun - Tests](../../docs/bun/bun-tests.md) § 6.1 | the seven silent-violation rules, which travel with any task |
+| 2 | [Bun - Tests](../../docs/bun/bun-tests.md) § 6.1 | the nine silent-violation rules, which travel with any task |
 | 3 | [Bun - Tests](../../docs/bun/bun-tests.md) § 3 | import boundaries: what comes from `bun:test`, and what Bun **does not** read (`vite.config.ts`, `jest.config.js`) |
 | 4 | **one** satellite, via the map in `${CLAUDE_SKILL_DIR}/references/by-task.md` | the surface the task touches |
 | 5 | [Bun - Tests](../../docs/bun/bun-tests.md) § 5 | the decision tree, when in doubt between two APIs |
@@ -55,11 +55,11 @@ References in this skill:
 | `${CLAUDE_SKILL_DIR}/references/by-task.md` | the task → satellite map, and the six cuts (write, replace, time, component, suite, CI) |
 | `${CLAUDE_SKILL_DIR}/references/runner-traps.md` | the three things you do not assume from memory, coming from Jest/Vitest |
 | `${CLAUDE_SKILL_DIR}/references/self-check.md` | the checklist and the three commands that require execution |
-| `${CLAUDE_SKILL_DIR}/references/id-map.md` | the 29 `BUN-TEST-*`: where declared, and **in which satellite the body lives** |
+| `${CLAUDE_SKILL_DIR}/references/id-map.md` | the 33 `BUN-TEST-*`: where declared, and **in which satellite the body lives** |
 | `${CLAUDE_SKILL_DIR}/references/example-session-expiry.md` | worked case, with what was run and what was not verified |
 | `${CLAUDE_SKILL_DIR}/scripts/self-check.sh` | runs the checklist over the file you just wrote |
 
-**Never invent an ID** — the family runs from `BUN-TEST-01` to `BUN-TEST-29`.
+**Never invent an ID** — the family runs from `BUN-TEST-01` to `BUN-TEST-33`.
 
 ---
 

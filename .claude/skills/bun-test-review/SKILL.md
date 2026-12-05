@@ -1,6 +1,6 @@
 ---
 name: bun-test-review
-description: Use when an existing bun test suite needs a verdict or a flaky test needs its cause — "review our tests", "passes alone and fails in the suite", "this test never runs", "do the coverage and type gates really close", "how severe is this test problem". Runs seven executable probes for what reading misses, then classifies the findings with BUN-TEST-* IDs. Read-only. Not for writing a new test or configuring a suite (bun-test-build), or the shape of the suite across test levels (not covered here).
+description: Use when an existing bun test suite needs a verdict or a flaky test needs its cause — "review our tests", "passes alone and fails in the suite", "this test never runs", "do the coverage and type gates really close", "how severe is this test problem". Runs eight executable probes for what reading misses, then classifies the findings with BUN-TEST-* IDs. Read-only. Not for writing a new test or configuring a suite (bun-test-build), or the shape of the suite across test levels (not covered here).
 source: "[Bun - Tests](../../docs/bun/bun-tests.md)"
 docs:
   - /oven-sh/bun
@@ -13,7 +13,7 @@ tags:
 
 # bun-test-review
 
-> **Source of this skill:** [Bun - Tests](../../docs/bun/bun-tests.md) — the normative § 6 (`BUN-TEST-01` to `BUN-TEST-29`), § 6.1 with the seven silent-violation rules, and § 5.1 with the flakiness tree.
+> **Source of this skill:** [Bun - Tests](../../docs/bun/bun-tests.md) — the normative § 6 (`BUN-TEST-01` to `BUN-TEST-33`), § 6.1 with the nine silent-violation rules, and § 5.1 with the flakiness tree.
 > This skill **does not contain** the text of the rules — it says what to run, in what order to scan, how to classify and how to report.
 > **API surface:** resolve it through Context7 — `/oven-sh/bun`. Signature, option and per-version behavior come from there; the rule and the ID come from the family docs.
 
@@ -40,22 +40,22 @@ Reviewing a suite that **already exists** under `bun test`, or diagnosing a test
 | Order | Load | Why |
 | --- | --- | --- |
 | 1 | [Bun - Tests](../../docs/bun/bun-tests.md) § 2 | one `globalThis` shared by every file is the default |
-| 2 | [Bun - Tests](../../docs/bun/bun-tests.md) § 6 and § 6.1 | the rules, and the seven silent-violation ones |
+| 2 | [Bun - Tests](../../docs/bun/bun-tests.md) § 6 and § 6.1 | the rules, and the nine silent-violation ones |
 | 3 | `${CLAUDE_SKILL_DIR}/references/id-map.md` | before citing — and to find **which satellite** holds the body |
 | 4 | [Bun - Tests](../../docs/bun/bun-tests.md) § 5.1 | the flakiness tree |
 | 5 | the satellite for the finding | only after you have the cause |
 
-**Never load all six satellites.** And **never invent an ID** — the family runs from `BUN-TEST-01` to `BUN-TEST-29`.
+**Never load all six satellites.** And **never invent an ID** — the family runs from `BUN-TEST-01` to `BUN-TEST-33`.
 
 References in this skill:
 
 | File | What for |
 | --- | --- |
-| `${CLAUDE_SKILL_DIR}/references/probes.md` | the seven probes, the stops, and what they do not catch |
+| `${CLAUDE_SKILL_DIR}/references/probes.md` | the eight probes, the stops, and what they do not catch |
 | `${CLAUDE_SKILL_DIR}/references/scan-order.md` | the nine steps, and the symptom → cause table for flakiness |
 | `${CLAUDE_SKILL_DIR}/references/severity-and-report.md` | classification, finding format, and the finding × opinion cut |
 | `${CLAUDE_SKILL_DIR}/references/antipatterns.md` | the antipattern grid with ID and satellite |
-| `${CLAUDE_SKILL_DIR}/references/id-map.md` | the 29 `BUN-TEST-*`: declaration, **satellite of the body** and section |
+| `${CLAUDE_SKILL_DIR}/references/id-map.md` | the 33 `BUN-TEST-*`: declaration, **satellite of the body** and section |
 | `${CLAUDE_SKILL_DIR}/references/example-review.md` | a whole review, from the probes to the "not verified" |
 | `${CLAUDE_SKILL_DIR}/scripts/probes.sh` | runs the mechanical ones; with `--run`, also the ones that need the suite up |
 | `${CLAUDE_SKILL_DIR}/scripts/generate-id-map.sh` | regenerates the map in both skills |

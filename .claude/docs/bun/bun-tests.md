@@ -178,6 +178,7 @@ Surface verified on bun.com/docs. The **Satellite** column says what to load, **
 | `matchers.d.ts`, `/// <reference lib="dom" />` | types | [Bun - Tests - DOM and Components](bun-tests-dom-and-components.md) § 2 |
 | `cleanup()` | clearing the `document` between tests | [Bun - Tests - DOM and Components](bun-tests-dom-and-components.md) § 2 |
 | `userEvent`, `findBy*`, `waitFor`, `act` | interaction and waiting | [Bun - Tests - DOM and Components](bun-tests-dom-and-components.md) § 3 |
+| a waiting helper that throws at its deadline | waiting for the ready state, not the loading frame | [Bun - Tests - DOM and Components](bun-tests-dom-and-components.md) § 3.1 |
 | loaders, `import.meta.env`, `paths` in the test | what Vite used to do and here is something else | [Bun - Tests - DOM and Components](bun-tests-dom-and-components.md) § 4 |
 | stubs for `ResizeObserver`, `matchMedia` | what happy-dom does not implement | [Bun - Tests - DOM and Components](bun-tests-dom-and-components.md) § 5 |
 
@@ -215,8 +216,13 @@ Does the test pass in isolation and fail together with the others?
 ├── Fails only when another test from the SAME file runs first
 │   ├── Is there test.concurrent / --concurrent?  → state shared between concurrent tests — BUN-TEST-23
 │   └── Component: the DOM has leftovers from the previous test → cleanup() in afterEach — BUN-TEST-26
-└── Fails intermittently, with no order pattern
-    → bun test --rerun-each 20; suspect a missing await and a real timer
+├── Fails intermittently, with no order pattern
+│   → bun test --rerun-each 20; suspect a missing await and a real timer
+└── Passes on every laptop, fails only on the (slower) CI runner
+    ├── The diff shows the loading state (empty title, no rows) → the wait passed on the skeleton — BUN-TEST-30
+    ├── The message is about the data, not the wait → the polling helper gave up silently — BUN-TEST-31
+    ├── A log or event is missing right after the call → it is written after the response; wait for it — BUN-TEST-33
+    └── There is a Bun.sleep(n) before the assertion → n was tuned on a laptop — BUN-TEST-32
 ```
 
 Detail in [Bun - Tests - Lifecycle and Isolation](bun-tests-lifecycle-and-isolation.md) § 6.
@@ -340,7 +346,7 @@ Depends on size, layout or scrolling
 
 ## 6. Normative rules
 
-Rules citable by ID. A skill, a review prompt or a PR comment can reference `BUN-TEST-27` without repeating the text. **There are 29 rules** — the whole `BUN-TEST-*` family, distributed as follows: Execution 4 · Writing 8 · Mocks 5 · Lifecycle 5 · DOM 4 · Coverage 3.
+Rules citable by ID. A skill, a review prompt or a PR comment can reference `BUN-TEST-27` without repeating the text. **There are 33 rules** — the whole `BUN-TEST-*` family, distributed as follows: Execution 4 · Writing 10 · Mocks 5 · Lifecycle 5 · DOM 6 · Coverage 3.
 
 **Convention:** `MUST` / `NEVER` are normative. A violation is a bug, not a matter of style.
 **Origin marking:** a rule without a mark comes from an explicit statement in the source. A rule marked **†** is a decision of this doc — consistent with the source, but not dictated by it. A review may argue a † rule; it may not argue the others without going to the source.
@@ -356,7 +362,7 @@ Rules citable by ID. A skill, a review prompt or a PR comment can reference `BUN
 | `BUN-TEST-14` | `seed` in `bunfig.toml` **MUST** come together with `randomize = true` — without it, it has no effect, and the failure is silent. |
 | `BUN-TEST-15` | A CI pipeline **MUST** pin the Bun version (`oven-sh/setup-bun` with a fixed `bun-version`, or a tagged image) — the runner's flags and defaults change between minors, and `latest` turns that into a failure with no commit. † |
 
-### `05`, `06`, `08`, `11`, `16`–`19` — writing and assertions · [Bun - Tests - Writing and Assertions](bun-tests-writing-and-assertions.md)
+### `05`, `06`, `08`, `11`, `16`–`19`, `32`, `33` — writing and assertions · [Bun - Tests - Writing and Assertions](bun-tests-writing-and-assertions.md)
 
 | ID | Rule |
 | --- | --- |
@@ -368,6 +374,8 @@ Rules citable by ID. A skill, a review prompt or a PR comment can reference `BUN
 | `BUN-TEST-17` | An asynchronous test **MUST** use `async`/`await`. The `done` parameter **NEVER** in new code — if declared and not called, the test hangs until the timeout and fails for the wrong reason. † |
 | `BUN-TEST-18` | `expectTypeOf` **NEVER** counts as an executed check — it is a no-op at runtime, and the CI **MUST** run `tsc --noEmit` in a separate step. |
 | `BUN-TEST-19` | A snapshot of an object with a non-deterministic field (generated id, date, hash) **MUST** declare property matchers (`{ id: expect.any(String) }`) — without them the snapshot always fails and the team starts running `-u` by reflex. † |
+| `BUN-TEST-32` | A wait for a render, an effect or a hook **NEVER** uses a fixed delay (`Bun.sleep(n)`, `await new Promise((r) => setTimeout(r, n))`) — wait on the condition. A delay that is the subject of the test (simulated latency, the order of two events) stays, with a comment saying why. † |
+| `BUN-TEST-33` | An assertion on an effect that lands after the call returns (a log written by a post-response hook, an event emitted after the promise resolves) **MUST** wait for that effect first, and an absence assertion on such a collection **MUST** first prove the collection holds the entry it checks — otherwise it passes on an empty collection. † |
 
 ### `02`–`04`, `20`, `21` — mocks and time · [Bun - Tests - Mocks and Time](bun-tests-mocks-and-time.md)
 
@@ -389,7 +397,7 @@ Rules citable by ID. A skill, a review prompt or a PR comment can reference `BUN
 | `BUN-TEST-23` | A test marked `concurrent` (or a suite under `--concurrent`) **NEVER** shares mutable state with another test in the same file — whatever depends on order or on shared state **MUST** be `test.serial`. † |
 | `BUN-TEST-24` | Setup declared in `preload` **MUST** be idempotent and cheap, or parameterized per worker — under `--parallel`/`--isolate` the preload-level hooks wrap **each file**, not the run. |
 
-### `07`, `12`, `25`, `26` — DOM and components · [Bun - Tests - DOM and Components](bun-tests-dom-and-components.md)
+### `07`, `12`, `25`, `26`, `30`, `31` — DOM and components · [Bun - Tests - DOM and Components](bun-tests-dom-and-components.md)
 
 | ID | Rule |
 | --- | --- |
@@ -397,6 +405,8 @@ Rules citable by ID. A skill, a review prompt or a PR comment can reference `BUN
 | `BUN-TEST-12` | A `@testing-library/jest-dom` matcher **MUST** be registered with `expect.extend` in a preload — the package `import` alone registers nothing in `bun:test`. |
 | `BUN-TEST-25` | `GlobalRegistrator.register()` and the `@testing-library/*` packages **MUST** live in separate preloads, in this order — in a single file, the packages **MUST** be loaded by `await import()` after the registration. |
 | `BUN-TEST-26` | A file that renders a component **MUST** have `cleanup()` in `afterEach` (preferably in the preload) — the `document` is shared between the file's tests. |
+| `BUN-TEST-30` | A wait **MUST** target what only the ready state shows (a heading, a real row, the loading marker gone) — **NEVER** a condition the loading render already satisfies (the container exists, a list is not empty, an element is not `null`): the wait passes on the skeleton and the assertion reads it. † |
+| `BUN-TEST-31` | A polling helper **MUST** fail at its deadline with the last observed failure, as `waitFor` does — a helper that returns silently moves the failure to the next assertion, with a message about the data instead of the wait. † |
 
 ### `27`–`29` — coverage and CI · [Bun - Tests - Coverage and CI](bun-tests-coverage-and-ci.md)
 
@@ -408,7 +418,7 @@ Rules citable by ID. A skill, a review prompt or a PR comment can reference `BUN
 
 ### 6.1 The minimum path
 
-These seven **travel with any test task**, even when the corresponding satellite was not loaded. Entry criterion: the violation is **silent** — there is no error in dev, and the test stays green.
+These nine **travel with any test task**, even when the corresponding satellite was not loaded. Entry criterion: the violation is **silent** — there is no error in dev, and the test stays green.
 
 | ID | Why it is silent |
 | --- | --- |
@@ -419,6 +429,8 @@ These seven **travel with any test task**, even when the corresponding satellite
 | `BUN-TEST-09` | the suite passes in today's order and breaks in tomorrow's |
 | `BUN-TEST-27` | the coverage gate exits `0` below the threshold |
 | `BUN-TEST-28` | the declared threshold does not exist |
+| `BUN-TEST-30` | the wait passes on the loading render; green on a fast machine, red on a slower runner |
+| `BUN-TEST-33` | an absence assertion passes on a collection the effect has not reached yet |
 
 ---
 
@@ -557,6 +569,10 @@ Verified on **2026-08-20**, against `bun` **1.4.0** (`npm view bun dist-tags` �
 - **Imports from `vitest` and from `@jest/globals` are rewritten to `bun:test`.** Much Vitest test code runs without edits; what does not migrate is the configuration.
 - **`--reporter=junit` requires `--reporter-outfile`**, and the XML includes neither per-test stdout/stderr nor a precise timestamp per case.
 - **On GitHub Actions, the annotations come out with no configuration at all.**
+
+### What changed on 2026-12-03
+
+- **Four rules on asynchronous waits, `BUN-TEST-30` to `BUN-TEST-33`**, all † decisions of this doc. They come from two CI-only failures in a production monorepo whose tests passed on every laptop: waits satisfied by the loading frame behind a 500 ms helper that returned silently, and a log assertion racing a post-response hook. None of the 29 earlier rules named the cause, so a review guided by them would have missed it. `30` and `33` join § 6.1: both stay green in dev.
 
 ### What changed since the previous verification (2026-08-15)
 

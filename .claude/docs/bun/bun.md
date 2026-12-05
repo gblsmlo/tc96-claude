@@ -170,7 +170,7 @@ Surface verified on bun.com/docs. The **Satellite** column says what to load, **
 
 ### Test runner
 
-**The test runner has its own structure:** [Bun - Tests](bun-tests.md) is the hub, with six satellites and the whole `BUN-TEST-*` family (29 rules). The rows below route straight to the right satellite; the hub has the complete map and the decision trees.
+**The test runner has its own structure:** [Bun - Tests](bun-tests.md) is the hub, with six satellites and the whole `BUN-TEST-*` family (33 rules). The rows below route straight to the right satellite; the hub has the complete map and the decision trees.
 
 | API / flag | What it is for | Satellite |
 | --- | --- | --- |

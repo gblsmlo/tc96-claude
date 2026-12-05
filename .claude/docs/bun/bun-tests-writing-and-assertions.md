@@ -15,7 +15,7 @@ verificado-em: 2026-08-20
 >
 > **Does not cover:** discovery, filters and `bunfig.toml` ([Bun - Tests - Execution and Configuration](bun-tests-execution-and-configuration.md)) · mocks and clock ([Bun - Tests - Mocks and Time](bun-tests-mocks-and-time.md)) · hooks and order ([Bun - Tests - Lifecycle and Isolation](bun-tests-lifecycle-and-isolation.md)) · DOM matchers ([Bun - Tests - DOM and Components](bun-tests-dom-and-components.md)).
 
-Entry: [Bun - Tests](bun-tests.md) · Normative base: [Bun - Tests](bun-tests.md) § 6 · Family: `BUN-TEST-*` (this note owns `05`, `06`, `08`, `11`, `16`, `17`, `18`, `19`)
+Entry: [Bun - Tests](bun-tests.md) · Normative base: [Bun - Tests](bun-tests.md) § 6 · Family: `BUN-TEST-*` (this note owns `05`, `06`, `08`, `11`, `16`, `17`, `18`, `19`, `32`, `33`)
 
 ---
 
@@ -59,6 +59,32 @@ The `done` parameter exists for compatibility — and the source states the whol
 | ID | Rule |
 | --- | --- |
 | `BUN-TEST-17` | An asynchronous test **MUST** use `async`/`await`. The `done` parameter **NEVER** in new code — if declared and not called, the test hangs until the timeout and fails for the wrong reason. † |
+
+### 2.1 Effects that land after the call returns
+
+`await` covers what the awaited call itself does. It does not cover work the code under test schedules for later: a log written by a hook that runs **after the response is sent** (Elysia's `onAfterResponse`, a `finally` in a middleware), an event emitted after the promise resolves, a queue the call only feeds. On a fast machine that work usually lands before the next line; on a slower CI runner it often does not. Both repairs people reach for are wrong:
+
+- **A fixed delay** (`await Bun.sleep(20)`) guesses how long the slowest runner needs. It is slow on every machine and still wrong on the slowest one.
+- **No wait at all**, plus an absence assertion, is worse: `expect(JSON.stringify(logs)).not.toContain(secret)` passes on an empty `logs`. The test turns green without checking anything.
+
+Wait on the condition instead, with a deadline that fails loudly (the same contract as `waitFor`, see [Bun - Tests - DOM and Components](bun-tests-dom-and-components.md) § 3.1). Before an absence assertion, prove the entry you are checking is there:
+
+```ts
+const res = await app.handle(post("/threads", { title: secret }));
+expect(res.status).toBe(201);
+
+// The request log is written after the response: wait for THIS request's entry.
+await waitUntil(() => expect(logs.some((entry) => entry.path === "/threads")).toBe(true));
+// Only now can the absence mean something.
+expect(JSON.stringify(logs)).not.toContain(secret);
+```
+
+A delay is legitimate when **it is the subject of the test**: simulated latency, or forcing the order of two events. Then it stays, with one line saying why.
+
+| ID | Rule |
+| --- | --- |
+| `BUN-TEST-32` | A wait for a render, an effect or a hook **NEVER** uses a fixed delay (`Bun.sleep(n)`, `await new Promise((r) => setTimeout(r, n))`) — wait on the condition. A delay that is the subject of the test (simulated latency, the order of two events) stays, with a comment saying why. † |
+| `BUN-TEST-33` | An assertion on an effect that lands after the call returns (a log written by a post-response hook, an event emitted after the promise resolves) **MUST** wait for that effect first, and an absence assertion on such a collection **MUST** first prove the collection holds the entry it checks — otherwise it passes on an empty collection. † |
 
 ---
 
@@ -356,6 +382,8 @@ And the other half: `__snapshots__/` **versioned**. A snapshot outside the repos
 | --- | --- | --- |
 | `expect` inside `catch` without `expect.assertions(n)` | if the function does not throw, the `catch` does not run and the test passes without verifying anything | `expect.assertions(1)` or `.rejects` — `BUN-TEST-06` |
 | `test("...", (done) => { … })` without calling `done` | the test hangs until the timeout and fails for the wrong reason | `async`/`await` — `BUN-TEST-17` |
+| `await Bun.sleep(20)` before asserting on a log or an event | guesses how long the slowest runner needs; slow everywhere, still wrong on the slowest | wait on the condition — `BUN-TEST-32` |
+| `not.toContain(secret)` on logs written after the response, with no wait | passes on an empty collection; the leak goes unnoticed | wait for this request's entry, then assert the absence — `BUN-TEST-33` |
 | `test.skip` for a known bug | the test vanishes from the report and nobody notices when the bug is fixed | `test.failing` — `BUN-TEST-11` |
 | `test.only` left in the code "because it disables the rest" | without `--only` it filters nothing; if the CI starts passing the flag, the rest of the suite disappears | `-t "name"` locally, and do not commit `.only` — `BUN-TEST-08` |
 | `{ retry: 2, repeats: 5 }` in the same test | the source declares the combination invalid | pick one — `BUN-TEST-16` |
@@ -375,6 +403,8 @@ And the other half: `__snapshots__/` **versioned**. A snapshot outside the repos
 
 - [ ] Does every conditional assertion (in `catch`, callback, `if`) have `expect.assertions(n)`? → `BUN-TEST-06`
 - [ ] Does no test use `done`? → `BUN-TEST-17`
+- [ ] Does no test wait with a fixed delay, except a delay that is the subject of the test, with its reason? → `BUN-TEST-32`
+- [ ] Does every assertion on a log or event written after the call first wait for that entry? → `BUN-TEST-33`
 - [ ] Are known bugs marked as `test.failing`, not `test.skip`? → `BUN-TEST-11`
 - [ ] No `.only` committed? → `BUN-TEST-08`
 - [ ] Does no test combine `retry` and `repeats`? → `BUN-TEST-16`
@@ -396,3 +426,5 @@ And the other half: `__snapshots__/` **versioned**. A snapshot outside the repos
 ## Sources consulted
 
 Verified on **2026-08-20**: [Writing tests](https://bun.com/docs/test/writing-tests) · [Snapshots](https://bun.com/docs/test/snapshots) · [Test runner](https://bun.com/docs/test) · [Runtime behavior](https://bun.com/docs/test/runtime-behavior) · [Jest compatibility tracking issue](https://github.com/oven-sh/bun/issues/1825) (cited by the source as the reference for its status).
+
+Added on **2026-12-03** for § 2.1 (`BUN-TEST-32`, `BUN-TEST-33`), both † decisions of this doc: [Eradicating Non-Determinism in Tests](https://www.martinfowler.com/articles/nonDeterminism.html) (asynchronous behavior: wait on a signal, never on time) · [Flaky Tests at Google and How We Mitigate Them](https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html) · [A Qualitative Study on the Sources, Impacts, and Mitigation Strategies of Flaky Tests](https://ar5iv.labs.arxiv.org/html/2112.04919) (asynchronous waits among the main causes). The post-response log race was observed as a CI-only failure in a production monorepo.
