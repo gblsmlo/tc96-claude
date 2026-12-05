@@ -50,6 +50,7 @@
       "Skill(tc96:playwright-build)",
       "Skill(tc96:playwright-diagnose)",
       "Skill(tc96:playwright-review)",
+      "Skill(tc96:playwright-ci)",
       "Skill(tc96:conventional-commit)",
       "Skill(tc96:gh-cli)",
       "Skill(tc96:board-gh)",

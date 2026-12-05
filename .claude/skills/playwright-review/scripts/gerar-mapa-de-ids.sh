@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Regenerates references/mapa-de-ids.md for the three Playwright skills, from playwright*.
+# Regenerates references/mapa-de-ids.md for the four Playwright skills, from playwright*.
 # An index, not a copy: ID -> satellite -> section. The rule's text stays in the note.
 set -euo pipefail
 
@@ -57,7 +57,7 @@ TMP="$(mktemp)"
   echo
   echo "> An index, not a copy: it says **where** the rule is declared, never what it says."
   echo "> Regenerate with \`bash skills/playwright-review/scripts/gerar-mapa-de-ids.sh\` —"
-  echo "> the same file is written into all three Playwright skills."
+  echo "> the same file is written into all four Playwright skills."
   echo
   echo "## Aliases and near-aliases"
   echo
@@ -73,8 +73,8 @@ TMP="$(mktemp)"
                                 $1, ($3 in titulo ? titulo[$3] : $3), $3, $4 }' <(titulos) -
 } > "$TMP"
 
-for s in build review diagnose; do
+for s in build review diagnose ci; do
   cp "$TMP" "$FAMILIA/playwright-$s/references/mapa-de-ids.md"
 done
 rm -f "$TMP"
-echo "written into 3 skills ($(grep -c '^| `PW' "$FAMILIA/playwright-build/references/mapa-de-ids.md") IDs)"
+echo "written into 4 skills ($(grep -c '^| `PW' "$FAMILIA/playwright-build/references/mapa-de-ids.md") IDs)"

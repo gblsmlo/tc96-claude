@@ -20,7 +20,7 @@ hooks:
 
 # playwright-diagnose
 
-> **Source of this skill:** [Playwright - Debug e Trace](../../referencias/playwright-debug-e-trace.md), with § 5.2 of the [Playwright](../../referencias/playwright.md) hub as the diagnostic tree. The 85 rules of the `PW-*` family live in § 6 of the hub.
+> **Source of this skill:** [Playwright - Debug e Trace](../../referencias/playwright-debug-e-trace.md), with § 5.2 of the [Playwright](../../referencias/playwright.md) hub as the diagnostic tree. The 97 rules of the `PW-*` family live in § 6 of the hub.
 > This skill **does not contain** the text of the rules — it says what to obtain, in what order to read and how to eliminate hypotheses.
 > **API surface:** resolve it through Context7 — `/microsoft/playwright`. Signature, option and per-version behavior come from there; the rule and the ID come from the knowledge base.
 
@@ -62,7 +62,7 @@ References in this skill:
 | `${CLAUDE_SKILL_DIR}/references/arvore-de-hipoteses.md` | the eight items of the tree and the bisection |
 | `${CLAUDE_SKILL_DIR}/references/falha-so-em-ci.md` | the four CI causes, and the two traps that look like flakiness |
 | `${CLAUDE_SKILL_DIR}/references/conserto-x-anestesico.md` | the seven anesthetics, the finding format and the closing |
-| `${CLAUDE_SKILL_DIR}/references/mapa-de-ids.md` | the 85 `PW-*` by satellite and section |
+| `${CLAUDE_SKILL_DIR}/references/mapa-de-ids.md` | the 97 `PW-*` by satellite and section |
 | `${CLAUDE_SKILL_DIR}/references/exemplo-diagnostico.md` | a whole diagnosis, from the trace to the finding |
 | `${CLAUDE_SKILL_DIR}/scripts/isolar.sh` | runs the bisection battery and prints the hypothesis each run eliminates |
 

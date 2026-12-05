@@ -1,13 +1,13 @@
 ---
 gerado-por: skills/playwright-review/scripts/gerar-mapa-de-ids.sh
-gerado-em: 2026-11-04
+gerado-em: 2026-12-04
 ---
 
 # ID map `PW-*`
 
 > An index, not a copy: it says **where** the rule is declared, never what it says.
 > Regenerate with `bash skills/playwright-review/scripts/gerar-mapa-de-ids.sh` —
-> the same file is written into all three Playwright skills.
+> the same file is written into all four Playwright skills.
 
 ## Aliases and near-aliases
 
@@ -57,6 +57,18 @@ gerado-em: 2026-11-04
 | `PW-CFG-05` | [Playwright - Configuração e Projects](../../../referencias/playwright-configuracao-e-projects.md) | 7. Regras — `PW-CFG-01` a `PW-CFG-07` |
 | `PW-CFG-06` | [Playwright - Configuração e Projects](../../../referencias/playwright-configuracao-e-projects.md) | 7. Regras — `PW-CFG-01` a `PW-CFG-07` |
 | `PW-CFG-07` | [Playwright - Configuração e Projects](../../../referencias/playwright-configuracao-e-projects.md) | 7. Regras — `PW-CFG-01` a `PW-CFG-07` |
+| `PW-CI-01` | [Playwright - Pipeline de CI](../../../referencias/playwright-pipeline-ci.md) | 11. Regras — `PW-CI-01` a `PW-CI-12` |
+| `PW-CI-02` | [Playwright - Pipeline de CI](../../../referencias/playwright-pipeline-ci.md) | 11. Regras — `PW-CI-01` a `PW-CI-12` |
+| `PW-CI-03` | [Playwright - Pipeline de CI](../../../referencias/playwright-pipeline-ci.md) | 11. Regras — `PW-CI-01` a `PW-CI-12` |
+| `PW-CI-04` | [Playwright - Pipeline de CI](../../../referencias/playwright-pipeline-ci.md) | 11. Regras — `PW-CI-01` a `PW-CI-12` |
+| `PW-CI-05` | [Playwright - Pipeline de CI](../../../referencias/playwright-pipeline-ci.md) | 11. Regras — `PW-CI-01` a `PW-CI-12` |
+| `PW-CI-06` | [Playwright - Pipeline de CI](../../../referencias/playwright-pipeline-ci.md) | 11. Regras — `PW-CI-01` a `PW-CI-12` |
+| `PW-CI-07` | [Playwright - Pipeline de CI](../../../referencias/playwright-pipeline-ci.md) | 11. Regras — `PW-CI-01` a `PW-CI-12` |
+| `PW-CI-08` | [Playwright - Pipeline de CI](../../../referencias/playwright-pipeline-ci.md) | 11. Regras — `PW-CI-01` a `PW-CI-12` |
+| `PW-CI-09` | [Playwright - Pipeline de CI](../../../referencias/playwright-pipeline-ci.md) | 11. Regras — `PW-CI-01` a `PW-CI-12` |
+| `PW-CI-10` | [Playwright - Pipeline de CI](../../../referencias/playwright-pipeline-ci.md) | 11. Regras — `PW-CI-01` a `PW-CI-12` |
+| `PW-CI-11` | [Playwright - Pipeline de CI](../../../referencias/playwright-pipeline-ci.md) | 11. Regras — `PW-CI-01` a `PW-CI-12` |
+| `PW-CI-12` | [Playwright - Pipeline de CI](../../../referencias/playwright-pipeline-ci.md) | 11. Regras — `PW-CI-01` a `PW-CI-12` |
 | `PW-CORE-01` | [Playwright](../../../referencias/playwright.md) | 6. Regras normativas |
 | `PW-CORE-02` | [Playwright](../../../referencias/playwright.md) | 6. Regras normativas |
 | `PW-CORE-03` | [Playwright](../../../referencias/playwright.md) | 6. Regras normativas |

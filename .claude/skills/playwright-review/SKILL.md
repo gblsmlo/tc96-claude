@@ -13,7 +13,7 @@ tags:
 
 # playwright-review
 
-> **Source of this skill:** [Playwright](../../referencias/playwright.md) — the normative § 6 (85 rules), § 6.1 with the satellites' critical ones, and § 6.2 with the canonical IDs. The body of each family lives in the satellite that owns the ID.
+> **Source of this skill:** [Playwright](../../referencias/playwright.md) — the normative § 6 (97 rules), § 6.1 with the satellites' critical ones, and § 6.2 with the canonical IDs. The body of each family lives in the satellite that owns the ID.
 > This skill **does not contain** the text of the rules — it says what to run, in what order to scan, how to classify and how to report.
 > **API surface:** resolve it through Context7 — `/microsoft/playwright`. Signature, option and per-version behavior come from there; the rule and the ID come from the knowledge base.
 
@@ -44,7 +44,7 @@ Auditing an E2E suite that **already exists**: the whole repository, a directory
 | 3 | `${CLAUDE_SKILL_DIR}/references/mapa-de-ids.md` | **required before citing** — two IDs are aliases |
 | 4 | the satellite for the finding | via § 4 of the hub |
 
-**Never load all twelve satellites.**
+**Never load all thirteen satellites.**
 
 References in this skill:
 
@@ -54,7 +54,7 @@ References in this skill:
 | `${CLAUDE_SKILL_DIR}/references/ordem-da-varredura.md` | the 11 levels, and the extra checklist for agent-generated tests |
 | `${CLAUDE_SKILL_DIR}/references/severidade-e-relatorio.md` | classification, format with probe evidence, the cut, the closing |
 | `${CLAUDE_SKILL_DIR}/references/antipadroes.md` | ~70 antipatterns with ID and satellite |
-| `${CLAUDE_SKILL_DIR}/references/mapa-de-ids.md` | the 85 `PW-*` by satellite and section |
+| `${CLAUDE_SKILL_DIR}/references/mapa-de-ids.md` | the 97 `PW-*` by satellite and section |
 | `${CLAUDE_SKILL_DIR}/references/exemplo-auditoria.md` | a whole audit, from the probe to the "not verified" |
 | `${CLAUDE_SKILL_DIR}/scripts/sondas.sh` | runs the eight probes |
 | `${CLAUDE_SKILL_DIR}/scripts/gerar-mapa-de-ids.sh` | regenerates the map across the three Playwright skills |

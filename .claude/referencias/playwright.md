@@ -469,7 +469,7 @@ As famílias completas vivem nos satélites, mas **estas precisam viajar com o c
 
 ### Famílias completas nos satélites
 
-**85 regras**, em treze famílias — doze nos satélites, uma só aqui. O detalhamento existe porque contagem escrita à mão erra:
+**97 regras**, em catorze famílias — treze nos satélites, uma só aqui. O detalhamento existe porque contagem escrita à mão erra:
 
 | Família | Regras | Satélite |
 | --- | --- | --- |
@@ -483,6 +483,7 @@ As famílias completas vivem nos satélites, mas **estas precisam viajar com o c
 | `PW-AUTH-*` | 6 | [Playwright - Autenticação e Isolamento](playwright-autenticacao-e-isolamento.md) |
 | `PW-SNAP-*` | 6 | [Playwright - Snapshots e Visual](playwright-snapshots-e-visual.md) |
 | `PW-RUN-*` | 7 | [Playwright - Execução, Retries e CI](playwright-execucao-retries-e-ci.md) |
+| `PW-CI-*` | 12 | [Playwright - Pipeline de CI](playwright-pipeline-ci.md) |
 | `PW-DBG-*` | 6 | [Playwright - Debug e Trace](playwright-debug-e-trace.md) |
 | `PW-STR-*` | 7 | [Playwright - Estrutura de Testes](playwright-estrutura-de-testes.md) |
 | `PW-AGT-*` | 6 | [Playwright - Agents, CLI e MCP](playwright-agents-cli-e-mcp.md) |
@@ -513,6 +514,10 @@ ANTES DE ALTERAR um teste que já falha:
 AO CONFIGURAR o projeto:
           Playwright - Configuração e Projects.md
           Playwright - Execução, Retries e CI.md
+
+AO MONTAR OU REVISAR o pipeline de CI (níveis, seleção afetada, relatório):
+          Playwright - Execução, Retries e CI.md § 6
+          Playwright - Pipeline de CI.md
 
 AO DECIDIR arquitetura de suíte (setup, page object, parametrização):
           Playwright - Fixtures.md
@@ -551,6 +556,7 @@ Derive uma skill de **um** satélite, não desta nota inteira, e registre a font
 | "diagnosticar teste flaky" | § 5.2 + § 5.5 + [Playwright - Debug e Trace](playwright-debug-e-trace.md) | [Playwright - Debug e Trace](playwright-debug-e-trace.md) |
 | "revisar suíte de Playwright" | § 6 + § 6.1 + § 6.2 + o satélite do domínio | este hub |
 | "configurar Playwright num app novo" | § 0 + § 5.3 + [Playwright - Configuração e Projects](playwright-configuracao-e-projects.md) + [Playwright - Execução, Retries e CI](playwright-execucao-retries-e-ci.md) | [Playwright - Configuração e Projects](playwright-configuracao-e-projects.md) |
+| "montar o pipeline de CI da suíte" | [Playwright - Execução, Retries e CI](playwright-execucao-retries-e-ci.md) § 6 + [Playwright - Pipeline de CI](playwright-pipeline-ci.md) | [Playwright - Pipeline de CI](playwright-pipeline-ci.md) |
 | "montar autenticação da suíte" | § 5.3 + [Playwright - Autenticação e Isolamento](playwright-autenticacao-e-isolamento.md) + [Playwright - Fixtures](playwright-fixtures.md) | [Playwright - Autenticação e Isolamento](playwright-autenticacao-e-isolamento.md) |
 | "ligar agentes de teste no repositório" | § 5.7 + [Playwright - Agents, CLI e MCP](playwright-agents-cli-e-mcp.md) | [Playwright - Agents, CLI e MCP](playwright-agents-cli-e-mcp.md) |
 
@@ -591,7 +597,7 @@ O que mudou: a 1.62 tornou component testing não-experimental, com um modelo de
 - [Playwright - Assertions](playwright-assertions.md) — como afirmar sem congelar o tempo
 - [Playwright - Ações e Auto-waiting](playwright-acoes-e-auto-waiting.md) · [Playwright - Fixtures](playwright-fixtures.md) · [Playwright - Configuração e Projects](playwright-configuracao-e-projects.md)
 - [Playwright - Rede e Mocking](playwright-rede-e-mocking.md) · [Playwright - Autenticação e Isolamento](playwright-autenticacao-e-isolamento.md) · [Playwright - Snapshots e Visual](playwright-snapshots-e-visual.md)
-- [Playwright - Execução, Retries e CI](playwright-execucao-retries-e-ci.md) · [Playwright - Debug e Trace](playwright-debug-e-trace.md) · [Playwright - Estrutura de Testes](playwright-estrutura-de-testes.md)
+- [Playwright - Execução, Retries e CI](playwright-execucao-retries-e-ci.md) · [Playwright - Pipeline de CI](playwright-pipeline-ci.md) · [Playwright - Debug e Trace](playwright-debug-e-trace.md) · [Playwright - Estrutura de Testes](playwright-estrutura-de-testes.md)
 - [Playwright - Agents, CLI e MCP](playwright-agents-cli-e-mcp.md) — as três superfícies de agente
 - [Teste de Software](teste-de-software.md) — a camada conceitual: que nível de teste, para que risco
 - [Storybook](storybook.md) — o outro lado da fronteira componente × jornada

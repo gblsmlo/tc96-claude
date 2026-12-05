@@ -301,6 +301,8 @@ jobs:
       - run: npx playwright merge-reports --reporter html ./all-blob-reports
 ```
 
+Quando a suíte não cabe num runner — níveis por evento, seleção afetada, resumo de flaky no job, check único no branch protegido — o desenho continua em [Playwright - Pipeline de CI](playwright-pipeline-ci.md).
+
 ### 6.3 A checklist de CI
 
 | Item | Por quê |
@@ -423,6 +425,7 @@ use: { trace: 'off' },
 
 - [Playwright](playwright.md) — o hub; a § 5.2 diagnostica flake e a § 5.5 decide timeout
 - [Playwright - Configuração e Projects](playwright-configuracao-e-projects.md) — `workers`, `retries`, `projects`, `webServer`
+- [Playwright - Pipeline de CI](playwright-pipeline-ci.md) — níveis por evento, seleção afetada, resumo e check único
 - [Playwright - Debug e Trace](playwright-debug-e-trace.md) — o que fazer com o trace que a retry gravou
 - [Playwright - Autenticação e Isolamento](playwright-autenticacao-e-isolamento.md) — isolamento de conta por worker
 - [Playwright - Snapshots e Visual](playwright-snapshots-e-visual.md) — por que a referência precisa vir do container do CI

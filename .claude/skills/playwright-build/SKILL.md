@@ -20,7 +20,7 @@ hooks:
 
 # playwright-build
 
-> **Source of this skill:** [Playwright - Locators](../../referencias/playwright-locators.md) and [Playwright - Assertions](../../referencias/playwright-assertions.md), with the [Playwright](../../referencias/playwright.md) hub as the router. The 85 rules of the `PW-*` family live in § 6 of the hub, with the full body in the satellite that owns each ID.
+> **Source of this skill:** [Playwright - Locators](../../referencias/playwright-locators.md) and [Playwright - Assertions](../../referencias/playwright-assertions.md), with the [Playwright](../../referencias/playwright.md) hub as the router. The 97 rules of the `PW-*` family live in § 6 of the hub, with the full body in the satellite that owns each ID.
 > This skill **does not contain** the text of the rules — it says what to load, in what order to decide and what to check before delivering.
 > **API surface:** resolve it through Context7 — `/microsoft/playwright`. Signature, option and per-version behavior come from there; the rule and the ID come from the knowledge base.
 
@@ -57,7 +57,7 @@ Writing or editing a test that **will exist**: a new `*.spec.ts`, one more case,
 | 5 | [Playwright - Assertions](../../referencias/playwright-assertions.md) | the inseparable pair of step 4 |
 | 6 | the satellite for the surface touched | via § 4 of the hub — network, auth, fixtures, snapshots |
 
-**Never load all twelve satellites.** A simple flow test needs 1–5.
+**Never load all thirteen satellites.** A simple flow test needs 1–5.
 
 References in this skill:
 
@@ -67,7 +67,7 @@ References in this skill:
 | `${CLAUDE_SKILL_DIR}/references/ambiente-e-estrutura.md` | what to replace, page objects, fixtures, the three invariants |
 | `${CLAUDE_SKILL_DIR}/references/autoverificacao.md` | the 12 items and the three checks that are worth most |
 | `${CLAUDE_SKILL_DIR}/references/antipadroes.md` | 30 antipatterns with ID and satellite |
-| `${CLAUDE_SKILL_DIR}/references/mapa-de-ids.md` | the 85 `PW-*` by satellite and section, and the two aliases |
+| `${CLAUDE_SKILL_DIR}/references/mapa-de-ids.md` | the 97 `PW-*` by satellite and section, and the two aliases |
 | `${CLAUDE_SKILL_DIR}/references/exemplo-pedido-na-lista.md` | worked case, from the three questions to the self-check |
 | `${CLAUDE_SKILL_DIR}/scripts/autoverificar.sh` | runs the 12 items over the file you just wrote |
 

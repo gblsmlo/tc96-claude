@@ -205,7 +205,7 @@ Cole este bloco no `CLAUDE.md` ou `AGENTS.md` do projeto (ou no `~/.claude/CLAUD
 | Bun | `bun-workspace`, `bun-runtime`, `bun-test-build`, `bun-test-review`, `test-scope` (testes locais por escopo: `bun run test:scope <pasta>`) |
 | Gestão de testes | `test-management` (árvore área → feature → cenário, matriz critério → prova, auditoria dos casos; `tc96:test-management`) |
 | HTTP | `http-contract`, `http-review`, `http-diagnose` |
-| Playwright | `playwright-build`, `playwright-review`, `playwright-diagnose` |
+| Playwright | `playwright-build`, `playwright-review`, `playwright-diagnose`, `playwright-ci` (pipeline no GitHub Actions: níveis por evento, specs afetadas, shards com resumo de flaky, check único) |
 | Navegador | `chrome-devtools` |
 | Design docs | `doc-prd`, `doc-spec`, `doc-adr`, `doc-epic`, `doc-feature`, `doc-story`, `doc-tasks`, `doc-bug` |
 | Git e GitHub | `conventional-commit`, `gh-cli`, `git-ship` (commit e PR para humano ou agente, `--auto-approve`) |
