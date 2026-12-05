@@ -105,6 +105,11 @@
       "Bash(bun run lint*)",
       "Bash(bun run test*)"
     ],
+    "ask": [
+      "Bash(git push*--delete*)",
+      "Bash(git push* -d *)",
+      "Bash(git push* :**)"
+    ],
     "deny": [
       "Bash(git push)",
       "Bash(git push origin)",
@@ -117,9 +122,6 @@
       "Bash(git push* -f)",
       "Bash(git push* -f *)",
       "Bash(git push* +*)",
-      "Bash(git push*--delete*)",
-      "Bash(git push* -d *)",
-      "Bash(git push* :**)",
       "Bash(git push*--mirror*)",
       "Bash(git push*--all*)",
       "Bash(git push*--prune*)",
