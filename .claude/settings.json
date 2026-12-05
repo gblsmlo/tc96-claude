@@ -33,6 +33,7 @@
       "Skill(tc96:drizzle-query)",
       "Skill(tc96:drizzle-review)",
       "Skill(tc96:drizzle-zod)",
+      "Skill(tc96:zod)",
       "Skill(tc96:elysia-build)",
       "Skill(tc96:elysia-diagnose)",
       "Skill(tc96:elysia-eden)",

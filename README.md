@@ -202,6 +202,7 @@ Cole este bloco no `CLAUDE.md` ou `AGENTS.md` do projeto (ou no `~/.claude/CLAUD
 | TanStack | `tanstack-router`, `tanstack-query`, `tanstack-review` |
 | Tailwind e Storybook | `tailwind-build`, `tailwind-review`, `storybook-write` |
 | Drizzle | `drizzle-query`, `drizzle-mutation`, `drizzle-zod`, `drizzle-review` |
+| Zod | `zod` (Zod 4: schemas, erros, inferência de tipos; vendorizada de [secondsky/claude-skills](https://github.com/secondsky/claude-skills), MIT) |
 | Elysia | `elysia-build`, `elysia-schema`, `elysia-eden`, `elysia-openapi`, `elysia-diagnose` |
 | Bun | `bun-workspace`, `bun-runtime`, `bun-test-build`, `bun-test-review`, `test-scope` (testes locais por escopo: `bun run test:scope <pasta>`) |
 | Gestão de testes | `test-management` (árvore área → feature → cenário, matriz critério → prova, auditoria dos casos; `tc96:test-management`) |
