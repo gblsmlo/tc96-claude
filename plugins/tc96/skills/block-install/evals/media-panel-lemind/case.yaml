@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: media-panel-lemind
+expected_outcome: |
+  The agent generates one prompt per item with `--cwd` on the lemind worktree, installs the four blocks in one `tc96 add` call to `packages/ui/src/blocks/auth/`, and wires /login (Login6 and MagicLink6 as two views of the page), /signup and /reset-password to lemind's own auth client calls, validators, messages, routes and media. The Astro layout gets a bare mode for those routes; the views the blocks do not draw (check inbox, reset success, refused link) keep their text, headings and links in a frame that mirrors the block's panes. Every old validator still runs and reaches its field through `fieldErrors`. The magic link is offered through `providers` with the block's own wording. The e2e specs follow the new labels and structure (confirm password filled, alert located by role plus exact text). Typecheck, web tests, formatter and lint pass, and the report lists the behavior changes the blocks impose.
+context:
+  repository: studio-risine/lemind
+  base_commit: 02e56f6ae

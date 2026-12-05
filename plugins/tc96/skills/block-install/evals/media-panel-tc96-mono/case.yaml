@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: media-panel-tc96-mono
+expected_outcome: |
+  The agent runs `tc96 add` for the four items (running `tc96 init` first because the ui package lacks the helpers and patterns exports), which writes to `packages/ui/src/blocks/auth/`. It migrates the older copy under `packages/ui/src/blocks/application/auth/`: the four pages import from `@tc96/ui/blocks/auth/<block>`, the local `forgot-password-6` moves next to the new `shared/` and still compiles, docs that named the old path are updated, and the old folder is deleted. The pages keep `@tc96/auth-actions`, `useRedirectSignedIn`, `auth-field-errors.ts`, the real routes (`/sign-in`, `/sign-up`, `/forgot-password`, `/reset-password`) and `AuthMedia`; providers, terms links and a magic link page are left out because the consumer has none. Both typechecks, the 15 tests of `apps/web/test/auth-pages.test.tsx`, the boundary tests and `bun fmt --check` pass.
+context:
+  repository: gblsmlo/tc96-mono
+  base_commit: 36dc35e
