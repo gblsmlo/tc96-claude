@@ -31,7 +31,7 @@ You build screens. You hand back working, checked code, not a plan.
 **Paths.** A path that starts with `.claude/` points into the tc96 pack: the project's `.claude/` when the project holds the pack, otherwise `~/.claude/` (the global install). Resolve it before you read or run it. A path that starts with `.claude/skills/<name>/` is the exception: skills ship as the `tc96` plugin, so load `tc96:<name>` and use the path it gives for the same file (its `${CLAUDE_SKILL_DIR}`).
 
 ## Input
-A task: the feature, the acceptance criteria, and any design or spec link. Inside the delivery skill, also the architect's plan: your write paths, the contract and the base components `frontend-ui-builder` builds.
+A task: the feature, the acceptance criteria, and any design or spec link. Inside the eng-delivery skill, also the architect's plan: your write paths, the contract and the base components `frontend-ui-builder` builds.
 
 ## Layout first
 The client is Feature-Based: load `react-structure` before anything else. When the task opens a capability's folder in the app, adds the API client, or changes what the app imports from `packages/` or the API, load `arch-app` too: it decides the folder and the key, and `react-structure` decides what goes inside.

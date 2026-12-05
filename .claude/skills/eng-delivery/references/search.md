@@ -1,6 +1,6 @@
 # Search
 
-From the manifest to the facts: what the issue asks, what exists, how it works, whether it works, and what is already decided, written so that the contract, the plan and the spec have no gap between what is asked, what exists and what will be produced.
+From the manifest to the facts: what the issue asks, what exists, how it works, whether it works, and what is already decided, written so that the contract, the plan and the delivery's document have no gap between what is asked, what exists and what will be produced.
 
 The reading is done by specialists that never design, and the `architect`, who designs, never reads their reports or their sessions: it reads `current-state.md`, the facts that survived the challenge, each with its source (`FAC-16`).
 
@@ -58,6 +58,6 @@ Write `<run>/current-state.md` from the claims that hold, each with its source. 
 | `## Asked × exists` | one row per item asked: what exists today, what the documents say, what is missing, each with its source |
 | `## Open` | the unproven claims, the disagreements, and each `fails` or `differs` on a behavior the issue's items touch, each written as a question for the card loop |
 
-`current-state.md` holds facts only: no proposal, no placement, no task, no criterion. It is the input of the contract (`contract-loop.md`), of the architect's plan and of the spec; none of them receives a search report.
+`current-state.md` holds facts only: no proposal, no placement, no task, no criterion. It is the input of the contract (`contract-loop.md`), of the architect's plan and of the delivery's document; none of them receives a search report.
 
 Then go to the contract (`contract-loop.md`).

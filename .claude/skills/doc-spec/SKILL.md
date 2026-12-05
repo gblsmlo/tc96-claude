@@ -38,7 +38,7 @@ A spec answers one question: **what does this feature expose and consume, and ho
 
 **Anchor:** what the feature provides or changes (`DD-CORE-06`).
 
-**Default path:** the path the caller names, or inline. In the delivery flow, the seams between layers live in the delivery plan's layer files, not in a `spec.md`.
+**Default path:** the path the caller names, or inline. In the eng-delivery flow, the seams between layers live in the delivery plan's layer files, not in a `spec.md`.
 
 ## Step 1: Sort the input
 

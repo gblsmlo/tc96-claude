@@ -35,11 +35,11 @@ A repository rule that forbids running or writing e2e is recorded as a divergenc
    echo ".specs/" >> "$(git -C ../<repo-name>-<key> rev-parse --git-path info/exclude)"
    ```
 
-   `<key>` is the issue key in lowercase (`st-67`, `gh-123`). Record the worktree path in the run log. `.specs/` is excluded from git in this worktree: the plan, the spec, the tasks, `proofs.md` and `verification.md` live there during the run and never reach a commit (`FAC-11`).2. **The technical plan.** Dispatch `architect` in Docs mode with `contract.md`, `manifest.md` and `current-state.md`, never a search report (`FAC-16`). It writes `.specs/features/<key>/plan.md` (capability, layers, flow, placement, public surface, responsibilities, contract, indicators, tradeoffs, open items) and the contract files in `packages/core/<domain>`, and commits the contract files alone on `factory/<key>`: `feat(<domain>): add the <feature> contract`.
-3. **The spec.** Dispatch `doc-writer-deep` with `contract.md`, `plan.md` and `current-state.md`. It writes `.specs/features/<key>/spec.md` as Draft and marks every gap. It gets no search report and no summary of the Search or Contract conversation.
-4. **The challenge.** Send `factory-challenger` the claims the plan and the spec make: each contract row is covered by a named requirement; each "done when" can be checked by a test or a command; each criterion `plan.md`'s `## Proofs` marks below `browser` can be proven without a real browser; each fact about the code they cite; each indicator has a command that measures it. Correct what is refuted; open points go back to the card loop of `contract-loop.md`.
-5. **The tasks.** Write `tasks.md` with `doc-tasks`: small tasks, each with its done-when line, and one proof per criterion. Each task names the agent and the write paths of `plan.md`'s responsibilities, so no task has two builders. The proof of a business rule is an acceptance test that `qa-test-builder` writes.
-6. **The sub-issues.** Only now, after the contract closed and the plan and spec were challenged (`FAC-08`), register every task of `tasks.md` on the board, through `board-multica` or `board-gh`:
+   `<key>` is the issue key in lowercase (`st-67`, `gh-123`). Record the worktree path in the run log. `.specs/` is excluded from git in this worktree: the plan, the delivery's document, the tasks, `proofs.md` and `verification.md` live there during the run and never reach a commit (`FAC-11`).2. **The technical plan.** Dispatch `architect` in Docs mode with `contract.md`, `manifest.md` and `current-state.md`, never a search report (`FAC-16`). It writes `.specs/features/<key>/plan.md` (capability, layers, flow, placement, public surface, responsibilities, contract, indicators, tradeoffs, open items) and the contract files in `packages/core/<domain>`, and commits the contract files alone on `factory/<key>`: `feat(<domain>): add the <feature> contract`.
+3. **The document.** `doc-writer` is the writer of the delivery: it writes the document the contract chose under `## Document` (`contract-loop.md`). Dispatch it with the skill of that document and `contract.md`, `plan.md` and `current-state.md`: `doc-feature` for a feature, `doc-story` for a story; a spec goes to its deep tier, `doc-writer-deep`, with `doc-spec`. It writes `.specs/features/<key>/<spec|feature|story>.md` as Draft and marks every gap. It gets no search report and no summary of the Search or Contract conversation. With `tasks` only, skip this step.
+4. **The challenge.** Send `factory-challenger` the claims the plan and the document make: each contract row is covered by a named requirement; each "done when" can be checked by a test or a command; each criterion `plan.md`'s `## Proofs` marks below `browser` can be proven without a real browser; each fact about the code they cite; each indicator has a command that measures it. Correct what is refuted; open points go back to the card loop of `contract-loop.md`.
+5. **The tasks.** Dispatch `doc-writer` with `doc-tasks`, `contract.md`, `plan.md` and the document, to write `.specs/features/<key>/tasks.md`: small tasks, each with its done-when line, and one proof per criterion. Each task names the agent and the write paths of `plan.md`'s responsibilities, so no task has two builders. The proof of a business rule is an acceptance test that `qa-test-builder` writes.
+6. **The sub-issues.** Only now, after the contract closed and the plan and the document were challenged (`FAC-08`), register every task of `tasks.md` on the board, through `board-multica` or `board-gh`:
 
    - **One sub-issue per task, never per batch or per agent.** A `tasks.md` with 20 tasks gives 20 sub-issues, the junction's check tasks included. Each is a Task under the issue, with the issue's capability, the `kind:*` of its agent's discipline, status `backlog`, and the task's done-when line as its `## Done when`.
    - **The title is for a person: it says what exists when the sub-issue closes.** `[<CAP>][<KIND>] <the delivered result, in plain words> [<issue key>]`. Write the result a reader can see or check, not the work the agent does. Never put a task or phase code (`T5`, `P2`), a requirement ID or a file path in it; those stay in `tasks.md` and the `## Tasks` table.
@@ -64,7 +64,7 @@ A repository rule that forbids running or writing e2e is recorded as a divergenc
    - **The task map in `run.md`**, under `## Tasks`: one row per task with its phase, agent, sub-issue identifier, status and evidence (commit SHA, or the `proofs.md` entry for a check task). `board-sync` mirrors this table and nothing else; a task missing from it does not reach the board.
 
    Read every sub-issue back before the next (`BMC-07`, `BGH-06`). The step is complete only when the count of sub-issues equals the count of tasks in `tasks.md`; a missing one is reported at stop 1, never skipped.
-7. **Stop 1: approval of the plan, the spec and the tasks.** Ask the person. Approval is their words in the chat, or the issue moved to `todo` by them: the run log shows every status the factory set, and the factory never sets `todo` (`FAC-04`). Write `**Approved**: <date> - user: "<their words>"` in `plan.md`, `spec.md` and `tasks.md`, and copy the decisions to the card's `## Decisions` through `board-sync`.
+7. **Stop 1: approval of the plan, the document and the tasks.** Ask the person. Approval is their words in the chat, or the issue moved to `todo` by them: the run log shows every status the factory set, and the factory never sets `todo` (`FAC-04`). Write `**Approved**: <date> - user: "<their words>"` in `plan.md`, the document and `tasks.md`, and copy the decisions to the card's `## Decisions` through `board-sync`.
 
 ## Build and QA
 
@@ -73,9 +73,9 @@ A repository rule that forbids running or writing e2e is recorded as a divergenc
 
    | Agent | Brief | Writes |
    | --- | --- | --- |
-   | `backend-builder` | its tasks, `plan.md`, the spec excerpts the tasks cite, the project's check commands | `packages/core/<domain>` outside the contract files, the stores and tables in `packages/infra/database`, the provider clients in `packages/infra/<provider>`, `apps/api` |
-   | `frontend-builder` | its tasks, `plan.md`, the spec excerpts, the project's check commands | client routes, features and Hooks |
-   | `frontend-ui-builder` | the base components `plan.md` lists, the spec excerpts | the UI folder |
+   | `backend-builder` | its tasks, `plan.md`, the document's excerpts the tasks cite, the project's check commands | `packages/core/<domain>` outside the contract files, the stores and tables in `packages/infra/database`, the provider clients in `packages/infra/<provider>`, `apps/api` |
+   | `frontend-builder` | its tasks, `plan.md`, the document's excerpts, the project's check commands | client routes, features and Hooks |
+   | `frontend-ui-builder` | the base components `plan.md` lists, the document's excerpts | the UI folder |
    | `qa-test-builder` | `contract.md`, `plan.md` and the contract files, nothing else | acceptance tests |
 
    Skip an agent whose layer `plan.md` does not touch, and write why in the run log. `frontend-builder` depends on `type App`, which the contract commit already exports, so it does not wait for `backend-builder`. A brief never carries another agent's report, and `qa-test-builder` never gets a task, a diff or a builder's branch (`ISO-02`).
@@ -94,7 +94,7 @@ A repository rule that forbids running or writing e2e is recorded as a divergenc
 
 ## Gates
 
-Dispatch in one message, read-only, on the same HEAD of `factory/<key>`. Each gets the diff range, `plan.md`, the spec, `proofs.md` and the manifest, and never another gate's findings.
+Dispatch in one message, read-only, on the same HEAD of `factory/<key>`. Each gets the diff range, `plan.md`, the document, `proofs.md` and the manifest, and never another gate's findings.
 
 | Gate | Agent | Runs when |
 | --- | --- | --- |
