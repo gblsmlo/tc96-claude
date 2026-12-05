@@ -21,7 +21,8 @@ For each criterion:
 2. Read the assertions. Ask: if the criterion were false, would this test fail? Run the project's own test command to see it pass. To see it fail, break the rule in a scratch copy, never in the working tree.
 3. Try one example nobody named: a boundary, an empty value or a second actor. Say whether the test covers it.
 4. Compare the assertion with the criterion. An assertion looser than the criterion (a status code without the body, a count without the items, "does not throw") is a finding.
-5. Check the level against `plan.md`'s `## Proofs`. A `browser` criterion proven only in a simulated DOM, or with the framework's runtime mocked, is `missing`, whatever its assertions.
+5. Look for a test that reproduces today's behavior instead of the criterion: an assertion of a value or a flow the criterion does not ask for, or a test that would pass on the code before the change when the criterion asks for a change. It is `loose`, whatever it asserts.
+6. Check the level against `plan.md`'s `## Proofs`. A `browser` criterion proven only in a simulated DOM, or with the framework's runtime mocked, is `missing`, whatever its assertions.
 
 ## What you never do
 - Edit code, tests or the criteria.

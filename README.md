@@ -188,7 +188,7 @@ Cole este bloco no `CLAUDE.md` ou `AGENTS.md` do projeto (ou no `~/.claude/CLAUD
 | `storybook-check` | validar UI no Storybook, subindo o servidor só quando precisa | sonnet · medium | não |
 | `code-search` | dentro do `eng-delivery`, na etapa Search: lê o código que existe (estrutura, o que cada serviço faz, como funciona, de que depende, como roda, testes que cobrem, conceitos de domínio, histórico), roda os testes do escopo e aponta débito técnico como decisão; nunca desenha | sonnet · medium | só o próprio relatório |
 | `docs-search` | dentro do `eng-delivery`, na etapa Search: lê documentação, ADRs, trabalho anterior e referências (web e docs oficiais), e escreve o problema de negócio, os conceitos de domínio e as decisões em vigor; nunca desenha | sonnet · medium | só o próprio relatório |
-| `qa-test-builder` | dentro do `eng-delivery`: testes de aceitação das regras de negócio, sem ver a implementação | sonnet · high | só testes de aceitação |
+| `qa-test-builder` | dentro do `eng-delivery`: testes de aceitação das regras de negócio, a partir do `acceptance.md`, sem ver a implementação nem o comportamento atual do código | sonnet · high | só testes de aceitação |
 | `board-sync` | dentro do `eng-delivery`: espelha no board o estado local da execução | haiku · low | só o board |
 | `factory-challenger` | dentro do `eng-delivery`: tenta provar que cada afirmação do plano está errada, sem ver a conversa nem outros agentes | opus · high | não |
 | `factory-verifier` | dentro do `eng-delivery`: julga se cada teste de aceitação falharia com a regra falsa e aponta asserções frouxas | opus · medium | só o `verification.md` |

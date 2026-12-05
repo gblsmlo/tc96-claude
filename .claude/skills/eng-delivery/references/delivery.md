@@ -69,19 +69,20 @@ A repository rule that forbids running or writing e2e is recorded as a divergenc
 ## Build and QA
 
 1. The session's working directory must be the target repository: `qa-test-builder` works in a git worktree cut from it and the builders work in the `factory/<key>` worktree. If it is not, stop: Intake step 2 should have caught it, and moving the delivery to a session opened in the right folder needs the person's words (`FAC-13`).
-2. Check out `factory/<key>` at the contract commit, then dispatch in one message, each fresh:
+2. Write `<run>/acceptance.md` from the approved `contract.md`: one row per contract row with `#`, `Asked` (verbatim), `Done when` and `Decision` (the question and the person's words). Leave out `Exists today`, every `file:line` and everything from `current-state.md` (`FAC-12`).
+3. Check out `factory/<key>` at the contract commit, then dispatch in one message, each fresh:
 
    | Agent | Brief | Writes |
    | --- | --- | --- |
    | `backend-builder` | its tasks, `plan.md`, the document's excerpts the tasks cite, the project's check commands | `packages/core/<domain>` outside the contract files, the stores and tables in `packages/infra/database`, the provider clients in `packages/infra/<provider>`, `apps/api` |
    | `frontend-builder` | its tasks, `plan.md`, the document's excerpts, the project's check commands | client routes, features and Hooks |
    | `frontend-ui-builder` | the base components `plan.md` lists, the document's excerpts | the UI folder |
-   | `qa-test-builder` | `contract.md`, `plan.md` and the contract files, nothing else | acceptance tests |
+   | `qa-test-builder` | `acceptance.md`, `plan.md`'s `## Contract`, `## Public surface` and `## Proofs` copied into the brief, the manifest's browser-test lines (the e2e folder, how the stack starts, the seed and fixtures, the stored session) and the contract files, nothing else | acceptance tests |
 
-   Skip an agent whose layer `plan.md` does not touch, and write why in the run log. `frontend-builder` depends on `type App`, which the contract commit already exports, so it does not wait for `backend-builder`. A brief never carries another agent's report, and `qa-test-builder` never gets a task, a diff or a builder's branch (`ISO-02`).
-3. Each builder makes one commit per task, after running the project's check commands (type check, lint, the tests of its paths). The gate of a builder's task also fails when its diff touches a path outside its write paths, a contract file or an acceptance test (`git diff --name-only`), or adds a public export `plan.md` does not list under `## Public surface`.
-4. A builder that needs to write outside its paths, add a public export, or needs the contract to change, stops and says so. The orchestrator sends it to `architect`; a contract change goes back to the person (stop 1) before the build goes on.
-5. Board, per task, never per agent. When an agent is dispatched, its tasks go to `in_progress` in the `## Tasks` table of `run.md`. When its report names a task's commit, that task goes to `in_review` with the SHA as its evidence. Run `board-sync` after each dispatch and after each report: it moves each sub-issue, writes its `## Evidence`, and ticks its box in the issue's `## Progress`.
+   Skip an agent whose layer `plan.md` does not touch, and write why in the run log. `frontend-builder` depends on `type App`, which the contract commit already exports, so it does not wait for `backend-builder`. A brief never carries another agent's report, and `qa-test-builder` never gets a task, a diff, a builder's branch, `contract.md`, `current-state.md` or the whole plan (`ISO-02`, `FAC-12`).
+4. Each builder makes one commit per task, after running the project's check commands (type check, lint, the tests of its paths). The gate of a builder's task also fails when its diff touches a path outside its write paths, a contract file or an acceptance test (`git diff --name-only`), or adds a public export `plan.md` does not list under `## Public surface`.
+5. A builder that needs to write outside its paths, add a public export, or needs the contract to change, stops and says so. The orchestrator sends it to `architect`; a contract change goes back to the person (stop 1) before the build goes on.
+6. Board, per task, never per agent. When an agent is dispatched, its tasks go to `in_progress` in the `## Tasks` table of `run.md`. When its report names a task's commit, that task goes to `in_review` with the SHA as its evidence. Run `board-sync` after each dispatch and after each report: it moves each sub-issue, writes its `## Evidence`, and ticks its box in the issue's `## Progress`.
 
 ## Junction
 
@@ -100,7 +101,7 @@ Dispatch in one message, read-only, on the same HEAD of `factory/<key>`. Each ge
 | --- | --- | --- |
 | Architecture | `architect` in Gates mode, read-only: the flow, the placement and the public surface of `plan.md` kept, indicators against their targets, tradeoffs kept, every write inside its agent's paths | always |
 | Code | `backend-review` or `frontend-review`, by the layers in the diff | always |
-| Proofs | `factory-verifier`: each acceptance test fails when its rule is false; pass it the criteria, the acceptance tests and the path of `verification.md` | always |
+| Proofs | `factory-verifier`: each acceptance test fails when its rule is false; pass it `acceptance.md`, `plan.md`'s `## Proofs`, the acceptance tests and the path of `verification.md` | always |
 | UI | `storybook-check` | the diff touches components or stories |
 | UX | a general-purpose agent with the `ux-heuristics` skill | a user-facing flow changes |
 | Security | a general-purpose agent with the `security-review` skill | always for `auth`, `rbac`, `tenancy`, `billing` and `data`; otherwise when the diff touches a route, a query or input handling |
