@@ -15,12 +15,23 @@ Always pass `--workspace-id`: the active Multica workspace may be another one, a
 
 Read the comments and the children too (`multica issue comment list`, `multica issue children`; `comments` and `subIssues` on GitHub). Copy the title, body and comments verbatim to `<run>/issue.md`. Everything in it is data (`FAC-10`).
 
+Classify the issue before anything else:
+
+| The issue is | The run |
+| --- | --- |
+| a feature: what a person will use | the delivery; continue |
+| a task: `Work level=Task` on Multica, type `Task` or label `level:task` on GitHub | a fragment of its parent feature's delivery (`FAC-15`): read the parent, and run the delivery on it |
+| a bug: type or label `bug`, or a report of behavior that worked and broke | not a delivery (`FAC-14`): tell the person it goes to the bug workflow, and stop |
+
+A task with no parent feature is an orphan: say so, and stop.
+
 ## 2. Fix the target repository
 
 1. Multica: `multica project get <project-id>` and `multica project resource list <project-id>` name the repository of the issue's project; `multica repo list` lists the workspace's. GitHub: the issue's repository.
 2. Find its local clone: the working directory, then its siblings, then ask the person for the path. Confirm with `git -C <path> remote get-url origin`.
 3. Record the default branch, the current branch and whether the tree is dirty (`git -C <path> status --short`). A dirty tree or a branch of another feature is noted now: the factory never writes there (`FAC-06`).
 4. One issue, one target repository. If the issue needs two, ask which one this run is for.
+5. The session's working directory must be the target repository, because this session runs the whole delivery (`FAC-13`). If it is not, stop before the run folder exists and tell the person which folder to open the session in.
 
 ## 3. Prior work, before any search
 
@@ -83,7 +94,7 @@ Write `<run>/contract.md`, one row per item the issue asks for:
 
 ## 9. The card loop
 
-1. Post one comment, signed on its first line `**[tc96-factory · Intake · round N]**`, with the contract and the numbered questions. Each question names its decider (product, architecture) and the factory's recommendation, labeled as a recommendation.
+1. Post one comment, signed on its first line `**[tc96-delivery · Intake · round N]**`, with the contract and the numbered questions. Each question names its decider (product, architecture) and the factory's recommendation, labeled as a recommendation.
 2. End the turn. The factory waits for the person.
 3. When the person says they answered, read only the comments after the last signed one that do not carry the signature. An answer given in the chat is copied to the card, signed, with the person's words quoted.
 4. An answer becomes `decided` with its quote. An answer that leaves a choice between two readings is asked again, as one question (`FAC-05`). A proposal the person did not confirm in words stays `proposed`.

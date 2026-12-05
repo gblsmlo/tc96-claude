@@ -199,13 +199,14 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
 <div class="wrap">
 
 <header>
-  <p class="eyebrow">Desenho · tc96-factory · GitHub + Multica · monorepo</p>
+  <p class="eyebrow">Desenho · tc96-delivery · GitHub + Multica · monorepo</p>
   <h1>Esteira de engenharia</h1>
   <p class="lede">Da issue no board até o merge. O repositório guarda só código e testes; o board guarda o pedido, as decisões e a evidência; spec e plano existem só durante a execução. O fluxo de produto termina onde este começa: uma issue pronta para o Intake.</p>
   <div class="orch">
     <span class="k">Orquestrador</span><span class="model">Claude Opus 5.5</span>
     <span class="k">Model ID</span><span class="v mono">claude-opus-5-5 · effort high</span>
     <span class="k">Cuida de</span><span class="v">processo: despacha os agentes, guarda o estado da execução, fala com o board e faz as paradas da pessoa. Não escreve código nem decide o desenho técnico.</span>
+    <span class="k">Sessão</span><span class="v">uma delivery = uma feature = uma sessão, do Intake ao Merge. O <code>run.md</code> grava o id; as etapas abrem sub-sessões (agentes novos) que respondem a ela. Outra sessão não roda etapa: informa o id e para.</span>
     <span class="k">Arquiteto</span><span class="v"><code>architect</code>, Opus 5.5 high: primeiro agente técnico e dono da entrega técnica. Define camadas, responsabilidades, contrato, indicadores e tradeoffs.</span>
   </div>
 </header>
@@ -216,11 +217,12 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   <div class="tbl"><table>
     <thead><tr><th>Tema</th><th>Hoje</th><th>Proposta</th></tr></thead>
     <tbody>
-      <tr><td>Busca</td><td>As buscas do Intake usam <code>frontend-explore</code>, que só procura frontend (<code>tc96-factory/references/intake.md:55-58</code>).</td><td><code>code-scout</code>, só leitura, limitado às camadas que o arquiteto definiu. Modelo por pergunta.</td></tr>
+      <tr><td>Busca</td><td>As buscas do Intake usam <code>frontend-explore</code>, que só procura frontend (<code>tc96-delivery/references/intake.md:55-58</code>).</td><td><code>code-scout</code>, só leitura, limitado às camadas que o arquiteto definiu. Modelo por pergunta.</td></tr>
       <tr><td>Desenho técnico</td><td>Sem dono: o contrato entre camadas sai do orquestrador e do <code>doc-writer-deep</code>, em texto.</td><td><code>architect</code> escreve o plano técnico e o contrato em código, e responde pela entrega.</td></tr>
       <tr><td>Builders</td><td><code>frontend-build</code> com 8 skills; <code>frontend-sliced-build</code> duplica o anterior; <code>backend-build</code> decide o contrato sozinho (<code>backend-build.md:64-67</code>).</td><td><code>backend-builder</code>, <code>frontend-builder</code> e <code>frontend-ui-builder</code>, cada um com caminhos de escrita próprios.</td></tr>
       <tr><td>Testes</td><td>O builder escreve o código e o teste que o prova (<code>backend-build.md:68</code>).</td><td><code>qa-test-builder</code> isolado escreve testes de regra de negócio e "pronto quando". O nível sai de análise. O e2e roda uma vez, no fim.</td></tr>
       <tr><td>Docs</td><td>Spec e tasks commitadas em <code>.specs/features/</code> (<code>delivery.md:15</code>).</td><td>Spec, plano e provas em <code>.specs/</code> da worktree, fora do commit. Testes documentam os casos de uso; decisões ficam no card.</td></tr>
+      <tr><td>Sessão e escopo</td><td>A fábrica aceitava qualquer issue do board, e uma sessão nova retomava a execução pela pasta da execução.</td><td>Uma delivery é uma feature numa única sessão (<code>FAC-13</code>). Tarefa é fragmento interno: sem os artefatos da delivery, volta ao Docs (<code>FAC-15</code>). Bug vai para outro workflow (<code>FAC-14</code>).</td></tr>
       <tr><td>Board</td><td>O orquestrador escreve no board em cada etapa.</td><td><code>board-sync</code> espelha o estado local no board, a cada troca de etapa e numa rotina.</td></tr>
     </tbody>
   </table></div>
@@ -238,7 +240,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   <div class="map-scroll">
   <svg id="map-svg" class="map" viewBox="0 0 1080 330" role="img" aria-labelledby="map-t map-d">
     <title id="map-t">Fluxo de engenharia com retornos</title>
-    <desc id="map-d">Oito etapas em linha, de Issue a Merge. Arcos acima voltam a uma etapa anterior; laços abaixo repetem a própria etapa ou desviam para a aprovação humana.</desc>
+    <desc id="map-d">Oito etapas em linha, de Issue a Merge. Arcos acima voltam a uma etapa anterior; laços abaixo repetem a própria etapa, desviam para a aprovação humana ou levam uma tarefa sem artefatos do Build de volta ao Docs.</desc>
     <defs>
       <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
     </defs>
@@ -261,6 +263,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
       <g class="ret" data-r="10"><path d="M1000 190 C1000 20 76 20 76 186" marker-end="url(#ah)"/><circle cx="538" cy="62" r="11"/><text x="538" y="62">10</text></g>
       <g class="ret" data-r="2"><path d="M318 250 C308 300 372 300 362 254" marker-end="url(#ah)"/><circle cx="340" cy="288" r="11"/><text x="340" y="288">2</text></g>
       <g class="ret" data-r="4"><path d="M450 250 C440 300 504 300 494 254" marker-end="url(#ah)"/><circle cx="472" cy="288" r="11"/><text x="472" y="288">4</text></g>
+      <g class="ret" data-r="11"><path d="M428 250 C428 316 386 316 386 254" marker-end="url(#ah)"/><circle cx="407" cy="304" r="11"/><text x="407" y="304">11</text></g>
       <g class="ret fwd" data-r="9"><path d="M752 250 C762 312 846 312 852 254" marker-end="url(#ah)"/><circle cx="802" cy="298" r="11"/><text x="802" y="298">9</text></g>
     </g>
     <g class="nodes">
@@ -287,6 +290,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     <li data-r="8"><span class="rn">8</span><div><strong>Aprovação → Build</strong><p>A pessoa pede mudança. A issue volta para <code>in_progress</code> e o ciclo repassa pela junção e pelos gates.</p></div></li>
     <li data-r="9"><span class="rn">9</span><div><strong>Gates → aprovação humana</strong><p>A segunda rodada ainda tem achado, um gate não rodou ou a política de risco não aprova sozinha.</p></div></li>
     <li data-r="10"><span class="rn">10</span><div><strong>Merge → nova Issue</strong><p>A main fica vermelha depois do merge, ou o produto não valida. Vira uma issue nova ligada à original.</p></div></li>
+    <li data-r="11"><span class="rn">11</span><div><strong>Tarefa → Docs</strong><p>Um trigger inicia uma tarefa, mas a delivery da feature mãe não tem plano, spec, tasks aprovados ou a linha da tarefa. A execução volta ao Docs para construí-los; sem contrato fechado, o Docs volta ao Intake. A tarefa nunca é construída só pelo texto da sub-issue.</p></div></li>
   </ol>
   <div class="legend"><span><i class="lg-happy"></i> caminho feliz</span><span><i class="lg-ret"></i> retorno</span><span>Borda laranja: parada da pessoa (contrato, plano e spec, push e merge).</span></div>
 </section>
@@ -443,6 +447,8 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     <li>Onde ficam as lições do tlc, que hoje gravam em <code>.specs/lessons.json</code>.</li>
     <li>Qual ferramenta calcula os workspaces afetados: Turborepo, Nx ou script próprio.</li>
     <li>Agentes dedicados para UX, segurança e DevOps; hoje são agentes gerais com uma skill.</li>
+    <li>O workflow de bug: a delivery recusa bug (<code>FAC-14</code>), mas esse workflow ainda não existe.</li>
+    <li>Como o trigger de uma tarefa no board alcança a sessão da delivery. Hoje a sessão disparada só informa o id da sessão da delivery e para; quem retoma é a pessoa.</li>
     <li>Inferência: a rotina do <code>board-sync</code> deve ser local, porque a worktree e a pasta da execução só existem nesta máquina.</li>
   </ul>
 </section>

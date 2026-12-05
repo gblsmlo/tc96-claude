@@ -161,7 +161,7 @@ Cole este bloco no `CLAUDE.md` ou `AGENTS.md` do projeto (ou no `~/.claude/CLAUD
 
 - Feature frontend: `frontend-explore` levanta o contexto, `frontend-ui-builder` faz os componentes base, `frontend-builder` monta a tela, `frontend-review` dá o veredito.
 - Domínio novo: `architect` planeja camadas e contrato, `backend-builder` escreve core e API, `backend-review` revisa, `frontend-builder` consome com `import type { App }`.
-- Issue do board até o PR: `/tc96-factory <issue>`. Desenho da esteira em [.claude/docs/factory/esteira-engenharia.html](.claude/docs/factory/esteira-engenharia.html).
+- Feature do board até o PR: `/tc96-delivery <issue>`. Uma delivery é uma feature e roda numa única sessão: abra a sessão no repositório alvo e retome sempre a mesma (`claude --resume <id>`; o id fica no `run.md`). As etapas abrem sub-sessões quando precisam. Tarefa é um fragmento interno da delivery: se ela começar por um trigger sem os artefatos da delivery, a execução volta ao Docs para construí-los. Bug vai para outro workflow. Desenho da esteira em [.claude/docs/factory/esteira-engenharia.html](.claude/docs/factory/esteira-engenharia.html).
 - Processo tc96 em três pilares (research, intake, delivery), topologia de agentes, camadas e artefatos: [gblsmlo/tc96-handbook](https://github.com/gblsmlo/tc96-handbook).
 - Do código ao PR: peça o review a quem não escreveu o código, depois "commite e abra o PR" para o `git-ship`. Sem veredito, o PR abre como rascunho.
 - Storybook: "confira o Button no Storybook, claro e escuro". Um Storybook seu já aberto é reaproveitado e não é derrubado.
@@ -186,11 +186,11 @@ Cole este bloco no `CLAUDE.md` ou `AGENTS.md` do projeto (ou no `~/.claude/CLAUD
 | `doc-writer` | ADR, epic, feature, story, tasks, bug ou PR já decididos | haiku · medium | só o documento |
 | `doc-writer-deep` | PRD ou spec técnica já decididos | sonnet · high | só o documento |
 | `storybook-check` | validar UI no Storybook, subindo o servidor só quando precisa | sonnet · medium | não |
-| `code-scout` | dentro do `tc96-factory`: localiza código para uma pergunta, em qualquer camada, só nos caminhos dados | haiku · low | não |
-| `qa-test-builder` | dentro do `tc96-factory`: testes de aceitação das regras de negócio, sem ver a implementação | sonnet · high | só testes de aceitação |
-| `board-sync` | dentro do `tc96-factory`: espelha no board o estado local da execução | haiku · low | só o board |
-| `factory-challenger` | dentro do `tc96-factory`: tenta provar que cada afirmação do plano está errada, sem ver a conversa nem outros agentes | opus · high | não |
-| `factory-verifier` | dentro do `tc96-factory`: julga se cada teste de aceitação falharia com a regra falsa e aponta asserções frouxas | opus · medium | só o `verification.md` |
+| `code-scout` | dentro do `tc96-delivery`: localiza código para uma pergunta, em qualquer camada, só nos caminhos dados | haiku · low | não |
+| `qa-test-builder` | dentro do `tc96-delivery`: testes de aceitação das regras de negócio, sem ver a implementação | sonnet · high | só testes de aceitação |
+| `board-sync` | dentro do `tc96-delivery`: espelha no board o estado local da execução | haiku · low | só o board |
+| `factory-challenger` | dentro do `tc96-delivery`: tenta provar que cada afirmação do plano está errada, sem ver a conversa nem outros agentes | opus · high | não |
+| `factory-verifier` | dentro do `tc96-delivery`: julga se cada teste de aceitação falharia com a regra falsa e aponta asserções frouxas | opus · medium | só o `verification.md` |
 
 ### Skills
 
@@ -210,7 +210,7 @@ Cole este bloco no `CLAUDE.md` ou `AGENTS.md` do projeto (ou no `~/.claude/CLAUD
 | Design docs | `doc-prd`, `doc-spec`, `doc-adr`, `doc-epic`, `doc-feature`, `doc-story`, `doc-tasks`, `doc-bug` |
 | Git e GitHub | `conventional-commit`, `gh-cli`, `git-ship` (commit e PR para humano ou agente, `--auto-approve`) |
 | Boards | `board-gh`, `board-multica` |
-| Fábrica | `tc96-factory` (`/tc96-factory <link ou id da issue>`: Intake, Docs, Build, Gates, Aprovação e Merge) |
+| Fábrica | `tc96-delivery` (`/tc96-delivery <link ou id da feature>`: Intake, Docs, Build, Gates, Aprovação e Merge, numa única sessão por delivery) |
 
 As skills entram pela descrição: basta pedir a tarefa. As bases de conhecimento ficam em `.claude/docs/` e `.claude/referencias/`.
 

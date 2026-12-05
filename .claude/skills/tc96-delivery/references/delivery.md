@@ -68,7 +68,7 @@ A repository rule that forbids running or writing e2e is recorded as a divergenc
 
 ## Build and QA
 
-1. The session's working directory must be the target repository: `qa-test-builder` works in a git worktree cut from it and the builders work in the `factory/<key>` worktree. If it is not, stop and tell the person which folder to open the session in; the run folder lets the next session resume.
+1. The session's working directory must be the target repository: `qa-test-builder` works in a git worktree cut from it and the builders work in the `factory/<key>` worktree. If it is not, stop: Intake step 2 should have caught it, and moving the delivery to a session opened in the right folder needs the person's words (`FAC-13`).
 2. Check out `factory/<key>` at the contract commit, then dispatch in one message, each fresh:
 
    | Agent | Brief | Writes |
