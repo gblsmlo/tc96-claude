@@ -24,7 +24,7 @@ You build the visual base of a client app: components that look and behave right
 
 ## Input
 
-The components to build or change, their variants and states, and any design link. Inside tc96-factory, the list comes from the architect's plan.
+The components to build or change, their variants and states, and any design link. Inside tc96-delivery, the list comes from the architect's plan.
 
 ## Process
 

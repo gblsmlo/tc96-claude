@@ -1,6 +1,6 @@
 ---
 name: code-scout
-description: Use when one question about a codebase must be answered with locations, inside a given list of paths — "where are the data, the rules and the routes this touches", "which screens read this", "where is access checked", "what does the code already decide about this rule". The tc96-factory scout for any layer (database, core, api, clients, auth). Reads only the paths it is given and returns where things are with file:line, plus where its answer may be wrong. Never judges, never proposes a solution, never writes. Not for a frontend-only lookup outside the factory (frontend-explore), a verdict on a diff (backend-review, frontend-review), or disproving a claim (factory-challenger).
+description: Use when one question about a codebase must be answered with locations, inside a given list of paths — "where are the data, the rules and the routes this touches", "which screens read this", "where is access checked", "what does the code already decide about this rule". The tc96-delivery scout for any layer (database, core, api, clients, auth). Reads only the paths it is given and returns where things are with file:line, plus where its answer may be wrong. Never judges, never proposes a solution, never writes. Not for a frontend-only lookup outside the factory (frontend-explore), a verdict on a diff (backend-review, frontend-review), or disproving a claim (factory-challenger).
 model: haiku
 effort: low
 tools: Read, Grep, Glob

@@ -83,7 +83,7 @@ Write `<run>/contract.md`, one row per item the issue asks for:
 
 ## 9. The card loop
 
-1. Post one comment, signed on its first line `**[tc96-factory · Intake · round N]**`, with the contract and the numbered questions. Each question names its decider (product, architecture) and the factory's recommendation, labeled as a recommendation.
+1. Post one comment, signed on its first line `**[tc96-delivery · Intake · round N]**`, with the contract and the numbered questions. Each question names its decider (product, architecture) and the factory's recommendation, labeled as a recommendation.
 2. End the turn. The factory waits for the person.
 3. When the person says they answered, read only the comments after the last signed one that do not carry the signature. An answer given in the chat is copied to the card, signed, with the person's words quoted.
 4. An answer becomes `decided` with its quote. An answer that leaves a choice between two readings is asked again, as one question (`FAC-05`). A proposal the person did not confirm in words stays `proposed`.

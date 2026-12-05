@@ -1,6 +1,6 @@
 ---
-name: tc96-factory
-description: Use when one board issue has to go through the whole tc96 software factory — "/tc96-factory ST-67", "run the factory on this issue", "take this Multica card to a PR", "pick up this GitHub issue and deliver it", or a Multica or GitHub issue link with nothing else. Orchestrates Intake, Docs, Build and QA, Junction, Gates, Approval and Merge from the issue's link or id; the architect plans the technical delivery before anything is built, an isolated QA agent proves the business rules, and the repository receives only code and tests. Every stage is done by fresh sub-agents that see files, never the conversation or another agent's report; every claim the plan rests on is first sent to factory-challenger, which tries to prove it wrong. Stops for the person at the contract questions, at the approval of the plan, the spec and the tasks, and before push and merge, and keeps its state in ~/.claude/factory-runs/ so a new session resumes it. Not for a single change that needs no board issue (ask a builder directly), writing only a document (doc-writer, doc-writer-deep), or registering issues without delivering them (board-multica, board-gh).
+name: tc96-delivery
+description: Use when one board issue has to go through the whole tc96 software factory — "/tc96-delivery ST-67", "run the factory on this issue", "take this Multica card to a PR", "pick up this GitHub issue and deliver it", or a Multica or GitHub issue link with nothing else. Orchestrates Intake, Docs, Build and QA, Junction, Gates, Approval and Merge from the issue's link or id; the architect plans the technical delivery before anything is built, an isolated QA agent proves the business rules, and the repository receives only code and tests. Every stage is done by fresh sub-agents that see files, never the conversation or another agent's report; every claim the plan rests on is first sent to factory-challenger, which tries to prove it wrong. Stops for the person at the contract questions, at the approval of the plan, the spec and the tasks, and before push and merge, and keeps its state in ~/.claude/factory-runs/ so a new session resumes it. Not for a single change that needs no board issue (ask a builder directly), writing only a document (doc-writer, doc-writer-deep), or registering issues without delivering them (board-multica, board-gh).
 argument-hint: "<Multica or GitHub issue link, or its id: ST-67, owner/repo#12, #12>"
 when_to_use: "Invoke it from a session whose working directory is the target repository, with the issue link or id. It runs in this conversation as the orchestrator and dispatches every stage to fresh agents; it never forks itself."
 tags:
@@ -10,7 +10,7 @@ tags:
   - board
 ---
 
-# tc96-factory
+# tc96-delivery
 
 ## Request
 
@@ -42,7 +42,7 @@ The main session is the orchestrator: run it on Claude Opus 5.5, or Claude Fable
 | `FAC-01` | **Isolation.** Every stage runs in fresh agents with file-only briefs; no agent sees the conversation or another agent's report. Read `references/isolation.md` before the first dispatch. |
 | `FAC-02` | **Prove it wrong before planning.** Every claim the plan rests on goes to `factory-challenger` first; a refuted claim is corrected, an unproven one becomes a question. Workers end each report with "Where this may be wrong". |
 | `FAC-03` | **Three stops for the person:** the contract questions (Intake), the approval of the plan, the spec and the tasks (end of Docs), and the go-ahead to push and to merge. Approving them authorizes local work and local commits only. |
-| `FAC-04` | **Board writes are signed and logged.** Every comment opens with `**[tc96-factory · <stage>]**`; every status the factory sets is written to the run log first, and `board-sync` copies it to the board. The factory never sets the status that means approval (`todo`) or `published`, and passes `--no-start` on every Multica write. |
+| `FAC-04` | **Board writes are signed and logged.** Every comment opens with `**[tc96-delivery · <stage>]**`; every status the factory sets is written to the run log first, and `board-sync` copies it to the board. The factory never sets the status that means approval (`todo`) or `published`, and passes `--no-start` on every Multica write. |
 | `FAC-05` | **Decisions are the person's words.** A decision is recorded with its quote and where it was written. A reading or a mapping the factory proposed is never a decision until the person confirms it in words. |
 | `FAC-06` | **One target repository, one branch of its own.** Code goes to `factory/<key>` in a worktree, never to the branch the person has checked out or to another feature's branch. |
 | `FAC-07` | **Prior work first.** Before any scout, the orchestrator reads the target's `AGENTS.md`, searches the board, open and closed, and the test names, and reads any committed `.specs/` or `docs/` as legacy (`references/intake.md` step 3). |
