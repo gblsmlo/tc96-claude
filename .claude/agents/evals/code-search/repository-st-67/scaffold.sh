@@ -8,11 +8,11 @@ SRC=/Users/gabs/Workspaces/c/studio-risine/lemind
 COMMIT=3d603be80
 RUN_SRC="$HOME/.claude/factory-runs/multica-st-67"
 
-mkdir -p "$WORK/run"
+mkdir -p "$WORK/run/search"
 git clone --quiet --no-checkout "$SRC" "$WORK/repo"
 git -C "$WORK/repo" checkout --quiet --detach "$COMMIT"
 mkdir -p "$WORK/repo/.claude/agents"
-cp "$PACK/.claude/agents/architect.md" "$WORK/repo/.claude/agents/"
+cp "$PACK/.claude/agents/code-search.md" "$WORK/repo/.claude/agents/"
 echo ".claude/" >> "$(git -C "$WORK/repo" rev-parse --absolute-git-dir)/info/exclude"
 
 cp "$RUN_SRC/issue.md" "$WORK/run/"

@@ -186,7 +186,8 @@ Cole este bloco no `CLAUDE.md` ou `AGENTS.md` do projeto (ou no `~/.claude/CLAUD
 | `doc-writer` | ADR, epic, feature, story, tasks, bug ou PR já decididos | haiku · medium | só o documento |
 | `doc-writer-deep` | PRD ou spec técnica já decididos | sonnet · high | só o documento |
 | `storybook-check` | validar UI no Storybook, subindo o servidor só quando precisa | sonnet · medium | não |
-| `code-scout` | dentro do `delivery`: localiza código para uma pergunta, em qualquer camada, só nos caminhos dados | haiku · low | não |
+| `code-search` | dentro do `delivery`, na etapa Search: lê o código que existe (estrutura, o que cada serviço faz, como funciona, de que depende, como roda, testes que cobrem, conceitos de domínio, histórico), roda os testes do escopo e aponta débito técnico como decisão; nunca desenha | sonnet · medium | só o próprio relatório |
+| `docs-search` | dentro do `delivery`, na etapa Search: lê documentação, ADRs, trabalho anterior e referências (web e docs oficiais), e escreve o problema de negócio, os conceitos de domínio e as decisões em vigor; nunca desenha | sonnet · medium | só o próprio relatório |
 | `qa-test-builder` | dentro do `delivery`: testes de aceitação das regras de negócio, sem ver a implementação | sonnet · high | só testes de aceitação |
 | `board-sync` | dentro do `delivery`: espelha no board o estado local da execução | haiku · low | só o board |
 | `factory-challenger` | dentro do `delivery`: tenta provar que cada afirmação do plano está errada, sem ver a conversa nem outros agentes | opus · high | não |
@@ -210,7 +211,7 @@ Cole este bloco no `CLAUDE.md` ou `AGENTS.md` do projeto (ou no `~/.claude/CLAUD
 | Design docs | `doc-prd`, `doc-spec`, `doc-adr`, `doc-epic`, `doc-feature`, `doc-story`, `doc-tasks`, `doc-bug` |
 | Git e GitHub | `conventional-commit`, `gh-cli`, `git-ship` (commit e PR para humano ou agente, `--auto-approve`) |
 | Boards | `board-gh`, `board-multica` |
-| Fábrica | `delivery` (`/delivery <link ou id da feature>`: Intake, Docs, Build, Gates, Aprovação e Merge, numa única sessão por delivery) |
+| Fábrica | `delivery` (`/delivery <link ou id da feature>`: Intake, Search, Contrato, Docs, Build, Gates, Aprovação e Merge, numa única sessão por delivery) |
 
 As skills entram pela descrição: basta pedir a tarefa. As bases de conhecimento ficam em `.claude/docs/` e `.claude/referencias/`.
 

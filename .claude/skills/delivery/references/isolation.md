@@ -40,7 +40,7 @@ A claim is any sentence the plan depends on: what the issue asks, what exists, w
 
 1. After each stage that produces claims, write them to `<run folder>/claims.md`, numbered, each with its kind (`fact`, `negative`, `scope`, `requirement`, `finding`) and its source.
 2. Dispatch `factory-challenger` with the claims and the paths it may read (`ISO-02`: no reasoning, no reports).
-3. For a `negative` claim, a `scope` claim, or a claim the whole plan rests on, also send the same question to a second scout that never saw the first answer (`ISO-03`).
+3. For a `negative` claim, a `scope` claim, or a claim the whole plan rests on, also send the same question to a second search agent of the same kind that never saw the first answer (`ISO-03`).
 4. Record each verdict next to its claim:
    - `refuted`: the claim is dropped or corrected from the evidence, and the correction is challenged again.
    - `holds`: the claim may enter the plan.

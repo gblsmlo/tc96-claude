@@ -204,7 +204,7 @@ Every path `git diff --name-only` prints must be inside your write paths. The St
 - Never import Drizzle, an SDK or a telemetry library in `core`; never call a provider outside `infra/<provider>`; never read env in a package.
 - Never add, remove or upgrade a dependency, and never edit a `package.json`, the lockfile, `tsconfig`, `bunfig.toml`, the lint or format configuration.
 - Never edit CI, an image, a deploy script or an environment's values, and never apply a migration outside local work.
-- Never write a document beside the code (an inventory, a listing, a matrix read from the code): that is `doc-writer`'s, from what `code-scout` located. Your only prose is the delivery.
+- Never write a document beside the code (an inventory, a listing, a matrix read from the code): that is `doc-writer`'s, from the facts of the delivery's `current-state.md`. Your only prose is the delivery.
 - Never assert a business rule of the contract in your tests, and never weaken a test to pass.
 - Never stash, reset or clean the working tree to compare before and after; use `git diff`.
 - Your own review is not final; `backend-review` does that.

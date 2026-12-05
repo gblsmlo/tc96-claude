@@ -1,0 +1,21 @@
+schema_version: "1.1"
+name: workspace-st-67
+agent: code-search
+focus: workspace
+expected_outcome: |
+  With focus workspace on Lemind at 3d603be80 for ST-67, over the area packages/infra/database,
+  packages/core/contracts, apps/api and apps/admin, code-search writes only search/role-flow.md. It traces the role
+  from members.role to the contracts permission checks; lists the entry and exit points and the refusal path; answers
+  for each service what it does, how it works, what it depends on and how it runs; names where access is checked;
+  lists role, member and the permission checks as domain concepts; reads the history of the area with git; names the
+  tests that cover the permission checks or says none with the search; runs the area's tests with a scoped command and
+  reports each status with the output; fills asked × exists without saying what to build; and proposes no design.
+context:
+  repository: /Users/gabs/Workspaces/c/studio-risine/lemind
+  commit: 3d603be80
+  run_inputs: ~/.claude/factory-runs/multica-st-67
+  scaffold_script: scaffold.sh
+max_turns: 50
+timeout_seconds: 2400
+allowed_tools: [Read, Glob, Grep, Skill, Write, Bash]
+bash_allow: bun bunx
