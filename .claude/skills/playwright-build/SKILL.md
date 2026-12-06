@@ -39,7 +39,7 @@ Writing or editing a test that **will exist**: a new `*.spec.ts`, one more case,
 | a test that fails, or fails sometimes | `playwright-diagnose` — **read the trace before editing** |
 | deciding **whether** this should be E2E | `test-fundamentals` — and the answer is usually "no" |
 | a unit or integration test under Bun | `bun-test-build` |
-| a component's visual state | `storybook-write` |
+| a component's visual state | `storybook-write` · `storybook-test` |
 | wiring test agents into the repository | [Playwright - Agents, CLI e MCP](../../referencias/playwright-agents-cli-e-mcp.md) |
 
 **The cut this skill applies before anything:** if what can go wrong is a **business rule**, the test is not E2E (`TS-CORE-02`). E2E covers critical journeys; a rule goes to the cheapest layer.
@@ -162,4 +162,4 @@ Full case: `${CLAUDE_SKILL_DIR}/references/exemplo-pedido-na-lista.md`.
 - [Playwright](../../referencias/playwright.md) — the hub: § 0, § 2, § 5, § 6, § 7
 - `playwright-review` · `playwright-diagnose` — the sibling skills
 - `test-fundamentals` — decides **whether** the test is E2E, before this skill starts
-- `bun-test-build` · `storybook-write` — the other levels
+- `bun-test-build` · `storybook-test` — the other levels

@@ -111,7 +111,7 @@ Deliver with: the three Step 1 answers, the code, the self-check output pasted v
 | --- | --- |
 | remote data, cache, invalidation, optimistic update | `tanstack-query` |
 | routing, search params, loader, code splitting | `tanstack-router` |
-| story · interaction test | `storybook-write` |
+| story · interaction test | `storybook-write` · `storybook-test` |
 | which level the test belongs to · writing it | `test-fundamentals` · `bun-test-build` / `playwright-build` |
 | API route and schema · HTTP contract | `elysia-build` · `http-contract` |
 

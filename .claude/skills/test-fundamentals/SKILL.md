@@ -1,6 +1,6 @@
 ---
 name: test-fundamentals
-description: Use for the tool-agnostic side of testing, before writing a test or when a whole suite needs a verdict — "which level should this test be", "unit, integration or e2e", "should this be an E2E test", "which cases does this rule need", "what are the boundary values", "should this be a mock", "is this set of tests enough", "is our suite shaped right", "the suite is flaky and nobody trusts it", "what should we measure instead of coverage". Owns the 64 `TS-*` rules of testing fundamentals: picks the lowest level that proves each rule, decides what may be a double, derives the cases by technique (boundary values, invalid classes, invalid transitions, pairwise), proves each case can fail by breaking the code, and audits a suite's shape and health (level mix, flakiness, break detection, skips, escapes). Returns a case table, or a suite verdict with findings tied to `TS-*` IDs. The tool skills apply it and cite its IDs. Not for writing the test in a tool (bun-test-build, playwright-build, storybook-write), reviewing or diagnosing one tool's tests (bun-test-review, playwright-review, playwright-diagnose), organizing a managed set of cases (test-management), or scoped local runs (test-scope).
+description: Use for the tool-agnostic side of testing, before writing a test or when a whole suite needs a verdict — "which level should this test be", "should this be an E2E test", "which cases does this rule need", "what are the boundary values", "should this be a mock", "is this set of tests enough", "is our suite shaped right", "nobody trusts the suite". Owns the 64 `TS-*` rules: picks the lowest level that proves each rule, decides what may be a double, derives the cases by technique, proves each case can fail by breaking the code, and audits a suite's shape and health (level mix, flakiness, break detection, skips). Returns a case table or a suite verdict tied to `TS-*` IDs. Not for writing the test in a tool (bun-test-build, playwright-build, storybook-test), reviewing one tool's tests (bun-test-review, playwright-review, playwright-diagnose), a managed set of cases (test-management), or scoped runs (test-scope).
 tags:
   - skill
   - testing
@@ -25,7 +25,7 @@ The rules live in [Test Fundamentals](../../docs/testing/test-fundamentals.md) �
 | --- | --- |
 | writing the `bun test` file | `bun-test-build`, after this one |
 | writing the browser journey | `playwright-build`, after this one |
-| a story and its `play` | `storybook-write`, after this one |
+| a story's `play`, picture or network mock | `storybook-test`, after this one; which story and its page: `storybook-write` |
 | one tool's tests reviewed, or one failing test diagnosed | `bun-test-review`, `playwright-review`, `playwright-diagnose` |
 | organizing cases as area → feature → scenario, a coverage matrix, smoke and regression lists | `test-management` |
 | running only one folder's tests while coding | `test-scope` |

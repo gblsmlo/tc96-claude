@@ -200,7 +200,7 @@ Cole este bloco no `CLAUDE.md` ou `AGENTS.md` do projeto (ou no `~/.claude/CLAUD
 | Arquitetura | `arch-monorepo`, `arch-app` |
 | React | `react-developer`, `react-structure`, `react-review`, `react-audit`, `react-hook`, `react-form`, `react-best-practices`, `react-bundle`, `react-security` |
 | TanStack | `tanstack-router`, `tanstack-query`, `tanstack-review` |
-| Tailwind e Storybook | `tailwind-build`, `tailwind-review`, `storybook-write` |
+| Tailwind e Storybook | `tailwind-build`, `tailwind-review`, `storybook-write`, `storybook-test` |
 | Drizzle | `drizzle-query`, `drizzle-mutation`, `drizzle-zod`, `drizzle-review` |
 | Zod | `zod` (Zod 4: schemas, erros, inferência de tipos; vendorizada de [secondsky/claude-skills](https://github.com/secondsky/claude-skills), MIT) |
 | Elysia | `elysia-build`, `elysia-schema`, `elysia-eden`, `elysia-openapi`, `elysia-diagnose` |

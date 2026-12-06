@@ -1,6 +1,6 @@
 ---
 name: test-scope
-description: Use when a repository needs local test runs scoped to one source folder while code is being written, or when that setup has to change — "set up scoped tests", "run only this pattern's tests", "add a scope for records/dialog", "declare the layouts as dependents", "the watch does not rerun when I edit packages/ui", "refactor the test runner without changing the numbers", "why did the scope run 20 files". Builds and refactors the declared-map approach (regression test selection with a static map) over bun test and Storybook plays in Vitest browser mode, citing `TEST-SCOPE-*` IDs, with a discovery probe and an executable self-check. Not for writing a single test (bun-test-build), the play inside a story (storybook-write), story structure (storybook-write), reviewing an existing suite (bun-test-review), or CI pipelines.
+description: Use when a repository needs local test runs scoped to one source folder while code is being written, or when that setup has to change — "set up scoped tests", "run only this pattern's tests", "add a scope for records/dialog", "declare the layouts as dependents", "the watch does not rerun when I edit packages/ui", "refactor the test runner without changing the numbers", "why did the scope run 20 files". Builds and refactors the declared-map approach (regression test selection with a static map) over bun test and Storybook plays in Vitest browser mode, citing `TEST-SCOPE-*` IDs, with a discovery probe and an executable self-check. Not for writing a single test (bun-test-build), the play inside a story (storybook-test), story structure (storybook-write), reviewing an existing suite (bun-test-review), or CI pipelines.
 source: "[Test Scope](../../docs/testing/test-scope.md)"
 tags:
   - skill
@@ -32,7 +32,7 @@ Contract this skill implements: [Test Scope](../../docs/testing/test-scope.md) �
 | Situation | Go to |
 | --- | --- |
 | writing one `bun test` file | `bun-test-build` |
-| the `play` of a story | `storybook-write` (the Behavior page) |
+| the `play` of a story | `storybook-test` |
 | which page a story belongs to | `storybook-write` |
 | a flaky or slow existing suite | `bun-test-review` |
 
@@ -133,7 +133,7 @@ bun run test:scope <one scope> --deps        # when the scope has dependents
 
 ## Boundary with the other skills
 
-- `bun-test-build` and `storybook-write` write the tests a scope runs; this skill decides which of them run together and how they are reported.
+- `bun-test-build` and `storybook-test` write the tests a scope runs; this skill decides which of them run together and how they are reported.
 - `bun-test-review` judges a suite's health; this skill does not judge individual tests.
 - CI configuration (sharding, matrices) is outside this skill: the scope run is the commit stage, not the pipeline.
 

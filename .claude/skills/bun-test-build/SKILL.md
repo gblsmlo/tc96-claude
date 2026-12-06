@@ -29,7 +29,7 @@ Writing a test that **will exist**, or configuring a project's suite under `bun 
 | reviewing an existing suite, diagnosing flakiness | `bun-test-review` |
 | deciding **what** to test and **at which level** | `test-fundamentals` — comes before this one |
 | E2E test | `playwright-build` |
-| story and interaction test in a real browser | `storybook-write` (the Behavior page) |
+| story and interaction test in a real browser | `storybook-test` (which story and its page: `storybook-write`) |
 | reviewing the component, not its test | `react-review` · `react-developer` |
 
 ---

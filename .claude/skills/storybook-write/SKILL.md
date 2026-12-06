@@ -1,6 +1,6 @@
 ---
 name: storybook-write
-description: Write or review Storybook stories and document a design-system component in five pages — API Reference (MDX), Playground, Layouts, Behavior and Usages — so every team ships the same structure and rules. Covers file anatomy, typing with `satisfies`, `args` at the three levels, `argTypes` as an exception, tags, the MDX API Reference template, the writing rules of each page, and which page a new story belongs to, citing `SB-CSF-*`, `SB-CTX-*` and `SB-PAGE-*` IDs, with executable self-checks. Use when creating or reviewing a `*.stories.tsx`, documenting a component or moving it off the generated autodocs page, writing an API Reference, building a Playground, deciding what is a layout and what is a usage, or naming the `title` in a design system. Not for configuring the project's Storybook (no skill yet: `referencias/storybook-configuracao-e-builder.md`).
+description: Write or review Storybook stories and document a design-system component in five pages — API Reference (MDX), Playground, Layouts, Behavior and Usages — so every team ships the same structure and rules. Covers file anatomy, typing with `satisfies`, `args` at the three levels, `argTypes` as an exception, tags, the MDX API Reference template, the writing rules of each page, and which page a new story belongs to, citing `SB-CSF-*`, `SB-CTX-*` and `SB-PAGE-*` IDs, with executable self-checks. Use when creating or reviewing a `*.stories.tsx`, documenting a component or moving it off the generated autodocs page, writing an API Reference, building a Playground, deciding what is a layout and what is a usage, or naming the `title` in a design system. Not for the `play`, the pictures or the network mocks (storybook-test), or configuring the project's Storybook (no skill yet: `referencias/storybook-configuracao-e-builder.md`).
 source: "[Storybook - Stories e Args](../../referencias/storybook-stories-e-args.md) · [Storybook - Páginas de Componente](../../referencias/storybook-paginas-de-componente.md)"
 docs:
   - /storybookjs/storybook
@@ -55,7 +55,7 @@ The skill's `biome-format` hook runs only when the skill is loaded as a skill; w
 
 | Situation | Go to |
 | --- | --- |
-| the `play` inside the story | the Behavior page: 7.4 and `references/paginas-do-componente.md` |
+| the `play` inside the story, its picture, its network mock | `storybook-test`; the guarantee and the page stay here (7.4) |
 | configuring the project, an empty sidebar, versions, the `storySort` | no skill yet: [Storybook - Configuração e Builder](../../referencias/storybook-configuracao-e-builder.md) |
 | deciding **at which level** the test goes | `test-fundamentals` |
 | the component itself | `react-developer` · `react-review` |
@@ -134,7 +134,7 @@ STORYBOOK_URL=http://localhost:<port> bash "${CLAUDE_SKILL_DIR}/scripts/verifica
 ## Step 6 — Closing
 
 1. **Empty and error states exist, or their absence was decided** (`TS-TIPO-02`) — they are cheap here and expensive in E2E.
-2. **If the story became a test**, it follows the Behavior page's rules (7.4).
+2. **If the story became a test**, it follows the Behavior page's rules (7.4), and its `play` is `storybook-test`'s.
 3. **If the problem is the component**, and not the story, it is `react-review`.
 4. **Run the project's gate** (lint, typecheck, the story tests in every theme project) and report what ran.
 
@@ -241,3 +241,4 @@ Full case: `${CLAUDE_SKILL_DIR}/references/exemplo.md`. The pages of a component
 - [Storybook - Decorators e Contexto](../../referencias/storybook-decorators-e-contexto.md) — the environment that is not `args`
 - [Storybook - Docs e Autodocs](../../referencias/storybook-docs-e-autodocs.md) — the generated page the component pages replace
 - `test-fundamentals` — the level and the cases of a story's test
+- `storybook-test` — the `play`, the pictures and the network mocks
