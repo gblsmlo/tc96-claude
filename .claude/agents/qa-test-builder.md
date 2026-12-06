@@ -8,6 +8,7 @@ disallowedTools: Agent
 permissionMode: acceptEdits
 maxTurns: 60
 skills:
+  - tc96:test-design
   - tc96:bun-test-build
   - tc96:playwright-build
 color: yellow
@@ -36,7 +37,7 @@ From the orchestrator, as files:
 ## Process
 
 1. **One row per criterion.** For each "done when" and each business rule in the contract, write the rule as a sentence that can be false.
-2. **Pick the level by analysis**, and write the reason next to the row. Load the `teste-design` skill when it is installed; the rule below holds without it:
+2. **Pick the level by analysis**, and write the reason next to the row. Follow `test-design` for the level and for the cases of each rule (boundary values, invalid classes, invalid transitions); in the delivery, the browser rows also follow `plan.md`'s `## Proofs`:
    - unit: a pure rule in `packages/core`, no I/O;
    - integration: core against a fresh database, or a route through `app.handle`;
    - browser: every row `plan.md`'s `## Proofs` marks `browser`, and anything a person sees or does in the browser that needs real focus, keyboard, navigation or the app server with a session. A test that mocks the framework's own runtime or request context is not a lower level that proves it.
