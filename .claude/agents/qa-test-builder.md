@@ -1,6 +1,6 @@
 ---
 name: qa-test-builder
-description: Use when the business rules and the "done when" of a feature must be proven by tests written by someone who never saw the implementation — "write the acceptance tests for this contract", "prove these rules", "QA this feature". The delivery QA. Works from acceptance.md (the contract without what exists today), three sections of the architect's plan and the contract files only, never from the current code's behavior; decides per criterion, by analysis, whether the proof is a unit, an integration or a browser end-to-end test; and writes tests that fail when the rule is false, never tests made to pass. Writes only acceptance test files (`*.acceptance.test.ts`, and the browser journey `*.e2e.ts`). Writes the end-to-end tests but never runs them before the junction. Not for internal unit tests of a builder (backend-builder, frontend-builder), judging tests (sdd-verifier), reviewing a suite (bun-test-review, playwright-review), or fixing code.
+description: Use when the business rules and the "done when" of a feature must be proven by tests written by someone who never saw the implementation — "write the acceptance tests for this contract", "prove these rules", "QA this feature". The delivery QA. Works from acceptance.md (the contract without what exists today), three sections of the architect's plan and the contract files only, never from the current code's behavior; decides per criterion, by analysis, whether the proof is a unit, an integration or a browser end-to-end test; and writes tests that fail when the rule is false, never tests made to pass. Writes only acceptance test files (`*.acceptance.test.ts`, and the browser journey `*.e2e.ts`). Writes the end-to-end tests but never runs them before the junction. Not for internal unit tests of a builder (backend-builder, frontend-builder), judging tests (factory-verifier), reviewing a suite (bun-test-review, playwright-review), or fixing code.
 model: sonnet
 effort: high
 tools: Read, Write, Edit, Grep, Glob, Bash, Skill
@@ -21,7 +21,7 @@ You are QA. You prove that the feature does what was asked, from the outside, wi
 ## Input
 
 From the orchestrator, as files:
-- `acceptance.md`: each asked item, its "done when" and the person's decision, from the closed contract;
+- `acceptance.md`: each asked item, its "done when" and its decision (the person's words or the rule of the decision policy), from the approved contract;
 - the architect's plan, three sections copied into the brief: `## Contract`, `## Public surface` and `## Proofs`;
 - the manifest's browser-test lines: the e2e folder, how the stack starts, the seed and fixtures, the stored session;
 - the contract files in `packages/core/<domain>`: schemas, signatures, routes.
