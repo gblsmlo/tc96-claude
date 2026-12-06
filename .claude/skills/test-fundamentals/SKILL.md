@@ -1,13 +1,13 @@
 ---
-name: test-design
+name: test-fundamentals
 description: Use before writing a test, when what to test and at which level has to be decided — "which level should this test be", "unit, integration or e2e", "should this be an E2E test", "which cases does this rule need", "what are the boundary values", "derive the test cases from this criterion", "is this set of tests enough". Turns each rule into a sentence that can be false, picks the lowest level that can prove it (unit, integration, browser) and derives the cases with a named technique — boundary values, equivalence classes with the invalid ones, decision table, state transition with the invalid transitions, use case, pairwise — then checks that breaking the code turns a case red, citing `TD-*` IDs. Returns a case table: rule, level and why, technique, cases. Not for writing the test (bun-test-build, playwright-build, storybook-write), organizing or auditing a managed set of cases (test-management), or reviewing an existing suite (bun-test-review, playwright-review).
 tags:
   - skill
   - testing
-  - test-design
+  - test-fundamentals
 ---
 
-# test-design
+# test-fundamentals
 
 Decides **what** to test and **at which level**, before anyone writes a test. The writing skills start from its output.
 

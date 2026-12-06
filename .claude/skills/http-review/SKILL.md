@@ -28,7 +28,7 @@ Auditing the contract of an API that **already exists** — the whole service, o
 | freshness and conditional policy | `http-cache` |
 | one concrete failure under investigation | `http-diagnose` |
 | the handler in the framework | `elysia-build` |
-| the suite that should cover this | `test-review` |
+| the suite that should cover this | `test-fundamentals` |
 
 ---
 
@@ -112,4 +112,4 @@ The format and the cut are in `${CLAUDE_SKILL_DIR}/references/relatorio-e-corte.
 - [HTTP](../../referencias/http.md) — source of this skill: § 6, § 6.1, § 6.2, § 7
 - `http-contract` · `http-cache` · `http-diagnose` — the sibling skills
 - `elysia-build` — where the fix is usually made
-- `test-review` — the suite that should protect the contract
+- `test-fundamentals` — the suite that should protect the contract

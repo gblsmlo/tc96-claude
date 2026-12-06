@@ -1,6 +1,6 @@
 ---
 name: playwright-build
-description: "Use when an end-to-end test with Playwright needs to be written or changed \u2014 \"write an E2E test for this journey\", \"cover the checkout flow\", \"add a page object or fixture\", \"prepare the state through the API\", \"mock the network, the clock or the session in a test\", or editing a *.spec.ts. Uses locators in priority order and web-first assertions by the PW-* rules, and runs an executable 12-item self-check before delivering. Not for reviewing an existing suite (playwright-review), a test that already fails (playwright-diagnose), unit or integration tests (bun-test-build), or deciding whether the case belongs in E2E at all (decide that first; not covered here)."
+description: "Use when an end-to-end test with Playwright needs to be written or changed \u2014 \"write an E2E test for this journey\", \"cover the checkout flow\", \"add a page object or fixture\", \"prepare the state through the API\", \"mock the network, the clock or the session in a test\", or editing a *.spec.ts. Uses locators in priority order and web-first assertions by the PW-* rules, and runs an executable 12-item self-check before delivering. Not for reviewing an existing suite (playwright-review), a test that already fails (playwright-diagnose), unit or integration tests (bun-test-build), or deciding whether the case belongs in E2E at all (test-fundamentals, first)."
 source: "[Playwright - Locators](../../referencias/playwright-locators.md)"
 docs:
   - /microsoft/playwright
@@ -37,9 +37,9 @@ Writing or editing a test that **will exist**: a new `*.spec.ts`, one more case,
 | --- | --- |
 | reviewing a suite that already exists | `playwright-review` |
 | a test that fails, or fails sometimes | `playwright-diagnose` — **read the trace before editing** |
-| deciding **whether** this should be E2E | `test-design` — and the answer is usually "no" |
+| deciding **whether** this should be E2E | `test-fundamentals` — and the answer is usually "no" |
 | a unit or integration test under Bun | `bun-test-build` |
-| a component's visual state | `storybook-write` · `storybook-test` |
+| a component's visual state | `storybook-write` |
 | wiring test agents into the repository | [Playwright - Agents, CLI e MCP](../../referencias/playwright-agents-cli-e-mcp.md) |
 
 **The cut this skill applies before anything:** if what can go wrong is a **business rule**, the test is not E2E (`TS-CORE-02`). E2E covers critical journeys; a rule goes to the cheapest layer.
@@ -130,7 +130,7 @@ Twelve items, plus the three that are worth most: **break the code on purpose** 
 1. **`--repeat-each=5`** on the new file. Green five times, not once.
 2. **The whole suite still passes** — a new test that dirties state breaks its neighbor.
 3. **If you needed `getByTestId` or CSS**, record the debt (`PW-LOC-04`).
-4. **If it turned out slow or fragile**, the question is about level — `test-design`.
+4. **If it turned out slow or fragile**, the question is about level — `test-fundamentals`.
 5. **Declare what you did not cover** (`TS-TIPO-02`).
 
 **Delivery block — end the response with it, every line filled.** A line you cannot fill says why; it is never dropped.
@@ -161,5 +161,5 @@ Full case: `${CLAUDE_SKILL_DIR}/references/exemplo-pedido-na-lista.md`.
 - [Playwright - Assertions](../../referencias/playwright-assertions.md) — the second source, inseparable from the first
 - [Playwright](../../referencias/playwright.md) — the hub: § 0, § 2, § 5, § 6, § 7
 - `playwright-review` · `playwright-diagnose` — the sibling skills
-- `test-design` — decides **whether** the test is E2E, before this skill starts
-- `bun-test-build` · `storybook-test` — the other levels
+- `test-fundamentals` — decides **whether** the test is E2E, before this skill starts
+- `bun-test-build` · `storybook-write` — the other levels

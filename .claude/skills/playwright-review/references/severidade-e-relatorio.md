@@ -61,7 +61,7 @@ Rules of the format:
 
 | Not a finding | Why |
 | --- | --- |
-| **the absence of a test** | "this journey has no E2E" is a strategy decision — report it as a question, and the ID would belong to `test-review` |
+| **the absence of a test** | "this journey has no E2E" is a strategy decision — report it as a question, and the ID would belong to `test-fundamentals` |
 | **`getByTestId` with the debt recorded** | it is an honest solution when the component has no semantics and will not be fixed in this PR (`PW-LOC-04`). The finding is the test id **without** the record |
 | **the choice of suite proportion** | "there is too much E2E" is only a finding with the level argument — and then the ID is `TS-CORE-02`, not `PW-*` |
 

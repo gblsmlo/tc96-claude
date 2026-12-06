@@ -44,6 +44,6 @@ Item 2 is the only one **no grep catches well** — the defense is
 1. **If the test needed `getByTestId` or CSS**, record the debt: the finding is about the
  component (`PW-LOC-04`).
 2. **If the test turned out slow or fragile**, the question is whether it belongs at this level —
- `test-design`.
+ `test-fundamentals`.
 3. **Declare what you did not cover.** Error, empty and loading are distinct states and deserve
  their own case (`TS-TIPO-02`). "Not covered" is not "does not exist".

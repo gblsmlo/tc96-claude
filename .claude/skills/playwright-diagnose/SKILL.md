@@ -1,6 +1,6 @@
 ---
 name: playwright-diagnose
-description: "Use when a Playwright test fails or fails only sometimes \u2014 \"this E2E is flaky\", \"it fails only in CI\", \"it fails only in parallel\", \"the screenshot differs for no reason\", \"it times out after 30 s with no clear cause\". Reads the trace before touching the code, bisects with an executable script that prints the hypothesis each run eliminates, and names the cause with PW-* IDs; --workers=1 diagnoses, it does not fix. Not for writing a new test (playwright-build), auditing a suite with no concrete failure (playwright-review), or the flakiness of a whole suite as a system (not covered here)."
+description: "Use when a Playwright test fails or fails only sometimes \u2014 \"this E2E is flaky\", \"it fails only in CI\", \"it fails only in parallel\", \"the screenshot differs for no reason\", \"it times out after 30 s with no clear cause\". Reads the trace before touching the code, bisects with an executable script that prints the hypothesis each run eliminates, and names the cause with PW-* IDs; --workers=1 diagnoses, it does not fix. Not for writing a new test (playwright-build), auditing a suite with no concrete failure (playwright-review), or the flakiness of a whole suite as a system (test-fundamentals)."
 source: "[Playwright - Debug e Trace](../../referencias/playwright-debug-e-trace.md)"
 docs:
   - /microsoft/playwright
@@ -26,7 +26,7 @@ hooks:
 
 Contract this skill implements: [Playwright](../../referencias/playwright.md) § 7 ("Contrato de skill").
 
-> **Design note.** This skill diagnoses **one test**. For the **suite as a system** — flakiness rate, trust, ability to detect a break — that is `test-diagnose`. The practical difference: here you read a trace; there you read the CI history. Arriving there with one red test, or here with "the suite is flaky", is using the wrong tool.
+> **Design note.** This skill diagnoses **one test**. For the **suite as a system** — flakiness rate, trust, ability to detect a break — that is `test-fundamentals`. The practical difference: here you read a trace; there you read the CI history. Arriving there with one red test, or here with "the suite is flaky", is using the wrong tool.
 
 ---
 
@@ -38,7 +38,7 @@ One concrete test fails, or fails sometimes.
 | --- | --- |
 | writing or rewriting a test | `playwright-build` |
 | auditing a suite with no concrete failure | `playwright-review` |
-| the **suite** has lost credibility; measuring flakiness | `test-diagnose` |
+| the **suite** has lost credibility; measuring flakiness | `test-fundamentals` |
 | a failing test under `bun test` | `bun-test-review` |
 | the failure is a real product defect | then **the test worked** — report the defect and stop |
 
@@ -165,4 +165,4 @@ Full diagnosis: `${CLAUDE_SKILL_DIR}/references/exemplo-diagnostico.md`.
 - [Playwright - Debug e Trace](../../referencias/playwright-debug-e-trace.md) — source of this skill
 - [Playwright](../../referencias/playwright.md) § 5.2 — the diagnostic tree
 - `playwright-build` · `playwright-review` — the sibling skills
-- `test-diagnose` — diagnoses the **suite**; this one diagnoses **one test**
+- `test-fundamentals` — diagnoses the **suite**; this one diagnoses **one test**

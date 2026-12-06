@@ -1,6 +1,6 @@
 ---
 name: playwright-review
-description: "Use when an existing Playwright suite needs a verdict \u2014 \"review our E2E tests\", \"audit this PR's specs\", or hunting an assertion that asserts nothing, a time-based wait, a fragile locator, a committed session, a test.only with no gate, a disabled trace or a misconfigured shard. Runs eight executable probes before reading the code, scans eleven levels in order of defect frequency, adds a checklist for agent-generated tests, and reports findings with PW-* IDs. Read-only. Not for writing a new test (playwright-build), a concrete failure (playwright-diagnose), or the shape of the suite across test levels (not covered here)."
+description: "Use when an existing Playwright suite needs a verdict \u2014 \"review our E2E tests\", \"audit this PR's specs\", or hunting an assertion that asserts nothing, a time-based wait, a fragile locator, a committed session, a test.only with no gate, a disabled trace or a misconfigured shard. Runs eight executable probes before reading the code, scans eleven levels in order of defect frequency, adds a checklist for agent-generated tests, and reports findings with PW-* IDs. Read-only. Not for writing a new test (playwright-build), a concrete failure (playwright-diagnose), or the shape of the suite across test levels (test-fundamentals)."
 source: "[Playwright](../../referencias/playwright.md)"
 docs:
   - /microsoft/playwright
@@ -29,8 +29,8 @@ Auditing an E2E suite that **already exists**: the whole repository, a directory
 | --- | --- |
 | writing or rewriting a test | `playwright-build` |
 | one concrete failure, or flakiness with a trace available | `playwright-diagnose` |
-| the **shape** of the suite across levels (E2E × unit × component) | `test-review` |
-| an unstable suite as a system, flakiness rate | `test-diagnose` |
+| the **shape** of the suite across levels (E2E × unit × component) | `test-fundamentals` |
+| an unstable suite as a system, flakiness rate | `test-fundamentals` |
 | reviewing a test under `bun test` | `bun-test-review` |
 
 ---
@@ -93,7 +93,7 @@ If the suite has agent tests, **also** apply the extra checklist — the central
 
 For a probe, **the evidence is the command's output** — paste it, including the exit code when the exit code is the finding.
 
-**Three things are not findings:** the absence of a test, `getByTestId` with the debt recorded, and the choice of suite proportion (that is `TS-CORE-02`, in `test-review`).
+**Three things are not findings:** the absence of a test, `getByTestId` with the debt recorded, and the choice of suite proportion (that is `TS-CORE-02`, in `test-fundamentals`).
 
 ---
 
@@ -131,6 +131,6 @@ Full audit: `${CLAUDE_SKILL_DIR}/references/exemplo-auditoria.md`.
 
 - [Playwright](../../referencias/playwright.md) — source of this skill: § 6, § 6.1, § 6.2, § 7
 - `playwright-build` · `playwright-diagnose` — the sibling skills
-- `test-review` — audits the **shape** across levels; this one audits the **tests**
+- `test-fundamentals` — audits the **shape** across levels; this one audits the **tests**
 - `bun-test-review` — the equivalent audit under Bun
 - `react-review` · `drizzle-review` — where the finding format comes from

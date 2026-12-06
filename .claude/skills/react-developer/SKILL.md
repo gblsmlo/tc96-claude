@@ -111,8 +111,8 @@ Deliver with: the three Step 1 answers, the code, the self-check output pasted v
 | --- | --- |
 | remote data, cache, invalidation, optimistic update | `tanstack-query` |
 | routing, search params, loader, code splitting | `tanstack-router` |
-| story · interaction test | `storybook-write` · `storybook-test` |
-| which level the test belongs to · writing it | `test-design` · `bun-test-build` / `playwright-build` |
+| story · interaction test | `storybook-write` |
+| which level the test belongs to · writing it | `test-fundamentals` · `bun-test-build` / `playwright-build` |
 | API route and schema · HTTP contract | `elysia-build` · `http-contract` |
 
 **Optimism has one owner.** Data in Query's cache → the mutation, with snapshot and rollback. `useOptimistic` only for what has no cache. Stacking both violates `REACT-FORM-07`.
