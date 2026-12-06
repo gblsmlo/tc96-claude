@@ -197,7 +197,7 @@ Cole este bloco no `CLAUDE.md` ou `AGENTS.md` do projeto (ou no `~/.claude/CLAUD
 
 | Família | Skills |
 |---|---|
-| Arquitetura | `arch-monorepo`, `arch-app` |
+| Arquitetura | `arch-monorepo`, `arch-app`, `feature-scaffold` (o boilerplate de uma capability no admin TanStack Start: `server/`, `api/`, uma página por estado, rotas em pasta, testes e `test-cases/`) |
 | React | `react-developer`, `react-structure`, `react-review`, `react-audit`, `react-hook`, `react-form`, `react-best-practices`, `react-bundle`, `react-security` |
 | TanStack | `tanstack-router`, `tanstack-query`, `tanstack-review` |
 | Tailwind e Storybook | `tailwind-build`, `tailwind-review`, `storybook-write` |
