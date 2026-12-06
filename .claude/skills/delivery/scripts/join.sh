@@ -1,16 +1,17 @@
 #!/usr/bin/env bash
-# Joins the QA branch into the delivery branch at the junction.
-# Usage: bash join.sh <key> <qa-branch>          (from the target repository's root)
+# Joins the QA branch (factory/<key>-qa, from qa-worktree.sh) into factory/<key> at the junction.
+# Usage: bash join.sh <key>                      (from the target repository's root)
 # Exit 0: joined. Exit 3: conflict, merge aborted, the conflicting paths printed; a conflict is a
 # plan defect for the architect, never resolved by hand.
 set -euo pipefail
 
-KEY="${1:?usage: join.sh <key> <qa-branch>}"
-QA_BRANCH="${2:?usage: join.sh <key> <qa-branch>}"
+KEY="${1:?usage: join.sh <key>}"
+QA_BRANCH="factory/$KEY-qa"
 
 ROOT="$(git rev-parse --show-toplevel)"
 WT="$ROOT/.claude/worktrees/delivery-$KEY"
 [ -d "$WT" ] || { echo "error: no worktree at $WT" >&2; exit 2; }
+git show-ref --verify --quiet "refs/heads/$QA_BRANCH" || { echo "error: no branch $QA_BRANCH" >&2; exit 2; }
 
 cd "$WT"
 if [ -n "$(git status --porcelain --untracked-files=no)" ]; then

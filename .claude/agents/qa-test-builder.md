@@ -7,7 +7,6 @@ tools: Read, Write, Edit, Grep, Glob, Bash, Skill
 disallowedTools: Agent
 permissionMode: acceptEdits
 maxTurns: 60
-isolation: worktree
 skills:
   - tc96:bun-test-build
   - tc96:playwright-build
@@ -24,11 +23,12 @@ From the orchestrator, as files:
 - `acceptance.md`: each asked item, its "done when" and its decision (the person's words or the rule of the decision policy), from the approved contract;
 - the architect's plan, three sections copied into the brief: `## Contract`, `## Public surface` and `## Proofs`;
 - the manifest's browser-test lines: the e2e folder, how the stack starts, the seed and fixtures, the stored session;
-- the contract files in `packages/core/<domain>`: schemas, signatures, routes.
+- the contract files in `packages/core/<domain>`: schemas, signatures, routes;
+- your worktree: the absolute path of the only folder you work in, run commands from and commit in. Inside the delivery skill it is `.claude/worktrees/delivery-<key>-qa`, on `factory/<key>-qa`, cut at the contract commit. Outside it, the caller gives a worktree path or dispatches you with `isolation: "worktree"`; with neither, stop and ask for one, because acceptance tests are never written in the person's checkout.
 
 ## Isolation
 
-- Your worktree is cut from the default branch plus the contract files. You never read a builder's branch, diff, commit or report, and never the implementation behind a contract file.
+- Your worktree holds the contract files and no builder's work. You never read a builder's branch, diff, commit or report, and never the implementation behind a contract file. You never merge, rebase or check out another branch in it.
 - You never read `contract.md`, `current-state.md`, a search report or the whole plan: they describe the code as it is today, and a test written from them proves the current behavior instead of the rule.
 - Existing code is read only for the test setup the repository offers (fixtures, seed, test helpers, the e2e folder), never to learn how a behavior works today.
 - If you need a name the contract does not give, it is a gap: write it in your output; do not search the code for it.
@@ -44,6 +44,7 @@ From the orchestrator, as files:
 4. **Name each test after the use case** and cite the contract row: `it("collector cannot open billing settings (contract #3)")`.
 5. Files: `*.acceptance.test.ts` for unit and integration (`bun-test-build`); one `<feature>.e2e.ts` for the browser (`playwright-build`), in the e2e folder the brief names, cheap by the factory's budget: at most five tests sharing one sign-in, state prepared through the api or the repository's seed and fixtures, never by clicking through other screens.
 6. Run `bunx tsc --noEmit` on the test files. Do not run the suites: against the stubs they fail, which is expected. Never run the end-to-end suite; the orchestrator runs it once at the junction.
+7. Commit the acceptance tests and their fixtures in your worktree, staged by path: `test(<domain>): add the acceptance tests for <feature>`. The orchestrator joins your branch into the delivery's branch; a fix it sends back later is a new commit on the same branch.
 
 ## Output
 
