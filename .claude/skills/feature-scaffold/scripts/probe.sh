@@ -52,8 +52,9 @@ fi
 
 C="$TARGET"
 F="$SRC/features/$C"
-R="$SRC/routes/_authed/$C"
 [ -d "$F" ] || { echo "no such feature: $F"; exit 2; }
+# The route folder sits under whatever parent the repository's private layout uses (`_authed/`, a workspace segment).
+R="$(find "$SRC/routes" -type d -name "$C" 2>/dev/null | head -1)"
 
 probe F1 "createServerFn outside server/"
 for f in $(code "$F"); do
@@ -65,8 +66,8 @@ probe F2 "a file of server/ that defines no server function"
 for f in $(code "$F/server"); do grep -q 'createServerFn' "$f" || echo "$f"; done | show
 
 # A type import is erased from the bundle, and api/forbidden.ts is the pure reader of the api's 403 that pages share.
-probe F3 "a component, hook or page that imports a call of api/ (the browser reaches the server only through server/)"
-for d in components hooks pages; do
+probe F3 "a component, hook, form or route page that imports a call of api/ (the browser reaches the server only through server/)"
+for d in components hooks forms route; do
   for f in $(code "$F/$d"); do
     grep -Hn "from '\.\./api/" "$f" | grep -v -E ":import type |from '\.\./api/forbidden'"
   done
@@ -79,10 +80,11 @@ else
   echo "missing $F/index.ts" | show
 fi
 
-probe F5 "a route outside the folder form (dotted name, flat layout)"
+probe F5 "a route outside the folder form (dotted name, flat layout, no route folder)"
 {
-  find "$SRC/routes/_authed" -maxdepth 1 -type f \( -name "$C.tsx" -o -name "$C.*.tsx" \) 2>/dev/null
-  find "$R" -type f -name '*.tsx' 2>/dev/null | while read -r f; do
+  find "$SRC/routes" -type f \( -name "$C.tsx" -o -name "$C.*.tsx" \) 2>/dev/null
+  [ -n "$R" ] || echo "no route folder named $C under $SRC/routes"
+  [ -n "$R" ] && find "$R" -type f -name '*.tsx' 2>/dev/null | while read -r f; do
     base="$(basename "$f" .tsx)"
     case "$base" in *.*) echo "$f" ;; esac
   done
@@ -107,17 +109,12 @@ V="$(printf '%s' "$C" | sed -E 's/-([a-z])/\U\1/g')Vocabulary"
 } | show
 
 probe F9 "text written in a component or page instead of the vocabulary (heuristic)"
-for d in components pages; do
+for d in components route; do
   for f in $(find "$F/$d" -type f -name '*.tsx' 2>/dev/null); do
-    # text between tags on one line, or alone on its own line between them (two words or more)
-    grep -Hn -E '>[[:space:]]*[[:alpha:]][^<>{}=]{2,}<|^[[:space:]]+[[:alpha:]]+[[:space:]]+[[:alpha:][:space:].!?]+$' "$f" |
+    # text between tags on one line, or alone on its own line between them (two words or more); `=> T<` is a type, not a tag
+    grep -Hn -E '(^|[^=])>[[:space:]]*[[:alpha:]][^<>{}=]{2,}<|^[[:space:]]+[[:alpha:]]+[[:space:]]+[[:alpha:][:space:].!?]+$' "$f" |
       grep -v -E '^[^:]+:[0-9]+:[[:space:]]*(//|\*|(return|throw|await|yield|case|typeof|new|export|import)[[:space:]])'
   done
-done | show
-
-probe F10 "a page that neither wraps WorkspaceLayout nor selects another page"
-for f in $(find "$F/pages" -type f -name '*.tsx' 2>/dev/null); do
-  grep -q 'WorkspaceLayout' "$f" || grep -q -E 'return <[A-Z][A-Za-z]*Page' "$f" || echo "$f"
 done | show
 
 probe F11 "an export of api/ that no test of the app names"
@@ -129,10 +126,18 @@ done | show
 
 probe F12 "the test-case file"
 found="$(find test-cases -mindepth 2 -maxdepth 2 -type f -name "$C.md" 2>/dev/null | head -1)"
-if [ -n "$found" ]; then echo "   ok ($found)"; else echo "no test-cases/<area>/$C.md (cases kept under other names are fine: name them in the report)" | show; fi
+[ -z "$found" ] && [ -n "$(find "test-cases/$C" -type f -name '*.md' 2>/dev/null | head -1)" ] && found="test-cases/$C/"
+if [ -n "$found" ]; then echo "   ok ($found)"; else echo "no test-cases/<area>/$C.md nor test-cases/$C/ (cases kept under other names are fine: name them in the report)" | show; fi
 
 probe F13 "the e2e folder"
 if [ -d "apps/playwright/src/e2e/$C" ]; then echo "   ok"; else echo "no apps/playwright/src/e2e/$C/" | show; fi
+
+probe F14 "a folder the structure does not have (the pages live in route/)"
+for d in pages views screens; do [ -d "$F/$d" ] && echo "$F/$d/"; done | show
+
+probe F15 "a file outside the feature that imports a path inside it (only route/$C-route may be reached past the barrel)"
+grep -rn -E "from '[^']*(features/|\.\./)$C/[^']+'" "$SRC" --include='*.ts' --include='*.tsx' 2>/dev/null |
+  grep -v -E "^$F/" | grep -v -E "from '[^']*$C/route/$C-route'" | show
 
 HITS="$(hits)"
 if [ "$HITS" -eq 0 ]; then printf '\n%s: clean\n' "$C"; exit 0; fi
