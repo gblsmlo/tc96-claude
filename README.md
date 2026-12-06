@@ -206,7 +206,7 @@ Cole este bloco no `CLAUDE.md` ou `AGENTS.md` do projeto (ou no `~/.claude/CLAUD
 | Elysia | `elysia-build`, `elysia-schema`, `elysia-eden`, `elysia-openapi`, `elysia-diagnose` |
 | Bun | `bun-workspace`, `bun-runtime`, `bun-test-build`, `bun-test-review`, `test-scope` (testes locais por escopo: `bun run test:scope <pasta>`) |
 | Gestão de testes | `test-management` (árvore área → feature → cenário, matriz critério → prova, auditoria dos casos; `tc96:test-management`) |
-| Fundamentos de teste | `test-fundamentals` (antes de escrever o teste: o nível mais baixo que prova a regra e os casos por técnica — valor limite, classes inválidas, tabela de decisão, transição inválida; `tc96:test-fundamentals`) |
+| Fundamentos de teste | `test-fundamentals` (as 64 regras `TS-*`, independentes de ferramenta: antes de escrever o teste, o nível mais baixo que prova a regra, os dublês e os casos por técnica — valor limite, classes inválidas, tabela de decisão, transição inválida; e o veredito da suíte inteira — forma por nível, flakiness, detecção de quebra, débito. As skills de ferramenta citam os IDs; `tc96:test-fundamentals`) |
 | HTTP | `http-contract`, `http-review`, `http-diagnose` |
 | Playwright | `playwright-build`, `playwright-review`, `playwright-diagnose` |
 | Navegador | `chrome-devtools` |
