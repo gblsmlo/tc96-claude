@@ -99,14 +99,29 @@ else
   echo "missing $F/index.ts" | show
 fi
 
-probe F5 "a route outside the folder form (dotted name, flat layout, no route folder)"
+probe F5 "a route outside the folder form (dotted name, flat layout, no route folder; a guard feature mounts route/*-guard.ts instead; with src/routes.ts the files are declared there, dotted names included)"
 {
-  find "$SRC/routes" -type f \( -name "$C.tsx" -o -name "$C.*.tsx" \) 2>/dev/null
-  [ -n "$R" ] || echo "no route folder named $C under $SRC/routes"
-  [ -n "$R" ] && find "$R" -type f -name '*.tsx' 2>/dev/null | while read -r f; do
-    base="$(basename "$f" .tsx)"
-    case "$base" in *.*) echo "$f" ;; esac
-  done
+  guards="$(find "$F/route" -name '*-guard.ts' 2>/dev/null)"
+  if [ -f "$SRC/routes.ts" ]; then
+    # Virtual file routes: src/routes.ts maps each URL to a file, so a dotted file name is the repository's choice.
+    if [ -n "$guards" ]; then
+      grep -rlE "beforeLoad: *[A-Za-z]+Guard" "$SRC/routes" >/dev/null 2>&1 || echo "$C has a guard that no route mounts as its beforeLoad"
+    else
+      grep -q -E "[/\`'\"]$C([./]|\.tsx)" "$SRC/routes.ts" || echo "no file of $C declared in $SRC/routes.ts"
+    fi
+  else
+    find "$SRC/routes" -type f \( -name "$C.tsx" -o -name "$C.*.tsx" \) 2>/dev/null
+    # A guard feature has no route folder of its own: a route file mounts its guard (route/*-guard.ts) instead.
+    if [ -z "$R" ] && [ -n "$guards" ]; then
+      grep -rlE "beforeLoad: *[A-Za-z]+Guard" "$SRC/routes" >/dev/null 2>&1 || echo "$C has a guard that no route mounts as its beforeLoad"
+    elif [ -z "$R" ]; then
+      echo "no route folder named $C under $SRC/routes"
+    fi
+    [ -n "$R" ] && find "$R" -type f -name '*.tsx' 2>/dev/null | while read -r f; do
+      base="$(basename "$f" .tsx)"
+      case "$base" in *.*) echo "$f" ;; esac
+    done
+  fi
 } | show
 
 probe F6 "a route with a loader and no errorComponent"
@@ -119,16 +134,18 @@ for f in $(code "$R"); do grep -Hn -E 'useState|useEffect|useMutation|createServ
 
 probe F8 "the capability's words in its own vocabulary.ts, internal, not in the app's"
 V="$(printf '%s' "$C" | sed -E 's/-([a-z])/\U\1/g')Vocabulary"
+# A repository that keeps the feature's words in config/vocabulary.ts (its README says so) is read there.
+VF="$F/vocabulary.ts"; [ ! -f "$VF" ] && [ -f "$F/config/vocabulary.ts" ] && VF="$F/config/vocabulary.ts"
 {
-  if [ ! -f "$F/vocabulary.ts" ]; then echo "missing $F/vocabulary.ts"
-  elif ! grep -q -E "^export const $V = " "$F/vocabulary.ts"; then echo "$F/vocabulary.ts does not export $V"; fi
-  [ -f "$F/index.ts" ] && grep -Hn -E "from '\./vocabulary'" "$F/index.ts" | sed 's/$/  (the vocabulary is internal: keep it out of the barrel)/'
+  if [ ! -f "$VF" ]; then echo "missing $F/vocabulary.ts"
+  elif ! grep -q -E "^export const $V = " "$VF"; then echo "$VF does not export $V"; fi
+  [ -f "$F/index.ts" ] && grep -Hn -E "from '\./(config/)?vocabulary'" "$F/index.ts" | sed 's/$/  (the vocabulary is internal: keep it out of the barrel)/'
   grep -Hn -E "^  $C: \{" "$SRC/config/vocabulary.ts" 2>/dev/null | sed 's/$/  (the capability'"'"'s words belong in its feature)/'
   for f in $(code "$F"); do grep -Hn -E "\bvocabulary\.$C\b" "$f"; done
 } | show
 
 probe F9 "text written in a component or page instead of the vocabulary (heuristic)"
-for d in components route; do
+for d in components pages route; do
   for f in $(find "$F/$d" -type f -name '*.tsx' 2>/dev/null); do
     # text between tags on one line, or alone on its own line between them (two words or more); `=> T<` is a type, not a tag
     grep -Hn -E '(^|[^=])>[[:space:]]*[[:alpha:]][^<>{}=]{2,}<|^[[:space:]]+[[:alpha:]]+[[:space:]]+[[:alpha:][:space:].!?]+$' "$f" |
@@ -151,12 +168,16 @@ if [ -n "$found" ]; then echo "   ok ($found)"; else echo "no test-cases/<area>/
 probe F13 "the e2e folder"
 if [ -d "apps/playwright/src/$C" ] || [ -d "apps/playwright/src/e2e/$C" ]; then echo "   ok"; else echo "no apps/playwright/src/$C/ (nor the older src/e2e/$C/)" | show; fi
 
-probe F14 "a folder the structure does not have (the pages live in route/)"
-for d in pages views screens; do [ -d "$F/$d" ] && echo "$F/$d/"; done | show
+probe F14 "a page of a state outside pages/ (route/ holds only the route pages), or a folder the structure does not have"
+{
+  for d in views screens; do [ -d "$F/$d" ] && echo "$F/$d/"; done
+  find "$F/route" -type f -name '*-page.tsx' ! -name '*-route-page.tsx' 2>/dev/null | sed 's|$|: a page of a state lives in pages/|'
+} | show
 
-probe F15 "a file outside the feature that imports a path inside it (only route/$C-route may be reached past the barrel)"
+probe F15 "a file outside the feature that imports a path inside it (only route/$C-route may be reached past the barrel, and functions/$C.server only from another .server.ts)"
 grep -rn -E "from '[^']*(features/|\.\./)$C/[^']+'" "$SRC" --include='*.ts' --include='*.tsx' 2>/dev/null |
-  grep -v -E "^$F/" | grep -v -E "from '[^']*$C/route/$C-route'" | show
+  grep -v -E "^$F/" | grep -v -E "from '[^']*$C/route/$C-route'" |
+  grep -v -E "^[^:]+\.server\.ts:[0-9]+:.*from '[^']*$C/functions/$C\.server'" | show
 
 probe F16 "the shared core: the api client, the 403 reader and NoPermission behind features/core/index.ts, imported through it"
 {
@@ -183,7 +204,7 @@ for f in $(code "$R"); do
 done | show
 
 probe F19 "a page of a state that reads the router or the cache (only the route page does)"
-for f in $(find "$F/route" -type f -name '*-page.tsx' ! -name '*-route-page.tsx' 2>/dev/null); do
+for f in $(find "$F/pages" -type f -name '*-page.tsx' 2>/dev/null); do
   grep -Hn -E 'useSuspenseQuery|useQuery\(|getRouteApi|useLoaderData|useSearch\(|useParams\(' "$f"
 done | show
 

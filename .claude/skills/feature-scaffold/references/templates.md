@@ -1,6 +1,6 @@
 # Templates
 
-Written from `features/tasks/` of tc96-mono, renamed to a capability `invoices` / `invoice`. Replace `@tc96/` with the repository's scope, `PageFrame` with the frame the repository's other pages render in (this skill does not choose it), `invoices` / `invoice` / `Invoices` / `Invoice` with the capability, and the vocabulary's words with the product's. The domain package (`@tc96/invoices/contract`) and the api routes (`/invoices`) must already exist: the client imports their schemas and types, it never writes its own.
+Written from `features/tasks/` of tc96-mono, renamed to a capability `invoices` / `invoice`. Replace `@tc96/` with the repository's scope, `CollectionLayout` and `SingleLayout` with the layouts of the repository's `src/layouts/` (the templates its other pages render in; lemind has these two), `invoices` / `invoice` / `Invoices` / `Invoice` with the capability, and the vocabulary's words with the product's. The domain package (`@tc96/invoices/contract`) and the api routes (`/invoices`) must already exist: the client imports their schemas and types, it never writes its own.
 
 Each section names the shape that needs it: **L** list and detail, **D** detail and edit, **A** action only, **G** guard or session. The flow these files make is in [layers.md](layers.md#the-data-flow-by-example).
 
@@ -238,9 +238,7 @@ The shell owns the app's frame and its navigation; the capability adds one entry
 
 The feature's vocabulary is private: it is not exported from `index.ts`, and a test imports it by path.
 
-## `route/` — the route pages, one page per state, the search (L, D, G)
-
-`PageFrame` stands for the frame the repository's other pages render in (a title, the main area); read it from an existing feature and import it from where they do.
+## `route/` — the route pages, the search (L, D, G)
 
 The route page reads the URL and the cache the loader filled, with the same options object, and hands the page plain props:
 
@@ -249,7 +247,7 @@ The route page reads the URL and the cache the loader filled, with the same opti
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { getRouteApi } from '@tanstack/react-router'
 import { invoicesQueries } from '../lib/invoices-queries'
-import { InvoicesPage } from './invoices-page'
+import { InvoicesPage } from '../pages/invoices-page'
 
 const route = getRouteApi('/_authed/invoices/')
 
@@ -266,7 +264,7 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { getRouteApi } from '@tanstack/react-router'
 import { parseInvoiceId } from '../lib/invoice-id'
 import { invoicesQueries } from '../lib/invoices-queries'
-import { InvoiceSinglePage } from './invoice-single-page'
+import { InvoiceSinglePage } from '../pages/invoice-single-page'
 
 const route = getRouteApi('/_authed/invoices/$id')
 
@@ -281,10 +279,14 @@ function InvoiceQueryPage({ id }: { id: number }) {
 }
 ```
 
+## `pages/` — one page per state, inside a layout (L, D, G)
+
+Each page wraps a layout of `src/layouts/`, the template a kind of page shares: `CollectionLayout` for the list and its states, `SingleLayout` for one record. The layout draws the frame (the title, the notice region, the main area) and knows no capability; the page passes it the title and the words from the vocabulary (`arch-app`, ARCH-APP-08, ARCH-APP-09).
+
 The error page, the one way out of each failure. Its retry marks the feature's queries stale before reloading the route, or the loader would serve the cached 403 or failure again:
 
 ```tsx
-// features/invoices/route/invoice-error-page.tsx
+// features/invoices/pages/invoice-error-page.tsx
 import { useQueryClient } from '@tanstack/react-query'
 import { Link, useRouter } from '@tanstack/react-router'
 import { Button } from '@tc96/ui/button'
@@ -292,6 +294,7 @@ import { vocabulary } from '../../../config/vocabulary'
 import { type ForbiddenReason, NoPermission } from '../../core'
 import { invoicesQueries } from '../lib/invoices-queries'
 import { invoicesVocabulary } from '../vocabulary'
+import { CollectionLayout } from '../../../layouts/collection-layout'
 
 export type InvoicesFailure = ForbiddenReason | 'not-found' | 'failed'
 
@@ -308,19 +311,19 @@ export function InvoiceErrorPage({ failure }: { failure: InvoicesFailure }) {
 
   if (isForbiddenReason(failure)) {
     return (
-      <PageFrame title={vocabulary.access.title}>
+      <CollectionLayout title={vocabulary.access.title}>
         <NoPermission
           onCheckAgain={reload}
           reason={failure}
           statement={invoicesVocabulary.forbidden}
           subject={invoicesVocabulary.subject}
         />
-      </PageFrame>
+      </CollectionLayout>
     )
   }
 
   return (
-    <PageFrame title={invoicesVocabulary.title}>
+    <CollectionLayout title={invoicesVocabulary.title}>
       <p data-testid="invoice-error" role="alert">
         {failure === 'not-found' ? invoicesVocabulary.notFound : invoicesVocabulary.failed}
       </p>
@@ -331,7 +334,7 @@ export function InvoiceErrorPage({ failure }: { failure: InvoicesFailure }) {
           {vocabulary.access.retry}
         </Button>
       )}
-    </PageFrame>
+    </CollectionLayout>
   )
 }
 ```
@@ -339,7 +342,7 @@ export function InvoiceErrorPage({ failure }: { failure: InvoicesFailure }) {
 The list page picks the state from its props; it never reads the router or the cache:
 
 ```tsx
-// features/invoices/route/invoices-page.tsx
+// features/invoices/pages/invoices-page.tsx
 import type { InvoicePage } from '@tc96/invoices/contract'
 import { type Forbidden, isForbidden } from '../../core'
 import { InvoicesList } from '../components/invoices-list'
@@ -347,6 +350,7 @@ import { invoicesVocabulary } from '../vocabulary'
 import { InvoiceErrorPage } from './invoice-error-page'
 import { InvoicesEmptyPage } from './invoices-empty-page'
 import type { InvoicesSearch } from './search'
+import { CollectionLayout } from '../../../layouts/collection-layout'
 
 type InvoicesPageProps = { result: InvoicePage | Forbidden; search: InvoicesSearch }
 
@@ -355,22 +359,23 @@ export function InvoicesPage({ result, search }: InvoicesPageProps) {
   if (isForbidden(result)) return <InvoiceErrorPage failure={result.reason} />
   if (result.total === 0) return <InvoicesEmptyPage />
   return (
-    <PageFrame description={invoicesVocabulary.description} title={invoicesVocabulary.title}>
+    <CollectionLayout description={invoicesVocabulary.description} title={invoicesVocabulary.title}>
       <InvoicesList limit={search.limit} offset={search.offset} page={result} />
-    </PageFrame>
+    </CollectionLayout>
   )
 }
 ```
 
 ```tsx
-// features/invoices/route/invoices-empty-page.tsx
+// features/invoices/pages/invoices-empty-page.tsx
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '@tc96/ui/empty'
 import { invoicesVocabulary } from '../vocabulary'
+import { CollectionLayout } from '../../../layouts/collection-layout'
 
 /** The screen of an organization with no invoice yet: what the screen is for, and the way to create the first. */
 export function InvoicesEmptyPage() {
   return (
-    <PageFrame description={invoicesVocabulary.description} title={invoicesVocabulary.title}>
+    <CollectionLayout description={invoicesVocabulary.description} title={invoicesVocabulary.title}>
       <Empty data-testid="invoices-empty">
         <EmptyHeader>
           <EmptyTitle>{invoicesVocabulary.empty.title}</EmptyTitle>
@@ -378,16 +383,17 @@ export function InvoicesEmptyPage() {
         </EmptyHeader>
         <EmptyContent>{/* the create form, when the capability has one */}</EmptyContent>
       </Empty>
-    </PageFrame>
+    </CollectionLayout>
   )
 }
 ```
 
 ```tsx
-// features/invoices/route/invoice-single-page.tsx
+// features/invoices/pages/invoice-single-page.tsx
 import { Link } from '@tanstack/react-router'
 import type { Invoice } from '@tc96/invoices/contract'
 import { type Forbidden, isForbidden } from '../../core'
+import { SingleLayout } from '../../../layouts/single-layout'
 import { invoicesVocabulary } from '../vocabulary'
 import { InvoiceErrorPage } from './invoice-error-page'
 
@@ -396,13 +402,15 @@ export function InvoiceSinglePage({ result }: { result: Invoice | Forbidden | nu
   if (result === null) return <InvoiceErrorPage failure="not-found" />
   if (isForbidden(result)) return <InvoiceErrorPage failure={result.reason} />
   return (
-    <PageFrame title={result.title}>
+    <SingleLayout title={result.title}>
       <div data-testid="invoice">{/* the invoice's fields and its edit control */}</div>
       <Link to="/invoices">{invoicesVocabulary.back}</Link>
-    </PageFrame>
+    </SingleLayout>
   )
 }
 ```
+
+## `route/` — the search and the guard (L, D, G)
 
 The URL's search, parsed by the route's `validateSearch`. The contract's schema already fills what the URL leaves out with its `.default()`s; keep its strictness unless the URL may carry parameters the list does not read (then `.strip()`):
 
@@ -414,6 +422,32 @@ import type { z } from 'zod'
 export const invoicesSearch = listInvoicesQuery
 export type InvoicesSearch = z.infer<typeof invoicesSearch>
 ```
+
+### The guard — a `beforeLoad` the route file mounts (G)
+
+The guard reads the server and hands the answer to the pure decision in `lib/`, so the route file only mounts it and the decision is tested without a router:
+
+```ts
+// features/auth/lib/require-session.ts — the decision, pure
+export function requireSession({ user, signInUrl }: SessionState) {
+  if (!user) throw redirect({ href: signInUrl })
+  return { user, signInUrl }
+}
+
+// features/auth/route/session-guard.ts — the guard
+import type { ParsedLocation } from '@tanstack/react-router'
+import { getSessionFn } from '../functions/auth.functions'
+import { requireSession } from '../lib/require-session'
+
+export async function authedGuard({ location }: { location: ParsedLocation }) {
+  return requireSession(await getSessionFn({ data: { returnTo: location.href } }))
+}
+
+// routes/_authed/route.tsx — mounts it
+export const Route = createFileRoute('/_authed')({ beforeLoad: authedGuard, component: AuthedLayout, errorComponent: SessionErrorPage })
+```
+
+A redirect-only route (the admin's home) gets a guard of its own (`homeGuard` over `leaveForHome`), never a decision written in the route file. The session is never a query: a guard reads it on each navigation, so a sign-out in another tab counts on the next one.
 
 ## `components/` (L, D, A)
 
@@ -535,7 +569,7 @@ An effect that subscribes to the browser (`pageshow`, `storage`) removes its lis
 // features/invoices/index.ts
 export * from './lib/invoice-id'
 export * from './lib/invoices-queries'
-export * from './route/invoice-error-page'
+export * from './pages/invoice-error-page'
 export * from './route/invoice-route-page'
 export * from './route/invoices-route-page'
 export * from './route/search'
