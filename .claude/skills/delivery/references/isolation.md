@@ -6,7 +6,7 @@ Two rules keep the factory from building the wrong thing well: no agent inherits
 
 | ID | Rule |
 | --- | --- |
-| `ISO-01` | **Every dispatch is fresh.** Use a named agent (`subagent_type` other than `fork`) or a session started with `context: "fresh"`. Never fork the orchestrator, never pass the conversation. |
+| `ISO-01` | **Every dispatch is fresh.** Use a named agent, never `fork`, and never pass the conversation. Name it with the plugin prefix (`tc96:architect`, `tc96:code-search`), because a target repository sees the agents only through the tc96 plugin; use the bare name only when the session's agent list shows it bare (the pack installed in the project). |
 | `ISO-02` | **A brief carries files, not conclusions.** It names the files to read and the issue's raw text, copied verbatim from the board. It never carries another agent's report, the orchestrator's hypothesis, a summary of a discussion or the answer you expect. |
 | `ISO-03` | **One question per agent.** Two agents that answer the same question never see each other's answer. When their answers disagree, the disagreement is a claim to challenge, not something to average. |
 | `ISO-04` | **Evidence travels as files.** When a later stage needs what an earlier one found, the orchestrator writes it to the run folder as facts with their source (`file:line`, a command and its output, a board record). The later agent reads the file and the sources, never the earlier agent's prose. |
@@ -40,7 +40,7 @@ A claim is any sentence the plan depends on: what the issue asks, what exists, w
 
 1. After each stage that produces claims, write them to `<run folder>/claims.md`, numbered, each with its kind (`fact`, `negative`, `scope`, `requirement`, `finding`) and its source.
 2. Dispatch `factory-challenger` with the claims and the paths it may read (`ISO-02`: no reasoning, no reports).
-3. For a `negative` claim, a `scope` claim, or a claim the whole plan rests on, also send the same question to a second search agent of the same kind that never saw the first answer (`ISO-03`).
+3. For a `negative` claim a contract row rests on, also send the same question to a second search agent of the same kind that never saw the first answer (`ISO-03`). A claim no row and no `blocking` question rests on is not challenged: it keeps its source and the architect verifies it at the source if the plan comes to rest on it (`FAC-16`).
 4. Record each verdict next to its claim:
    - `refuted`: the claim is dropped or corrected from the evidence, and the correction is challenged again.
    - `holds`: the claim may enter the plan.
@@ -49,4 +49,4 @@ A claim is any sentence the plan depends on: what the issue asks, what exists, w
 
 Batch: at most six claims per `factory-challenger` dispatch. A longer list is split across several challengers, sent in one message; each sees only its own claims. Thirteen claims in one dispatch ran out of turns before the report.
 
-Budget: one challenge round per stage, plus one re-challenge for each correction. A claim still unproven after that goes to the person.
+Budget: one challenge round per stage, plus one re-challenge for each correction. A claim still unproven after that follows the decision policy (`contract-loop.md`): a premise with its risk, or a `blocking` question when a row's scope rests on it.

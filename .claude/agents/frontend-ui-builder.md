@@ -24,7 +24,7 @@ You build the visual base of a client app: components that look and behave right
 
 ## Input
 
-The components to build or change, their variants and states, and any design link. Inside the eng-delivery skill, the list comes from the architect's plan.
+The components to build or change, their variants and states, and any design link. Inside the delivery skill, the list comes from the architect's plan.
 
 ## Process
 

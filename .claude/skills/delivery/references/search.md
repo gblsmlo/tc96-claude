@@ -16,11 +16,11 @@ When the issue's flow is short (a few files in each workspace it crosses), an ap
 
 ## 2. Dispatch
 
-Each agent fresh (`ISO-01`), with the brief of `isolation.md`. The repository focus, `docs-search` and the first area go in one message; the other areas follow one at a time, because each runs its area's tests and the machine holds one test run at a time:
+Each agent fresh (`ISO-01`), with the brief of `isolation.md`. All of them go in one message. Only the repository focus runs tests: its brief lists every area with its scoped test commands from the manifest, and it runs them once, one after the other, because the machine holds one test run at a time; the area agents run none, so they run in parallel:
 
 | Agent | The brief reads | Produces |
 | --- | --- | --- |
-| `code-search`, focus `repository` | `issue.md`, `manifest.md` | `<run>/search/repository.md` |
+| `code-search`, focus `repository` | `issue.md`, `manifest.md`, the areas and their scoped test commands | `<run>/search/repository.md` |
 | `code-search`, focus `workspace` | `issue.md`, `manifest.md`, the area's paths | `<run>/search/<area>.md` |
 | `docs-search` | `issue.md`, `manifest.md`, `<run>/prior-work/` | `<run>/search/docs.md` |
 
@@ -28,14 +28,14 @@ A search brief never carries a solution, a design, the orchestrator's hypothesis
 
 ## 3. Claims and the challenge
 
-Turn the reports into claims (`isolation.md`, "The challenge"). Always challenge:
+Turn the reports into claims (`isolation.md`, "The challenge"). Challenge the claims a contract row or a `blocking` question will rest on, and nothing else:
 
-- every `negative` claim ("there is no …", "nothing decides …", "no test covers …"), with a second search agent of the same kind and area as well (`ISO-03`), whose brief adds the question the claim answers ("does anything in <area> decide X?"), never the claim or its verdict;
+- every such `negative` claim ("there is no …", "nothing decides …", "no test covers …"), with a second search agent of the same kind and area as well (`ISO-03`), whose brief adds the question the claim answers ("does anything in <area> decide X?"), never the claim or its verdict;
 - what the issue asks for, read back as a list of items (`scope`);
 - every row of `Asked × exists` and `Asked × documented`;
 - every claim that the prior work does or does not answer the issue;
-- every disagreement between a document and the code (the doc says X, the code does Y), and between two search reports;
-- every debt item the contract will ask about.
+- every disagreement between a document and the code (the doc says X, the code does Y), and between two search reports, on a behavior an asked item touches;
+- every debt item that may block a row (`POL-BLK`).
 
 An execution result carries its own command and output. A `works`, `fails` or `differs` is challenged when a contract row will rest on it.
 
@@ -56,7 +56,7 @@ Write `<run>/current-state.md` from the claims that hold, each with its source. 
 | `## Execution` | each command, its output excerpt and its status (`works`, `fails`, `differs`, `not run`) |
 | `## Debt → decisions` | each debt item, its evidence and the decision it asks for (`FAC-17`) |
 | `## Asked × exists` | one row per item asked: what exists today, what the documents say, what is missing, each with its source |
-| `## Open` | the unproven claims, the disagreements, and each `fails` or `differs` on a behavior the issue's items touch, each written as a question for the card loop |
+| `## Open` | the unproven claims, the disagreements, and each `fails` or `differs` on a behavior the issue's items touch, each written as a question the decision policy settles (`contract-loop.md`) |
 
 `current-state.md` holds facts only: no proposal, no placement, no task, no criterion. It is the input of the contract (`contract-loop.md`), of the architect's plan and of the delivery's document; none of them receives a search report.
 

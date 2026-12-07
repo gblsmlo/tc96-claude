@@ -72,7 +72,7 @@ looks decided. A hole marked with who decides it gets decided.
 ## 3. Gaps
 
 A gap is written where the value belongs, and collected again in the document's **Open questions**
-section (**Open gaps** in the PRD and the spec, where the eng-delivery flow already names it so), so a
+section (**Open gaps** in the PRD and the spec, where the delivery flow already names it so), so a
 reader finds every one in one place:
 
 ```

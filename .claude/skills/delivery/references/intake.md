@@ -29,8 +29,8 @@ A task with no parent feature is an orphan: say so, and stop.
 
 1. One issue, one target: a repository, or one domain of a monorepo (a capability, `arch-monorepo`), as the issue or its board project names it. The other capabilities it reaches are used only through their public surface. An issue that needs two repositories, or names two domains, is a question for the person: which one this run is for.
 2. Multica: `multica project get <project-id>` and `multica project resource list <project-id>` name the repository of the issue's project; `multica repo list` lists the workspace's. GitHub: the issue's repository.
-3. Find its local clone: the working directory, then its siblings, then ask the person for the path. Confirm with `git -C <path> remote get-url origin`.
-4. Record the default branch, the current branch and whether the tree is dirty (`git -C <path> status --short`). A dirty tree or a branch of another feature is noted now: the factory never writes there (`FAC-06`).
+3. The local clone is the session's working directory (step 6). Confirm it with `git remote get-url origin`, run from it; every git command of the delivery runs from the repository root or through `scripts/`, never with `git -C` (`FAC-18`).
+4. Record the default branch (`git rev-parse --abbrev-ref origin/HEAD`), the current branch (`git branch --show-current`) and whether the tree is dirty (`git status --short`). A dirty tree or a branch of another feature is noted now: the factory never writes there (`FAC-06`).
 5. Map the workspaces by kind, from the root manifest's `workspaces` and each package's manifest:
 
    | Kind | Examples | Builder |
@@ -40,22 +40,21 @@ A task with no parent feature is an orphan: say so, and stop.
    | tooling | the Storybook and Playwright config, `tsconfig`, Biome, CI workflows, repository scripts | none yet |
    | infra | Docker, infrastructure as code, deploy | none yet |
 
-   For each workspace: its path, its package name, its scoped check commands (type check, lint, tests) and the builder that owns it. The map goes to the manifest; Search confirms which workspaces the issue changes (`search.md`). A changed workspace with no builder is an open item in the run log and a question at the card loop, never handed to the closest builder.
+   For each workspace: its path, its package name, its scoped check commands (type check, lint, tests) and the builder that owns it. The map goes to the manifest; Search confirms which workspaces the issue changes (`search.md`). A changed workspace with no builder is an open item in the run log and a `blocking` question at stop 1, never handed to the closest builder.
 6. The session's working directory must be the target repository's root, because this session runs the whole delivery (`FAC-13`). If it is not, stop before the run folder exists and tell the person which folder to open the session in.
 
 ## 3. Prior work, before any search
 
-This step is done by the orchestrator, directly, because it is a lookup and because a search agent that misses it sends the whole plan the wrong way.
+This step is done by the orchestrator, directly, because it is a lookup and because a search agent that misses it sends the whole plan the wrong way. The files are read with Read, Glob and Grep, which ask for no permission; the shell is used only for the board (`FAC-18`):
 
-```bash
-cat <repo>/AGENTS.md <repo>/CLAUDE.md 2>/dev/null | head -150
-ls <repo>/.specs <repo>/.specs/features <repo>/docs 2>/dev/null
-rg -n -i "<term>|<term>" <repo>/.specs <repo>/docs --glob '*.md' | head -50
-rg -n -i "<term>|<term>" <repo> --glob '*.test.ts' --glob '*.spec.ts' | head -50
-multica issue search "<term>" --workspace-id <id> --include-closed --output json   # or: gh issue list -R <repo> --state all --search "<term>"
-ls -d <repo>/.storybook <repo>/apps/*/.storybook <repo>/.github/workflows 2>/dev/null
-ls <repo>/playwright.config.* <repo>/apps/*/playwright.config.* <repo>/biome.json* <repo>/tsconfig*.json 2>/dev/null
-```
+| Look for | Tool |
+| --- | --- |
+| `AGENTS.md`, `CLAUDE.md` at the root | Read |
+| `.specs/`, `.specs/features/`, `docs/` | Glob |
+| the terms in `.specs/` and `docs/` (`*.md`) | Grep, case-insensitive |
+| the terms in test names (`*.test.ts`, `*.spec.ts`) | Grep, case-insensitive |
+| `.storybook/`, `apps/*/.storybook/`, `.github/workflows/`, `playwright.config.*`, `apps/*/playwright.config.*`, `biome.json*`, `tsconfig*.json` | Glob |
+| the board, open and closed | `multica issue search "<term>" --workspace-id <id> --include-closed --output json`, or `gh issue list -R <repo> --state all --search "<term>"` |
 
 The terms are the nouns of the issue and their synonyms in both languages (`rbac`, `role`, `papel`, `permission`, `permissão`). Every issue, test whose name describes the use case, feature folder, ADR or decision (`STATE.md`) that matches goes to the manifest as prior work. The board and the tests are the record (`FAC-11`); a `.specs/` or `docs/` folder already committed is read as legacy. A search that times out is rerun narrower, never read as "nothing".
 
