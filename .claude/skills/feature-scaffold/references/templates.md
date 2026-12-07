@@ -2,16 +2,28 @@
 
 Written from `features/tasks/` of tc96-mono, renamed to a capability `invoices` / `invoice`. Replace `@tc96/` with the repository's scope, `PageFrame` with the frame the repository's other pages render in (this skill does not choose it), `invoices` / `invoice` / `Invoices` / `Invoice` with the capability, and the vocabulary's words with the product's. The domain package (`@tc96/invoices/contract`) and the api routes (`/invoices`) must already exist: the client imports their schemas and types, it never writes its own.
 
-Each section names the shape that needs it: **L** list and detail, **D** detail and edit, **A** action only, **G** guard or session.
+Each section names the shape that needs it: **L** list and detail, **D** detail and edit, **A** action only, **G** guard or session. The flow these files make is in [layers.md](layers.md#the-data-flow-by-example).
 
-## `api/` — one plain function per api call (L, D, A, G)
+## `functions/` — the pair, and the browser's piece (L, D, A, G)
 
-A read returns the value, `null` on 404, `Forbidden` on 403, and throws anything else:
+The suffix says where the code runs; the rules and the proof are in [layers.md](layers.md#functions-three-suffixes-one-folder).
+
+### `<c>.server.ts` — the calls to `apps/api`, server only
+
+A read returns the value, `null` on 404, `Forbidden` on 403, and throws anything else; a write returns `'not-found'` on 404, since `null` could be a valid answer:
 
 ```ts
-// features/invoices/api/get-invoice.ts
-import { createApiClient } from '../../core/api/api-client'
-import { forbiddenFrom } from '../../core/api/forbidden'
+// features/invoices/functions/invoices.server.ts
+import type { ListInvoicesQuery, UpdateInvoiceBody } from '@tc96/invoices/contract'
+import { createApiClient, forbiddenFrom } from '../../core'
+
+/** The page, or `Forbidden` when the api answers 403; any other failure throws. */
+export async function listInvoices(query: ListInvoicesQuery) {
+  const { data: page, error } = await createApiClient().invoices.get({ query })
+  if (error?.status === 403) return forbiddenFrom(error.value)
+  if (error) throw error
+  return page
+}
 
 /**
  * One invoice of the active organization: the invoice, `null` when the api answers 404 (an unknown id, or an invoice
@@ -24,32 +36,6 @@ export async function getInvoice(id: number) {
   if (error) throw error
   return invoice
 }
-```
-
-A list takes the contract's query type:
-
-```ts
-// features/invoices/api/list-invoices.ts
-import type { ListInvoicesQuery } from '@tc96/invoices/contract'
-import { createApiClient } from '../../core/api/api-client'
-import { forbiddenFrom } from '../../core/api/forbidden'
-
-/** The page, or `Forbidden` when the api answers 403; any other failure throws. */
-export async function listInvoices(query: ListInvoicesQuery) {
-  const { data: page, error } = await createApiClient().invoices.get({ query })
-  if (error?.status === 403) return forbiddenFrom(error.value)
-  if (error) throw error
-  return page
-}
-```
-
-A write returns `'not-found'` on 404, since `null` could be a valid answer:
-
-```ts
-// features/invoices/api/update-invoice.ts
-import type { UpdateInvoiceBody } from '@tc96/invoices/contract'
-import { createApiClient } from '../../core/api/api-client'
-import { forbiddenFrom } from '../../core/api/forbidden'
 
 /** The updated invoice, `'not-found'` on a 404, `Forbidden` on a 403. Any other failure throws. */
 export async function updateInvoice({ id, patch }: { id: number; patch: UpdateInvoiceBody }) {
@@ -61,13 +47,13 @@ export async function updateInvoice({ id, patch }: { id: number; patch: UpdateIn
 }
 ```
 
-`createApiClient` is the app's one typed client, in `features/core/api/api-client.ts`. `forbiddenFrom`, `isForbidden`, `Forbidden`, `ForbiddenReason` and `NoPermission` live where the repository keeps its 403 reader (`features/core/api/` beside the client, when it has one); import them from there, do not copy them. A repository whose api answers a 403 by throwing has no reader: the `api/` function throws and the route's error page shows it.
+`createApiClient`, `forbiddenFrom`, `isForbidden`, `Forbidden`, `ForbiddenReason` and `NoPermission` live in `features/core/` (`api/api-client.ts`, `api/forbidden.ts`, `components/no-permission.tsx`) and are imported through its `index.ts`, never by a deep path and never copied. The client keeps no suffix: `createServerOnlyFn` makes it safe in the core barrel, which the browser also imports. A repository whose api answers a 403 by throwing has no reader: the function throws and the route's error page shows it.
 
 A non-Eden call (an auth route, a header relay) takes the request and the env inside the function, never at module load:
 
 ```ts
-// features/<c>/api/<verb>.ts
-import { serverEnv } from '../../../env'
+// features/<c>/functions/<c>.server.ts
+import { serverEnv } from '../../../server/env'
 
 export async function doOnApi(request: Request) {
   const { API_URL } = serverEnv()
@@ -75,40 +61,24 @@ export async function doOnApi(request: Request) {
 }
 ```
 
-## `server/` — one server function per `api/` function (L, D, A, G)
+### `<c>.functions.ts` — the server functions, the browser's door
+
+One `createServerFn` per function of the `.server.ts`. `.validator()` is the method of the current TanStack Start docs ([Server Functions](https://tanstack.com/start/latest/docs/framework/react/guide/server-functions), read on 2026-12-07); a server function is a public endpoint, so it validates its own input with the contract's schema.
 
 ```ts
-// features/invoices/server/list-invoices.ts
+// features/invoices/functions/invoices.functions.ts
 import { createServerFn } from '@tanstack/react-start'
-import { listInvoicesQuery } from '@tc96/invoices/contract'
-import { listInvoices } from '../api/list-invoices'
+import { listInvoicesQuery, updateInvoiceBody } from '@tc96/invoices/contract'
+import { z } from 'zod'
+import { getInvoice, listInvoices, updateInvoice } from './invoices.server'
 
-/**
- * One page of the active organization's invoices, for the `/invoices` route's loader. A server function is a public
- * endpoint, so it validates its own input with the contract's schema, the same one the api validates with.
- */
 export const listInvoicesFn = createServerFn({ method: 'GET' })
   .validator(listInvoicesQuery)
   .handler(async ({ data }) => listInvoices(data))
-```
-
-```ts
-// features/invoices/server/get-invoice.ts
-import { createServerFn } from '@tanstack/react-start'
-import { z } from 'zod'
-import { getInvoice } from '../api/get-invoice'
 
 export const getInvoiceFn = createServerFn({ method: 'GET' })
   .validator(z.object({ id: z.number().int().positive() }))
   .handler(async ({ data }) => getInvoice(data.id))
-```
-
-```ts
-// features/invoices/server/update-invoice.ts
-import { createServerFn } from '@tanstack/react-start'
-import { updateInvoiceBody } from '@tc96/invoices/contract'
-import { z } from 'zod'
-import { updateInvoice } from '../api/update-invoice'
 
 const updateInvoiceInput = z.object({ id: z.number().int().positive(), patch: updateInvoiceBody })
 
@@ -117,13 +87,15 @@ export const updateInvoiceFn = createServerFn({ method: 'POST' })
   .handler(async ({ data }) => updateInvoice(data))
 ```
 
-An action that ends in headers (A, G) sets them here, never in `api/`:
+The `.server.ts` import is used only inside the handlers, so the browser build drops it; a function of the `.server.ts` referenced outside a handler would keep it alive and fail the build.
+
+An action that ends in headers (A, G) sets them here, never in the `.server.ts`:
 
 ```ts
-// features/<c>/server/<verb>.ts
+// features/<c>/functions/<c>.functions.ts
 import { createServerFn } from '@tanstack/react-start'
 import { getRequest, setResponseHeader } from '@tanstack/react-start/server'
-import { doOnApi } from '../api/<verb>'
+import { doOnApi } from './<c>.server'
 
 export const doFn = createServerFn({ method: 'POST' }).handler(async () => {
   setResponseHeader('cache-control', 'no-store')
@@ -131,6 +103,101 @@ export const doFn = createServerFn({ method: 'POST' }).handler(async () => {
   if (cookies.length > 0) setResponseHeader('set-cookie', cookies)
 })
 ```
+
+### `<c>.client.ts` — the browser's own code, only when the feature has it
+
+```ts
+// features/invoices/functions/invoices.client.ts
+const DRAFT_KEY = 'invoices:create-draft'
+
+export const readCreateDraft = () => window.localStorage.getItem(DRAFT_KEY) ?? ''
+export const writeCreateDraft = (title: string) => window.localStorage.setItem(DRAFT_KEY, title)
+```
+
+It is read through `createClientOnlyFn`, in the file that needs it; the server build drops the import, since only the callback refers to it:
+
+```ts
+// features/invoices/components/invoice-create-form.tsx (the parts that touch the draft)
+import { createClientOnlyFn } from '@tanstack/react-start'
+import { readCreateDraft, writeCreateDraft } from '../functions/invoices.client'
+
+const readDraft = createClientOnlyFn(() => readCreateDraft())
+const saveDraft = createClientOnlyFn((title: string) => writeCreateDraft(title))
+// call them from an effect or a handler, never during render: the server render has no `window`
+```
+
+## `lib/` — the query options, the mutation options and the pure functions (L, D, G)
+
+One key and one server function per read, shared by the loader and the route page. Every read sits under `all`, the key a mutation invalidates; the key carries every value that changes the answer.
+
+```ts
+// features/invoices/lib/invoices-queries.ts
+import { queryOptions } from '@tanstack/react-query'
+import type { ListInvoicesQuery } from '@tc96/invoices/contract'
+import { getInvoiceFn, listInvoicesFn } from '../functions/invoices.functions'
+
+export const invoicesQueries = {
+  all: ['invoices'] as const,
+  list: (search: ListInvoicesQuery) =>
+    queryOptions({ queryKey: ['invoices', 'list', search], queryFn: () => listInvoicesFn({ data: search }) }),
+  detail: (id: number) =>
+    queryOptions({ queryKey: ['invoices', 'detail', id], queryFn: () => getInvoiceFn({ data: { id } }) }),
+}
+```
+
+One `mutationOptions` per write. `onSuccess` receives the mutation's `client` in its context, so the invalidation lives here and not in each component; it returns the promise, so the mutation stays pending until the read is back. An expected refusal invalidates nothing:
+
+```ts
+// features/invoices/lib/invoices-mutations.ts
+import { mutationOptions } from '@tanstack/react-query'
+import type { CreateInvoiceBody, UpdateInvoiceBody } from '@tc96/invoices/contract'
+import { isForbidden } from '../../core'
+import { createInvoiceFn, updateInvoiceFn } from '../functions/invoices.functions'
+import { invoicesQueries } from './invoices-queries'
+
+export const invoicesMutations = {
+  create: mutationOptions({
+    mutationKey: ['invoices', 'create'],
+    mutationFn: (body: CreateInvoiceBody) => createInvoiceFn({ data: body }),
+    onSuccess: (result, _body, _onMutateResult, { client }) =>
+      isForbidden(result) ? undefined : client.invalidateQueries({ queryKey: invoicesQueries.all }),
+  }),
+  update: mutationOptions({
+    mutationKey: ['invoices', 'update'],
+    mutationFn: (input: { id: number; patch: UpdateInvoiceBody }) => updateInvoiceFn({ data: input }),
+    onSuccess: (result, _input, _onMutateResult, { client }) =>
+      result === 'not-found' || isForbidden(result)
+        ? undefined
+        : client.invalidateQueries({ queryKey: invoicesQueries.all }),
+  }),
+}
+```
+
+The id of the URL, read once for the loader and the route page:
+
+```ts
+// features/invoices/lib/invoice-id.ts
+/** The invoice id of a URL segment, or `null` when it is not a positive integer: not found, without a call. */
+export function parseInvoiceId(segment: string) {
+  const id = Number(segment)
+  return Number.isSafeInteger(id) && id > 0 ? id : null
+}
+```
+
+## `src/router.tsx` — once per app, before the first query
+
+The app's router, not the feature's; check it before the first feature that reads through the cache:
+
+```tsx
+export function getRouter() {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000 } } })
+  const router = createRouter({ routeTree, context: { queryClient } satisfies RouterContext, defaultPreloadStaleTime: 0 })
+  setupRouterSsrQueryIntegration({ router, queryClient })
+  return router
+}
+```
+
+The client is created inside `getRouter`, never at module scope. Without `staleTime`, a query the server rendered is stale at hydration and read again. 30 s is this structure's default (the docs' example too); a saved change does not wait for it, since every write invalidates its feature's queries.
 
 ## `vocabulary.ts` of the feature, and the section (L, D, A, G)
 
@@ -163,26 +230,67 @@ The app's `src/config/vocabulary.ts` keeps only the words the shell and features
 ```
 
 ```ts
-// features/shell/navigation.tsx, in the sections of the sidebar
+// features/shell/navigation.tsx (or config/navigation.ts), in the sections of the sidebar
   { to: '/invoices', title: vocabulary.navigation.invoices },
 ```
 
-The shell feature owns the app's frame and its navigation; the capability adds one entry and nothing else there.
+The shell owns the app's frame and its navigation; the capability adds one entry and nothing else there.
 
 The feature's vocabulary is private: it is not exported from `index.ts`, and a test imports it by path.
 
-## `route/` — one page per state, the search and the route page (L, D, G)
+## `route/` — the route pages, one page per state, the search (L, D, G)
 
 `PageFrame` stands for the frame the repository's other pages render in (a title, the main area); read it from an existing feature and import it from where they do.
 
-The error page, the one way out of each failure:
+The route page reads the URL and the cache the loader filled, with the same options object, and hands the page plain props:
+
+```tsx
+// features/invoices/route/invoices-route-page.tsx
+import { useSuspenseQuery } from '@tanstack/react-query'
+import { getRouteApi } from '@tanstack/react-router'
+import { invoicesQueries } from '../lib/invoices-queries'
+import { InvoicesPage } from './invoices-page'
+
+const route = getRouteApi('/_authed/invoices/')
+
+export function InvoicesRoutePage() {
+  const search = route.useSearch()
+  const { data } = useSuspenseQuery(invoicesQueries.list(search))
+  return <InvoicesPage result={data} search={search} />
+}
+```
+
+```tsx
+// features/invoices/route/invoice-route-page.tsx
+import { useSuspenseQuery } from '@tanstack/react-query'
+import { getRouteApi } from '@tanstack/react-router'
+import { parseInvoiceId } from '../lib/invoice-id'
+import { invoicesQueries } from '../lib/invoices-queries'
+import { InvoiceSinglePage } from './invoice-single-page'
+
+const route = getRouteApi('/_authed/invoices/$id')
+
+export function InvoiceRoutePage() {
+  const id = parseInvoiceId(route.useParams().id)
+  return id === null ? <InvoiceSinglePage result={null} /> : <InvoiceQueryPage id={id} />
+}
+
+function InvoiceQueryPage({ id }: { id: number }) {
+  const { data } = useSuspenseQuery(invoicesQueries.detail(id))
+  return <InvoiceSinglePage result={data} />
+}
+```
+
+The error page, the one way out of each failure. Its retry marks the feature's queries stale before reloading the route, or the loader would serve the cached 403 or failure again:
 
 ```tsx
 // features/invoices/route/invoice-error-page.tsx
+import { useQueryClient } from '@tanstack/react-query'
 import { Link, useRouter } from '@tanstack/react-router'
 import { Button } from '@tc96/ui/button'
 import { vocabulary } from '../../../config/vocabulary'
-import { type ForbiddenReason, NoPermission } from '../../core/api/forbidden'
+import { type ForbiddenReason, NoPermission } from '../../core'
+import { invoicesQueries } from '../lib/invoices-queries'
 import { invoicesVocabulary } from '../vocabulary'
 
 export type InvoicesFailure = ForbiddenReason | 'not-found' | 'failed'
@@ -190,13 +298,13 @@ export type InvoicesFailure = ForbiddenReason | 'not-found' | 'failed'
 const isForbiddenReason = (failure: InvoicesFailure): failure is ForbiddenReason =>
   failure === 'no-organization' || failure === 'missing-permission' || failure === 'unknown'
 
-/**
- * The screen of an invoices request that gave nothing to show: a 403 says why, an invoice that is not of the
- * organization leads back to the list, a failure of the api offers to try again.
- */
 export function InvoiceErrorPage({ failure }: { failure: InvoicesFailure }) {
   const router = useRouter()
-  const reload = () => void router.invalidate()
+  const queryClient = useQueryClient()
+  const reload = async () => {
+    await queryClient.invalidateQueries({ queryKey: invoicesQueries.all, refetchType: 'none' })
+    await router.invalidate()
+  }
 
   if (isForbiddenReason(failure)) {
     return (
@@ -228,12 +336,12 @@ export function InvoiceErrorPage({ failure }: { failure: InvoicesFailure }) {
 }
 ```
 
-The list page picks the state:
+The list page picks the state from its props; it never reads the router or the cache:
 
 ```tsx
 // features/invoices/route/invoices-page.tsx
 import type { InvoicePage } from '@tc96/invoices/contract'
-import { type Forbidden, isForbidden } from '../../core/api/forbidden'
+import { type Forbidden, isForbidden } from '../../core'
 import { InvoicesList } from '../components/invoices-list'
 import { invoicesVocabulary } from '../vocabulary'
 import { InvoiceErrorPage } from './invoice-error-page'
@@ -279,7 +387,7 @@ export function InvoicesEmptyPage() {
 // features/invoices/route/invoice-single-page.tsx
 import { Link } from '@tanstack/react-router'
 import type { Invoice } from '@tc96/invoices/contract'
-import { type Forbidden, isForbidden } from '../../core/api/forbidden'
+import { type Forbidden, isForbidden } from '../../core'
 import { invoicesVocabulary } from '../vocabulary'
 import { InvoiceErrorPage } from './invoice-error-page'
 
@@ -296,32 +404,15 @@ export function InvoiceSinglePage({ result }: { result: Invoice | Forbidden | nu
 }
 ```
 
-The URL's search, parsed by the route's `validateSearch`; a value the URL leaves out is a default, never a parse error:
+The URL's search, parsed by the route's `validateSearch`. The contract's schema already fills what the URL leaves out with its `.default()`s; keep its strictness unless the URL may carry parameters the list does not read (then `.strip()`):
 
 ```ts
 // features/invoices/route/search.ts
 import { listInvoicesQuery } from '@tc96/invoices/contract'
 import type { z } from 'zod'
 
-export const invoicesSearch = listInvoicesQuery.strip()
+export const invoicesSearch = listInvoicesQuery
 export type InvoicesSearch = z.infer<typeof invoicesSearch>
-
-/** The values the URL leaves out: a search equal to them reads as the bare `/invoices`. */
-export const invoicesSearchDefaults = { limit: 20, offset: 0 } as const
-```
-
-The component a route file mounts reads the router and hands the page plain props, so the page renders in a test without a route:
-
-```tsx
-// features/invoices/route/invoices-route-page.tsx
-import { getRouteApi } from '@tanstack/react-router'
-import { InvoicesPage } from './invoices-page'
-
-const route = getRouteApi('/_authed/invoices/')
-
-export function InvoicesRoutePage() {
-  return <InvoicesPage result={route.useLoaderData()} search={route.useSearch()} />
-}
 ```
 
 ## `components/` (L, D, A)
@@ -369,21 +460,21 @@ export function InvoicesList({ page, limit, offset }: InvoicesListProps) {
 }
 ```
 
-A form calls a server function, treats the expected refusal as a value and the unexpected one in `catch`, then posts a notice and reloads the route. The schema lives in `forms/` once it outgrows the component; the validation rules are `react-form`'s. The skeleton:
+A control that writes calls `useMutation` with the feature's mutation options; what it invalidates is decided there. The handler treats the refusal as a value and the unexpected failure in `catch`. The schema lives in `forms/` once it outgrows the component; the validation rules are `react-form`'s. The skeleton:
 
 ```tsx
 // features/invoices/components/invoice-create-form.tsx (the parts the structure decides)
 import { useForm } from '@tanstack/react-form'
-import { useRouter } from '@tanstack/react-router'
+import { useMutation } from '@tanstack/react-query'
 import { createInvoiceBody } from '@tc96/invoices/contract'
 import { useState } from 'react'
-import { isForbidden } from '../../core/api/forbidden'
-import { createInvoiceFn } from '../server/create-invoice'
+import { isForbidden } from '../../core'
+import { invoicesMutations } from '../lib/invoices-mutations'
 import { invoicesVocabulary } from '../vocabulary'
 
 export function InvoiceCreateForm() {
-  const router = useRouter()
   const [failure, setFailure] = useState<string>()
+  const create = useMutation(invoicesMutations.create)
 
   const form = useForm({
     defaultValues: { title: '' },
@@ -391,11 +482,10 @@ export function InvoiceCreateForm() {
     onSubmit: async ({ value, formApi }) => {
       setFailure(undefined)
       try {
-        const result = await createInvoiceFn({ data: value })
+        const result = await create.mutateAsync(value)
         if (isForbidden(result)) return setFailure(invoicesVocabulary.forbidden)
         formApi.reset()
         // post `invoicesVocabulary.create.done` through the notice the repository's frame offers
-        await router.invalidate()
       } catch {
         setFailure(invoicesVocabulary.create.failed)
       }
@@ -405,32 +495,35 @@ export function InvoiceCreateForm() {
 }
 ```
 
-## `hooks/` — the state of an action (A)
+## `hooks/` — an action whose state outlives one component (A)
+
+Only under the rule of [layers.md](layers.md#hooks). The pure sequence stays testable with doubles; the hook only adds state:
 
 ```ts
 // features/<c>/hooks/use-<verb>.ts
+import { useServerFn } from '@tanstack/react-start'
 import { useState } from 'react'
-import { doFn } from '../server/<verb>'
+import { doFn } from '../functions/<c>.functions'
 
 export type DoState = 'idle' | 'pending' | 'failed'
 
-/** The pure sequence, testable with doubles; the hook only adds state. */
 export async function doAndLeave(url: string, { run = () => doFn(), leave = (to: string) => window.location.assign(to) } = {}) {
   await run()
   leave(url)
 }
 
 export function useDo(url: string) {
+  const run = useServerFn(doFn)
   const [state, setState] = useState<DoState>('idle')
-  const run = async () => {
+  const start = async () => {
     setState('pending')
     try {
-      await doAndLeave(url)
+      await doAndLeave(url, { run: () => run() })
     } catch {
       setState('failed')
     }
   }
-  return { state, run }
+  return { state, run: start }
 }
 ```
 
@@ -440,28 +533,31 @@ An effect that subscribes to the browser (`pageshow`, `storage`) removes its lis
 
 ```ts
 // features/invoices/index.ts
+export * from './lib/invoice-id'
+export * from './lib/invoices-queries'
 export * from './route/invoice-error-page'
+export * from './route/invoice-route-page'
 export * from './route/invoices-route-page'
 export * from './route/search'
-export * from './server/get-invoice'
-export * from './server/list-invoices'
 ```
 
-Exactly what a route file or a sibling feature imports, from any layer, and nothing else; `export *` only. When a sibling needs a component, a hook or a wire mapping of the capability, it is added here; the sibling never imports a path inside the feature. When the barrel would close an import cycle, the route files import from `route/invoices-route.ts` (also `export *`) and nothing else does.
+Exactly what a route file or a sibling feature imports, from any layer, and nothing else; `export *` only. When a sibling needs a component, a hook, a query or a wire mapping of the capability, it is added here; the sibling never imports a path inside the feature. When the barrel would close an import cycle, the route files import from `route/invoices-route.ts` (also `export *`) and nothing else does.
 
 ## Routes — one folder per route (L, D)
 
-The folder sits under the repository's private layout (`routes/_authed/` in tc96-mono; another parent, such as a workspace segment, when the repository has one). The examples use `_authed/`.
+The folder sits under the repository's private layout (`routes/_authed/` in tc96-mono; another parent, such as a workspace segment, when the repository has one). The loader awaits the query into the cache and returns nothing: the cache owns the data, and the route page reads it.
 
 ```tsx
 // routes/_authed/invoices/index.tsx
 import { createFileRoute } from '@tanstack/react-router'
-import { InvoiceErrorPage, InvoicesRoutePage, invoicesSearch, listInvoicesFn } from '../../../features/invoices'
+import { InvoiceErrorPage, InvoicesRoutePage, invoicesQueries, invoicesSearch } from '../../../features/invoices'
 
 export const Route = createFileRoute('/_authed/invoices/')({
   validateSearch: invoicesSearch,
   loaderDeps: ({ search }) => search,
-  loader: ({ deps }) => listInvoicesFn({ data: deps }),
+  loader: async ({ context, deps }) => {
+    await context.queryClient.query(invoicesQueries.list(deps))
+  },
   component: InvoicesRoutePage,
   errorComponent: () => <InvoiceErrorPage failure="failed" />,
 })
@@ -470,20 +566,16 @@ export const Route = createFileRoute('/_authed/invoices/')({
 ```tsx
 // routes/_authed/invoices/$id.tsx
 import { createFileRoute } from '@tanstack/react-router'
-import { getInvoiceFn, InvoiceErrorPage, InvoiceSinglePage } from '../../../features/invoices'
+import { InvoiceErrorPage, InvoiceRoutePage, invoicesQueries, parseInvoiceId } from '../../../features/invoices'
 
 export const Route = createFileRoute('/_authed/invoices/$id')({
-  loader: ({ params }) => {
-    const id = Number(params.id)
-    return Number.isSafeInteger(id) && id > 0 ? getInvoiceFn({ data: { id } }) : null
+  loader: async ({ context, params }) => {
+    const id = parseInvoiceId(params.id)
+    if (id !== null) await context.queryClient.query(invoicesQueries.detail(id))
   },
-  component: InvoiceRoute,
+  component: InvoiceRoutePage,
   errorComponent: () => <InvoiceErrorPage failure="failed" />,
 })
-
-function InvoiceRoute() {
-  return <InvoiceSinglePage result={Route.useLoaderData()} />
-}
 ```
 
 When the app declares its routes in `src/routes.ts` (`@tanstack/virtual-file-routes`), each file is added there; the URL may be in the product's language, the folder keeps the capability's name:
@@ -497,12 +589,11 @@ Never `invoices.index.tsx` or `invoices.$id.tsx`; never a sibling `invoices.tsx`
 
 ## Tests
 
-`apps/admin/test/invoices.test.ts` — the `api/` functions as the server runs them:
+`apps/admin/test/invoices.test.ts` — the `.server.ts` functions as the server runs them (`bun test` does not run the Vite build, so a test may import a `.server.ts`):
 
 ```ts
 import { afterEach, describe, expect, spyOn, test } from 'bun:test'
-import { getInvoice } from '../src/features/invoices/api/get-invoice'
-import { listInvoices } from '../src/features/invoices/api/list-invoices'
+import { getInvoice, listInvoices } from '../src/features/invoices/functions/invoices.server'
 import { inRequest, visitorRequest } from './start-request'
 
 const cookie = 'better-auth.session_token=abc'
@@ -552,9 +643,69 @@ describe('getInvoice', () => {
 
 One rule per test: a title with "and" is two tests, so each maps to one scenario.
 
-The app's page test file — add one `describe` per page, reusing its router helper:
+`apps/admin/test/invoices-lib.test.ts` — the query keys, what each write invalidates, and the pure functions:
+
+```ts
+import { describe, expect, spyOn, test } from 'bun:test'
+import { QueryClient } from '@tanstack/react-query'
+import { parseInvoiceId } from '../src/features/invoices/lib/invoice-id'
+import { invoicesMutations } from '../src/features/invoices/lib/invoices-mutations'
+import { invoicesQueries } from '../src/features/invoices/lib/invoices-queries'
+
+describe('parseInvoiceId', () => {
+  test('reads a positive integer', () => {
+    expect(parseInvoiceId('7')).toBe(7)
+  })
+
+  test.each(['abc', '0', '-1', '1.5', ''])('is null for %p', (segment) => {
+    expect(parseInvoiceId(segment)).toBeNull()
+  })
+})
+
+describe('invoicesQueries', () => {
+  test('a list key carries the page, so another page is another entry', () => {
+    expect([...invoicesQueries.list({ limit: 20, offset: 20 }).queryKey]).toEqual(['invoices', 'list', { limit: 20, offset: 20 }])
+  })
+
+  test('every read sits under the key a mutation invalidates', () => {
+    expect(invoicesQueries.detail(1).queryKey[0]).toBe(invoicesQueries.all[0])
+  })
+})
+
+const patch = { id: 1, patch: { title: 'Abril' } }
+
+// Runs a mutation's `onSuccess` with a client whose invalidation is observed.
+const afterSaving = async (options: { onSuccess?: unknown }, result: unknown, variables: unknown) => {
+  const client = new QueryClient()
+  const invalidate = spyOn(client, 'invalidateQueries')
+  await (options.onSuccess as (...args: unknown[]) => unknown)?.(result, variables, undefined, { client })
+  return invalidate
+}
+
+describe('invoicesMutations', () => {
+  test('a saved change invalidates every invoices read', async () => {
+    const invalidate = await afterSaving(invoicesMutations.update, { id: 1, title: 'Abril' }, patch)
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: invoicesQueries.all })
+  })
+
+  test('a refusal invalidates nothing', async () => {
+    expect(await afterSaving(invoicesMutations.update, 'not-found', patch)).not.toHaveBeenCalled()
+  })
+})
+```
+
+The app's page test file renders each page of a state inside a bare router and a `QueryClientProvider` (the forms and the error page's retry use the client); add one `describe` per page:
 
 ```tsx
+const inRouter = (page: ReactNode) => {
+  const router = createRouter({ routeTree: createRootRoute(), history: createMemoryHistory() })
+  return renderToStaticMarkup(
+    <QueryClientProvider client={new QueryClient()}>
+      <RouterContextProvider router={router}>{page}</RouterContextProvider>
+    </QueryClientProvider>,
+  )
+}
+
 describe('InvoicesPage', () => {
   test('lists the invoices under the title, each linking to its own screen', () => {
     const html = inRouter(<InvoicesPage result={page([invoice(1, 'Março')])} search={{ limit: 20, offset: 0 }} />)
@@ -573,6 +724,8 @@ describe('InvoicesPage', () => {
   })
 })
 ```
+
+The route pages (`*-route-page.tsx`) read the router and the cache; they are proved by the journey, not by a render test.
 
 ## `test-cases/<area>/invoices.md` (or `test-cases/invoices/<topic>.md`)
 
@@ -596,26 +749,67 @@ Origin: `.specs/features/<ID>/spec.md` (AC-1 … AC-n).
 
 The scenario titles follow the repository's language (`test-cases/` is pt-BR in tc96-mono); IDs are stable and never reused.
 
-## `apps/playwright/src/e2e/invoices/invoices.e2e.ts`
+## `apps/playwright/src/invoices/`
+
+The capability's specs sit in `apps/playwright/src/<c>/`, beside one fixtures file, with the config's `testDir: 'src'` (the older `src/e2e/<c>/` still runs). One spec per journey; each test gets its own account and organization, so no test sees another's data.
 
 ```ts
-import { type Account, expect, newAccount, test } from '../../fixtures'
+// apps/playwright/src/invoices/invoices-fixtures.ts
+import { type Account, test as base, expect, newAccount } from '../fixtures'
 
-let account: Account
+type InvoicesFixtures = {
+  /** A new account signed in on the page's context, owner of a new organization; removed after the test. */
+  owner: Account
+  /** A new account signed in on the page's context, member of no organization: the routes answer it 403. */
+  outsider: Account
+  /** Creates an invoice in the owner's organization through the api, as the owner. */
+  createInvoice: (title: string) => Promise<{ id: number; title: string }>
+}
 
-test.beforeEach(async ({ page, signUpThroughApi }) => {
-  account = newAccount()
-  await signUpThroughApi(account, page.request)
+export const test = base.extend<InvoicesFixtures>({
+  owner: async ({ page, signUpThroughApi, createOrganization, cleanupUser }, use) => {
+    const account = newAccount()
+    await signUpThroughApi(account, page.request)
+    await createOrganization(page.request)
+    await use(account)
+    await cleanupUser(account.email)
+  },
+  outsider: async ({ page, signUpThroughApi, cleanupUser }, use) => {
+    const account = newAccount()
+    await signUpThroughApi(account, page.request)
+    await use(account)
+    await cleanupUser(account.email)
+  },
+  createInvoice: async ({ page, env, owner: _owner }, use) => {
+    await use(async (title) => {
+      const created = await page.request.post(`${env.apiUrl}/invoices`, { data: { title } })
+      expect(created.status(), await created.text()).toBe(201)
+      return created.json()
+    })
+  },
 })
 
-test.afterEach(async ({ cleanupUser }) => {
-  await cleanupUser(account.email)
-})
+export { expect }
+```
 
-test('a signed-in owner opens the invoices list', { tag: '@invoices' }, async ({ page, env }) => {
+```ts
+// apps/playwright/src/invoices/create-invoice.e2e.ts
+import { reactHydrated } from '../fixtures'
+import { expect, test } from './invoices-fixtures'
+
+test.use({ storageState: { cookies: [], origins: [] } })
+
+test('submitting the form creates the invoice, which the list shows from the api', { tag: '@invoices' }, async ({ page, env, owner: _owner }) => {
   await page.goto(`${env.adminUrl}/invoices`)
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Faturas')
+  const submit = page.getByRole('button', { name: 'Criar fatura' })
+  await reactHydrated(submit)
+  await page.getByLabel('Nova fatura').fill('Fatura E2E')
+  await submit.click()
+
+  await expect(page.getByRole('status')).toContainText('Fatura criada.')
+  await page.reload()
+  await expect(page.getByTestId('invoices').getByRole('link', { name: 'Fatura E2E' })).toBeVisible()
 })
 ```
 
-A spec is `*.e2e.ts`, never `*.spec.ts`; a unique email per test; data removed through the fixtures, never raw SQL. The journey itself is `playwright-build`'s.
+What only the browser proves, one spec each: the form's submit, the box or button that saves, the link to one item (the route pages read the router and the cache), the 403 page delivered through the cache, and the error page's check-again after the cause is fixed. A spec is `*.e2e.ts`, never `*.spec.ts`; data through the api and removed through the fixtures, never raw SQL. Before calling a proof done, break the rule it proves (drop the invalidation, the `refetchType: 'none'`) and see it fail. The journey itself is `playwright-build`'s.
