@@ -29,7 +29,7 @@ Reviewing persistence that **already exists**: schema, migrations, repositories,
 | writing or fixing an insert, update, delete or transaction | `drizzle-mutation` |
 | writing request or response schemas | `drizzle-zod` |
 | modeling, indexes, constraints, RLS in the database | `PostgreSQL` |
-| the suite that should cover this | `bun-test-review` · `test-review` |
+| the suite that should cover this | `bun-test-review` · `test-fundamentals` |
 | the HTTP contract the route exposes | `http-review` |
 
 ---

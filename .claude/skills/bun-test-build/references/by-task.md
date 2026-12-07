@@ -35,7 +35,7 @@ Six cuts. Each one assumes Minimum loading already happened and names the satell
 
 ### 2. Replace a dependency
 
-Walk the tree in § 5.2 of the hub, in this order of preference:
+Whether it may be a double at all is `test-fundamentals`' call (`TS-CORE-03`, `TS-NIV-05`): never what the test proves. Then walk the tree in § 5.2 of the hub, in this order of preference:
 
 1. **Does the code receive the dependency from outside?** Pass a double. No mock, no global scope, no restoration — it is the way out with nothing to leak.
 2. **Is it a method on an object the test holds?** `spyOn`, **with guaranteed restoration** in the preload — `BUN-TEST-02`.

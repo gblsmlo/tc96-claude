@@ -1,6 +1,6 @@
 ---
 name: bun-test-review
-description: Use when an existing bun test suite needs a verdict or a flaky test needs its cause — "review our tests", "passes alone and fails in the suite", "this test never runs", "do the coverage and type gates really close", "how severe is this test problem". Runs eight executable probes for what reading misses, then classifies the findings with BUN-TEST-* IDs. Read-only. Not for writing a new test or configuring a suite (bun-test-build), or the shape of the suite across test levels (not covered here).
+description: Use when an existing bun test suite needs a verdict or a flaky test needs its cause — "review our tests", "passes alone and fails in the suite", "this test never runs", "do the coverage and type gates really close", "how severe is this test problem". Runs eight executable probes for what reading misses, then classifies the findings with BUN-TEST-* IDs. Read-only. Not for writing a new test or configuring a suite (bun-test-build), or the shape of the suite across test levels (test-fundamentals).
 source: "[Bun - Tests](../../docs/bun/bun-tests.md)"
 docs:
   - /oven-sh/bun
@@ -28,8 +28,8 @@ Reviewing a suite that **already exists** under `bun test`, or diagnosing a test
 | Situation | Go to |
 | --- | --- |
 | writing a new test, configuring the suite | `bun-test-build` |
-| the **shape** of the suite across levels (E2E × unit × component) | `test-review` |
-| the suite as a system: flakiness rate, credibility | `test-diagnose` |
+| the **shape** of the suite across levels (E2E × unit × component) | `test-fundamentals` |
+| the suite as a system: flakiness rate, credibility | `test-fundamentals` |
 | an E2E test that fails | `playwright-diagnose` |
 | reviewing the component, not its test | `react-review` |
 
@@ -129,6 +129,6 @@ Full review: `${CLAUDE_SKILL_DIR}/references/example-review.md`.
 
 - [Bun - Tests](../../docs/bun/bun-tests.md) — source of this skill: § 2, § 5.1, § 6, § 6.1, § 7
 - `bun-test-build` — the sibling skill
-- `test-review` · `test-diagnose` — the concept layer
+- `test-fundamentals` — the concept layer
 - `playwright-review` — the equivalent audit in E2E
 - `react-review` · `drizzle-review` — where the finding format comes from

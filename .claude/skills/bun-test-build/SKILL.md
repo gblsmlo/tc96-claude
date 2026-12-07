@@ -1,6 +1,6 @@
 ---
 name: bun-test-build
-description: Use when a test under bun test needs to be written or the suite configured — "add a test for this", "mock this dependency", "freeze the clock", "test this React component", "set up bunfig.toml and preloads", "assemble the CI test command". Follows the decision trees and the BUN-TEST-* rules, with an executable self-check. Not for reviewing an existing suite or a flaky test (bun-test-review), or deciding what to test and at which level (decide that first; not covered by a skill here).
+description: Use when a test under bun test needs to be written or the suite configured — "add a test for this", "mock this dependency", "freeze the clock", "test this React component", "set up bunfig.toml and preloads", "assemble the CI test command". Follows the decision trees and the BUN-TEST-* rules, with an executable self-check. Not for reviewing an existing suite or a flaky test (bun-test-review), or deciding what to test and at which level (test-fundamentals, first).
 source: "[Bun - Tests](../../docs/bun/bun-tests.md)"
 docs:
   - /oven-sh/bun
@@ -27,9 +27,9 @@ Writing a test that **will exist**, or configuring a project's suite under `bun 
 | Situation | Go to |
 | --- | --- |
 | reviewing an existing suite, diagnosing flakiness | `bun-test-review` |
-| deciding **what** to test and **at which level** | `test-design` — comes before this one |
+| deciding **what** to test and **at which level** | `test-fundamentals` — comes before this one |
 | E2E test | `playwright-build` |
-| story and interaction test in a real browser | `storybook-test` |
+| story and interaction test in a real browser | `storybook-test` (which story and its page: `storybook-write`) |
 | reviewing the component, not its test | `react-review` · `react-developer` |
 
 ---
@@ -124,7 +124,7 @@ Full case, with what was run and what was left unverified: `${CLAUDE_SKILL_DIR}/
 | If the task becomes… | Go to |
 | --- | --- |
 | reviewing the whole suite, diagnosing flakiness, classifying severity | `bun-test-review` |
-| the **shape** of the suite across levels | `test-review` |
+| the **shape** of the suite across levels | `test-fundamentals` |
 | reviewing the persistence the test exercises | `drizzle-review` |
 | writing or reviewing the component, not its test | `react-developer` · `react-review` |
 | deciding the cache and invalidation the test observes | `tanstack-query` |
@@ -138,4 +138,4 @@ When the boundary is crossed, **declare the handoff** instead of opining outside
 - [Bun - Tests](../../docs/bun/bun-tests.md) — source of this skill: § 2, § 5, § 6, § 7
 - [Bun - Tests - Writing and Assertions](../../docs/bun/bun-tests-writing-and-assertions.md) · [Bun - Tests - Mocks and Time](../../docs/bun/bun-tests-mocks-and-time.md) · [Bun - Tests - DOM and Components](../../docs/bun/bun-tests-dom-and-components.md) · [Bun - Tests - Lifecycle and Isolation](../../docs/bun/bun-tests-lifecycle-and-isolation.md) · [Bun - Tests - Execution and Configuration](../../docs/bun/bun-tests-execution-and-configuration.md) · [Bun - Tests - Coverage and CI](../../docs/bun/bun-tests-coverage-and-ci.md)
 - `bun-test-review` — the sibling skill
-- `test-design` — decides the level, before this skill starts
+- `test-fundamentals` — decides the level, before this skill starts

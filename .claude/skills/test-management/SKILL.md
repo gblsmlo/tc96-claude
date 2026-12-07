@@ -22,6 +22,7 @@ A managed set of tests answers two questions: **what must be true** (the tree) a
 
 | Situation | Go to |
 | --- | --- |
+| the level and the cases of a scenario, or the health of the whole suite | `test-fundamentals` |
 | writing one automated `bun test` | `bun-test-build` |
 | a flaky, slow or never-running automated test | `bun-test-review` |
 | an end-to-end journey | `playwright-build` |
@@ -59,10 +60,10 @@ A managed set of tests answers two questions: **what must be true** (the tree) a
 | TM-01 | One acceptance criterion, one scenario. A criterion with no scenario is uncovered; a scenario with no criterion is suspect | It is the whole traceability chain |
 | TM-02 | The title states what must be true, not what the person does. "Wrong password is refused with no session", never "Test login with wrong password" | A result is read against a statement |
 | TM-03 | A title with "and" or "or" is split | One scenario gets one verdict |
-| TM-04 | Each feature covers the happy path, the expected error and the limit. The limit is a number or a boundary: 5 attempts, 1 hour, last owner | Most defects live at the boundary |
+| TM-04 | Each feature has a scenario for the happy path, the expected error and the limit (5 attempts, 1 hour, last owner). The cases inside a scenario come from `test-fundamentals` (`TS-TIPO-02`, `TS-TEC-01`) | The tree shows the three, so a missing one is visible |
 | TM-05 | IDs are stable. A removed scenario is marked retired, its ID is never reused | Reports and history keep pointing at the same thing |
-| TM-06 | Pick the lowest level that can prove the rule. A rule about data goes to integration; real focus, navigation or a signed-in browser goes to e2e | Cheap proofs run often; only the browser needs the browser |
-| TM-07 | An automated proof must fail if the criterion is false. An assertion looser than the criterion (a status without the body, "does not throw") is a finding | A proof that cannot fail is not a proof |
+| TM-06 | The `Level` field is filled by `test-fundamentals` (`TS-CORE-02`, `TS-NIV-02`); a level the tree cannot justify is a `wrong-level` finding | The tree records the decision; it does not make it |
+| TM-07 | An automated proof must fail if its criterion is false (`TS-TEC-08`, `TS-SUI-04`, applied by `test-fundamentals`). In the audit, an assertion looser than the criterion (a status without the body, "does not throw") is a `loose` verdict | The matrix reads `proves` only when the proof can fail |
 | TM-08 | Tags are cross-cutting and never a folder. `smoke` is a short list of critical scenarios; `regression` is the whole area | Lists are built from tags, so no case is duplicated |
 | TM-09 | A scenario that was not proven is written down as a gap with who decides it, never dropped | A hidden gap reads as coverage |
 | TM-10 | Security and isolation rules get their own scenarios and the `security` tag: another workspace's data, a role escalation, an account that must not be revealed | They are the rules whose failure costs most |

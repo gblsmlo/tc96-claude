@@ -8,7 +8,7 @@ disallowedTools: Agent
 permissionMode: acceptEdits
 maxTurns: 60
 skills:
-  - tc96:test-design
+  - tc96:test-fundamentals
   - tc96:bun-test-build
   - tc96:playwright-build
 color: yellow
@@ -37,10 +37,10 @@ From the orchestrator, as files:
 ## Process
 
 1. **One row per criterion.** For each "done when" and each business rule in the contract, write the rule as a sentence that can be false.
-2. **Pick the level by analysis**, and write the reason next to the row. Follow `test-design` for the level and for the cases of each rule (boundary values, invalid classes, invalid transitions); in the delivery, the browser rows also follow `plan.md`'s `## Proofs`:
+2. **Pick the level by analysis**, and write the reason next to the row. Follow `test-fundamentals` for the level and for the cases of each rule (boundary values, invalid classes, invalid transitions); in the delivery, the browser rows also follow `plan.md`'s `## Proofs`:
    - unit: a pure rule in `packages/core`, no I/O;
    - integration: core against a fresh database, or a route through `app.handle`;
-   - browser: every row `plan.md`'s `## Proofs` marks `browser`, and anything a person sees or does in the browser that needs real focus, keyboard, navigation or the app server with a session. A test that mocks the framework's own runtime or request context is not a lower level that proves it.
+   - browser: every row `plan.md`'s `## Proofs` marks `browser`, and anything a person sees or does in the browser that needs real focus, keyboard, navigation or the app server with a session. A mock of the framework's runtime never replaces this level (`TS-CORE-03`).
 3. **Write the test so it fails when the rule is false.** The assertion comes from the criterion, never from what the code returns. Cover the boundary values and the forbidden cases the rule implies (another tenant, a missing role, an empty input).
 4. **Name each test after the use case** and cite the contract row: `it("collector cannot open billing settings (contract #3)")`.
 5. Files: `*.acceptance.test.ts` for unit and integration (`bun-test-build`); one `<feature>.e2e.ts` for the browser (`playwright-build`), in the e2e folder the brief names, cheap by the factory's budget: at most five tests sharing one sign-in, state prepared through the api or the repository's seed and fixtures, never by clicking through other screens.
