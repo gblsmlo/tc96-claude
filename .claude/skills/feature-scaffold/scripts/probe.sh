@@ -32,12 +32,14 @@ if [ "$TARGET" = "--structure" ]; then
   probe S1 "the private layout in folder form"
   if [ -f "$SRC/routes/_authed/route.tsx" ]; then echo "   ok"; else echo "missing $SRC/routes/_authed/route.tsx" | show; fi
 
-  probe S2 "a feature with server/ beside api/"
-  found=""
-  for d in $(find "$SRC/features" -mindepth 2 -maxdepth 2 -type d -name server 2>/dev/null); do
-    [ -d "$(dirname "$d")/api" ] && { found="$(dirname "$d")"; break; }
-  done
-  if [ -n "$found" ]; then echo "   ok ($found)"; else echo "no features/<c>/server/ beside an api/ under $SRC/features" | show; fi
+  probe S2 "a feature with functions/ (or the older server/ beside api/)"
+  found="$(find "$SRC/features" -mindepth 3 -maxdepth 3 -path '*/functions/*.functions.ts' 2>/dev/null | head -1)"
+  if [ -z "$found" ]; then
+    for d in $(find "$SRC/features" -mindepth 2 -maxdepth 2 -type d -name server 2>/dev/null); do
+      [ -d "$(dirname "$d")/api" ] && { found="$(dirname "$d")"; break; }
+    done
+  fi
+  if [ -n "$found" ]; then echo "   ok ($found)"; else echo "no features/<c>/functions/*.functions.ts nor server/ beside api/ under $SRC/features" | show; fi
 
   probe S3 "the vocabulary"
   if [ -f "$SRC/config/vocabulary.ts" ]; then echo "   ok"; else echo "missing $SRC/config/vocabulary.ts" | show; fi
@@ -56,22 +58,39 @@ F="$SRC/features/$C"
 # The route folder sits under whatever parent the repository's private layout uses (`_authed/`, a workspace segment).
 R="$(find "$SRC/routes" -type d -name "$C" 2>/dev/null | head -1)"
 
-probe F1 "createServerFn outside server/"
+probe F1 "createServerFn outside functions/*.functions.ts"
 for f in $(code "$F"); do
-  case "$f" in "$F"/server/*) continue ;; esac
+  case "$f" in "$F"/functions/*.functions.ts) continue ;; esac
   grep -Hn 'createServerFn' "$f"
 done | show
 
-probe F2 "a file of server/ that defines no server function"
-for f in $(code "$F/server"); do grep -q 'createServerFn' "$f" || echo "$f"; done | show
-
-# A type import is erased from the bundle, and api/forbidden.ts is the pure reader of the api's 403 that pages share.
-probe F3 "a component, hook, form or route page that imports a call of api/ (the browser reaches the server only through server/)"
-for d in components hooks forms route; do
-  for f in $(code "$F/$d"); do
-    grep -Hn "from '\.\./api/" "$f" | grep -v -E ":import type |from '\.\./api/forbidden'"
+probe F2 "the functions/ pair: a .functions.ts with no server function, or with no .server.ts of the same name; an api call outside .server.ts"
+{
+  for f in $(find "$F/functions" -type f -name '*.functions.ts' 2>/dev/null); do
+    grep -q 'createServerFn' "$f" || echo "$f: defines no server function"
+    [ -f "${f%.functions.ts}.server.ts" ] || echo "$f: no ${f%.functions.ts}.server.ts beside it"
   done
-done | show
+  for f in $(code "$F"); do
+    case "$f" in *.server.ts) continue ;; esac
+    grep -Hn 'createApiClient()' "$f"
+  done
+  [ -d "$F/server" ] && echo "$F/server/: the server functions live in functions/$C.functions.ts"
+  [ -d "$F/api" ] && echo "$F/api/: the api calls live in functions/$C.server.ts"
+} | show
+
+# The build refuses these too (import protection); the probe names them before a build is run.
+probe F3 "a .server.ts or a .client.ts imported where it must not be: a .server.ts outside functions/*.functions.ts and other .server.ts; a .client.ts outside a createClientOnlyFn file; either one in the barrel"
+{
+  for f in $(code "$F"); do
+    case "$f" in *.server.ts|*.functions.ts) continue ;; esac
+    grep -Hn -E "^import [^t].* from '[^']+\.server'" "$f"
+  done
+  for f in $(code "$F"); do
+    case "$f" in *.client.ts) continue ;; esac
+    grep -q -E "from '[^']+\.client'" "$f" && ! grep -q 'createClientOnlyFn' "$f" && echo "$f: imports a .client.ts without createClientOnlyFn"
+  done
+  [ -f "$F/index.ts" ] && grep -Hn -E "\.(server|client)'" "$F/index.ts"
+} | show
 
 probe F4 "the barrel: anything but export * from './…' (comments allowed)"
 if [ -f "$F/index.ts" ]; then
@@ -80,14 +99,29 @@ else
   echo "missing $F/index.ts" | show
 fi
 
-probe F5 "a route outside the folder form (dotted name, flat layout, no route folder)"
+probe F5 "a route outside the folder form (dotted name, flat layout, no route folder; a guard feature mounts route/*-guard.ts instead; with src/routes.ts the files are declared there, dotted names included)"
 {
-  find "$SRC/routes" -type f \( -name "$C.tsx" -o -name "$C.*.tsx" \) 2>/dev/null
-  [ -n "$R" ] || echo "no route folder named $C under $SRC/routes"
-  [ -n "$R" ] && find "$R" -type f -name '*.tsx' 2>/dev/null | while read -r f; do
-    base="$(basename "$f" .tsx)"
-    case "$base" in *.*) echo "$f" ;; esac
-  done
+  guards="$(find "$F/route" -name '*-guard.ts' 2>/dev/null)"
+  if [ -f "$SRC/routes.ts" ]; then
+    # Virtual file routes: src/routes.ts maps each URL to a file, so a dotted file name is the repository's choice.
+    if [ -n "$guards" ]; then
+      grep -rlE "beforeLoad: *[A-Za-z]+Guard" "$SRC/routes" >/dev/null 2>&1 || echo "$C has a guard that no route mounts as its beforeLoad"
+    else
+      grep -q -E "[/\`'\"]$C([./]|\.tsx)" "$SRC/routes.ts" || echo "no file of $C declared in $SRC/routes.ts"
+    fi
+  else
+    find "$SRC/routes" -type f \( -name "$C.tsx" -o -name "$C.*.tsx" \) 2>/dev/null
+    # A guard feature has no route folder of its own: a route file mounts its guard (route/*-guard.ts) instead.
+    if [ -z "$R" ] && [ -n "$guards" ]; then
+      grep -rlE "beforeLoad: *[A-Za-z]+Guard" "$SRC/routes" >/dev/null 2>&1 || echo "$C has a guard that no route mounts as its beforeLoad"
+    elif [ -z "$R" ]; then
+      echo "no route folder named $C under $SRC/routes"
+    fi
+    [ -n "$R" ] && find "$R" -type f -name '*.tsx' 2>/dev/null | while read -r f; do
+      base="$(basename "$f" .tsx)"
+      case "$base" in *.*) echo "$f" ;; esac
+    done
+  fi
 } | show
 
 probe F6 "a route with a loader and no errorComponent"
@@ -100,16 +134,18 @@ for f in $(code "$R"); do grep -Hn -E 'useState|useEffect|useMutation|createServ
 
 probe F8 "the capability's words in its own vocabulary.ts, internal, not in the app's"
 V="$(printf '%s' "$C" | sed -E 's/-([a-z])/\U\1/g')Vocabulary"
+# A repository that keeps the feature's words in config/vocabulary.ts (its README says so) is read there.
+VF="$F/vocabulary.ts"; [ ! -f "$VF" ] && [ -f "$F/config/vocabulary.ts" ] && VF="$F/config/vocabulary.ts"
 {
-  if [ ! -f "$F/vocabulary.ts" ]; then echo "missing $F/vocabulary.ts"
-  elif ! grep -q -E "^export const $V = " "$F/vocabulary.ts"; then echo "$F/vocabulary.ts does not export $V"; fi
-  [ -f "$F/index.ts" ] && grep -Hn -E "from '\./vocabulary'" "$F/index.ts" | sed 's/$/  (the vocabulary is internal: keep it out of the barrel)/'
+  if [ ! -f "$VF" ]; then echo "missing $F/vocabulary.ts"
+  elif ! grep -q -E "^export const $V = " "$VF"; then echo "$VF does not export $V"; fi
+  [ -f "$F/index.ts" ] && grep -Hn -E "from '\./(config/)?vocabulary'" "$F/index.ts" | sed 's/$/  (the vocabulary is internal: keep it out of the barrel)/'
   grep -Hn -E "^  $C: \{" "$SRC/config/vocabulary.ts" 2>/dev/null | sed 's/$/  (the capability'"'"'s words belong in its feature)/'
   for f in $(code "$F"); do grep -Hn -E "\bvocabulary\.$C\b" "$f"; done
 } | show
 
 probe F9 "text written in a component or page instead of the vocabulary (heuristic)"
-for d in components route; do
+for d in components pages route; do
   for f in $(find "$F/$d" -type f -name '*.tsx' 2>/dev/null); do
     # text between tags on one line, or alone on its own line between them (two words or more); `=> T<` is a type, not a tag
     grep -Hn -E '(^|[^=])>[[:space:]]*[[:alpha:]][^<>{}=]{2,}<|^[[:space:]]+[[:alpha:]]+[[:space:]]+[[:alpha:][:space:].!?]+$' "$f" |
@@ -117,8 +153,8 @@ for d in components route; do
   done
 done | show
 
-probe F11 "an export of api/ that no test of the app names"
-for f in $(code "$F/api"); do
+probe F11 "an export of a .server.ts that no test of the app names"
+for f in $(find "$F/functions" -type f -name '*.server.ts' 2>/dev/null); do
   for name in $(grep -o -E 'export (async )?(function|const|class) [A-Za-z_][A-Za-z0-9_]*' "$f" | awk '{print $NF}'); do
     grep -r -q -w "$name" "$APP/test" 2>/dev/null || echo "$f: $name"
   done
@@ -130,14 +166,62 @@ found="$(find test-cases -mindepth 2 -maxdepth 2 -type f -name "$C.md" 2>/dev/nu
 if [ -n "$found" ]; then echo "   ok ($found)"; else echo "no test-cases/<area>/$C.md nor test-cases/$C/ (cases kept under other names are fine: name them in the report)" | show; fi
 
 probe F13 "the e2e folder"
-if [ -d "apps/playwright/src/e2e/$C" ]; then echo "   ok"; else echo "no apps/playwright/src/e2e/$C/" | show; fi
+if [ -d "apps/playwright/src/$C" ] || [ -d "apps/playwright/src/e2e/$C" ]; then echo "   ok"; else echo "no apps/playwright/src/$C/ (nor the older src/e2e/$C/)" | show; fi
 
-probe F14 "a folder the structure does not have (the pages live in route/)"
-for d in pages views screens; do [ -d "$F/$d" ] && echo "$F/$d/"; done | show
+probe F14 "a page of a state outside pages/ (route/ holds only the route pages), or a folder the structure does not have"
+{
+  for d in views screens; do [ -d "$F/$d" ] && echo "$F/$d/"; done
+  find "$F/route" -type f -name '*-page.tsx' ! -name '*-route-page.tsx' 2>/dev/null | sed 's|$|: a page of a state lives in pages/|'
+} | show
 
-probe F15 "a file outside the feature that imports a path inside it (only route/$C-route may be reached past the barrel)"
+probe F15 "a file outside the feature that imports a path inside it (only route/$C-route may be reached past the barrel, and functions/$C.server only from another .server.ts)"
 grep -rn -E "from '[^']*(features/|\.\./)$C/[^']+'" "$SRC" --include='*.ts' --include='*.tsx' 2>/dev/null |
-  grep -v -E "^$F/" | grep -v -E "from '[^']*$C/route/$C-route'" | show
+  grep -v -E "^$F/" | grep -v -E "from '[^']*$C/route/$C-route'" |
+  grep -v -E "^[^:]+\.server\.ts:[0-9]+:.*from '[^']*$C/functions/$C\.server'" | show
+
+probe F16 "the shared core: the api client, the 403 reader and NoPermission behind features/core/index.ts, imported through it"
+{
+  if [ ! -f "$SRC/features/core/index.ts" ]; then echo "missing $SRC/features/core/index.ts"
+  else
+    for name in createApiClient forbiddenFrom NoPermission; do
+      grep -r -q -E "export (async )?(function|const) $name\b" "$SRC/features/core" 2>/dev/null || echo "features/core does not define $name"
+    done
+  fi
+  for f in $(code "$F"); do
+    grep -Hn -E "import .*\b(createApiClient|forbiddenFrom|isForbidden|NoPermission)\b.* from '" "$f" | grep -v -E "from '(\.\./)+core'"
+  done
+} | show
+
+probe F17 "the query client: one per router, created in getRouter, with a freshness window"
+{
+  grep -q 'setupRouterSsrQueryIntegration' "$SRC/router.tsx" 2>/dev/null || echo "$SRC/router.tsx: no setupRouterSsrQueryIntegration"
+  grep -q 'staleTime' "$SRC/router.tsx" 2>/dev/null || echo "$SRC/router.tsx: no staleTime (a server-rendered query is read again at hydration)"
+} | show
+
+probe F18 "a route loader that does not fill the query cache (it should await context.queryClient.query)"
+for f in $(code "$R"); do
+  grep -q 'loader:' "$f" && ! grep -q 'queryClient' "$f" && echo "$f"
+done | show
+
+probe F19 "a page of a state that reads the router or the cache (only the route page does)"
+for f in $(find "$F/pages" -type f -name '*-page.tsx' 2>/dev/null); do
+  grep -Hn -E 'useSuspenseQuery|useQuery\(|getRouteApi|useLoaderData|useSearch\(|useParams\(' "$f"
+done | show
+
+probe F20 "a write that reloads the route instead of invalidating the queries, or a hook that only wraps one query"
+{
+  for d in components hooks forms; do
+    for f in $(code "$F/$d"); do grep -Hn 'router\.invalidate' "$f"; done
+  done
+  for f in $(code "$F/hooks"); do
+    grep -q -E 'useSuspenseQuery|useQuery\(' "$f" && ! grep -q -E 'useState|useMutation|useEffect|useReducer' "$f" && echo "$f: wraps a query (read it with useSuspenseQuery in the route page)"
+  done
+} | show
+
+probe F21 "a query key or a mutationFn written outside lib/ (they live in lib/$C-queries.ts and lib/$C-mutations.ts)"
+for d in components hooks forms route; do
+  for f in $(code "$F/$d"); do grep -Hn -E 'queryKey: *\[|mutationFn:|queryFn:' "$f"; done
+done | show
 
 HITS="$(hits)"
 if [ "$HITS" -eq 0 ]; then printf '\n%s: clean\n' "$C"; exit 0; fi
