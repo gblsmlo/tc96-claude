@@ -199,7 +199,7 @@ Cole este bloco no `CLAUDE.md` ou `AGENTS.md` do projeto (ou no `~/.claude/CLAUD
 |---|---|
 | Arquitetura | `arch-monorepo`, `arch-app`, `feature-scaffold` (o boilerplate de uma capability no admin TanStack Start: `server/`, `api/`, uma página por estado, rotas em pasta, testes e `test-cases/`) |
 | React | `react-developer`, `react-structure`, `react-review`, `react-audit`, `react-hook`, `react-form`, `react-best-practices`, `react-bundle`, `react-security` |
-| TanStack | `tanstack-router`, `tanstack-query`, `tanstack-review` |
+| TanStack | `tanstack-router`, `tanstack-query`, `tanstack-review`, `collection-loading` (uma rota de coleção do admin que bloqueia no loader passa a mostrar linhas skeleton: métrica e baseline antes, padrão nas camadas da `feature-scaffold`, medição com Playwright, validação independente) |
 | Tailwind e Storybook | `tailwind-build`, `tailwind-review`, `storybook-write` |
 | Drizzle | `drizzle-query`, `drizzle-mutation`, `drizzle-zod`, `drizzle-review` |
 | Zod | `zod` (Zod 4: schemas, erros, inferência de tipos; vendorizada de [secondsky/claude-skills](https://github.com/secondsky/claude-skills), MIT) |
