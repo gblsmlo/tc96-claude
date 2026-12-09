@@ -47,7 +47,7 @@ if [ "$TARGET" = "--structure" ]; then
   probe S4 "the test-case tree"
   if [ -d test-cases ]; then echo "   ok"; else echo "missing test-cases/ at the root" | show; fi
 
-  HITS="$(hits)"
+HITS="$(hits)"
   if [ "$HITS" -eq 0 ]; then printf '\nstructure: adopted\n'; exit 0; fi
   printf '\nstructure: %s marker(s) missing — route to arch-app before scaffolding\n' "$HITS"; exit 1
 fi
@@ -179,16 +179,14 @@ grep -rn -E "from '[^']*(features/|\.\./)$C/[^']+'" "$SRC" --include='*.ts' --in
   grep -v -E "^$F/" | grep -v -E "from '[^']*$C/route/$C-route'" |
   grep -v -E "^[^:]+\.server\.ts:[0-9]+:.*from '[^']*$C/functions/$C\.server'" | show
 
-probe F16 "the shared core: the api client, the 403 reader and NoPermission behind features/core/index.ts, imported through it"
+probe F16 "the shared core: the api client behind features/core/index.ts, imported through it"
 {
   if [ ! -f "$SRC/features/core/index.ts" ]; then echo "missing $SRC/features/core/index.ts"
   else
-    for name in createApiClient forbiddenFrom NoPermission; do
-      grep -r -q -E "export (async )?(function|const) $name\b" "$SRC/features/core" 2>/dev/null || echo "features/core does not define $name"
-    done
+    grep -r -q -E "export (async )?(function|const) createApiClient\b" "$SRC/features/core" 2>/dev/null || echo "features/core does not define createApiClient"
   fi
   for f in $(code "$F"); do
-    grep -Hn -E "import .*\b(createApiClient|forbiddenFrom|isForbidden|NoPermission)\b.* from '" "$f" | grep -v -E "from '(\.\./)+core'"
+    grep -Hn -E "import .*\bcreateApiClient\b.* from '" "$f" | grep -v -E "from '(\.\./)+core'"
   done
 } | show
 
@@ -222,6 +220,32 @@ probe F21 "a query key or a mutationFn written outside lib/ (they live in lib/$C
 for d in components hooks forms route; do
   for f in $(code "$F/$d"); do grep -Hn -E 'queryKey: *\[|mutationFn:|queryFn:' "$f"; done
 done | show
+
+  probe F22 "the platform feature of errors: settle, unwrap, the guard and the router's pages behind features/error/index.ts, imported through it, registered on the router"
+{
+  if [ ! -f "$SRC/features/error/index.ts" ]; then echo "missing $SRC/features/error/index.ts (see references/errors.md)"
+  else
+    for name in settle unwrap throwAppError requirePermission AppErrorPage AppNotFoundPage FramelessShell; do
+      grep -r -q -E "export (async )?(function|const) $name\b" "$SRC/features/error" 2>/dev/null || echo "features/error does not define $name"
+    done
+    grep -rn -E "from '\.\./\.\./[a-z-]+'" "$SRC/features/error" 2>/dev/null | grep -v -E "from '\.\./\.\./(core|auth)'" | sed 's|$|: features/error imports only the platform features (core, auth)|'
+  fi
+  grep -q 'defaultErrorComponent\|errorRouterOptions' "$SRC/router.tsx" 2>/dev/null || echo "$SRC/router.tsx: the router does not register the error pages of features/error"
+  for f in $(code "$F"); do
+    grep -Hn -E "import .*\b(settle|failureOf|succeeded|mapOutcome|unwrap|throwAppError|requirePermission|NoPermission)\b.* from '" "$f" | grep -v -E "from '(\.\./)+error'"
+  done
+} | show
+
+probe F23 "the older 403 shape: forbiddenFrom, isForbidden or a null 404 in the feature (move it to an Outcome, references/errors.md)"
+for f in $(code "$F"); do
+  grep -Hn -E "\b(forbiddenFrom|isForbidden|Forbidden)\b|error\?\.status === (403|404)" "$f" | grep -v -E "^[^:]+:[0-9]+: *Forbidden:"
+done | show
+
+probe F24 "an error page of its own: a pages/*error* file in the feature, or an errorComponent / notFoundComponent in its routes"
+{
+  find "$F/pages" "$F/route" -type f -name '*error*' 2>/dev/null
+  for f in $(code "$R"); do grep -Hn -E 'errorComponent:|notFoundComponent:' "$f"; done
+} | show
 
 HITS="$(hits)"
 if [ "$HITS" -eq 0 ]; then printf '\n%s: clean\n' "$C"; exit 0; fi

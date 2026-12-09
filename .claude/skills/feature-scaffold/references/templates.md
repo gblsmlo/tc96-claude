@@ -10,44 +10,33 @@ The suffix says where the code runs; the rules and the proof are in [layers.md](
 
 ### `<c>.server.ts` — the calls to `apps/api`, server only
 
-A read returns the value, `null` on 404, `Forbidden` on 403, and throws anything else; a write returns `'not-found'` on 404, since `null` could be a valid answer:
+Every call returns an `Outcome`: `{ ok: true, value }`, or `{ ok: false, error }` for an expected failure (403 with its reason, 404, 409, 422); anything else throws. The translation is the platform feature's, never written here ([errors.md](errors.md)):
 
 ```ts
 // features/invoices/functions/invoices.server.ts
 import type { ListInvoicesQuery, UpdateInvoiceBody } from '@tc96/invoices/contract'
-import { createApiClient, forbiddenFrom } from '../../core'
+import { createApiClient } from '../../core'
+import { settle } from '../../error'
 
-/** The page, or `Forbidden` when the api answers 403; any other failure throws. */
+/** The page, or the refusal: a 403 with its reason. Any other failure throws, for the route's error page. */
 export async function listInvoices(query: ListInvoicesQuery) {
-  const { data: page, error } = await createApiClient().invoices.get({ query })
-  if (error?.status === 403) return forbiddenFrom(error.value)
-  if (error) throw error
-  return page
+  return settle(await createApiClient().invoices.get({ query }))
 }
 
-/**
- * One invoice of the active organization: the invoice, `null` when the api answers 404 (an unknown id, or an invoice
- * of another organization), or `Forbidden` on a 403. Any other failure throws, for the route's error screen.
- */
+/** One invoice, or the refusal: `not-found` answers an invoice of another organization too. */
 export async function getInvoice(id: number) {
-  const { data: invoice, error } = await createApiClient().invoices({ id }).get()
-  if (error?.status === 404) return null
-  if (error?.status === 403) return forbiddenFrom(error.value)
-  if (error) throw error
-  return invoice
+  return settle(await createApiClient().invoices({ id }).get())
 }
 
-/** The updated invoice, `'not-found'` on a 404, `Forbidden` on a 403. Any other failure throws. */
+/** The updated invoice, or the refusal. Any other failure throws. */
 export async function updateInvoice({ id, patch }: { id: number; patch: UpdateInvoiceBody }) {
-  const { data: invoice, error } = await createApiClient().invoices({ id }).patch(patch)
-  if (error?.status === 404) return 'not-found' as const
-  if (error?.status === 403) return forbiddenFrom(error.value)
-  if (error) throw error
-  return invoice
+  return settle(await createApiClient().invoices({ id }).patch(patch))
 }
 ```
 
-`createApiClient`, `forbiddenFrom`, `isForbidden`, `Forbidden`, `ForbiddenReason` and `NoPermission` live in `features/core/` (`api/api-client.ts`, `api/forbidden.ts`, `components/no-permission.tsx`) and are imported through its `index.ts`, never by a deep path and never copied. The client keeps no suffix: `createServerOnlyFn` makes it safe in the core barrel, which the browser also imports. A repository whose api answers a 403 by throwing has no reader: the function throws and the route's error page shows it.
+When several calls make one answer, the first refusal wins: `if (a.error) return failureOf(a.error)`, then `return succeeded({ … })` ([errors.md](errors.md#how-a-capability-plugs-in)).
+
+`createApiClient` lives in `features/core/api/api-client.ts`; `settle`, `failureOf`, `succeeded`, `mapOutcome`, `Outcome`, `NoPermission` and the error pages live in `features/error/`; each is imported through its feature's `index.ts`, never by a deep path and never copied. The client keeps no suffix: `createServerOnlyFn` makes it safe in the core barrel, which the browser also imports.
 
 A non-Eden call (an auth route, a header relay) takes the request and the env inside the function, never at module load:
 
@@ -145,13 +134,12 @@ export const invoicesQueries = {
 }
 ```
 
-One `mutationOptions` per write. `onSuccess` receives the mutation's `client` in its context, so the invalidation lives here and not in each component; it returns the promise, so the mutation stays pending until the read is back. An expected refusal invalidates nothing:
+One `mutationOptions` per write. `onSuccess` receives the mutation's `client` in its context, so the invalidation lives here and not in each component; it returns the promise, so the mutation stays pending until the read is back. An expected refusal (`!result.ok`) invalidates nothing:
 
 ```ts
 // features/invoices/lib/invoices-mutations.ts
 import { mutationOptions } from '@tanstack/react-query'
 import type { CreateInvoiceBody, UpdateInvoiceBody } from '@tc96/invoices/contract'
-import { isForbidden } from '../../core'
 import { createInvoiceFn, updateInvoiceFn } from '../functions/invoices.functions'
 import { invoicesQueries } from './invoices-queries'
 
@@ -160,15 +148,13 @@ export const invoicesMutations = {
     mutationKey: ['invoices', 'create'],
     mutationFn: (body: CreateInvoiceBody) => createInvoiceFn({ data: body }),
     onSuccess: (result, _body, _onMutateResult, { client }) =>
-      isForbidden(result) ? undefined : client.invalidateQueries({ queryKey: invoicesQueries.all }),
+      result.ok ? client.invalidateQueries({ queryKey: invoicesQueries.all }) : undefined,
   }),
   update: mutationOptions({
     mutationKey: ['invoices', 'update'],
     mutationFn: (input: { id: number; patch: UpdateInvoiceBody }) => updateInvoiceFn({ data: input }),
     onSuccess: (result, _input, _onMutateResult, { client }) =>
-      result === 'not-found' || isForbidden(result)
-        ? undefined
-        : client.invalidateQueries({ queryKey: invoicesQueries.all }),
+      result.ok ? client.invalidateQueries({ queryKey: invoicesQueries.all }) : undefined,
   }),
 }
 ```
@@ -213,16 +199,18 @@ export const invoicesVocabulary = {
   previous: 'Anterior',
   next: 'Próxima',
   back: 'Voltar para as faturas',
-  create: { label: 'Nova fatura', hint: '…', submit: 'Criar fatura', done: 'Fatura criada.', failed: '…' },
+  create: { label: 'Nova fatura', hint: '…', submit: 'Criar fatura', done: 'Fatura criada.', refused: '…', failed: '…' },
   empty: { title: 'Nenhuma fatura ainda', description: 'Crie a primeira fatura da sua organização.' },
-  forbidden: 'Você não tem permissão para ver as faturas desta organização.',
-  subject: 'ver as faturas',
-  notFound: 'Esta fatura não existe ou não pertence à sua organização.',
-  failed: 'Não foi possível carregar as faturas. Tente de novo.',
+  invoice: {
+    label: 'Detalhe da fatura',
+    entity: { article: 'a', list: { label: 'Voltar para as faturas', to: '/invoices' }, singular: 'fatura' },
+  },
+  listError: { title: 'Não foi possível listar as faturas', description: 'Confira os filtros.' },
+  forbidden: { statement: 'Você não tem permissão para ver as faturas desta organização.', subject: 'ver as faturas' },
 } as const
 ```
 
-The app's `src/config/vocabulary.ts` keeps only the words the shell and features share (`shell`, `navigation`, `access`); the capability adds its section's label there, since the shell draws it:
+The app's `src/config/vocabulary.ts` keeps only the words the shell and features share (`shell`, `navigation`); the words of a refusal or a failure are `features/error`'s `errorVocabulary`, and the capability names only its own act (`forbidden`, `listError`); the capability adds its section's label there, since the shell draws it:
 
 ```ts
 // config/vocabulary.ts, inside `vocabulary.navigation`
@@ -246,6 +234,7 @@ The route page reads the URL and the cache the loader filled, with the same opti
 // features/invoices/route/invoices-route-page.tsx
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { getRouteApi } from '@tanstack/react-router'
+import { unwrap } from '../../error'
 import { invoicesQueries } from '../lib/invoices-queries'
 import { InvoicesPage } from '../pages/invoices-page'
 
@@ -253,8 +242,8 @@ const route = getRouteApi('/_authed/invoices/')
 
 export function InvoicesRoutePage() {
   const search = route.useSearch()
-  const { data } = useSuspenseQuery(invoicesQueries.list(search))
-  return <InvoicesPage result={data} search={search} />
+  const { data } = useSuspenseQuery({ ...invoicesQueries.list(search), select: unwrap })
+  return <InvoicesPage page={data} search={search} />
 }
 ```
 
@@ -262,20 +251,18 @@ export function InvoicesRoutePage() {
 // features/invoices/route/invoice-route-page.tsx
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { getRouteApi } from '@tanstack/react-router'
+import { unwrap } from '../../error'
 import { parseInvoiceId } from '../lib/invoice-id'
 import { invoicesQueries } from '../lib/invoices-queries'
 import { InvoiceSinglePage } from '../pages/invoice-single-page'
 
 const route = getRouteApi('/_authed/invoices/$id')
 
+/** The loader already refused a bad id and a missing invoice (`notFound()`): here the id parses. */
 export function InvoiceRoutePage() {
-  const id = parseInvoiceId(route.useParams().id)
-  return id === null ? <InvoiceSinglePage result={null} /> : <InvoiceQueryPage id={id} />
-}
-
-function InvoiceQueryPage({ id }: { id: number }) {
-  const { data } = useSuspenseQuery(invoicesQueries.detail(id))
-  return <InvoiceSinglePage result={data} />
+  const id = parseInvoiceId(route.useParams().id) as number
+  const { data } = useSuspenseQuery({ ...invoicesQueries.detail(id), select: unwrap })
+  return <InvoiceSinglePage invoice={data} />
 }
 ```
 
@@ -283,84 +270,27 @@ function InvoiceQueryPage({ id }: { id: number }) {
 
 Each page wraps a layout of `src/layouts/`, the template a kind of page shares: `CollectionLayout` for the list and its states, `SingleLayout` for one record. The layout draws the frame (the title, the notice region, the main area) and knows no capability; the page passes it the title and the words from the vocabulary (`arch-app`, ARCH-APP-08, ARCH-APP-09).
 
-The error page, the one way out of each failure. Its retry marks the feature's queries stale before reloading the route, or the loader would serve the cached 403 or failure again:
-
-```tsx
-// features/invoices/pages/invoice-error-page.tsx
-import { useQueryClient } from '@tanstack/react-query'
-import { Link, useRouter } from '@tanstack/react-router'
-import { Button } from '@tc96/ui/button'
-import { vocabulary } from '../../../config/vocabulary'
-import { type ForbiddenReason, NoPermission } from '../../core'
-import { invoicesQueries } from '../lib/invoices-queries'
-import { invoicesVocabulary } from '../vocabulary'
-import { CollectionLayout } from '../../../layouts/collection-layout'
-
-export type InvoicesFailure = ForbiddenReason | 'not-found' | 'failed'
-
-const isForbiddenReason = (failure: InvoicesFailure): failure is ForbiddenReason =>
-  failure === 'no-organization' || failure === 'missing-permission' || failure === 'unknown'
-
-export function InvoiceErrorPage({ failure }: { failure: InvoicesFailure }) {
-  const router = useRouter()
-  const queryClient = useQueryClient()
-  const reload = async () => {
-    await queryClient.invalidateQueries({ queryKey: invoicesQueries.all, refetchType: 'none' })
-    await router.invalidate()
-  }
-
-  if (isForbiddenReason(failure)) {
-    return (
-      <CollectionLayout title={vocabulary.access.title}>
-        <NoPermission
-          onCheckAgain={reload}
-          reason={failure}
-          statement={invoicesVocabulary.forbidden}
-          subject={invoicesVocabulary.subject}
-        />
-      </CollectionLayout>
-    )
-  }
-
-  return (
-    <CollectionLayout title={invoicesVocabulary.title}>
-      <p data-testid="invoice-error" role="alert">
-        {failure === 'not-found' ? invoicesVocabulary.notFound : invoicesVocabulary.failed}
-      </p>
-      {failure === 'not-found' ? (
-        <Link to="/invoices">{invoicesVocabulary.back}</Link>
-      ) : (
-        <Button onClick={reload} type="button" variant="outline">
-          {vocabulary.access.retry}
-        </Button>
-      )}
-    </CollectionLayout>
-  )
-}
-```
+A feature has no error page: a refusal, a missing record and a failure are thrown by the loader or the guard and shown by the router's pages of `features/error`, in the error template, without the app's navigation ([errors.md](errors.md)). The pages of a state only see a value that loaded.
 
 The list page picks the state from its props; it never reads the router or the cache:
 
 ```tsx
 // features/invoices/pages/invoices-page.tsx
 import type { InvoicePage } from '@tc96/invoices/contract'
-import { type Forbidden, isForbidden } from '../../core'
 import { InvoicesList } from '../components/invoices-list'
 import { invoicesVocabulary } from '../vocabulary'
-import { InvoiceErrorPage } from './invoice-error-page'
 import { InvoicesEmptyPage } from './invoices-empty-page'
 import type { InvoicesSearch } from './search'
 import { CollectionLayout } from '../../../layouts/collection-layout'
 
-type InvoicesPageProps = { result: InvoicePage | Forbidden; search: InvoicesSearch }
+type InvoicesPageProps = { page: InvoicePage; search: InvoicesSearch }
 
-/** The invoices of the active organization (`/invoices`): a 403 is the error page, none is the empty page. */
-export function InvoicesPage({ result, search }: InvoicesPageProps) {
-  if (isForbidden(result)) return <InvoiceErrorPage failure={result.reason} />
-  if (result.total === 0) return <InvoicesEmptyPage />
+/** The invoices of the active organization (`/invoices`): none is the empty page. */
+export function InvoicesPage({ page, search }: InvoicesPageProps) {
+  if (page.total === 0) return <InvoicesEmptyPage />
   return (
     <CollectionLayout description={invoicesVocabulary.description} title={invoicesVocabulary.title}>
-      <InvoicesList limit={search.limit} offset={search.offset} page={result} />
+      <InvoicesList limit={search.limit} offset={search.offset} page={page} />
     </CollectionLayout>
   )
 }
@@ -392,17 +322,13 @@ export function InvoicesEmptyPage() {
 // features/invoices/pages/invoice-single-page.tsx
 import { Link } from '@tanstack/react-router'
 import type { Invoice } from '@tc96/invoices/contract'
-import { type Forbidden, isForbidden } from '../../core'
 import { SingleLayout } from '../../../layouts/single-layout'
 import { invoicesVocabulary } from '../vocabulary'
-import { InvoiceErrorPage } from './invoice-error-page'
 
-/** One invoice (`/invoices/:id`); `null` and a 403 are the error page. */
-export function InvoiceSinglePage({ result }: { result: Invoice | Forbidden | null }) {
-  if (result === null) return <InvoiceErrorPage failure="not-found" />
-  if (isForbidden(result)) return <InvoiceErrorPage failure={result.reason} />
+/** One invoice (`/invoices/:id`). */
+export function InvoiceSinglePage({ invoice }: { invoice: Invoice }) {
   return (
-    <SingleLayout title={result.title}>
+    <SingleLayout title={invoice.title}>
       <div data-testid="invoice">{/* the invoice's fields and its edit control */}</div>
       <Link to="/invoices">{invoicesVocabulary.back}</Link>
     </SingleLayout>
@@ -444,10 +370,10 @@ export async function authedGuard({ location }: { location: ParsedLocation }) {
 }
 
 // routes/_authed/route.tsx — mounts it
-export const Route = createFileRoute('/_authed')({ beforeLoad: authedGuard, component: AuthedLayout, errorComponent: SessionErrorPage })
+export const Route = createFileRoute('/_authed')({ beforeLoad: authedGuard, component: AuthedLayout })
 ```
 
-A redirect-only route (the admin's home) gets a guard of its own (`homeGuard` over `leaveForHome`), never a decision written in the route file. The session is never a query: a guard reads it on each navigation, so a sign-out in another tab counts on the next one.
+A session that could not be read throws from the guard and reaches the router's `AppErrorPage`; a session without a workspace throws `throwAppError({ kind: 'forbidden', reason })` and reaches the same page; only the missing session and the onboarding redirect ([errors.md](errors.md#the-use-cases-and-their-one-treatment)). A redirect-only route (the admin's home) gets a guard of its own (`homeGuard` over `leaveForHome`), never a decision written in the route file. The session is never a query: a guard reads it on each navigation, so a sign-out in another tab counts on the next one.
 
 ## `components/` (L, D, A)
 
@@ -502,7 +428,6 @@ import { useForm } from '@tanstack/react-form'
 import { useMutation } from '@tanstack/react-query'
 import { createInvoiceBody } from '@tc96/invoices/contract'
 import { useState } from 'react'
-import { isForbidden } from '../../core'
 import { invoicesMutations } from '../lib/invoices-mutations'
 import { invoicesVocabulary } from '../vocabulary'
 
@@ -517,7 +442,7 @@ export function InvoiceCreateForm() {
       setFailure(undefined)
       try {
         const result = await create.mutateAsync(value)
-        if (isForbidden(result)) return setFailure(invoicesVocabulary.forbidden)
+        if (!result.ok) return setFailure(invoicesVocabulary.create.refused)
         formApi.reset()
         // post `invoicesVocabulary.create.done` through the notice the repository's frame offers
       } catch {
@@ -584,32 +509,42 @@ The folder sits under the repository's private layout (`routes/_authed/` in tc96
 ```tsx
 // routes/_authed/invoices/index.tsx
 import { createFileRoute } from '@tanstack/react-router'
-import { InvoiceErrorPage, InvoicesRoutePage, invoicesQueries, invoicesSearch } from '../../../features/invoices'
+import { unwrap } from '../../../features/error'
+import { InvoicesRoutePage, invoicesQueries, invoicesRouteData, invoicesSearch } from '../../../features/invoices'
 
 export const Route = createFileRoute('/_authed/invoices/')({
+  staticData: { layout: 'collection', title: 'Faturas', access: invoicesRouteData.access },
   validateSearch: invoicesSearch,
   loaderDeps: ({ search }) => search,
   loader: async ({ context, deps }) => {
-    await context.queryClient.query(invoicesQueries.list(deps))
+    unwrap(await context.queryClient.query(invoicesQueries.list(deps)))
   },
   component: InvoicesRoutePage,
-  errorComponent: () => <InvoiceErrorPage failure="failed" />,
 })
 ```
 
 ```tsx
 // routes/_authed/invoices/$id.tsx
-import { createFileRoute } from '@tanstack/react-router'
-import { InvoiceErrorPage, InvoiceRoutePage, invoicesQueries, parseInvoiceId } from '../../../features/invoices'
+import { createFileRoute, notFound } from '@tanstack/react-router'
+import { unwrap } from '../../../features/error'
+import { InvoiceRoutePage, invoicesQueries, invoicesRouteData, parseInvoiceId } from '../../../features/invoices'
 
 export const Route = createFileRoute('/_authed/invoices/$id')({
+  staticData: { title: 'Fatura', ...invoicesRouteData },
   loader: async ({ context, params }) => {
     const id = parseInvoiceId(params.id)
-    if (id !== null) await context.queryClient.query(invoicesQueries.detail(id))
+    if (id === null) throw notFound()
+    unwrap(await context.queryClient.query(invoicesQueries.detail(id)))
   },
   component: InvoiceRoutePage,
-  errorComponent: () => <InvoiceErrorPage failure="failed" />,
 })
+```
+
+No route declares `errorComponent` or `notFoundComponent`: the router's defaults of `features/error` show every failure ([errors.md](errors.md)). An area by role adds its guard before any loader: `beforeLoad: ({ context }) => requirePermission(canManageInvoices(context.role))`.
+
+```ts
+// features/invoices/config/route-data.ts — the words the error pages read from staticData
+export const invoicesRouteData = { access: invoicesVocabulary.forbidden, record: invoicesVocabulary.invoice.entity }
 ```
 
 When the app declares its routes in `src/routes.ts` (`@tanstack/virtual-file-routes`), each file is added there; the URL may be in the product's language, the folder keeps the capability's name:
@@ -640,9 +575,9 @@ afterEach(() => {
   ;(globalThis.fetch as unknown as { mockRestore?: () => void }).mockRestore?.()
 })
 
-const noOrganization = () =>
+const noWorkspace = () =>
   Response.json(
-    { type: 'about:blank', title: 'Forbidden', status: 403, reason: 'no-organization', detail: 'No active organization' },
+    { type: 'about:blank', title: 'No active workspace', status: 403, reason: 'no-workspace', detail: 'No active workspace' },
     { status: 403 },
   )
 const failing = () => Response.json({ type: 'about:blank', title: 'Internal server error', status: 500 }, { status: 500 })
@@ -650,14 +585,14 @@ const failing = () => Response.json({ type: 'about:blank', title: 'Internal serv
 describe('listInvoices', () => {
   test('returns the page', async () => {
     answering(() => Response.json({ items: [], total: 0, hasMore: false }))
-    expect(await asVisitor(() => listInvoices({ limit: 20, offset: 0 }))).toMatchObject({ total: 0 })
+    expect(await asVisitor(() => listInvoices({ limit: 20, offset: 0 }))).toMatchObject({ ok: true, value: { total: 0 } })
   })
 
-  test('returns the forbidden state on a 403, with its reason', async () => {
-    answering(noOrganization)
+  test('keeps a 403 as the refusal, with its reason', async () => {
+    answering(noWorkspace)
     expect(await asVisitor(() => listInvoices({ limit: 20, offset: 0 }))).toEqual({
-      forbidden: true,
-      reason: 'no-organization',
+      ok: false,
+      error: { kind: 'forbidden', reason: 'no-workspace' },
     })
   })
 
@@ -668,9 +603,9 @@ describe('listInvoices', () => {
 })
 
 describe('getInvoice', () => {
-  test('returns null on a 404', async () => {
+  test('keeps a 404 as the refusal', async () => {
     answering(() => Response.json({ type: 'about:blank', title: 'Not Found', status: 404 }, { status: 404 }))
-    expect(await asVisitor(() => getInvoice(9))).toBeNull()
+    expect(await asVisitor(() => getInvoice(9))).toEqual({ ok: false, error: { kind: 'not-found' } })
   })
 })
 ```
@@ -718,17 +653,18 @@ const afterSaving = async (options: { onSuccess?: unknown }, result: unknown, va
 
 describe('invoicesMutations', () => {
   test('a saved change invalidates every invoices read', async () => {
-    const invalidate = await afterSaving(invoicesMutations.update, { id: 1, title: 'Abril' }, patch)
+    const invalidate = await afterSaving(invoicesMutations.update, { ok: true, value: { id: 1, title: 'Abril' } }, patch)
     expect(invalidate).toHaveBeenCalledWith({ queryKey: invoicesQueries.all })
   })
 
   test('a refusal invalidates nothing', async () => {
-    expect(await afterSaving(invoicesMutations.update, 'not-found', patch)).not.toHaveBeenCalled()
+    const refused = { ok: false, error: { kind: 'forbidden', reason: 'missing-permission' } }
+    expect(await afterSaving(invoicesMutations.update, refused, patch)).not.toHaveBeenCalled()
   })
 })
 ```
 
-The app's page test file renders each page of a state inside a bare router and a `QueryClientProvider` (the forms and the error page's retry use the client); add one `describe` per page:
+The app's page test file renders each page of a state inside a bare router and a `QueryClientProvider` (the forms and the error page's retry use the client). A repository with its own render helper uses it instead (lemind: `renderInRouter` of `test/support/router`, which mounts the DOM); the helper below is the fallback. Add one `describe` per page:
 
 ```tsx
 const inRouter = (page: ReactNode) => {
@@ -742,19 +678,13 @@ const inRouter = (page: ReactNode) => {
 
 describe('InvoicesPage', () => {
   test('lists the invoices under the title, each linking to its own screen', () => {
-    const html = inRouter(<InvoicesPage result={page([invoice(1, 'Março')])} search={{ limit: 20, offset: 0 }} />)
+    const html = inRouter(<InvoicesPage page={page([invoice(1, 'Março')])} search={{ limit: 20, offset: 0 }} />)
     expect(html).toContain('>Faturas</h1>')
     expect(html).toContain('href="/invoices/1"')
   })
 
   test('is the empty page when the organization has none', () => {
-    expect(inRouter(<InvoicesPage result={page([])} search={{ limit: 20, offset: 0 }} />)).toContain('data-testid="invoices-empty"')
-  })
-
-  test('is the error page on a 403, with the reason', () => {
-    expect(inRouter(<InvoicesPage result={forbidden('missing-permission')} search={{ limit: 20, offset: 0 }} />)).toContain(
-      '>Sem permissão</h1>',
-    )
+    expect(inRouter(<InvoicesPage page={page([])} search={{ limit: 20, offset: 0 }} />)).toContain('data-testid="invoices-empty"')
   })
 })
 ```
@@ -772,8 +702,8 @@ Origin: `.specs/features/<ID>/spec.md` (AC-1 … AC-n).
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | INV-LIST-01 | A lista mostra as faturas da organização ativa | <ID> AC-1 | automated | integration | critical | smoke | `apps/admin/test/<page test file>::InvoicesPage > lists the invoices under the title, each linking to its own screen` |
 | INV-LIST-02 | Uma organização sem fatura vê a página vazia | <ID> AC-2 | automated | integration | high | regression | `apps/admin/test/<page test file>::InvoicesPage > is the empty page when the organization has none` |
-| INV-LIST-03 | Um 403 vira a página "Sem permissão", nunca o error boundary | <ID> AC-n | automated | integration | critical | security | `apps/admin/test/invoices.test.ts::listInvoices > returns the forbidden state on a 403, with its reason` |
-| INV-LIST-04 | Uma fatura de outra organização responde "não encontrada" | <ID> AC-n | automated | integration | critical | security | `apps/admin/test/invoices.test.ts::getInvoice > returns null on a 404` |
+| INV-LIST-03 | Um 403 vira a página "Sem permissão" da aplicação, sem o menu lateral | <ID> AC-n | automated | integration | critical | security | `apps/admin/test/invoices.test.ts::listInvoices > keeps a 403 as the refusal, with its reason` |
+| INV-LIST-04 | Uma fatura de outra organização responde "não encontrada" | <ID> AC-n | automated | integration | critical | security | `apps/admin/test/invoices.test.ts::getInvoice > keeps a 404 as the refusal` |
 | INV-LIST-05 | Uma falha do api oferece "Tentar de novo" | <ID> AC-n | automated | integration | normal | regression | |
 
 ## Lacunas

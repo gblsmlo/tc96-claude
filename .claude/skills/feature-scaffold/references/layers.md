@@ -40,13 +40,13 @@ functions/tasks.functions.ts   listTasksFn: createServerFn + .validator(the doma
   │  listTasks(query)
   ▼
 functions/tasks.server.ts      listTasks: createApiClient() from features/core (Eden, typed by `type App`) ── admin → apps/api
-  │  translates the answer: 2xx → value · 403 → Forbidden · 404 → null · else → throw
+  │  translates the answer with settle: 2xx → { ok: true } · 403/404/409/422 → { ok: false, error } · else → throw
   ▼
 the query cache (dehydrated to the browser by setupRouterSsrQueryIntegration)
   ▼
 route/tasks-route-page.tsx   useSearch() + useSuspenseQuery(tasksQueries.list(search)) → plain props
   ▼
-pages/tasks-page.tsx         picks the state: error (403) · empty · list, each inside the layout
+pages/tasks-page.tsx         picks the state: error (!ok) · empty · list, each inside the layout
   ▼
 layouts/collection-layout.tsx   the frame (title, notice region, main area); knows no capability
   ▼
@@ -63,7 +63,7 @@ lib/tasks-mutations.ts  mutationOptions: mutationKey, mutationFn → updateTaskF
   ▼
 functions/tasks.functions.ts (updateTaskFn) → functions/tasks.server.ts (updateTask) → apps/api
   ▼
-expected refusal ('not-found', Forbidden) → a value → alert beside the control, nothing invalidated
+expected refusal ({ ok: false, error }) → a value → alert beside the control, nothing invalidated
 unexpected failure → throws → catch → alert beside the control
 success → notice in the layout + invalidateQueries → the active query reads again → the screen shows what the api holds
 ```
@@ -75,7 +75,7 @@ success → notice in the layout + invalidateQueries → the active query reads 
 | Route file | `routes/…/<c>/index.tsx`, `$id.tsx` | The URL's contract: `validateSearch`, `loaderDeps`, a `loader` that awaits the feature's query options into `context.queryClient` (critical data: the content, the 403, whether it exists), `errorComponent` (the feature's error page), `component` (the feature's route page), `beforeLoad` (the feature's guard) | holds state, a decision, a word, a `useQuery`; returns the data it loaded (the cache owns it) |
 | Route page | `route/<plural>-route-page.tsx`, `route/<singular>-route-page.tsx` | Reads the router (`getRouteApi(…).useSearch()`, `useParams()`) and the cache (`useSuspenseQuery` with the same options the loader used), and hands the page of a state plain props | picks a state, draws, calls a server function |
 | Guard | `route/<name>-guard.ts` (`session-guard.ts` → `authedGuard`, `homeGuard`) | The `beforeLoad` a route file mounts: calls the server function, passes the answer to the pure decision in `lib/` (`requireSession`, `leaveForHome`), and returns the route context or throws its `redirect` | decides inline (the decision is `lib/`'s, tested without a router); reads the env; lives in the route file |
-| Page of a state | `pages/<plural>-page.tsx`, `<singular>-single-page`, `<plural>-empty-page`, `<singular>-error-page` | Picks the state from the answer it receives as props (403 → error page, `null` → not found, none → empty, else the screen) and wraps it in a layout of `src/layouts/`, passing the title and the words as props; renders in a test without a route | reads the router or the cache; fetches; draws the frame itself |
+| Page of a state | `pages/<plural>-page.tsx`, `<singular>-single-page`, `<plural>-empty-page`, `<singular>-error-page` | Picks the state from the answer it receives as props (`!ok` → error page, none → empty, else the screen) and wraps it in a layout of `src/layouts/`, passing the title and the words as props; renders in a test without a route | reads the router or the cache; fetches; draws the frame itself |
 | Layout (the template) | `src/layouts/<name>-layout.tsx` (`collection-layout.tsx`, `single-layout.tsx`), its store in `<name>-store.ts` | The frame a set of pages shares: the title, the notice region, the main area, the panes; creates its store when it mounts and hands it down by context | knows a capability, a word of one, or keeps a module-level store (`arch-app`, ARCH-APP-09) |
 | Component | `components/` | A piece of screen; a control that writes calls `useMutation(<c>Mutations.…)` and turns the answer into a notice or an alert | reads the router; imports a `.server.ts`; writes a `mutationFn` or a query key |
 
@@ -95,7 +95,7 @@ The feature's code whose **environment** matters lives in `functions/`, and the 
 | File | What it holds | Where it runs | Who may import it | Use it when |
 | --- | --- | --- | --- | --- |
 | `<c>.functions.ts` | The server functions (`createServerFn` + `.validator` with the contract): `listTasksFn`, `createTaskFn`; response headers and the request are read here | Both builds: in the browser the compiler swaps each handler for an RPC call and drops the imports only the handler used; on the server the handler runs | anything: `lib/` (query and mutation options), a hook, a loader | the browser or a loader must make the admin's server do something (a read, a write, a cookie) |
-| `<c>.server.ts` | The calls to `apps/api` through `createApiClient` from `features/core` (or `fetch` for a non-Eden route) and the translation of each answer (403 → `Forbidden`, 404 → `null` or `'not-found'`, else throw); the env, the visitor's cookie | Server only: the browser build fails if a surviving import reaches it | a handler of `<c>.functions.ts`, another `.server.ts`, and tests (`bun test` does not run the Vite build) | the code touches what must never reach the browser: the api client, `API_URL`, a secret, the visitor's cookie |
+| `<c>.server.ts` | The calls to `apps/api` through `createApiClient` from `features/core` (or `fetch` for a non-Eden route) and the translation of each answer through `settle` of `features/error` (an `Outcome`; anything unexpected throws); the env, the visitor's cookie | Server only: the browser build fails if a surviving import reaches it | a handler of `<c>.functions.ts`, another `.server.ts`, and tests (`bun test` does not run the Vite build) | the code touches what must never reach the browser: the api client, `API_URL`, a secret, the visitor's cookie |
 | `<c>.client.ts` | Browser-only code: `window`, `localStorage`, `matchMedia` | Browser only: the server build fails if a surviving import reaches it | only the callback of a `createClientOnlyFn` (or another `.client.ts`): every screen is server-rendered first, so a component that imports it directly breaks the server build | a piece of the feature reads or writes the browser itself (a form's draft kept in `localStorage`) |
 
 Rules:
@@ -103,7 +103,7 @@ Rules:
 - A `.functions.ts` and its `.server.ts` share their base name: `tasks.functions.ts` calls `tasks.server.ts`. One pair per capability; when a file grows, the pair splits by action (`list-tasks.functions.ts` + `list-tasks.server.ts`), never by kind.
 - A `.client.ts` is created only when the feature has browser-only code, and is read through `createClientOnlyFn(() => …)` in the file that needs it ([Code Execution Patterns](https://tanstack.com/start/latest/docs/framework/react/guide/code-execution-patterns)).
 - Another feature's server code is reached only from server code: a `.server.ts` imports `features/<other>/functions/<other>.server.ts` by its path (the barrel never exports it). A module the browser can reach (a component, a hook, a `.functions.ts` whose other exports a component imports) never does: the compiler drops the imports a handler alone used, but an exported function that calls the other feature keeps its import alive, and the build fails. Split that module: the server functions stay in it, the code that calls the other feature moves to a `<name>.server.ts` beside it (lemind's `crm/api/lead-follow-up.ts` + `lead-follow-up.server.ts`, which calls `createTask` of tasks).
-- `features/core/api/api-client.ts` keeps no suffix: it is wrapped in `createServerOnlyFn`, so the core barrel can export it beside `isForbidden` and `NoPermission`, which the browser imports; a `.server.ts` in core could not be exported by that barrel.
+- `features/core/api/api-client.ts` keeps no suffix: it is wrapped in `createServerOnlyFn`, so the core barrel can export it beside the code the browser imports; a `.server.ts` in core could not be exported by that barrel.
 
 What the build did in tc96-mono (`@tanstack/react-start` 1.169.4), on 2026-12-07:
 
@@ -176,7 +176,8 @@ Why not a barrel of the pages only: sibling features reuse components, hooks, qu
 | `src/routes.ts` | When the app declares its routes in a file (`@tanstack/virtual-file-routes`), the URL of each route file; the URL may be in the product's language while the file keeps the capability's name. Here the file maps the URL, so the repository may name its files with dots (`$slug/tasks.index.tsx`, `tasks.$id.tsx`, as lemind does) instead of folders; follow the names it already uses | a route not backed by a file |
 | `src/router.tsx` | The router and its `QueryClient` (see "Where TanStack Query enters") | a capability's query |
 | `features/shell/` | The app's frame and its navigation: the sections of the sidebar, in order, each with its label from `config/vocabulary.ts` | a capability's rule |
-| `features/core/` | What every feature shares, behind `index.ts`: the api client (`api/api-client.ts`, server-only through `createServerOnlyFn`), the 403 reader (`api/forbidden.ts`: `Forbidden`, `forbiddenFrom`, `isForbidden`), the access-denied content (`components/no-permission.tsx`), shared hooks | a capability's own code |
+| `features/core/` | What every feature shares, behind `index.ts`: the api client (`api/api-client.ts`, server-only through `createServerOnlyFn`), shared hooks | a capability's own code; the errors (`features/error`) |
+| `features/error/` | The platform feature of failures, behind `index.ts`: `toAppError`, `settle`, `failureOf`, `Outcome`, `unwrap`, `throwAppError`, `readAppError`, `requirePermission`, `NoPermission`, `FramelessShell`, `AppErrorPage`, `AppNotFoundPage`, the router options ([errors.md](errors.md)) | a capability's words (they come from the route's `staticData`), an import of a capability |
 | `config/vocabulary.ts` | Only the words the shell and features share: `navigation` (a section's label), `access`, `shell` | a capability's own words, logic |
 | `env.ts` | The one env read, called only inside server handlers | a value read at module load |
 
@@ -189,18 +190,19 @@ The frame a page renders in is a layout of `src/layouts/`. Which layouts exist (
 | List and detail | `tasks` | functions, lib, route, pages, components | `<c>/index.tsx`, `<c>/$id.tsx` | list, single, empty, error |
 | Detail and edit | `users` (`$id` edits the name) | functions, lib, route, pages, components, forms | `<c>/index.tsx` and/or `<c>/$id.tsx` | list, single, error (no empty when the reader is always in the list) |
 | Action only | sign-out | functions, hooks, components | none | none: the failure shows beside the control |
-| Guard or session | `auth` | functions, lib (the decisions), components, route (the guard), pages (the error page) | none of its own: its guard is the `beforeLoad` of the pathless layout's `route.tsx` and of a redirect-only `index.tsx` | the error boundary's page |
+| Guard or session | `auth` | functions, lib (the decisions), components, route (the guard) | none of its own: its guard is the `beforeLoad` of the pathless layout's `route.tsx` and of a redirect-only `index.tsx` | none: a failure of the guard is the router's `AppErrorPage` |
 
 ## The answers and where each lands
 
 | The api answers | `<c>.server.ts` returns | The screen shows | Mechanism |
 | --- | --- | --- | --- |
-| 2xx | the value | the state's page | the query cache, filled by the loader |
+| 2xx | `{ ok: true, value }` | the state's page | the query cache, filled by the loader |
 | 401 | (never reaches a screen) | the web's sign-in | `beforeLoad` of the private layout throws `redirect` |
-| 403 | `Forbidden` with `reason` | the error page with `NoPermission` | a page state, never a redirect; it is cached like a value |
-| 404 | `null` (read) or `'not-found'` (write) | the error page with the way back | a page state |
+| 403 | `{ ok: false, error: { kind: 'forbidden', reason } }` | the error page with `NoPermission` | a page state, never a redirect; it is cached like a value |
+| 404 | `{ ok: false, error: { kind: 'not-found' } }` | the single page "não encontrado" with the way back | a page state |
+| 409, 422 | `{ ok: false, error: { kind: 'conflict' \| 'invalid', fields } }` | an alert or the field errors beside the control | a value of the mutation |
 | anything else | throws | the error page with "Tentar de novo" | the route's `errorComponent`; the retry invalidates the feature's queries, then `router.invalidate()` |
-| a mutation's failure | throws, or a refusal value | an alert beside the control | `try/catch` around `mutateAsync`: an error boundary never sees an event handler |
+| a mutation's failure | throws, or `{ ok: false, error }` | an alert beside the control | `try/catch` around `mutateAsync`: an error boundary never sees an event handler |
 
 ## Moving a feature from `server/` and `api/`
 
