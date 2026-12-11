@@ -4,12 +4,12 @@ Reviews whether a person can walk the flow the delivery changed, from the diff, 
 
 ## The brief
 
-Dispatch a `general-purpose` agent, fresh (`ISO-01`), with this goal and these files only:
+Dispatch a `general-purpose` agent, fresh, with this goal and these files only:
 
 - the goal: "Review the changed user flow against the UX rules of `references/ux-gate.md`. Read-only: never write, edit, format, install, start a server or open a browser.";
 - this file;
-- the diff range on `factory/<key>`, limited to the client apps and the UI folder;
-- `plan.md`'s `## Flow` and `## Public surface`, and the document's user-facing sections (the story's steps, the feature's benefit);
+- the diff range on `<board_id>`, limited to the client apps and the UI folder;
+- the flow and the public surface of `plan.md`'s `## Design`, and the document's user-facing sections (the story's steps, the feature's benefit);
 - `proofs.md`: the browser proof's output, and the trace or screenshot paths when a test failed and was rerun;
 - the UI kit's folder, to compare with what already exists.
 
@@ -30,7 +30,7 @@ Each rule is checked in the changed files. A finding cites the rule, `file:line`
 | `UX-07` | **The flow has a way back.** A person can cancel, go back or leave a step without losing what they typed, unless the plan says otherwise. | a multi-step form with no back or cancel; navigation that drops a filled form with no warning |
 | `UX-08` | **The new matches the existing.** The flow uses the UI kit's components and the patterns of the screens around it (placement of the primary action, wording of the same thing, the same icon for the same meaning). | a hand-built button, modal or input where the UI kit has one; two words for one concept across screens |
 | `UX-09` | **The words are the domain's.** Labels and messages use the terms of the issue and the contract, not code names. | an enum value, a column name or an internal id shown to a person |
-| `UX-10` | **The flow is the plan's.** The steps a person walks are the steps of `plan.md`'s `## Flow` and of the document; a missing, extra or reordered step is a finding. | a screen, step or redirect the plan does not have, or a step of the plan with no screen |
+| `UX-10` | **The flow is the plan's.** The steps a person walks are the steps of the flow in `plan.md`'s `## Design` and of the document; a missing, extra or reordered step is a finding. | a screen, step or redirect the plan does not have, or a step of the plan with no screen |
 
 ## Report
 

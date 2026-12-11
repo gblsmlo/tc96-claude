@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Creates the run folder of a delivery inside the target repository and keeps it out of git.
-# Usage: bash run-folder.sh <board>-<key>        (from the target repository's root)
+# Usage: bash run-folder.sh <board_id>        (from the target repository's root; ST-67, 135)
 # Prints the run folder's path.
 set -euo pipefail
 
-RUN_ID="${1:?usage: run-folder.sh <board>-<key>}"
+RUN_ID="${1:?usage: run-folder.sh <board_id>}"
 case "$RUN_ID" in
   */* | .* | *..*) echo "error: invalid run id: $RUN_ID" >&2; exit 2 ;;
 esac
@@ -19,9 +19,9 @@ fi
 EXCLUDE="$(git rev-parse --git-path info/exclude)"
 mkdir -p "$(dirname "$EXCLUDE")"
 touch "$EXCLUDE"
-for pattern in ".claude/delivery-runs/" ".claude/worktrees/" ".specs/"; do
+for pattern in ".claude/worktrees/" ".specs/"; do
   grep -qxF "$pattern" "$EXCLUDE" || echo "$pattern" >> "$EXCLUDE"
 done
 
-mkdir -p ".claude/delivery-runs/$RUN_ID"
-echo "$ROOT/.claude/delivery-runs/$RUN_ID"
+mkdir -p ".specs/$RUN_ID"
+echo "$ROOT/.specs/$RUN_ID"

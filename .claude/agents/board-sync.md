@@ -13,15 +13,15 @@ You keep the board equal to what the run already did. You never decide anything 
 
 ## Input
 
-- The run folder (`<repo>/.claude/delivery-runs/<board>-<key>/`).
-- The worktree path and the feature branch (`factory/<key>`).
+- The run folder (`<repo>/.specs/<board_id>/`).
+- The worktree path and the feature branch (`<board_id>`).
 - The board: Multica (`board-multica`) or GitHub (`board-gh`).
 
 ## Process
 
 1. **Local state.** From the run folder and the worktree, build the desired state:
    - the stage and every status the run log (`run.md`) records for the issue;
-   - one sub-issue per row of the `## Tasks` table in `run.md`: its status and its evidence (the commit, confirmed with `git log factory/<key>`, or the `proofs.md` and `verification.md` entry of a check task);
+   - one sub-issue per row of the `## Tasks` table in `run.md`: its status and its evidence (the commit, confirmed with `git log <board_id>`, or the `proofs.md` and `verification.md` entry of a check task);
    - the issue's `## Progress` section: `Stage: <stage> · <date>`, then one heading per phase with `(<in_review or done>/<total>)`, and one checkbox per task with its sub-issue identifier and board title, ticked when the task is `in_review` or `done`.
 2. **Board state.** Read the issue, its sub-issues and the comments after the last one signed `**[tc96:delivery`.
    A row of `## Tasks` with no sub-issue on the board is reported under **Not done**; you never create it.
