@@ -69,7 +69,8 @@ Write `<run>/manifest.md`:
 - the workspaces where the issue's terms hit, each with the command that found it: a lookup result, not a reading, and Search confirms which ones the issue changes; and the contract files that exist between workspaces (`type App`, a domain's contract entry), with their paths;
 - the prior work found in step 3, with paths, and the text of each board issue or PR copied verbatim to `<run>/plan/prior-work/<id>.md`, because the search agents have no board access;
 - the browser tests: the e2e command, the folder that holds the specs, how the stack starts for them, the seed and fixtures, and the stored-session setup, each with its `file:line`, or "none" with the search that found nothing;
-- the terms searched, and the commands.
+- the terms searched, and the commands;
+- `## Test plan`: the area folder under `test-cases/` (an existing one, or a new one marked `new`), the feature file `test-cases/<area>/<feature>.md` and the scenario ID prefix (`TEMPLATE-INIT`), taken from the issue's capability and the repository's `test-cases/README.md`, so `qa-test-builder` runs `test-management` without asking for the area. A `new` area is listed on the stop 1 sheet, because `test-management` returns new areas to the person.
 
 Every later brief reads the manifest instead of being told about the repository.
 

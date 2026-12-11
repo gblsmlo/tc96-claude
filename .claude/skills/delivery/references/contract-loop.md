@@ -26,6 +26,8 @@ Below the table, `## Document`: the document this delivery needs beside the plan
 | the issue does not yet state the slice's benefit and its "done when" | `feature` |
 | a change inside one area with no new rule and no new contract | `tasks` only |
 
+Then write `<run>/acceptance.md` from `contract.md`: one row per contract row with `#`, `Asked` (verbatim), `Done when` and `Decision` (the rule of the policy, or the question and the person's words). Leave out `Exists today`, every `file:line` and everything from `plan/current-state.md` (`FAC-12`). It is the contract between the Plan and the Builder: it is approved with the contract, the Builder never edits it, and a divergence that touches it goes back to the person. When an answer changes a contract row, the same row changes here.
+
 ## 2. The decision policy
 
 The agents decide by the issue, `current-state.md` and the plan; the person decides what only a person can. Apply the first rule that matches.
@@ -48,17 +50,17 @@ A point that fits no rule is `blocking`. When an answer of the person conflicts 
 
 Docs runs right after the contract (`delivery.md`, Docs), so the person reads the contract with the plan it produced. At the end of Docs:
 
-1. Post one comment on the card, signed on its first line `**[tc96:delivery · Stop 1]**`, with: the contract table; the `blocking` questions, numbered, each with its decider (product, architecture) and the factory's recommendation; the `decided-by-policy` rows in one list with their rules; the debt and the bugs proposed as separate issues; and a summary of the plan, the document and the tasks (their phases and counts), since `.specs/` never reaches the board.
+1. Post one comment on the card, signed on its first line `**[tc96:delivery · Stop 1]**`, with: the contract table; the `blocking` questions, numbered, each with its decider (product, architecture) and the factory's recommendation; the `decided-by-policy` rows in one list with their rules; the debt and the bugs proposed as separate issues; a `new` test-plan area of the manifest; and a summary of the plan, the document and the tasks (their phases and counts), since `.specs/` never reaches the board.
 2. Write the same sheet in the chat, and end the turn. The factory waits for the person.
 3. The person answers in the chat or on the card. Read only the card comments after the last signed one that do not carry the signature; copy an answer given in the chat to the card, signed, with the person's words quoted.
 4. An answer becomes `decided` with its quote. An answer that leaves a choice between two readings is asked again, as one question. An answer that changes what exists (the person says the code does something else) is a claim: send it to `delivery-plan` before the row changes. An answer that reaches an area no search read goes back to Search for that area (`search.md` step 2).
-5. An answer that differs from the recommendation changes the rows it touches: send `architect`, `doc-writer` and the tasks back over the changed rows only (`delivery.md`, Docs steps 2 to 5), challenge the changed claims, and post the changes signed `**[tc96:delivery · Stop 1 · changes]**`. Ask again only when the change created a new `blocking` point.
+5. An answer that differs from the recommendation changes the rows it touches: send `architect`, `doc-writer` and the tasks back over the changed rows only (`delivery.md`, `## Builder`), challenge the changed claims, and post the changes signed `**[tc96:delivery · Stop 1 · changes]**`. Ask again only when the change created a new `blocking` point.
 6. Approval is the person's words approving the sheet, or the issue moved to `todo` by them: the run log shows every status the factory set, and the factory never sets `todo` (`FAC-04`). An answer to the blocking questions alone is not an approval.
 
 ## 4. After approval
 
-1. Write `**Approved**: <date> - user: "<their words>"` in `contract.md`, `plan.md`, the document and `tasks.md`.
+1. Write `**Approved**: <date> - user: "<their words>"` in `contract.md`, `acceptance.md`, `plan.md`, the document and `tasks.md`.
 2. Rewrite the issue body: `## Pedido original` with the original text verbatim, then `## Scope`, `## Done when`, `## Decisions` (each with its rule or its quote and source), `## Out of scope`, `## Evidence` (empty), `## Parent`. Use `--no-start` on Multica.
 3. Set the board fields through `board-multica` or `board-gh`: one capability (`BMC-11`, `BGH-10`), the domain of the manifest as `current-state.md`'s structure confirms it, a new capability only by the person's words (`ARCH-03`), the level and the discipline where the board defines them. Report what the board cannot hold.
 4. Create the issues for what went out of scope, the debt and the bugs the person asked for.
-5. Register the sub-issues (`delivery.md`, Docs step 6) and go to Build.
+5. Register the sub-issues (`delivery.md`, `## Builder`) and go to Build.

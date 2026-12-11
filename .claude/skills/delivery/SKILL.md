@@ -120,7 +120,7 @@ The main session is the orchestrator: run it on Claude Opus 5.5, or Claude Fable
 | --- | --- | --- | --- |
 | Intake | `references/intake.md` | the manifest is written: the issue classified, the target fixed, the prior work found, the workspaces mapped | nothing |
 | Search | `references/search.md` | `current-state.md` is written from the claims that held | nothing |
-| Contract | `references/contract-loop.md` | every row has a delivery, a checkable "done when" and a status by the decision policy; the blocking questions are listed | nothing |
+| Contract | `references/contract-loop.md` | every row has a delivery, a checkable "done when" and a status by the decision policy; `acceptance.md` is written from it; the blocking questions are listed | nothing |
 | Docs | `references/delivery.md` | the plan, the document and the tasks are written and challenged | nothing |
 | Stop 1 | `references/contract-loop.md`, `references/delivery.md` | the person approves the contract, the plan, the document and the tasks, and answers the blocking questions | one signed comment with the sheet; after approval, the issue body, one sub-issue per task (or per phase) and the issue's `## Progress` |
 | Build and QA | `references/delivery.md` | every agent finished: tasks committed, acceptance tests written | each task `in_progress`, then `in_review` with evidence, at the end of the stage |
@@ -143,7 +143,7 @@ The top level holds only what the stages after the Plan read; what the Plan stag
 | `manifest.md` | the target (repository or domain), the workspace map, the workspaces touched, the prior work, the searches |
 | `claims.md` | each claim, its kind, its source and the challenger's verdict |
 | `contract.md` | asked × exists today × delivery × done when, with the status of each row and the rule or the quote behind it, and the document |
-| `acceptance.md` | the QA's copy of the approved contract: each row's asked item, "done when" and decision, with nothing from `current-state.md` (`FAC-12`) |
+| `acceptance.md` | the QA's copy of the contract, written at the end of Contract and approved with it: each row's asked item, "done when" and decision, with nothing from `current-state.md` (`FAC-12`) |
 | `plan/prior-work/` | the text of each board issue or PR the Intake found, verbatim, for `docs-search` |
 | `plan/search/` | one report per search agent (`repository.md`, `<area>.md`, `docs.md`), read only by the orchestrator (`FAC-16`) |
 | `plan/challenges/` | each challenger report of the Plan stage, verbatim, the source of the verdicts in `claims.md` |
