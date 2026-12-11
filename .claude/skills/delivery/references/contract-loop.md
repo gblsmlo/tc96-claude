@@ -17,11 +17,11 @@ Write `<run>/contract.md` from `issue.md` and `plan/current-state.md`, one row p
 
 Out of scope goes in a list below the table, each item with where it goes instead.
 
-Below the table, `## Document`: the document this delivery needs beside the plan and the tasks, decided by policy (rule `POL-DOC`):
+Below the table, `## Document`: the document this delivery needs beside the plan and the tasks, decided by policy (rule `POL-DOC`). `doc-writer` writes only a `story` or a `feature`; a spec is never a separate document:
 
 | The delivery | Document |
 | --- | --- |
-| changes a contract or crosses workspaces | `spec` (the technical design) |
+| changes a contract or crosses workspaces | none: the architect's `plan.md` is the spec |
 | is one flow a person walks | `story` |
 | the issue does not yet state the slice's benefit and its "done when" | `feature` |
 | a change inside one area with no new rule and no new contract | `tasks` only |
