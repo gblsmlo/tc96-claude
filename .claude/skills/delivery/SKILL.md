@@ -1,6 +1,6 @@
 ---
 name: delivery
-description: Use when one feature issue has to go through the whole tc96 software factory — "/tc96:delivery ST-67", "run the factory on this issue", "take this Multica card to a PR", "pick up this GitHub issue and deliver it", a Multica or GitHub issue link with nothing else, or a task of a delivery started by a board trigger. The entry point of every tc96 delivery. One delivery is one feature and one session — it orchestrates Intake, Search, Contract, Docs, Build and QA, Junction, Gates, Ship and Merge from the issue's link or id; tasks are internal fragments of the delivery, never delivered alone; search specialists read the code and the documents, the architect plans the technical delivery before anything is built, an isolated QA agent proves the business rules, and the repository receives only code and tests. Every stage is done by fresh agents that see files, never the conversation or another agent's report; the claims a contract row rests on are first sent to delivery-plan. The agents decide by the approved plan and a written decision policy; the person is asked only blocking questions, at one stop that approves the contract, the plan, the document and the tasks together, and decides the merge. After the gates it pushes and opens a ready pull request on its own, as a draft only when a contract break, a feature change or a version change needs a human review. Keeps its state in the target repository's .claude/delivery-runs/ so the same session resumes it. Not for a bug (another workflow), a single change that needs no board issue (ask a builder directly), writing only a document (doc-writer, doc-writer-deep), or registering issues without delivering them (board-multica, board-gh).
+description: Use when one feature issue has to go through the whole tc96 software factory — "/tc96:delivery ST-67", "run the factory on this issue", "take this Multica card to a PR", "pick up this GitHub issue and deliver it", a Multica or GitHub issue link with nothing else, or a task of a delivery started by a board trigger. The entry point of every tc96 delivery. One delivery is one feature and one session — it orchestrates Intake, Search, Contract, Docs, Build and QA, Junction, Gates, Ship and Merge from the issue's link or id; tasks are internal fragments of the delivery, never delivered alone; search specialists read the code and the documents, the architect plans the technical delivery before anything is built, an isolated QA agent proves the business rules, and the repository receives only code and tests. Every stage is done by fresh agents that see files, never the conversation or another agent's report; the claims a contract row rests on are first sent to delivery-plan. The agents decide by the approved plan and a written decision policy; the person is asked only blocking questions, at one stop that approves the contract, the plan, the document and the tasks together, and decides the merge. After the gates it pushes and opens a ready pull request on its own, as a draft only when a contract break, a feature change or a version change needs a human review. Keeps its state in the target repository's .specs/<board_id>/ so the same session resumes it. Not for a bug (another workflow), a single change that needs no board issue (ask a builder directly), writing only a document (doc-writer, doc-writer-deep), or registering issues without delivering them (board-multica, board-gh).
 argument-hint: "<Multica or GitHub issue link, or its id: ST-67, owner/repo#12, #12> [--subissues task|phase]"
 when_to_use: "Invoke it from a session whose working directory is the target repository, started in auto mode (`claude --permission-mode auto`), with the issue link or id. It runs in this conversation as the orchestrator, the delivery's only session from Intake to Merge, and dispatches every stage to fresh agents; it never forks itself."
 allowed-tools:
@@ -133,20 +133,24 @@ The tools the stages use: `board-sync`, over `board-multica` or `board-gh`, for 
 
 ## The run folder
 
-`<repo>/.claude/delivery-runs/<board>-<key>/`, created at the start by `bash <this skill>/scripts/run-folder.sh <board>-<key>` from the repository root (`multica-st-67`, `gh-owner-repo-12`). The script adds `.claude/delivery-runs/`, `.claude/worktrees/` and `.specs/` to the repository's `info/exclude`, so the run never shows in a diff:
+`<repo>/.specs/<board_id>/`, created at the start by `bash <this skill>/scripts/run-folder.sh <board_id>` from the repository root. The board id is the issue's key as the board shows it (`ST-67` on Multica, `135` for a GitHub issue). The script adds `.claude/worktrees/` and `.specs/` to the repository's `info/exclude`, so the run never shows in a diff.
+
+The top level holds only what the stages after the Plan read; what the Plan stage learns from goes to `plan/`:
 
 | File | Holds |
 | --- | --- |
 | `issue.md` | the issue, its comments and children, verbatim |
 | `manifest.md` | the target (repository or domain), the workspace map, the workspaces touched, the prior work, the searches |
-| `search/` | one report per search agent (`repository.md`, `<area>.md`, `docs.md`), read only by the orchestrator (`FAC-16`) |
-| `current-state.md` | the facts that held: the problem, the structure, the services, the tests, the domain concepts, the history and decisions in force, the execution, the debt, asked × exists, and the open questions |
 | `claims.md` | each claim, its kind, its source and the challenger's verdict |
 | `contract.md` | asked × exists today × delivery × done when, with the status of each row and the rule or the quote behind it, and the document |
 | `acceptance.md` | the QA's copy of the approved contract: each row's asked item, "done when" and decision, with nothing from `current-state.md` (`FAC-12`) |
+| `plan/prior-work/` | the text of each board issue or PR the Intake found, verbatim, for `docs-search` |
+| `plan/search/` | one report per search agent (`repository.md`, `<area>.md`, `docs.md`), read only by the orchestrator (`FAC-16`) |
+| `plan/challenges/` | each challenger report of the Plan stage, verbatim, the source of the verdicts in `claims.md` |
+| `plan/current-state.md` | the facts that held: the problem, the structure, the services, the tests, the domain concepts, the history and decisions in force, the execution, the debt, asked × exists, and the open questions |
 | `run.md` | the delivery's session id (`FAC-13`), the stage, every dispatch (agent, brief, report path), every board write, every decision with its rule or quote, the worktree, the stops, the `## Tasks` table (task, phase, agent, sub-issue, status, evidence) that `board-sync` mirrors, and `## Prompts` (`FAC-18`) |
 
-Beside the run folders, `<repo>/.claude/delivery-runs/e2e-history.jsonl` keeps one line per browser run of the repository, for measuring its cost (`references/delivery.md`, The browser proof).
+Beside the run folders, `<repo>/.specs/e2e-history.jsonl` keeps one line per browser run of the repository, for measuring its cost (`references/delivery.md`, The browser proof).
 
 Write a dispatch to `run.md` before sending it, so the session, after a compaction or a resume, does not send it twice.
 
@@ -155,7 +159,7 @@ Write a dispatch to `run.md` before sending it, so the session, after a compacti
 1. Read `$ARGUMENTS`. With no argument, ask for the issue link or id.
 2. Resolve and classify the issue (`references/intake.md` steps 1 and 2): a bug stops here (`FAC-14`); a task is replaced by its parent feature, which names the run folder (`FAC-15`).
 3. If the run folder exists, compare its `Session:` with this session, `${CLAUDE_SESSION_ID}`. Another id: stop and name it (`FAC-13`). The same id: read `run.md`, `contract.md` and the board's comments after the last signed one; reconcile with git and the board (the board and git win over a note), and continue from the stage `run.md` names, or from the stage a missing artifact sends it back to (`FAC-15`).
-4. A run started before this version lives in `~/.claude/factory-runs/<board>-<key>/` and signed its comments `**[tc96:eng-delivery` or `**[tc96:delivery`: copy its files to the new run folder, keep the worktree path its `run.md` records, treat both signatures as signed, and continue as in step 3.
+4. A run started before this version lives in `<repo>/.claude/delivery-runs/<board>-<key>/` or `~/.claude/factory-runs/<board>-<key>/` and signed its comments `**[tc96:eng-delivery` or `**[tc96:delivery`: copy its files to the new run folder (`search/`, `prior-work/` and `current-state.md` into `plan/`), keep the worktree path its `run.md` records, treat both signatures as signed, and continue as in step 3.
 5. Otherwise create the run folder with `scripts/run-folder.sh`, write `Session: ${CLAUDE_SESSION_ID}` as the first line of `run.md`, and start Intake. A task that triggered the run waits for Build.
 
 ## Delivery

@@ -20,9 +20,9 @@ Each agent fresh (`ISO-01`), with the brief of `isolation.md`. All of them go in
 
 | Agent | The brief reads | Produces |
 | --- | --- | --- |
-| `code-search`, focus `repository` | `issue.md`, `manifest.md`, the areas and their scoped test commands | `<run>/search/repository.md` |
-| `code-search`, focus `workspace` | `issue.md`, `manifest.md`, the area's paths | `<run>/search/<area>.md` |
-| `docs-search` | `issue.md`, `manifest.md`, `<run>/prior-work/` | `<run>/search/docs.md` |
+| `code-search`, focus `repository` | `issue.md`, `manifest.md`, the areas and their scoped test commands | `<run>/plan/search/repository.md` |
+| `code-search`, focus `workspace` | `issue.md`, `manifest.md`, the area's paths | `<run>/plan/search/<area>.md` |
+| `docs-search` | `issue.md`, `manifest.md`, `<run>/plan/prior-work/` | `<run>/plan/search/docs.md` |
 
 A search brief never carries a solution, a design, the orchestrator's hypothesis, the contract or another search's report (`ISO-02`). The model is in each agent's frontmatter. Write each dispatch to `run.md` before sending it.
 
@@ -41,7 +41,7 @@ An execution result carries its own command and output. A `works`, `fails` or `d
 
 ## 4. The current state
 
-Write `<run>/current-state.md` from the claims that hold, each with its source. A claim still `unproven` goes to `## Open`, never into another section.
+Write `<run>/plan/current-state.md` from the claims that hold, each with its source. A claim still `unproven` goes to `## Open`, never into another section.
 
 | Section | From |
 | --- | --- |

@@ -28,7 +28,7 @@ fi
 EXCLUDE="$(git rev-parse --git-path info/exclude)"
 mkdir -p "$(dirname "$EXCLUDE")"
 touch "$EXCLUDE"
-for pattern in ".claude/delivery-runs/" ".claude/worktrees/" ".specs/"; do
+for pattern in ".claude/worktrees/" ".specs/"; do
   grep -qxF "$pattern" "$EXCLUDE" || echo "$pattern" >> "$EXCLUDE"
 done
 

@@ -67,7 +67,7 @@ Write `<run>/manifest.md`:
 - the target: the repository (path, remote, default branch, current branch, dirty or clean) and, in a monorepo, the domain as the issue or its project names it, with that source;
 - the workspace map of step 2, and the tooling and CI checks of step 3;
 - the workspaces where the issue's terms hit, each with the command that found it: a lookup result, not a reading, and Search confirms which ones the issue changes; and the contract files that exist between workspaces (`type App`, a domain's contract entry), with their paths;
-- the prior work found in step 3, with paths, and the text of each board issue or PR copied verbatim to `<run>/prior-work/<id>.md`, because the search agents have no board access;
+- the prior work found in step 3, with paths, and the text of each board issue or PR copied verbatim to `<run>/plan/prior-work/<id>.md`, because the search agents have no board access;
 - the browser tests: the e2e command, the folder that holds the specs, how the stack starts for them, the seed and fixtures, and the stored-session setup, each with its `file:line`, or "none" with the search that found nothing;
 - the terms searched, and the commands.
 

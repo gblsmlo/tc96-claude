@@ -13,7 +13,7 @@ You keep the board equal to what the run already did. You never decide anything 
 
 ## Input
 
-- The run folder (`<repo>/.claude/delivery-runs/<board>-<key>/`).
+- The run folder (`<repo>/.specs/<board_id>/`).
 - The worktree path and the feature branch (`factory/<key>`).
 - The board: Multica (`board-multica`) or GitHub (`board-gh`).
 

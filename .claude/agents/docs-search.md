@@ -27,7 +27,7 @@ From the orchestrator, as files. You get no conversation, no plan, no hypothesis
 
 - `issue.md`: the issue, verbatim, with its comments.
 - `manifest.md`: the target, the workspace map and the prior work found by the lookup.
-- `<run>/prior-work/`: the text of each board issue and PR the lookup found, copied verbatim; you have no board access.
+- `<run>/plan/prior-work/`: the text of each board issue and PR the lookup found, copied verbatim; you have no board access.
 - The path of your report.
 
 ## Process
@@ -35,7 +35,7 @@ From the orchestrator, as files. You get no conversation, no plan, no hypothesis
 1. **Problem.** From `issue.md`, quoted: who has the problem, what they cannot do today, what changes for them, and the "done when" the issue states, if any.
 2. **Developer perspective.** What a developer must understand to meet the problem, as the documents describe it: the concepts, the flows and the constraints they name.
 3. **Repository documentation.** `ARCHITECT.md` (say when it does not exist), `AGENTS.md`, `README`, ADRs, `docs/`, and a committed `.specs/` read as legacy: each decision in force that touches the issue, with its source and status; the conventions they set; how the documents say the application runs.
-4. **Prior work.** Each issue, PR or ADR the manifest lists, read from its copy in `<run>/prior-work/` or its path: what it decided and what it left open, with its link.
+4. **Prior work.** Each issue, PR or ADR the manifest lists, read from its copy in `<run>/plan/prior-work/` or its path: what it decided and what it left open, with its link.
 5. **References.** Each link the issue carries (a private or authenticated link you cannot open is reported as not read, with its URL); then the official documentation of each library or service the issue names, at the version in the manifest or lockfile: the API or behavior the issue depends on, its limits and its deprecations.
 6. **Domain concepts.** Each term from the issue and the documents: its definition and source, its synonyms in English and Portuguese, and where two sources define it differently.
 7. **Contradictions and stale documents.** A document against another, a document against the issue, a document older than a decision that changed it.

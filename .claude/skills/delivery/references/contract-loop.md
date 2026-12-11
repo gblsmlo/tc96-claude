@@ -4,7 +4,7 @@ From the current state to a contract the agents can plan from: every item the is
 
 ## 1. The contract
 
-Write `<run>/contract.md` from `issue.md` and `current-state.md`, one row per item the issue asks for:
+Write `<run>/contract.md` from `issue.md` and `plan/current-state.md`, one row per item the issue asks for:
 
 | # | Asked (verbatim from the issue) | Exists today | Delivery | Done when | Status | Rule or quote |
 | --- | --- | --- | --- | --- | --- | --- |
