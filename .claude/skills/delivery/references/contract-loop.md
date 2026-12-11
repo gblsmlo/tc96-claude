@@ -4,23 +4,24 @@ From the current state to a contract the agents can plan from: every item the is
 
 ## 1. The contract
 
-Write `<run>/contract.md` from `issue.md` and `current-state.md`, one row per item the issue asks for:
+Write `<run>/contract.md` from `issue.md`, `items.json` and `current-state.md`, one row per item of `items.json`, with its id in `#`:
 
 | # | Asked (verbatim from the issue) | Exists today | Delivery | Done when | Status | Rule or quote |
 | --- | --- | --- | --- | --- | --- | --- |
 
-`Exists today` comes from `current-state.md`'s `## Asked × exists`, with its source; "nothing" carries the search that found nothing. `Status` is one of:
+`Exists today` comes from the item's `today` and `current-state.md`'s `## Asked × exists`, with its source; "nothing" carries the search that found nothing. `Status` is one of:
 
 - `decided-by-policy`: the factory decided it; `Rule or quote` names the rule of the decision policy below.
 - `blocking`: a question for the person at stop 1; the row also carries the factory's recommendation, labeled as a recommendation, and the plan is written on it.
 - `decided`: the person's words, with the question as it was asked and where they wrote it. An answer such as "Ok" or "Sim, os dois" means nothing to a fresh agent without the question it answers, so the question is always copied next to it.
 
-Out of scope goes in a list below the table, each item with where it goes instead.
+Out of scope goes in a list below the table, each item with where it goes instead. An item of `items.json` that goes out of scope keeps its row, with `Delivery` reading `out of scope: <where it goes>`; the junction does not mark it.
 
-Below the table, `## Document`: the document this delivery needs beside the plan and the tasks, decided by policy (rule `POL-DOC`):
+Below the table, `## Document`: the document this delivery needs beside the plan and the tasks, decided by policy (rule `POL-DOC`), the first row that matches:
 
 | The delivery | Document |
 | --- | --- |
+| fixes a bug (`kind: bug`) and changes no contract | `bug` |
 | changes a contract or crosses workspaces | `spec` (the technical design) |
 | is one flow a person walks | `story` |
 | the issue does not yet state the slice's benefit and its "done when" | `feature` |
@@ -32,13 +33,13 @@ The agents decide by the issue, `current-state.md` and the plan; the person deci
 
 | ID | The point | Decided by | How |
 | --- | --- | --- | --- |
-| `POL-BLK` | an asked item with two readings that change what the user sees or does; a new capability (`ARCH-03`) or a second repository or domain; a row that changes who may do what or which data is kept or removed in `auth`, `rbac`, `tenancy`, `billing` or `data`; a destructive migration or a data deletion; a breaking change to a contract consumed outside this delivery; a version change (a package's `version`, an existing dependency's version, the runtime or toolchain version); an `unproven` claim a row's scope rests on; a debt item that blocks a row | the person: `blocking` | one question with the factory's recommendation; the plan is written on the recommendation and the parts that depend on the answer are marked |
+| `POL-BLK` | an asked item with two readings that change what the user sees or does; a new capability (`ARCH-03`) or a second repository or domain; a row that changes who may do what or which data is kept or removed in `auth`, `rbac`, `tenancy`, `billing` or `data`; a destructive migration or a data deletion; a breaking change to a contract consumed outside this delivery; a version change (a package's `version`, an existing dependency's version, the runtime or toolchain version); an `unproven` claim a row's scope rests on; a bug that did not reproduce (`search.md` § 5); a debt item that blocks a row | the person: `blocking` | one question with the factory's recommendation; the plan is written on the recommendation and the parts that depend on the answer are marked |
 | `POL-READ` | an asked item with one reading | factory | the delivery and "done when" as the issue states them, made checkable |
 | `POL-DOC` | the document of the delivery | factory | the table under `## Document` |
 | `POL-DEBT` | a debt item that blocks no row | factory | out of the delivery; listed at stop 1 as a proposed separate issue, created only on the person's words (`FAC-17`) |
 | `POL-OPEN` | a question of `current-state.md`'s `## Open` that changes no row's scope | factory | the reading the evidence supports, written as a premise with its risk in `plan.md`'s open items |
 | `POL-UNPROVEN` | an `unproven` claim that changes no row's scope | factory | a premise with its risk, never a fact |
-| `POL-FAILS` | a `fails` or `differs` on a behavior the issue's items touch, which no row asks to change | factory | out of scope, listed at stop 1 as a proposed bug for the bug workflow |
+| `POL-FAILS` | a `fails` or `differs` on a behavior the issue's items touch, which no row asks to change | factory | out of scope, listed at stop 1 as a proposed bug issue, delivered on its own (`FAC-14`) |
 | `POL-TECH` | placement, layers, public surface, contract shape, indicators, tradeoffs | `architect` | the plan |
 | `POL-SCOPE` | something the issue does not ask for | factory | out of scope, with where it goes |
 
