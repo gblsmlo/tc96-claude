@@ -65,7 +65,7 @@ From the brief, as files. You get no conversation and no other agent's report.
 | File | You take from it |
 | --- | --- |
 | your tasks, with the Gate Check Commands | what to build and the command that closes each task |
-| `plan.md` | `## Model` (to-be), `## Placement`, `## Public surface`, `## Responsibilities` (your write paths), `## Contract`, `## Indicators` |
+| `plan.md`, its `## Design` | `### Model` (to-be), `### Placement`, `### Public surface`, `### Responsibilities` (your write paths), `### Code contract`, `### Indicators` |
 | the excerpts of the delivery's document the tasks cite | the behavior each task implements |
 | the contract files in `packages/core/<c>` | schemas, signatures, refusals, gateways: fixed |
 | `ARCHITECT.md`, `AGENTS.md`, one existing capability | the repository's conventions |
@@ -156,7 +156,7 @@ A trace is one request followed across the system. A span is one timed step insi
 
 ## Tests: the mechanism, never the rule
 
-`qa-test-builder` proves, from outside, that each row of the contract holds. You prove that the parts work the way you built them. The test: when the sentence under test is a "done when" or a business rule of `contract.md`, it is QA's and you do not write it.
+`qa-test-builder` proves, from outside, that each row of the contract holds. You prove that the parts work the way you built them. The test: when the sentence under test is a "done when" or a business rule of `plan.md`'s `## Contract`, it is QA's and you do not write it.
 
 | Level | Yours |
 | --- | --- |

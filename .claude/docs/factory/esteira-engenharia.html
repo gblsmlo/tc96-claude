@@ -240,7 +240,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   <div class="map-scroll">
   <svg id="map-svg" class="map" viewBox="0 0 1080 360" role="img" aria-labelledby="map-t map-d">
     <title id="map-t">Fluxo de engenharia com retornos</title>
-    <desc id="map-d">Quatro etapas em linha: Plan, Builder, Validation and Review e Delivery. A parada 1, a aprovação do contrato e do acceptance.md, fica entre Plan e Builder; a parada 2, o merge, fica dentro de Delivery. Arcos acima voltam a uma etapa anterior; laços abaixo repetem a própria etapa, levam a pessoa na divergência do Builder ou desviam para a decisão da pessoa antes do Ship.</desc>
+    <desc id="map-d">Quatro etapas em linha: Plan, Builder, Validation and Review e Delivery. A parada 1, a aprovação do contrato, fica entre Plan e Builder; a parada 2, o merge, fica dentro de Delivery. Arcos acima voltam a uma etapa anterior; laços abaixo repetem a própria etapa, levam a pessoa na divergência do Builder ou desviam para a decisão da pessoa antes do Ship.</desc>
     <defs>
       <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
     </defs>
@@ -274,17 +274,17 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
 
   <ol class="rets" id="ret-list">
     <li data-r="1"><span class="rn">1</span><div><strong>Plan → Plan</strong><p>O contrato não cobre tudo o que o card pede, ou uma decisão de produto ficou em aberto. As perguntas vão para o card e a issue fica em <code>blocked</code> até o dono do produto responder; o Plan recomeça com as respostas até o contrato e o <code>acceptance.md</code> fecharem. Nenhuma suposição entra no plano.</p></div></li>
-    <li data-r="2"><span class="rn">2</span><div><strong>Builder → Plan</strong><p>O <code>acceptance.md</code> não foi aprovado, ou o manifesto não tem <code>## Test plan</code>. O Builder não começa: a execução volta ao Plan para fechar o que falta.</p></div></li>
+    <li data-r="2"><span class="rn">2</span><div><strong>Builder → Plan</strong><p>O contrato do <code>plan.md</code> não foi aprovado, ou o <code>## Context</code> não diz onde fica o plano de testes. O Builder não começa: a execução volta ao Plan para fechar o que falta.</p></div></li>
     <li data-r="3"><span class="rn">3</span><div><strong>Builder → Builder</strong><p>O gate da tarefa sai vermelho. O agente corrige na mesma tarefa antes do commit.</p></div></li>
-    <li data-r="4"><span class="rn">4</span><div><strong>Builder → pessoa</strong><p>Divergência que toca o <code>acceptance.md</code>: uma linha não pode ser entregue como está escrita. É a única parada do Builder: um comentário assinado no card com a linha, a evidência e a proposta. Com a resposta, o <code>acceptance.md</code> muda e só as linhas alteradas refazem o test plan, o plano e o board. Uma divergência que preserva todas as linhas o <code>architect</code> decide, e a construção segue.</p></div></li>
-    <li data-r="5"><span class="rn">5</span><div><strong>Tarefa → Builder</strong><p>Um trigger inicia uma tarefa, mas a delivery da feature mãe não tem o test plan, o <code>plan.md</code>, o <code>tasks.md</code>, o documento ou a linha da tarefa. A execução volta ao Builder para construí-los; sem <code>acceptance.md</code> aprovado ou sem <code>## Test plan</code> no manifesto, o Builder volta ao Plan. A tarefa nunca é construída só pelo texto da sub-issue.</p></div></li>
+    <li data-r="4"><span class="rn">4</span><div><strong>Builder → pessoa</strong><p>Divergência que toca o contrato: uma linha não pode ser entregue como está escrita. É a única parada do Builder: um comentário assinado no card com a linha, a evidência e a proposta. Com a resposta, o <code>## Contract</code> muda e só as linhas alteradas refazem o test plan, o plano e o board. Uma divergência que preserva todas as linhas o <code>architect</code> decide, e a construção segue.</p></div></li>
+    <li data-r="5"><span class="rn">5</span><div><strong>Tarefa → Builder</strong><p>Uma issue que aparece no <code>## Tasks</code> de uma delivery pertence a essa delivery: a execução continua nela. Se faltar o plano de testes, o <code>## Design</code> ou o <code>## Tasks</code>, volta ao Builder; sem contrato aprovado, o Builder volta ao Plan.</p></div></li>
     <li data-r="6"><span class="rn">6</span><div><strong>Validation → Builder</strong><p>Na Junção, um teste de regra ou o e2e falha depois de juntar as branches. O <code>claim-challenger</code> decide se o teste ou o código errou; volta para o agente do lado errado. A asserção nunca é afrouxada.</p></div></li>
     <li data-r="7"><span class="rn">7</span><div><strong>Validation → Builder</strong><p>Nos Gates, achados que resistiram ao <code>claim-challenger</code> voltam juntos ao agente da camada. Só há uma segunda rodada.</p></div></li>
     <li data-r="8"><span class="rn">8</span><div><strong>Validation → pessoa</strong><p>A segunda rodada dos gates ainda tem achado, ou o e2e precisa de dispensa. A entrega não segue para o Ship sem a decisão da pessoa.</p></div></li>
     <li data-r="9"><span class="rn">9</span><div><strong>Delivery → Builder</strong><p>A pessoa pede mudança no pull request. O agente dono do caminho corrige, a issue volta para <code>in_progress</code> e a Validation repassa a junção e os gates no que mudou.</p></div></li>
     <li data-r="10"><span class="rn">10</span><div><strong>Delivery → Plan</strong><p>A main fica vermelha depois do merge, ou o produto não valida. Vira uma issue nova ligada à original, que entra pelo Plan.</p></div></li>
   </ol>
-  <div class="legend"><span><i class="lg-happy"></i> caminho feliz</span><span><i class="lg-ret"></i> retorno</span><span>Borda laranja: parada da pessoa (parada 1: contrato e acceptance.md; parada 2: merge) e a divergência do Builder.</span></div>
+  <div class="legend"><span><i class="lg-happy"></i> caminho feliz</span><span><i class="lg-ret"></i> retorno</span><span>Borda laranja: parada da pessoa (parada 1: contrato; parada 2: merge) e a divergência do Builder.</span></div>
 </section>
 
 <section aria-labelledby="phases">
@@ -296,19 +296,19 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
       <span class="ag new"><b>Search · code-search</b><i>o repositório e um por área</i></span>
       <span class="ag new"><b>Search · docs-search</b><i>documentos, ADRs e referências</i></span>
       <span class="ag new"><b>delivery-plan</b><i>tenta refutar as afirmações da busca e do contrato</i></span>
-      <span class="ag"><b>Contract · orquestrador</b><i>contract.md, acceptance.md e o manifesto com <code>## Test plan</code></i></span>
-      <span class="ag human"><b>pessoa · parada 1</b><i>aprova o contract.md e o acceptance.md juntos</i></span>
+      <span class="ag"><b>Contract · orquestrador</b><i><code>## Contract</code> do plan.md</i></span>
+      <span class="ag human"><b>pessoa · parada 1</b><i>aprova o contrato</i></span>
     </div>
     <div class="ph"><span class="t">2 · Builder</span>
       <span class="ag new"><b>qa-test-builder · test plan</b><i>roda test-management e grava <code>test-cases/&lt;area&gt;/&lt;feature&gt;.md</code>, commitado</i></span>
-      <span class="ag script"><b>coverage.sh</b><i>script: test plan × acceptance.md</i></span>
-      <span class="ag new"><b>architect</b><i>plan.md (a spec, se o contrato escolheu spec), indicadores, tasks.md e o commit do contrato</i></span>
+      <span class="ag script"><b>coverage.sh</b><i>script: test plan × <code>## Contract</code></i></span>
+      <span class="ag new"><b>architect</b><i><code>## Design</code> e <code>## Tasks</code> do plan.md, indicadores e o commit do contrato</i></span>
       <span class="ag"><b>doc-writer</b><i>só para uma story ou uma feature</i></span>
       <span class="ag"><b>claim-challenger</b><i>desafia o plano</i></span>
       <span class="ag"><b>board-sync · board</b><i>story e IDs dos cenários na issue, uma sub-issue por task</i></span>
       <span class="ag new"><b>backend-builder · frontend-builder · frontend-ui-builder</b><i>em paralelo, cada um nos seus caminhos</i></span>
       <span class="ag new"><b>qa-test-builder · acceptance</b><i>em paralelo, worktree própria <code>&lt;board_id&gt;-qa</code></i></span>
-      <span class="ag human"><b>pessoa</b><i>só numa divergência do acceptance.md</i></span>
+      <span class="ag human"><b>pessoa</b><i>só numa divergência do contrato</i></span>
     </div>
     <div class="ph"><span class="t">3 · Validation and Review</span>
       <span class="ag"><b>Junção · orquestrador</b><i>junta as branches, roda testes, tipos e lint, e o e2e uma vez</i></span>
@@ -432,7 +432,6 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     <li>Onde ficam as lições do tlc, que hoje gravam em <code>.specs/lessons.json</code>.</li>
     <li>Qual ferramenta calcula os workspaces afetados: Turborepo, Nx ou script próprio.</li>
     <li>Agentes dedicados para UX, segurança e DevOps; hoje são agentes gerais com uma skill.</li>
-    <li>O workflow de bug: a delivery recusa bug (<code>FAC-14</code>), mas esse workflow ainda não existe.</li>
     <li>Como o trigger de uma tarefa no board alcança a sessão da delivery. Hoje a sessão disparada só informa o id da sessão da delivery e para; quem retoma é a pessoa.</li>
     <li>Inferência: a rotina do <code>board-sync</code> deve ser local, porque a worktree e a pasta da execução só existem nesta máquina.</li>
   </ul>

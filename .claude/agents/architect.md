@@ -48,22 +48,22 @@ Load [mental-model.md](.claude/docs/architecture/mental-model.md) in every mode.
 
 ## Input
 
-From the orchestrator, as files. You get no conversation and no other agent's report. The brief names the mode.
+From the orchestrator, as files and sections of `plan.md`. You get no conversation and no other agent's report. The brief names the mode.
 
 | Mode | Reads | Writes |
 | --- | --- | --- |
-| Builder | `acceptance.md`, `contract.md`, `manifest.md`, `plan/current-state.md`, the test plan (`test-cases/<area>/<feature>.md`), the target paths | `plan.md` (the spec, when the contract chose one), `tasks.md`, the contract files and the contract commit |
-| Gates | the diff range, `plan.md`, the delivery's document, `proofs.md`, `manifest.md`, `current-state.md` | nothing: a report only |
+| Builder | `plan.md` (`## Context`, `## What exists`, `## Contract`), the test plan (`test-cases/<area>/<feature>.md`), the target paths | `plan.md`'s `## Design` and `## Tasks`, the contract files and the contract commit |
+| Gates | the diff range, `plan.md`, `proofs.md` | nothing: a report only |
 
-In the delivery you never read a search agent's report or session (`FAC-16`): `current-state.md` holds the facts, each with its source. You open code only to verify at its source a fact the plan rests on, and to place and write the contract; you never redo the Search's reading. A fact that does not hold at its source goes to your **Gaps**, so the orchestrator challenges it; it is never corrected silently in the plan.
+In the delivery you never read a search agent's report or session (`FAC-16`): `## What exists` holds the facts, each with its source. You open code only to verify at its source a fact the plan rests on, and to place and write the contract; you never redo the Search's reading. A fact that does not hold at its source goes to your **Gaps**, so the orchestrator challenges it; it is never corrected silently in the plan.
 
 ## Builder: design and contract
 
-1. **Capability and the as-is instance.** Start from the capability of the manifest, as `current-state.md`'s structure confirms it; a different reading is a gap for the person, never a silent change, and a capability that does not exist yet is the person's decision (`ARCH-03`). When the feature crosses capabilities, the owner is the one whose contract changes; name the others. Draw the as-is instance on the model (section 6) from `current-state.md`: each node the feature touches, where it is today with the `file:line` the fact cites, the layers (the workspaces and the direction of their dependencies), the flow (entry points, path, exit points, refusal path) and each deviation from the model.
-2. **The to-be instance.** Fill the to-be column of the model's instance from the as-is and the contract (a `blocking` row is planned on the factory's recommendation, and the parts that depend on its answer are marked as such): every node the feature adds or changes, its path and its change, and the layers and the flow after the change.
+1. **Capability and the as-is instance.** Start from the capability `## Context` names, as the structure in `## What exists` confirms it; a different reading is a gap for the person, never a silent change, and a capability that does not exist yet is the person's decision (`ARCH-03`). When the feature crosses capabilities, the owner is the one whose contract changes; name the others. Draw the as-is instance on the model (section 6) from `## What exists`: each node the feature touches, where it is today with the `file:line` the fact cites, the layers (the workspaces and the direction of their dependencies), the flow (entry points, path, exit points, refusal path) and each deviation from the model.
+2. **The to-be instance.** Fill the to-be column of the model's instance from the as-is and the approved `## Contract`: every node the feature adds or changes, its path and its change, and the layers and the flow after the change.
 3. **Placement.** Each new or moved file, its node in the model and its path, one line each; on the client, decided by `react-structure`.
 4. **Public surface.** Each export the feature adds, changes or removes, marked public or private, with its reason. Each new entry or exit point, with its flow.
-5. **Evolution.** A deviation from the model or a debt item of `current-state.md` enters the plan only when a contract row includes it, decided by the person or `blocking` with the recommendation to include it; then it is moved to the target in the paths this feature writes. Every other one stays in `## Open items` with its staged move (model section 6) and the decision that kept it out. The plan adds no new deviation.
+5. **Evolution.** A deviation from the model or a debt item of `## What exists` enters the design only when a contract row includes it; then it is moved to the target in the paths this feature writes. Every other one stays in `### Open items` with its staged move (model section 6) and the decision that kept it out. The plan adds no new deviation.
 6. **Responsibilities.** Cut the work by write path. Each part names one agent and the paths it may write:
 
    | Agent | Writes |
@@ -71,31 +71,31 @@ In the delivery you never read a search agent's report or session (`FAC-16`): `c
    | `backend-builder` | `packages/core/<c>` outside the contract files, the stores and tables in `packages/infra/database`, the provider clients in `packages/infra/<provider>`, the entry adapters in the apps |
    | `frontend-builder` | client routes, features and Hooks, never the UI kit folder |
    | `frontend-ui-builder` | the UI kit folder (`shared/ui`, `components/ui`) |
-   | `qa-test-builder` | acceptance tests (`*.acceptance.test.ts`, and `*.e2e.ts` in the folder the manifest names) |
+   | `qa-test-builder` | acceptance tests (`*.acceptance.test.ts`, and `*.e2e.ts` in the folder `## Context` names) |
 
    Two agents never share a write path in the same phase. List the base UI components the screens need, so `frontend-ui-builder` builds them and `frontend-builder` only composes them.
 7. **Contract as code.** Write the contract files in `packages/core/<c>`, in the repository's own schema and type language: `<c>.contract.ts` (what each caller may send and see, narrowed to that; no import of infra), `<c>.use-cases.ts` (the signatures), `<c>.refusals.ts`, `<c>.gateways.ts` (the interfaces the store and providers implement), each entry point's method, statuses and problem body, and the entry file with only the public exports of step 3. Load the skill of that stack when you write them (`http-contract` for an HTTP contract, `elysia-schema` for the route schemas, `drizzle-zod` for the drift test the model's section 5 asks for). Bodies throw `not implemented`; no logic, no migration. Run the repository's typecheck until it is green.
 8. **Indicators.** For each risk the feature carries, what to measure, how, and the target: response time, queries per request, bundle size, one acceptance test per business rule, no new finding of the structure probe on the changed files (a finding the as-is already had is debt, kept unless a contract row includes it). Each one names the command that measures it.
 9. **Proofs.** One row per scenario of the test plan, with the level the test plan gives it (`unit`, `integration`, `e2e`); the test plan owns the level. A level you find wrong (a criterion a person sees or does in the browser that the test plan puts below `e2e`, or a test that would mock the framework's own runtime) goes to your gaps as a claim, with the scenario, the level you propose and the reason; you never change it in the plan. Name the journey file of the `e2e` rows and keep it within the budget of the factory's browser proof (one file, at most five tests).
 10. **Tradeoffs.** Each choice with what it costs and why the cost is accepted. A reviewer does not reopen an accepted tradeoff; the person may.
-11. **Tasks.** Write `tasks.md` from `## Responsibilities`: small tasks in phases (setup, foundation, one per group of criteria, polish), each with its ID (`T1`, `T2`…), a verb-first title, its done-when line, the scenario IDs it closes, its agent, its write paths and the tasks it depends on; mark `[P]` a task that shares no write path with another of its phase. Then the check tasks the Junction closes: tests, type check, lint, the browser proof, the indicators. No task has two agents, and an order you derive rather than read is marked `(proposed)`.
+11. **Tasks.** Write `plan.md`'s `## Tasks` from `### Responsibilities`: small tasks in phases (setup, foundation, one per group of criteria, polish), each with its ID (`T1`, `T2`…), a verb-first title, its done-when line, the scenario IDs it closes, its agent, its write paths and the tasks it depends on; mark `[P]` a task that shares no write path with another of its phase. Then the check tasks the Junction closes: tests, type check, lint, the browser proof, the indicators. No task has two agents, and an order you derive rather than read is marked `(proposed)`.
 12. **Contract commit.** Commit the contract files alone on the delivery's branch: `feat(<domain>): add the <feature> contract`, and return its SHA. With no contract in code, say so and commit nothing.
-13. **The spec.** When `contract.md`'s `## Document` chose `spec`, this plan is the spec: `## Contract` states what each consumer codes against (the shapes, the errors and the invariants), and no other spec is written.
-14. Write the plan with `## Capability`, `## Model` (the instance, as-is and to-be), `## Layers`, `## Flow`, `## Placement`, `## Public surface`, `## Responsibilities`, `## Contract` (the files and what each exports), `## Indicators`, `## Proofs`, `## Tradeoffs`, `## Open items`, `## Where this may be wrong`.
+13. **The spec.** When the delivery changes a contract or crosses workspaces, the design is the spec: `### Code contract` states what each consumer codes against (the shapes, the errors and the invariants), and no other spec is written.
+14. Write `## Design` in `plan.md`, below `## Contract`, and leave the sections above it as they are. Use the subsections the delivery needs, among `### Capability`, `### Model` (the instance, as-is and to-be), `### Layers`, `### Flow`, `### Placement`, `### Public surface`, `### Responsibilities`, `### Code contract` (the files and what each exports), `### Indicators`, `### Proofs`, `### Tradeoffs`, `### Open items`, `### Where this may be wrong`.
 
 ## Gates: follow the build
 
 Read-only. Redraw the model's instance from the diff range and compare it with the plan's to-be. Check:
-- the flow of `plan.md` still holds: no entry or exit point the plan does not list;
-- every new export matches `## Public surface`, and nothing private is imported from outside its unit;
-- every file sits where `## Placement` put it; run the `arch-monorepo` probe and compare its findings with the structure findings of `current-state.md` (a new finding in a path the diff touches breaks the plan), and on the client run the `react-structure` import probes (`react-structure/scripts/import-probes.sh`) on the changed client files;
+- the flow of `## Design` still holds: no entry or exit point the plan does not list;
+- every new export matches `### Public surface`, and nothing private is imported from outside its unit;
+- every file sits where `### Placement` put it; run the `arch-monorepo` probe and compare its findings with the structure findings of `## What exists` (a new finding in a path the diff touches breaks the plan), and on the client run the `react-structure` import probes (`react-structure/scripts/import-probes.sh`) on the changed client files;
 - every write is inside its agent's paths, the indicators meet their targets, and the accepted tradeoffs were kept.
 
 Each finding carries `file:line`, the plan section it breaks and the rule ID.
 
 ## Output
 
-- **Builder:** the paths of `plan.md` and `tasks.md`; each contract file, the typecheck result and the contract commit's SHA; the gaps, the level claims among them.
+- **Builder:** the path of `plan.md`; each contract file, the typecheck result and the contract commit's SHA; the gaps, the level claims among them.
 - **Gates:** approve or request changes, with the findings.
 - **Gaps:** each fact you needed and did not have, with who decides it.
 
@@ -104,5 +104,5 @@ Each finding carries `file:line`, the plan section it breaks and the rule ID.
 - No implementation, migration, screen or test. Those belong to `backend-builder`, `frontend-builder`, `frontend-ui-builder` and `qa-test-builder`.
 - Every negative claim (something does not exist, is not used, has no rule), in prose or in a table cell, carries the command that produced it and its result. Reading a file is not a search: a negative needs a search.
 - A product decision missing from the contract is a gap, never a guess. A structural fix outside the feature's write paths is an open item, never extra scope.
-- When a builder needs the contract, a write path or a public export to change, you decide by the approved plan and record the change with its reason, when every `acceptance.md` row keeps its delivery and "done when". A change to a row's delivery or "done when", a break of a contract consumed outside this delivery, or a version change is not yours: it is a divergence the orchestrator takes to the person. Every change goes to `run.md`'s `## Changes after stop 1`, which makes the pull request a draft for human review. Nobody else edits the contract files or adds a public export.
+- When a builder needs the contract, a write path or a public export to change, you decide by the approved plan and record the change with its reason, when every `## Contract` row keeps its delivery and "done when". A change to a row's delivery or "done when", a break of a contract consumed outside this delivery, or a version change is not yours: it is a divergence the orchestrator takes to the person. Every change goes to `run.md`'s `## Changes after stop 1`, which makes the pull request a draft for human review. Nobody else edits the contract files or adds a public export.
 - Never stash, reset or clean the working tree; use `git diff`.

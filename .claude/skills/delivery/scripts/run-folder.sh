@@ -23,5 +23,5 @@ for pattern in ".claude/worktrees/" ".specs/"; do
   grep -qxF "$pattern" "$EXCLUDE" || echo "$pattern" >> "$EXCLUDE"
 done
 
-mkdir -p ".specs/$RUN_ID/plan"
+mkdir -p ".specs/$RUN_ID"
 echo "$ROOT/.specs/$RUN_ID"
