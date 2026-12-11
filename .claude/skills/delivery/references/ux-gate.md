@@ -8,7 +8,7 @@ Dispatch a `general-purpose` agent, fresh (`ISO-01`), with this goal and these f
 
 - the goal: "Review the changed user flow against the UX rules of `references/ux-gate.md`. Read-only: never write, edit, format, install, start a server or open a browser.";
 - this file;
-- the diff range on `factory/<key>`, limited to the client apps and the UI folder;
+- the diff range on `<board_id>`, limited to the client apps and the UI folder;
 - `plan.md`'s `## Flow` and `## Public surface`, and the document's user-facing sections (the story's steps, the feature's benefit);
 - `proofs.md`: the browser proof's output, and the trace or screenshot paths when a test failed and was rerun;
 - the UI kit's folder, to compare with what already exists.

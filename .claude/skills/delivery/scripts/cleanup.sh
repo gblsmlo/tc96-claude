@@ -2,12 +2,12 @@
 # Removes the delivery's worktrees and the local QA branch after the merge. `git worktree remove`
 # refuses a worktree with uncommitted changes, so unsaved work stops the cleanup instead of
 # being lost.
-# Usage: bash cleanup.sh <key>                   (from the target repository's root)
+# Usage: bash cleanup.sh <board_id>              (from the target repository's root)
 set -euo pipefail
 
-KEY="${1:?usage: cleanup.sh <key>}"
-case "$KEY" in
-  */* | .* | *..* | *[A-Z]*) echo "error: the key is the issue key in lowercase: $KEY" >&2; exit 2 ;;
+ID="${1:?usage: cleanup.sh <board_id>}"
+case "$ID" in
+  */* | .* | *..*) echo "error: invalid board id: $ID" >&2; exit 2 ;;
 esac
 
 ROOT="$(git rev-parse --show-toplevel)"
@@ -16,20 +16,20 @@ if [ "$ROOT" != "$(pwd -P)" ]; then
   exit 2
 fi
 
-for wt in ".claude/worktrees/delivery-$KEY-qa" ".claude/worktrees/delivery-$KEY"; do
+for wt in ".claude/worktrees/$ID-qa" ".claude/worktrees/$ID"; do
   if [ -d "$wt" ]; then
     git worktree remove "$wt"
     echo "removed: $wt"
   fi
 done
 
-# The QA branch was merged into factory/<key>, which the squash merge may not record as merged
+# The QA branch was merged into <board_id>, which the squash merge may not record as merged
 # into the default branch, so `-d` would refuse it.
-if git show-ref --verify --quiet "refs/heads/factory/$KEY-qa"; then
-  if git merge-base --is-ancestor "factory/$KEY-qa" "factory/$KEY"; then
-    git branch -D "factory/$KEY-qa"
-    echo "deleted: factory/$KEY-qa"
+if git show-ref --verify --quiet "refs/heads/$ID-qa"; then
+  if git merge-base --is-ancestor "refs/heads/$ID-qa" "refs/heads/$ID"; then
+    git branch -D "$ID-qa"
+    echo "deleted: $ID-qa"
   else
-    echo "kept: factory/$KEY-qa has commits not joined into factory/$KEY" >&2
+    echo "kept: $ID-qa has commits not joined into $ID" >&2
   fi
 fi

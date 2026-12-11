@@ -221,8 +221,8 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
       <tr><td>Desenho técnico</td><td>Sem dono: o contrato entre camadas sai do orquestrador e do <code>doc-writer-deep</code>, em texto.</td><td><code>architect</code> escreve o plano técnico e o contrato em código, e responde pela entrega.</td></tr>
       <tr><td>Builders</td><td><code>frontend-build</code> com 8 skills; <code>frontend-sliced-build</code> duplica o anterior; <code>backend-build</code> decide o contrato sozinho (<code>backend-build.md:64-67</code>).</td><td><code>backend-builder</code>, <code>frontend-builder</code> e <code>frontend-ui-builder</code>, cada um com caminhos de escrita próprios.</td></tr>
       <tr><td>Testes</td><td>O builder escreve o código e o teste que o prova (<code>backend-build.md:68</code>).</td><td><code>qa-test-builder</code> isolado escreve testes de regra de negócio e "pronto quando". O nível sai de análise. O e2e roda uma vez, no fim.</td></tr>
-      <tr><td>Docs</td><td>Spec e tasks commitadas em <code>.specs/features/</code> (<code>delivery.md:15</code>).</td><td>Spec, plano e provas em <code>.specs/</code> da worktree, fora do commit. Testes documentam os casos de uso; decisões ficam no card.</td></tr>
-      <tr><td>Sessão e escopo</td><td>A fábrica aceitava qualquer issue do board, e uma sessão nova retomava a execução pela pasta da execução.</td><td>Uma delivery é uma feature numa única sessão (<code>FAC-13</code>). Tarefa é fragmento interno: sem os artefatos da delivery, volta ao Docs (<code>FAC-15</code>). Bug vai para outro workflow (<code>FAC-14</code>).</td></tr>
+      <tr><td>Docs</td><td>Spec e tasks commitadas em <code>.specs/features/</code> (<code>delivery.md:15</code>).</td><td>Plano, tasks e provas em <code>.specs/&lt;board_id&gt;/</code>, fora do git; o test plan vai commitado em <code>test-cases/</code>. Testes documentam os casos de uso; decisões ficam no card.</td></tr>
+      <tr><td>Sessão e escopo</td><td>A fábrica aceitava qualquer issue do board, e uma sessão nova retomava a execução pela pasta da execução.</td><td>Uma delivery é uma feature numa única sessão (<code>FAC-13</code>). Tarefa é fragmento interno: sem os artefatos da delivery, volta ao Builder, e deste ao Plan se faltar o <code>acceptance.md</code> aprovado ou o <code>## Test plan</code> (<code>FAC-15</code>). Bug vai para outro workflow (<code>FAC-14</code>).</td></tr>
       <tr><td>Board</td><td>O orquestrador escreve no board em cada etapa.</td><td><code>board-sync</code> espelha o estado local no board, a cada troca de etapa e numa rotina.</td></tr>
     </tbody>
   </table></div>
@@ -238,112 +238,96 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     <span class="muted hint">Toque num número ou numa linha da lista para destacar o retorno.</span>
   </div>
   <div class="map-scroll">
-  <svg id="map-svg" class="map" viewBox="0 0 1080 330" role="img" aria-labelledby="map-t map-d">
+  <svg id="map-svg" class="map" viewBox="0 0 1080 360" role="img" aria-labelledby="map-t map-d">
     <title id="map-t">Fluxo de engenharia com retornos</title>
-    <desc id="map-d">Oito etapas em linha, de Issue a Merge. Arcos acima voltam a uma etapa anterior; laços abaixo repetem a própria etapa, desviam para a aprovação humana ou levam uma tarefa sem artefatos do Build de volta ao Docs.</desc>
+    <desc id="map-d">Quatro etapas em linha: Plan, Builder, Validation and Review e Delivery. A parada 1, a aprovação do contrato e do acceptance.md, fica entre Plan e Builder; a parada 2, o merge, fica dentro de Delivery. Arcos acima voltam a uma etapa anterior; laços abaixo repetem a própria etapa, levam a pessoa na divergência do Builder ou desviam para a decisão da pessoa antes do Ship.</desc>
     <defs>
       <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
     </defs>
     <g class="happy">
-      <line x1="132" y1="220" x2="150" y2="220" marker-end="url(#ah)"/>
-      <line x1="264" y1="220" x2="282" y2="220" marker-end="url(#ah)"/>
-      <line x1="396" y1="220" x2="414" y2="220" marker-end="url(#ah)"/>
-      <line x1="528" y1="220" x2="546" y2="220" marker-end="url(#ah)"/>
-      <line x1="660" y1="220" x2="678" y2="220" marker-end="url(#ah)"/>
-      <line x1="792" y1="220" x2="810" y2="220" marker-end="url(#ah)"/>
-      <line x1="924" y1="220" x2="942" y2="220" marker-end="url(#ah)"/>
+      <line x1="234" y1="240" x2="258" y2="240" marker-end="url(#ah)"/>
+      <line x1="330" y1="240" x2="354" y2="240" marker-end="url(#ah)"/>
+      <line x1="558" y1="240" x2="598" y2="240" marker-end="url(#ah)"/>
+      <line x1="802" y1="240" x2="842" y2="240" marker-end="url(#ah)"/>
     </g>
     <g class="returns">
-      <g class="ret" data-r="1"><path d="M208 190 C208 150 76 150 76 186" marker-end="url(#ah)"/><circle cx="142" cy="160" r="11"/><text x="142" y="160">1</text></g>
-      <g class="ret" data-r="3"><path d="M340 190 C340 95 76 95 76 186" marker-end="url(#ah)"/><circle cx="208" cy="119" r="11"/><text x="208" y="119">3</text></g>
-      <g class="ret" data-r="5"><path d="M472 190 C472 150 340 150 340 186" marker-end="url(#ah)"/><circle cx="406" cy="160" r="11"/><text x="406" y="160">5</text></g>
-      <g class="ret" data-r="6"><path d="M604 190 C604 150 472 150 472 186" marker-end="url(#ah)"/><circle cx="538" cy="160" r="11"/><text x="538" y="160">6</text></g>
-      <g class="ret" data-r="7"><path d="M736 190 C736 110 472 110 472 186" marker-end="url(#ah)"/><circle cx="604" cy="130" r="11"/><text x="604" y="130">7</text></g>
-      <g class="ret" data-r="8"><path d="M868 190 C868 60 472 60 472 186" marker-end="url(#ah)"/><circle cx="670" cy="92" r="11"/><text x="670" y="92">8</text></g>
-      <g class="ret" data-r="10"><path d="M1000 190 C1000 20 76 20 76 186" marker-end="url(#ah)"/><circle cx="538" cy="62" r="11"/><text x="538" y="62">10</text></g>
-      <g class="ret" data-r="2"><path d="M318 250 C308 300 372 300 362 254" marker-end="url(#ah)"/><circle cx="340" cy="288" r="11"/><text x="340" y="288">2</text></g>
-      <g class="ret" data-r="4"><path d="M450 250 C440 300 504 300 494 254" marker-end="url(#ah)"/><circle cx="472" cy="288" r="11"/><text x="472" y="288">4</text></g>
-      <g class="ret" data-r="11"><path d="M428 250 C428 316 386 316 386 254" marker-end="url(#ah)"/><circle cx="407" cy="304" r="11"/><text x="407" y="304">11</text></g>
-      <g class="ret fwd" data-r="9"><path d="M752 250 C762 312 846 312 852 254" marker-end="url(#ah)"/><circle cx="802" cy="298" r="11"/><text x="802" y="298">9</text></g>
+      <g class="ret" data-r="2"><path d="M390 190 C390 140 150 140 150 186" marker-end="url(#ah)"/><circle cx="270" cy="152" r="11"/><text x="270" y="152">2</text></g>
+      <g class="ret" data-r="6"><path d="M660 190 C660 140 490 140 490 186" marker-end="url(#ah)"/><circle cx="575" cy="152" r="11"/><text x="575" y="152">6</text></g>
+      <g class="ret" data-r="7"><path d="M720 190 C720 105 520 105 520 186" marker-end="url(#ah)"/><circle cx="620" cy="126" r="11"/><text x="620" y="126">7</text></g>
+      <g class="ret" data-r="9"><path d="M920 190 C920 70 545 70 545 186" marker-end="url(#ah)"/><circle cx="733" cy="100" r="11"/><text x="733" y="100">9</text></g>
+      <g class="ret" data-r="10"><path d="M990 190 C990 20 80 20 80 186" marker-end="url(#ah)"/><circle cx="535" cy="62" r="11"/><text x="535" y="62">10</text></g>
+      <g class="ret" data-r="1"><path d="M110 290 C100 340 164 340 154 294" marker-end="url(#ah)"/><circle cx="132" cy="328" r="11"/><text x="132" y="328">1</text></g>
+      <g class="ret" data-r="4"><path d="M374 290 C374 345 294 345 294 258" marker-end="url(#ah)"/><circle cx="334" cy="327" r="11"/><text x="334" y="327">4</text></g>
+      <g class="ret" data-r="3"><path d="M418 290 C408 340 472 340 462 294" marker-end="url(#ah)"/><circle cx="440" cy="328" r="11"/><text x="440" y="328">3</text></g>
+      <g class="ret" data-r="5"><path d="M488 290 C478 340 542 340 532 294" marker-end="url(#ah)"/><circle cx="510" cy="328" r="11"/><text x="510" y="328">5</text></g>
+      <g class="ret fwd" data-r="8"><path d="M740 290 C750 345 930 345 940 294" marker-end="url(#ah)"/><circle cx="840" cy="332" r="11"/><text x="840" y="332">8</text></g>
     </g>
     <g class="nodes">
-      <g><rect x="20" y="190" width="112" height="60" rx="8"/><text class="n" x="76" y="213">Issue</text><text class="s" x="76" y="233">board</text></g>
-      <g class="stopn"><rect x="152" y="190" width="112" height="60" rx="8"/><text class="n" x="208" y="213">Intake</text><text class="s" x="208" y="233">contrato</text></g>
-      <g class="stopn"><rect x="284" y="190" width="112" height="60" rx="8"/><text class="n" x="340" y="213">Docs</text><text class="s" x="340" y="233">plano e spec</text></g>
-      <g><rect x="416" y="190" width="112" height="60" rx="8"/><text class="n" x="472" y="213">Build ∥ QA</text><text class="s" x="472" y="233">in_progress</text></g>
-      <g><rect x="548" y="190" width="112" height="60" rx="8"/><text class="n" x="604" y="213">Junção</text><text class="s" x="604" y="233">e2e uma vez</text></g>
-      <g class="gaten"><rect x="680" y="190" width="112" height="60" rx="8"/><text class="n" x="736" y="213">Gates</text><text class="s" x="736" y="233">in_review</text></g>
-      <g><rect x="812" y="190" width="112" height="60" rx="8"/><text class="n" x="868" y="213">Aprovação</text><text class="s" x="868" y="233">auto ou humana</text></g>
-      <g class="stopn"><rect x="944" y="190" width="112" height="60" rx="8"/><text class="n" x="1000" y="213">Merge</text><text class="s" x="1000" y="233">done</text></g>
+      <g><rect x="30" y="190" width="204" height="100" rx="8"/><text class="n" x="132" y="212">Plan</text><text class="s" x="132" y="238">Intake · Search · Contract</text><text class="s" x="132" y="256">contract.md</text><text class="s" x="132" y="274">acceptance.md</text></g>
+      <g class="stopn"><rect x="258" y="224" width="72" height="32" rx="8"/><text class="s" x="294" y="240">parada 1</text></g>
+      <g><rect x="354" y="190" width="204" height="100" rx="8"/><text class="n" x="456" y="212">Builder</text><text class="s" x="456" y="238">test plan · plan · tasks</text><text class="s" x="456" y="256">board · código ∥ testes</text><text class="s" x="456" y="274">in_progress</text></g>
+      <g class="gaten"><rect x="598" y="190" width="204" height="100" rx="8"/><text class="n" x="700" y="212">Validation and Review</text><text class="s" x="700" y="238">Junção · Gates</text><text class="s" x="700" y="256">e2e uma vez</text><text class="s" x="700" y="274">in_review</text></g>
+      <g class="stopn"><rect x="842" y="190" width="204" height="100" rx="8"/><text class="n" x="944" y="212">Delivery</text><text class="s" x="944" y="238">Ship · Merge</text><text class="s" x="944" y="256">parada 2: merge</text><text class="s" x="944" y="274">done</text></g>
     </g>
   </svg>
   </div>
 
   <ol class="rets" id="ret-list">
-    <li data-r="1"><span class="rn">1</span><div><strong>Intake → Issue</strong><p>O contrato não cobre tudo o que o card pede. As perguntas vão para o card, e o Intake recomeça com as respostas até o contrato fechar.</p></div></li>
-    <li data-r="2"><span class="rn">2</span><div><strong>Docs → Docs</strong><p>A pessoa recusa o plano técnico, a spec ou as tasks. O autor reescreve com a resposta registrada e pede aprovação de novo.</p></div></li>
-    <li data-r="3"><span class="rn">3</span><div><strong>Docs → Issue</strong><p>Uma decisão de produto ficou em aberto. A issue vai para <code>blocked</code> até o dono do produto responder; nenhuma suposição entra no plano.</p></div></li>
-    <li data-r="4"><span class="rn">4</span><div><strong>Build → Build</strong><p>O gate da tarefa sai vermelho. O agente corrige na mesma tarefa antes do commit.</p></div></li>
-    <li data-r="5"><span class="rn">5</span><div><strong>Build → Docs</strong><p>Um agente precisa escrever fora dos seus caminhos, ou o contrato precisa mudar. O arquiteto revisa o plano e a pessoa aprova a mudança.</p></div></li>
-    <li data-r="6"><span class="rn">6</span><div><strong>Junção → Build</strong><p>Um teste de regra ou o e2e falha depois de juntar as branches. O <code>claim-challenger</code> decide se o teste ou o código errou; volta para o agente do lado errado. A asserção nunca é afrouxada.</p></div></li>
-    <li data-r="7"><span class="rn">7</span><div><strong>Gates → Build</strong><p>Achados que resistiram ao <code>claim-challenger</code> voltam juntos ao agente da camada. Só há uma segunda rodada.</p></div></li>
-    <li data-r="8"><span class="rn">8</span><div><strong>Aprovação → Build</strong><p>A pessoa pede mudança. A issue volta para <code>in_progress</code> e o ciclo repassa pela junção e pelos gates.</p></div></li>
-    <li data-r="9"><span class="rn">9</span><div><strong>Gates → aprovação humana</strong><p>A segunda rodada ainda tem achado, um gate não rodou ou a política de risco não aprova sozinha.</p></div></li>
-    <li data-r="10"><span class="rn">10</span><div><strong>Merge → nova Issue</strong><p>A main fica vermelha depois do merge, ou o produto não valida. Vira uma issue nova ligada à original.</p></div></li>
-    <li data-r="11"><span class="rn">11</span><div><strong>Tarefa → Docs</strong><p>Um trigger inicia uma tarefa, mas a delivery da feature mãe não tem plano, spec, tasks aprovados ou a linha da tarefa. A execução volta ao Docs para construí-los; sem contrato fechado, o Docs volta ao Intake. A tarefa nunca é construída só pelo texto da sub-issue.</p></div></li>
+    <li data-r="1"><span class="rn">1</span><div><strong>Plan → Plan</strong><p>O contrato não cobre tudo o que o card pede, ou uma decisão de produto ficou em aberto. As perguntas vão para o card e a issue fica em <code>blocked</code> até o dono do produto responder; o Plan recomeça com as respostas até o contrato e o <code>acceptance.md</code> fecharem. Nenhuma suposição entra no plano.</p></div></li>
+    <li data-r="2"><span class="rn">2</span><div><strong>Builder → Plan</strong><p>O <code>acceptance.md</code> não foi aprovado, ou o manifesto não tem <code>## Test plan</code>. O Builder não começa: a execução volta ao Plan para fechar o que falta.</p></div></li>
+    <li data-r="3"><span class="rn">3</span><div><strong>Builder → Builder</strong><p>O gate da tarefa sai vermelho. O agente corrige na mesma tarefa antes do commit.</p></div></li>
+    <li data-r="4"><span class="rn">4</span><div><strong>Builder → pessoa</strong><p>Divergência que toca o <code>acceptance.md</code>: uma linha não pode ser entregue como está escrita. É a única parada do Builder: um comentário assinado no card com a linha, a evidência e a proposta. Com a resposta, o <code>acceptance.md</code> muda e só as linhas alteradas refazem o test plan, o plano e o board. Uma divergência que preserva todas as linhas o <code>architect</code> decide, e a construção segue.</p></div></li>
+    <li data-r="5"><span class="rn">5</span><div><strong>Tarefa → Builder</strong><p>Um trigger inicia uma tarefa, mas a delivery da feature mãe não tem o test plan, o <code>plan.md</code>, o <code>tasks.md</code>, o documento ou a linha da tarefa. A execução volta ao Builder para construí-los; sem <code>acceptance.md</code> aprovado ou sem <code>## Test plan</code> no manifesto, o Builder volta ao Plan. A tarefa nunca é construída só pelo texto da sub-issue.</p></div></li>
+    <li data-r="6"><span class="rn">6</span><div><strong>Validation → Builder</strong><p>Na Junção, um teste de regra ou o e2e falha depois de juntar as branches. O <code>claim-challenger</code> decide se o teste ou o código errou; volta para o agente do lado errado. A asserção nunca é afrouxada.</p></div></li>
+    <li data-r="7"><span class="rn">7</span><div><strong>Validation → Builder</strong><p>Nos Gates, achados que resistiram ao <code>claim-challenger</code> voltam juntos ao agente da camada. Só há uma segunda rodada.</p></div></li>
+    <li data-r="8"><span class="rn">8</span><div><strong>Validation → pessoa</strong><p>A segunda rodada dos gates ainda tem achado, ou o e2e precisa de dispensa. A entrega não segue para o Ship sem a decisão da pessoa.</p></div></li>
+    <li data-r="9"><span class="rn">9</span><div><strong>Delivery → Builder</strong><p>A pessoa pede mudança no pull request. O agente dono do caminho corrige, a issue volta para <code>in_progress</code> e a Validation repassa a junção e os gates no que mudou.</p></div></li>
+    <li data-r="10"><span class="rn">10</span><div><strong>Delivery → Plan</strong><p>A main fica vermelha depois do merge, ou o produto não valida. Vira uma issue nova ligada à original, que entra pelo Plan.</p></div></li>
   </ol>
-  <div class="legend"><span><i class="lg-happy"></i> caminho feliz</span><span><i class="lg-ret"></i> retorno</span><span>Borda laranja: parada da pessoa (contrato, plano e spec, push e merge).</span></div>
+  <div class="legend"><span><i class="lg-happy"></i> caminho feliz</span><span><i class="lg-ret"></i> retorno</span><span>Borda laranja: parada da pessoa (parada 1: contrato e acceptance.md; parada 2: merge) e a divergência do Builder.</span></div>
 </section>
 
 <section aria-labelledby="phases">
   <h2 id="phases">Agentes por fase</h2>
   <p class="lede">Borda tracejada marca agente novo nesta mudança.</p>
   <div class="phgrid">
-    <div class="ph"><span class="t">1 · Intake</span>
-      <span class="ag new"><b>architect</b><i>Opus 5.5 · high · define as camadas e o alcance das buscas</i></span>
-      <span class="ag new"><b>code-scout × N</b><i>Haiku 5.5 low · Sonnet 5.5 medium</i></span>
-      <span class="ag"><b>web-fetch</b><i>link citado na issue</i></span>
-      <span class="ag human"><b>pessoa</b><i>responde as perguntas do contrato</i></span>
+    <div class="ph"><span class="t">1 · Plan</span>
+      <span class="ag"><b>Intake · orquestrador</b><i>só consultas: issue, board e trabalho anterior</i></span>
+      <span class="ag new"><b>Search · code-search</b><i>o repositório e um por área</i></span>
+      <span class="ag new"><b>Search · docs-search</b><i>documentos, ADRs e referências</i></span>
+      <span class="ag new"><b>delivery-plan</b><i>tenta refutar as afirmações da busca e do contrato</i></span>
+      <span class="ag"><b>Contract · orquestrador</b><i>contract.md, acceptance.md e o manifesto com <code>## Test plan</code></i></span>
+      <span class="ag human"><b>pessoa · parada 1</b><i>aprova o contract.md e o acceptance.md juntos</i></span>
     </div>
-    <div class="ph"><span class="t">2 · Docs</span>
-      <span class="ag new"><b>architect</b><i>plano técnico e contrato em código</i></span>
-      <span class="ag"><b>doc-writer-deep</b><i>Sonnet 5.5 · high · spec temporária</i></span>
-      <span class="ag script"><b>validate_spec · validate_tasks</b><i>script</i></span>
-      <span class="ag human"><b>pessoa</b><i>aprova plano, spec e tasks</i></span>
+    <div class="ph"><span class="t">2 · Builder</span>
+      <span class="ag new"><b>qa-test-builder · test plan</b><i>roda test-management e grava <code>test-cases/&lt;area&gt;/&lt;feature&gt;.md</code>, commitado</i></span>
+      <span class="ag script"><b>coverage.sh</b><i>script: test plan × acceptance.md</i></span>
+      <span class="ag new"><b>architect</b><i>plan.md (a spec, se o contrato escolheu spec), indicadores, tasks.md e o commit do contrato</i></span>
+      <span class="ag"><b>doc-writer</b><i>só para uma story ou uma feature</i></span>
+      <span class="ag"><b>claim-challenger</b><i>desafia o plano</i></span>
+      <span class="ag"><b>board-sync · board</b><i>story e IDs dos cenários na issue, uma sub-issue por task</i></span>
+      <span class="ag new"><b>backend-builder · frontend-builder · frontend-ui-builder</b><i>em paralelo, cada um nos seus caminhos</i></span>
+      <span class="ag new"><b>qa-test-builder · acceptance</b><i>em paralelo, worktree própria <code>&lt;board_id&gt;-qa</code></i></span>
+      <span class="ag human"><b>pessoa</b><i>só numa divergência do acceptance.md</i></span>
     </div>
-    <div class="ph"><span class="t">3 · Build ∥ QA</span>
-      <span class="ag new"><b>backend-builder</b><i>Opus 5.5 · high</i></span>
-      <span class="ag new"><b>frontend-builder</b><i>Opus 5.5 · high</i></span>
-      <span class="ag new"><b>frontend-ui-builder</b><i>Sonnet 5.5 · high</i></span>
-      <span class="ag new"><b>qa-test-builder</b><i>Sonnet 5.5 · high · worktree própria</i></span>
-      <span class="ag script"><b>gate da tarefa</b><i>lint, tsc e teste do workspace</i></span>
+    <div class="ph"><span class="t">3 · Validation and Review</span>
+      <span class="ag"><b>Junção · orquestrador</b><i>junta as branches, roda testes, tipos e lint, e o e2e uma vez</i></span>
+      <span class="ag"><b>claim-challenger</b><i>decide se um teste vermelho errou no teste ou no código</i></span>
+      <span class="ag new"><b>Gates · architect</b><i>só leitura: fluxo, lugar e superfície pública</i></span>
+      <span class="ag"><b>backend-review · frontend-review</b><i>pelas camadas do diff</i></span>
+      <span class="ag"><b>factory-verifier</b><i>julga cada teste de aceitação</i></span>
+      <span class="ag"><b>storybook-check</b><i>quando o diff toca componentes ou stories</i></span>
+      <span class="ag"><b>UX · ux-heuristics</b><i>agente geral, quando muda um fluxo de usuário</i></span>
+      <span class="ag"><b>Security · security-review</b><i>agente geral</i></span>
     </div>
-    <div class="ph"><span class="t">4 · Junção</span>
-      <span class="ag"><b>orquestrador</b><i>junta as branches em factory/&lt;key&gt;</i></span>
-      <span class="ag script"><b>check_proofs.py</b><i>unidade e integração</i></span>
-      <span class="ag script"><b>e2e no browser</b><i>uma vez, sem concorrência</i></span>
+    <div class="ph"><span class="t">4 · Delivery</span>
+      <span class="ag"><b>Ship · git-ship</b><i>push e pull request, pronto ou draft pelos gatilhos de revisão</i></span>
+      <span class="ag"><b>Merge · gh-cli</b><i>só quando a pessoa pede</i></span>
+      <span class="ag human"><b>pessoa · parada 2</b><i>autoriza o merge</i></span>
     </div>
-    <div class="ph"><span class="t">5 · Gates</span>
-      <span class="ag new"><b>architect</b><i>confere indicadores e tradeoffs</i></span>
-      <span class="ag"><b>backend-review · frontend-review</b><i>Sonnet 5.5 · high</i></span>
-      <span class="ag"><b>sdd-verifier</b><i>Opus 5.5 · high · julga cada teste</i></span>
-      <span class="ag"><b>storybook-check</b><i>Sonnet 5.5 · medium · UI</i></span>
-      <span class="ag"><b>UX · ux-heuristics</b><i>agente geral · Sonnet 5.5</i></span>
-      <span class="ag"><b>Security · security-review</b><i>agente geral · Opus 5.5</i></span>
-    </div>
-    <div class="ph"><span class="t">6 · Aprovação</span>
-      <span class="ag script"><b>política de risco</b><i>script, sem modelo</i></span>
-      <span class="ag human"><b>pessoa</b><i>quando a política não aprova</i></span>
-    </div>
-    <div class="ph"><span class="t">7 · Merge</span>
-      <span class="ag"><b>git-ship</b><i>Sonnet 5.5 · medium · push e PR</i></span>
-      <span class="ag human"><b>pessoa</b><i>autoriza push e merge</i></span>
-    </div>
-    <div class="ph across"><span class="t">Todas as fases</span>
+    <div class="ph across"><span class="t">Todas as etapas</span>
       <span class="ag"><b>orquestrador</b><i>Opus 5.5 · high · processo</i></span>
-      <span class="ag new"><b>delivery-plan</b><i>Opus 5.5 · high · tenta refutar as afirmações do Plan (Search e Contrato)</i></span>
-      <span class="ag"><b>claim-challenger</b><i>Opus 5.5 · high · tenta refutar as afirmações do plano técnico, o teste vermelho e os achados</i></span>
-      <span class="ag new"><b>board-sync</b><i>script + Haiku 5.5 · local para board</i></span>
+      <span class="ag new"><b>board-sync</b><i>script + Haiku 5.5 · local para board, ao fim de cada etapa</i></span>
     </div>
   </div>
   <div class="ilegend"><span><i class="sw"></i>agente que já existe</span><span><i class="sw dash"></i>agente novo</span><span><i class="sw scr"></i>script</span><span><i class="sw hum"></i>pessoa</span></div>
@@ -355,7 +339,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   <div class="tbl"><table>
     <thead><tr><th>Entrega</th><th>Conteúdo</th><th>Quem usa</th></tr></thead>
     <tbody>
-      <tr><td>Camadas</td><td>quais workspaces mudam e em que direção dependem (<code>database ← core ← api ◄ type App ◄ clients</code>)</td><td>Intake, para limitar as buscas; Docs, para cortar as tasks</td></tr>
+      <tr><td>Camadas</td><td>quais workspaces mudam e em que direção dependem (<code>database ← core ← api ◄ type App ◄ clients</code>)</td><td>Plan, para limitar as buscas; Builder, para cortar as tasks</td></tr>
       <tr><td>Responsabilidades</td><td>cada parte do trabalho com seu agente e seus caminhos de escrita</td><td>orquestrador, ao despachar; gates, ao achar escrita fora do caminho</td></tr>
       <tr><td>Contrato</td><td>tipos, schemas e rotas do <code>type App</code>, em código, sem lógica</td><td><code>backend-builder</code>, <code>frontend-builder</code> e <code>qa-test-builder</code>, sem verem um ao outro</td></tr>
       <tr><td>Indicadores</td><td>o que medir e o valor-alvo: tempo de resposta, queries por rota, tamanho do bundle, cobertura das regras</td><td><code>check_proofs.py</code> e gates, que medem em vez de opinar</td></tr>
@@ -403,8 +387,8 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
 <section aria-labelledby="docs">
   <h2 id="docs">Docs fora do repositório</h2>
   <div class="why">
-    <div><h3>Repositório</h3><p class="muted">Só código e testes. O nome de cada teste descreve o caso de uso. A fábrica não escreve spec, ADR nem <code>STATE.md</code>, salvo pedido da pessoa.</p></div>
-    <div><h3>Durante a execução</h3><p class="muted">Plano, spec, tasks, proofs e verification ficam em <code>.specs/</code> da worktree, listado em <code>.git/info/exclude</code>, e somem com a worktree no merge.</p></div>
+    <div><h3>Repositório</h3><p class="muted">Só código, testes e o test plan (<code>test-cases/</code>). O nome de cada teste descreve o caso de uso. A fábrica não escreve spec, ADR nem <code>STATE.md</code>, salvo pedido da pessoa.</p></div>
+    <div><h3>Durante a execução</h3><p class="muted">Plano, spec, tasks, proofs e verification ficam em <code>.specs/&lt;board_id&gt;/</code> na raiz do repositório, listado em <code>.git/info/exclude</code>, fora do git. A pasta fica depois do merge; a worktree é removida.</p></div>
     <div><h3>Compatível com o tlc</h3><p class="muted">Os scripts aceitam <code>--root</code> e já ignoram <code>.specs/</code> ao checar árvore suja (<code>check_proofs.py:145-149</code>).</p></div>
     <div><h3>Board</h3><p class="muted"><code>board-sync</code> copia status, <code>## Evidence</code> e um resumo assinado. Do board só lê as palavras da pessoa. Roda a cada troca de etapa e numa rotina de 30 minutos.</p></div>
   </div>

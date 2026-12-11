@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# Creates the QA's worktree at the contract commit, so QA sees the contract files and nothing a
-# builder wrote. The agent's own `isolation: worktree` is not used: it is cut from origin's
-# default branch, which does not have the contract commit, made locally on factory/<key>.
-# Usage: bash qa-worktree.sh <key> <contract-sha>  (from the target repository's root)
+# Creates the QA's worktree at the contract commit, so QA sees the test plan and the contract and
+# nothing a builder wrote. The agent's own `isolation: worktree` is not used: it is cut from
+# origin's default branch, which does not have the contract commit, made locally on <board_id>.
+# Usage: bash qa-worktree.sh <board_id> <contract-sha>  (from the target repository's root)
 # Prints the worktree's path. Running it again on an existing worktree only prints the path.
 set -euo pipefail
 
-KEY="${1:?usage: qa-worktree.sh <key> <contract-sha>}"
-SHA="${2:?usage: qa-worktree.sh <key> <contract-sha>}"
-case "$KEY" in
-  */* | .* | *..* | *[A-Z]*) echo "error: the key is the issue key in lowercase: $KEY" >&2; exit 2 ;;
+ID="${1:?usage: qa-worktree.sh <board_id> <contract-sha>}"
+SHA="${2:?usage: qa-worktree.sh <board_id> <contract-sha>}"
+case "$ID" in
+  */* | .* | *..*) echo "error: invalid board id: $ID" >&2; exit 2 ;;
 esac
 
 ROOT="$(git rev-parse --show-toplevel)"
@@ -18,8 +18,8 @@ if [ "$ROOT" != "$(pwd -P)" ]; then
   exit 2
 fi
 
-WT=".claude/worktrees/delivery-$KEY-qa"
-BRANCH="factory/$KEY-qa"
+WT=".claude/worktrees/$ID-qa"
+BRANCH="$ID-qa"
 
 if [ -d "$WT" ]; then
   echo "$ROOT/$WT"
@@ -27,8 +27,8 @@ if [ -d "$WT" ]; then
 fi
 
 git cat-file -e "$SHA^{commit}" 2>/dev/null || { echo "error: no commit $SHA" >&2; exit 2; }
-if ! git merge-base --is-ancestor "$SHA" "factory/$KEY"; then
-  echo "error: $SHA is not on factory/$KEY" >&2
+if ! git merge-base --is-ancestor "$SHA" "refs/heads/$ID"; then
+  echo "error: $SHA is not on $ID" >&2
   exit 2
 fi
 

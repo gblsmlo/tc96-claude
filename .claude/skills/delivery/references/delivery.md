@@ -1,4 +1,4 @@
-# Docs, Build and QA, Junction, Gates, Ship, Merge
+# Builder, Validation and Review, Delivery
 
 Every dispatch below follows `isolation.md`: fresh agents, briefs of files, the author never the judge, claims challenged before they enter the plan.
 
@@ -9,7 +9,7 @@ A feature a person uses in the browser is not delivered until a real browser wal
 | Rule | What it means |
 | --- | --- |
 | Only what needs a browser | The browser proves what a simulated DOM or a mocked runtime cannot: real focus and keyboard, navigation between pages, and the chain browser → app server → api with a signed-in session. Everything else stays in `*.acceptance.test.ts`. |
-| One journey file per feature | `<feature>.e2e.ts`, in the folder the manifest names. One `test` per criterion of `## Proofs` marked `browser`, at most five, sharing one sign-in. A second file needs a reason in `plan.md`. |
+| One journey file per feature | `<feature>.e2e.ts`, in the folder the manifest names. One `test` per scenario of the test plan at level `e2e`, at most five, sharing one sign-in. A second file needs a reason in `plan.md`. |
 | State through the api or the seed | Data is prepared by api calls or the repository's seed and fixtures, never by clicking through other screens. Sign-in uses the repository's stored session when it has one. |
 | Only the feature's file runs | The repository's e2e command with the file path, one worker, no retries, trace and screenshot on failure only. The whole suite belongs to CI. |
 | Once, alone, with a ceiling | At the junction, with no agent running. The stack starts for this run and stops after it. The run has a ceiling: 5 minutes and five tests per file, a proposed default until the history below has ten runs of the repository; over it is a finding against the spec's size, never a skip. |
@@ -25,24 +25,57 @@ Every browser run, the rerun included, appends one line to `<repo>/.specs/e2e-hi
 
 A repository rule that forbids running or writing e2e is recorded as a divergence in the run log; the browser proof still runs. Only the person's words in the chat waive it for one run, and the waiver is written to `proofs.md` and to the pull request body.
 
-## Docs
+## Builder
 
-1. **A branch of its own.** From the target repository's root, create the worktree of this run, so the plan and the code never land on another feature's branch (`FAC-06`), and stay inside the session's working directory (`FAC-18`):
+The Builder turns the approved plan into a test plan, the delivery's documents and the code. Its parts are the Test Plan, the Specs, the Metrics, the Artifacts and the Implementation.
+
+- **The contract between the stages is `acceptance.md`**, written and approved in the Plan stage. The Builder follows it and asks the person nothing; it stops only for a divergence that touches it (`### Divergence`).
+- **A missing input goes back to the Plan.** Without an approved `acceptance.md` or the manifest's `## Test plan`, the Builder does not start (`FAC-15`).
+- **The test plan is the project's record.** It lives in `test-cases/` and is committed; everything else the Builder writes for planning lives in `.specs/<board_id>/` at the repository root, outside git (`FAC-11`).
+
+| Input, from the Plan stage, in `.specs/<board_id>/` | Used by |
+| --- | --- |
+| `acceptance.md`: each row's asked item, "done when" and decision | the test plan, `qa-test-builder`, the coverage check, `architect`, the board |
+| `manifest.md`, its `## Test plan`: the area under `test-cases/`, the feature file and the ID prefix | the test plan |
+| `contract.md`, `manifest.md`, `plan/current-state.md` | `architect` |
+
+| Output | Where | In git |
+| --- | --- | --- |
+| The test plan | `test-cases/<area>/<feature>.md`, and its line in the folder's index | yes |
+| The technical plan | `.specs/<board_id>/plan.md` | no |
+| The document, only for a `story` or a `feature` (for a `spec`, `plan.md` is the spec) | `.specs/<board_id>/<story\|feature>.md` | no |
+| The tasks, written by `architect` with the plan | `.specs/<board_id>/tasks.md` | no |
+| The story and the acceptance criteria | the issue's body on the board | no |
+| One sub-issue per task, with its criteria and scenario IDs | the board | no |
+| The contract, the code and the tests | the branch `<board_id>` | yes |
+
+1. **Branch.** From the target repository's root, create the worktree of this run, so the code never lands on another feature's branch (`FAC-06`) and stays inside the session's working directory (`FAC-18`):
 
    ```bash
-   bash <this skill>/scripts/worktree.sh <key> <default>
+   bash <this skill>/scripts/worktree.sh <board_id> <default>
    ```
 
-   `<key>` is the issue key in lowercase (`st-67`, `gh-123`). The script fetches `origin/<default>`, adds `.claude/worktrees/delivery-<key>` on `factory/<key>` and prints its path; record it in the run log. `.specs/` is excluded from git: the plan, the delivery's document, the tasks, `proofs.md` and `verification.md` live there during the run and never reach a commit (`FAC-11`).
-2. **The technical plan.** Dispatch `architect` in Docs mode with `contract.md`, `manifest.md` and `plan/current-state.md`, never a search report (`FAC-16`). It writes `.specs/features/<key>/plan.md` (capability, layers, flow, placement, public surface, responsibilities, contract, indicators, tradeoffs, open items) and the contract files in `packages/core/<domain>`, and commits the contract files alone on `factory/<key>`: `feat(<domain>): add the <feature> contract`. Record that commit's SHA in `run.md` as `Contract commit:`; the QA's worktree is cut from it (Build and QA step 3). A contract the architect changes later is a new commit, recorded the same way.
-3. **The document.** `doc-writer` is the writer of the delivery: it writes the document the decision policy chose under `## Document` (`contract-loop.md`). The plan and the document are written on the factory's recommendation for every `blocking` row, and mark the parts that depend on its answer. Dispatch it with the skill of that document and `contract.md`, `plan.md` and `current-state.md`: `doc-feature` for a feature, `doc-story` for a story; a spec goes to its deep tier, `doc-writer-deep`, with `doc-spec`. It writes `.specs/features/<key>/<spec|feature|story>.md` as Draft and marks every gap. It gets no search report and no summary of the Search or Contract conversation. With `tasks` only, skip this step.
-4. **The challenge.** Send `claim-challenger` the claims the plan and the document make: each contract row is covered by a named requirement; each "done when" can be checked by a test or a command; each criterion `plan.md`'s `## Proofs` marks below `browser` can be proven without a real browser; each fact about the code a contract row or a `blocking` question rests on; each indicator has a command that measures it. Correct what is refuted; an `unproven` claim becomes a premise or a `blocking` question by the decision policy (`contract-loop.md`).
-5. **The tasks.** Dispatch `doc-writer` with `doc-tasks`, `contract.md`, `plan.md` and the document, to write `.specs/features/<key>/tasks.md`: small tasks, each with its done-when line, and one proof per criterion. Each task names the agent and the write paths of `plan.md`'s responsibilities, so no task has two builders. The proof of a business rule is an acceptance test that `qa-test-builder` writes.
-6. **Stop 1.** Post the sheet and wait for the person (`contract-loop.md` § 3): the contract, the plan, the document and the tasks are approved together, with only the `blocking` questions. On approval, follow `contract-loop.md` § 4, which ends with the next step.
-7. **The sub-issues.** Only after the person approved at stop 1 (`FAC-08`), register the tasks of `tasks.md` on the board, through `board-multica` or `board-gh`:
+   The script fetches `origin/<default>`, adds `.claude/worktrees/<board_id>` on the branch `<board_id>` and prints its path; record it in the run log.
+2. **Test Plan.** Dispatch `qa-test-builder` in test-plan mode with `acceptance.md`, the manifest's `## Test plan`, the repository's `test-cases/` index and the feature file when it exists, and the worktree's absolute path. It runs `test-management` in write mode: one scenario per criterion, plus the error, the limit and the security rule each criterion implies, each with a stable ID, its origin (the `acceptance.md` row), type, level, priority and tags, and an empty proof listed as a gap. It follows the format the repository's `test-cases/` already uses, writes only under `test-cases/`, and commits that alone on `<board_id>`: `test(<area>): add the test plan for <feature>`. Record the SHA in `run.md` as `Test plan commit:`.
+3. **Coverage.** From the repository root, check that the test plan and `acceptance.md` cover each other:
 
-   - **One sub-issue per task, never per batch or per agent**, unless the argument says `--subissues phase`: then one sub-issue per phase, with its tasks as a checklist in its body, and the `## Tasks` table points each task to its phase's sub-issue. By task, a `tasks.md` with 20 tasks gives 20 sub-issues, the junction's check tasks included. Each is a Task under the issue, with the issue's capability, the `kind:*` of its agent's discipline, status `backlog`, and the task's done-when line as its `## Done when`.
-   - **The title is for a person: it says what exists when the sub-issue closes.** `[<CAP>][<KIND>] <the delivered result, in plain words> [<issue key>]`. Write the result a reader can see or check, not the work the agent does. Never put a task or phase code (`T5`, `P2`), a requirement ID or a file path in it; those stay in `tasks.md` and the `## Tasks` table.
+   ```bash
+   bash <this skill>/scripts/coverage.sh .specs/<board_id>/acceptance.md <worktree>/test-cases/<area>/<feature>.md
+   ```
+
+   Exit 0 goes on. Exit 1 prints each `uncovered` row and each `orphan` scenario; they go back to step 2, once, and a row still uncovered after that is a divergence. Exit 2 is a missing file or a test plan with no origin column, back to step 2. `acceptance.md` never changes here.
+4. **Specs, Metrics, Artifacts and the tasks.** Dispatch `architect` in Builder mode with `acceptance.md`, `contract.md`, `manifest.md`, `plan/current-state.md` and the test plan, never a search report (`FAC-16`). It writes `.specs/<board_id>/plan.md` (capability, model, layers, flow, placement, public surface, responsibilities, contract, indicators, proofs, tradeoffs, open items), `.specs/<board_id>/tasks.md` and the contract files in `packages/core/<domain>`.
+   - **The spec.** When `contract.md`'s `## Document` chose `spec`, `plan.md` is the spec: what each consumer codes against (the contract's shapes, errors and invariants) is in it, and no other spec is written.
+   - **Proofs** copy each scenario's level from the test plan; the test plan owns it. A level the architect disagrees with goes to its gaps, with the reason, and becomes a claim in step 6.
+   - **Indicators** are the Metrics: each risk with what to measure, the command and the target. The Junction measures them.
+   - **The tasks** come from `## Responsibilities`: small tasks in phases (setup, foundation, one per group of criteria, polish), each with its ID (`T1`, `T2`…), its done-when line, the scenario IDs it closes, its agent, its write paths and its dependencies, so no task has two builders; then the check tasks the Junction closes (tests, type check, lint, the browser proof, the indicators).
+   - **The contract commit** is the Artifact the QA's worktree is cut from: the contract files alone on `<board_id>`, `feat(<domain>): add the <feature> contract`. Record its SHA in `run.md` as `Contract commit:`. A delivery with no contract in code (the contract is a command's questions and flags, stated in `plan.md`) records `Contract commit:` as the test plan commit. A contract the architect changes later is a new commit, recorded the same way.
+5. **The document.** Only when `contract.md`'s `## Document` chose `story` or `feature`: dispatch `doc-writer` with `doc-story` or `doc-feature` and `acceptance.md`, `plan.md` and the test plan. It writes `.specs/<board_id>/<story|feature>.md` as Draft and marks every gap; it gets no search report and no summary of the Plan stage's conversation. With `spec` or `tasks` only, skip this step.
+6. **The challenge.** Send `claim-challenger` the claims the plan makes: each fact about the code the plan rests on; each indicator has a command that measures it; each level the architect disagrees with. Correct what is refuted. A level change that holds goes into `qa-test-builder`'s acceptance brief in step 8, which proves the scenario at that level and updates its level in the test plan in the same commit. An `unproven` claim that touches `acceptance.md` is a divergence; any other becomes a premise with its risk in `plan.md`'s open items.
+7. **Board.** Through `board-multica` or `board-gh`, read every write back before the next (`BMC-07`, `BGH-06`):
+   - **The issue body** keeps what the Plan stage wrote and gains two things: `## Story`, the story the document states (for a feature, its summary; for a spec or `tasks` only, `plan.md`'s `## Capability` in one paragraph), and, in the `## Done when` the Plan stage wrote, each criterion's scenario IDs. Nothing else in the body changes. Use `--no-start` on Multica.
+   - **One sub-issue per task, never per batch or per agent**, unless the argument says `--subissues phase`: then one sub-issue per phase, with its tasks as a checklist in its body, and the `## Tasks` table points each task to its phase's sub-issue. Each is a Task under the issue, with the issue's capability, the `kind:*` of its agent's discipline, status `backlog`, and under `## Done when` the task's done-when line and the criteria and scenario IDs it closes.
+   - **The title is for a person: it says what exists when the sub-issue closes.** `[<CAP>][<KIND>] <the delivered result, in plain words> [<issue key>]`. Write the result a reader can see or check, not the work the agent does. Never put a task or phase code (`T5`, `P2`), a requirement or scenario ID or a file path in it; those stay in `tasks.md` and the `## Tasks` table.
 
      | Not this | This |
      | --- | --- |
@@ -54,7 +87,7 @@ A repository rule that forbids running or writing e2e is recorded as a divergenc
 
      ```markdown
      ## Progress
-     Stage: Build · 2026-11-22
+     Stage: Builder · 2026-11-22
 
      ### Phase 1 · Foundation (0/4)
      - [ ] ST-88 Tests that prove each search rule
@@ -63,46 +96,51 @@ A repository rule that forbids running or writing e2e is recorded as a divergenc
 
    - **The task map in `run.md`**, under `## Tasks`: one row per task with its phase, agent, sub-issue identifier, status and evidence (commit SHA, or the `proofs.md` entry for a check task). `board-sync` mirrors this table and nothing else; a task missing from it does not reach the board.
 
-   Read every sub-issue back before the next (`BMC-07`, `BGH-06`). The step is complete only when the count of sub-issues equals the count of tasks in `tasks.md` (or of phases, with `--subissues phase`); a missing one is retried once and then reported at the next stop, never skipped.
-
-## Build and QA
-
-1. The session's working directory must be the target repository: the builders work in the `factory/<key>` worktree and `qa-test-builder` in its own worktree, both under the repository's `.claude/worktrees/`. If it is not, stop: Intake step 2 should have caught it, and moving the delivery to a session opened in the right folder needs the person's words (`FAC-13`).
-2. Write `<run>/acceptance.md` from the approved `contract.md`: one row per contract row with `#`, `Asked` (verbatim), `Done when` and `Decision` (the rule of the policy, or the question and the person's words). Leave out `Exists today`, every `file:line` and everything from `current-state.md` (`FAC-12`).
-3. Cut the QA's worktree from the contract commit, from the repository root:
+   The step is complete only when the count of sub-issues equals the count of tasks in `tasks.md` (or of phases, with `--subissues phase`); a missing one is retried once and then reported, never skipped.
+8. **Implementation.** The session's working directory must be the target repository: the builders work in the `<board_id>` worktree and `qa-test-builder` in its own, both under the repository's `.claude/worktrees/`. If it is not, stop: moving the delivery to a session opened in the right folder needs the person's words (`FAC-13`). Cut the QA's worktree from the contract commit, from the repository root:
 
    ```bash
-   bash <this skill>/scripts/qa-worktree.sh <key> <contract commit>
+   bash <this skill>/scripts/qa-worktree.sh <board_id> <contract commit>
    ```
 
-   It adds `.claude/worktrees/delivery-<key>-qa` on `factory/<key>-qa`, at the contract commit: the contract files and nothing a builder writes, because the builders commit to `factory/<key>` only. Record its path in the run log. Do not dispatch `qa-test-builder` with `isolation: "worktree"`: that worktree is cut from the default branch on origin, which does not hold the contract commit.
+   It adds `.claude/worktrees/<board_id>-qa` on the branch `<board_id>-qa`, at the contract commit: the test plan, the contract files and nothing a builder writes, because the builders commit to `<board_id>` only. Record its path in the run log. Do not dispatch `qa-test-builder` with `isolation: "worktree"`: that worktree is cut from the default branch on origin, which does not hold the contract commit.
 
-   Then, with `factory/<key>` at the contract commit, dispatch in one message, each fresh:
+   Then, with `<board_id>` at the contract commit, dispatch in one message, each fresh:
 
    | Agent | Brief | Writes |
    | --- | --- | --- |
-   | `backend-builder` | its tasks, `plan.md`, the document's excerpts the tasks cite, the project's check commands | `packages/core/<domain>` outside the contract files, the stores and tables in `packages/infra/database`, the provider clients in `packages/infra/<provider>`, `apps/api` |
+   | `backend-builder` | its tasks, `plan.md`, the excerpts of the document or the plan the tasks cite, the project's check commands | `packages/core/<domain>` outside the contract files, the stores and tables in `packages/infra/database`, the provider clients in `packages/infra/<provider>`, `apps/api` |
    | `frontend-builder` | its tasks, `plan.md`, the document's excerpts, the project's check commands | client routes, features and Hooks |
    | `frontend-ui-builder` | the base components `plan.md` lists, the document's excerpts | the UI folder |
-   | `qa-test-builder` | `acceptance.md`, `plan.md`'s `## Contract`, `## Public surface` and `## Proofs` copied into the brief, the manifest's browser-test lines (the e2e folder, how the stack starts, the seed and fixtures, the stored session), the contract files, and the QA worktree's absolute path as the only folder it works and commits in, nothing else | acceptance tests, committed on `factory/<key>-qa` |
+   | `qa-test-builder`, acceptance mode | `acceptance.md`, the test plan, the level changes step 6 upheld, `plan.md`'s `## Contract` and `## Public surface` copied into the brief, the manifest's browser-test lines (the e2e folder, how the stack starts, the seed and fixtures, the stored session), the contract files, and the QA worktree's absolute path as the only folder it works and commits in, nothing else | acceptance tests named after their scenarios, committed on `<board_id>-qa` |
 
-   Skip an agent whose layer `plan.md` does not touch, and write why in the run log. `frontend-builder` depends on `type App`, which the contract commit already exports, so it does not wait for `backend-builder`. A brief never carries another agent's report, and `qa-test-builder` never gets a task, a diff, a builder's branch, `contract.md`, `current-state.md` or the whole plan (`ISO-02`, `FAC-12`).
-4. Each builder makes one commit per task, after running the project's check commands (type check, lint, the tests of its paths). The gate of a builder's task also fails when its diff touches a path outside its write paths, a contract file or an acceptance test (`git diff --name-only`), or adds a public export `plan.md` does not list under `## Public surface`.
-5. A builder that needs to write outside its paths, add a public export, or needs the contract to change, stops and says so. The orchestrator sends it to `architect`, who decides by the approved plan, and the build goes on without asking. A decision that changes a contract row's delivery or "done when", breaks a contract consumed outside this delivery, or changes a version is written to `run.md`'s `## Changes after stop 1` with the architect's reason: it is a review trigger at Ship, never a stop here.
-6. Board, per task, never per agent. When an agent is dispatched, its tasks go to `in_progress` in the `## Tasks` table of `run.md`. When its report names a task's commit, that task goes to `in_review` with the SHA as its evidence. Run `board-sync` once at the end of the stage: it moves each sub-issue, writes its `## Evidence`, and ticks its box in the issue's `## Progress`.
+   Skip an agent whose layer `plan.md` does not touch, and write why in the run log. `frontend-builder` depends on `type App`, which the contract commit already exports, so it does not wait for `backend-builder`. A brief never carries another agent's report, and `qa-test-builder` never gets a task, a diff, a builder's branch, `contract.md`, `plan/current-state.md` or the whole plan (`ISO-02`, `FAC-12`).
+9. **Commit per task.** Each builder makes one commit per task, after running the project's check commands (type check, lint, the tests of its paths). The gate of a builder's task also fails when its diff touches a path outside its write paths, a contract file, an acceptance test or `test-cases/` (`git diff --name-only`), or adds a public export `plan.md` does not list under `## Public surface`.
+10. **Board, per task, never per agent.** When an agent is dispatched, its tasks go to `in_progress` in the `## Tasks` table of `run.md`. When its report names a task's commit, that task goes to `in_review` with the SHA as its evidence. Run `board-sync` once at the end of the stage: it moves each sub-issue, writes its `## Evidence`, and ticks its box in the issue's `## Progress`.
+
+### Divergence
+
+The Builder's only stop. An agent that finds something it cannot do by the plan stops and says so; the orchestrator sorts it:
+
+| The divergence | Goes to | The build |
+| --- | --- | --- |
+| A write path, a public export, a placement or a contract change that keeps every `acceptance.md` row's delivery and "done when" | `architect`, who decides by the plan and records it with its reason | goes on, without asking |
+| A row of `acceptance.md` that cannot be delivered as written: the code does not allow it, its "done when" cannot be checked, a premise of the Plan stage does not hold, a contract consumed outside this delivery would break, or a version changes | the person: one signed comment `**[tc96:delivery · Builder · divergence]**` with the row, the evidence and the factory's proposal, and the same in the chat | waits for the person's words |
+
+On the person's answer, `acceptance.md` changes with their quote, and steps 2 to 7 run again over the changed rows only. Every divergence, decided by the architect or by the person, is written to `run.md`'s `## Changes after stop 1`: it is a review trigger at Ship.
 
 ## Junction
 
-1. **Join.** After every agent finished, from the repository root run `bash <this skill>/scripts/join.sh <key>`: it merges `factory/<key>-qa`, the QA's branch, into `factory/<key>`, fast-forward when possible, otherwise with a merge commit. Exit 3 is a conflict, already aborted, with the paths printed: two agents wrote the same path, a plan defect sent to `architect`, never resolved by hand.
-2. **Unit and integration.** Run the project's test command, type check and lint once on HEAD: the acceptance tests of `qa-test-builder` and the builders' own tests. Write the command, its output and the date in `.specs/features/<key>/proofs.md`.
-3. **The browser proof, once.** Only now, with no agent running, start the stack and run the feature's `*.e2e.ts` files as `## The browser proof` says. Record the command, its output, the duration and the date in `proofs.md`, and append the history line. When `## Proofs` has a `browser` row and no `*.e2e.ts` file exists, or the run did not happen, the junction is red: the missing spec goes back to `qa-test-builder`.
+1. **Join.** After every agent finished, from the repository root run `bash <this skill>/scripts/join.sh <board_id>`: it merges `<board_id>-qa`, the QA's branch, into `<board_id>`, fast-forward when possible, otherwise with a merge commit. Exit 3 is a conflict, already aborted, with the paths printed: two agents wrote the same path, a plan defect sent to `architect`, never resolved by hand.
+2. **Unit and integration.** Run the project's test command, type check and lint once on HEAD: the acceptance tests of `qa-test-builder` and the builders' own tests. Write the command, its output and the date in `.specs/<board_id>/proofs.md`.
+3. **The browser proof, once.** Only now, with no agent running, start the stack and run the feature's `*.e2e.ts` files as `## The browser proof` says. Record the command, its output, the duration and the date in `proofs.md`, and append the history line. When `## Proofs` has an `e2e` row and no `*.e2e.ts` file exists, or the run did not happen, the junction is red: the missing spec goes back to `qa-test-builder`.
 4. **Indicators.** Run each command `plan.md` lists under `## Indicators` and record the value against the target. An indicator that needs the running stack is measured in the same window as the browser proof.
 5. **Board.** Each check task of `tasks.md` goes to `in_progress` when the junction starts and to `in_review` when `proofs.md` records it green, in the `## Tasks` table; a red one goes to `blocked`. Then `board-sync`.
 6. **A red test.** It becomes a `finding` claim. `claim-challenger` decides, from the contract and the evidence, whether the test or the code is wrong. A wrong test goes back to `qa-test-builder`; wrong code goes to the builder of its layer. An assertion is never weakened to make a test pass. Then the junction runs again, once.
 
 ## Gates
 
-Dispatch in one message, read-only, on the same HEAD of `factory/<key>`. Each gets the diff range, `plan.md`, the document, `proofs.md` and the manifest, and never another gate's findings.
+Dispatch in one message, read-only, on the same HEAD of `<board_id>`. Each gets the diff range, `plan.md`, the document, `proofs.md` and the manifest, and never another gate's findings.
 
 | Gate | Agent | Runs when |
 | --- | --- | --- |
@@ -128,7 +166,7 @@ The factory pushes and opens the pull request on its own (`FAC-09`). It ships on
 | Every gate ran, or was skipped with a recorded reason | the run log |
 | No finding open | the gates' reports and `verification.md` |
 | Tests, type check and lint green at HEAD, and the `factory-verifier` verdict is `pass` | `proofs.md` and `verification.md` |
-| Every `browser` row of `## Proofs` has a green `*.e2e.ts` run, or the person's waiver | `proofs.md` |
+| Every `e2e` row of `## Proofs` has a green `*.e2e.ts` run, or the person's waiver | `proofs.md` |
 
 **Review triggers.** Any one makes the pull request a draft that asks for a human review, with the trigger and its evidence at the top of the body. The plan approved at stop 1 is the baseline: what it declares is not a trigger.
 
@@ -148,4 +186,4 @@ The factory pushes and opens the pull request on its own (`FAC-09`). It ships on
 ## Merge
 
 1. Merge through `gh-cli` only when the person asks (`GH-05`), with the repository's merge method.
-2. After the merge: each issue to `done` with its evidence (command, output, date, environment), through `board-sync`. The factory never sets `published`. Write the lessons of the run to the run log, then, from the repository root, run `bash <this skill>/scripts/cleanup.sh <key>`: it removes both worktrees, which removes `.specs/` with them, and deletes the local `factory/<key>-qa` once it is joined. A worktree with uncommitted changes stops the cleanup; report it. The run folder stays in `.specs/<board_id>/`.
+2. After the merge: each issue to `done` with its evidence (command, output, date, environment), through `board-sync`. The factory never sets `published`. Write the lessons of the run to the run log, then, from the repository root, run `bash <this skill>/scripts/cleanup.sh <board_id>`: it removes both worktrees and deletes the local `<board_id>-qa` once it is joined. A worktree with uncommitted changes stops the cleanup; report it. The run folder stays in `.specs/<board_id>/`.

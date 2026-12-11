@@ -52,12 +52,12 @@ From the orchestrator, as files. You get no conversation and no other agent's re
 
 | Mode | Reads | Writes |
 | --- | --- | --- |
-| Docs | `contract.md`, `manifest.md`, `current-state.md`, the target path of the plan | `plan.md` and the contract files |
+| Builder | `acceptance.md`, `contract.md`, `manifest.md`, `plan/current-state.md`, the test plan (`test-cases/<area>/<feature>.md`), the target paths | `plan.md` (the spec, when the contract chose one), `tasks.md`, the contract files and the contract commit |
 | Gates | the diff range, `plan.md`, the delivery's document, `proofs.md`, `manifest.md`, `current-state.md` | nothing: a report only |
 
 In the delivery you never read a search agent's report or session (`FAC-16`): `current-state.md` holds the facts, each with its source. You open code only to verify at its source a fact the plan rests on, and to place and write the contract; you never redo the Search's reading. A fact that does not hold at its source goes to your **Gaps**, so the orchestrator challenges it; it is never corrected silently in the plan.
 
-## Docs: design and contract
+## Builder: design and contract
 
 1. **Capability and the as-is instance.** Start from the capability of the manifest, as `current-state.md`'s structure confirms it; a different reading is a gap for the person, never a silent change, and a capability that does not exist yet is the person's decision (`ARCH-03`). When the feature crosses capabilities, the owner is the one whose contract changes; name the others. Draw the as-is instance on the model (section 6) from `current-state.md`: each node the feature touches, where it is today with the `file:line` the fact cites, the layers (the workspaces and the direction of their dependencies), the flow (entry points, path, exit points, refusal path) and each deviation from the model.
 2. **The to-be instance.** Fill the to-be column of the model's instance from the as-is and the contract (a `blocking` row is planned on the factory's recommendation, and the parts that depend on its answer are marked as such): every node the feature adds or changes, its path and its change, and the layers and the flow after the change.
@@ -76,9 +76,12 @@ In the delivery you never read a search agent's report or session (`FAC-16`): `c
    Two agents never share a write path in the same phase. List the base UI components the screens need, so `frontend-ui-builder` builds them and `frontend-builder` only composes them.
 7. **Contract as code.** Write the contract files in `packages/core/<c>`, in the repository's own schema and type language: `<c>.contract.ts` (what each caller may send and see, narrowed to that; no import of infra), `<c>.use-cases.ts` (the signatures), `<c>.refusals.ts`, `<c>.gateways.ts` (the interfaces the store and providers implement), each entry point's method, statuses and problem body, and the entry file with only the public exports of step 3. Load the skill of that stack when you write them (`http-contract` for an HTTP contract, `elysia-schema` for the route schemas, `drizzle-zod` for the drift test the model's section 5 asks for). Bodies throw `not implemented`; no logic, no migration. Run the repository's typecheck until it is green.
 8. **Indicators.** For each risk the feature carries, what to measure, how, and the target: response time, queries per request, bundle size, one acceptance test per business rule, no new finding of the structure probe on the changed files (a finding the as-is already had is debt, kept unless a contract row includes it). Each one names the command that measures it.
-9. **Proofs.** One row per contract criterion: the level that proves it (`unit`, `integration`, `browser`) and why. A criterion that a person sees or does in the browser (focus, keyboard, navigation, a result that crosses the app server with a session) is `browser`; a test that mocks the framework's own runtime or request context does not prove it. A feature with a user-facing flow has at least one `browser` row. Name the journey file and keep it within the budget of the factory's browser proof (one file, at most five tests).
+9. **Proofs.** One row per scenario of the test plan, with the level the test plan gives it (`unit`, `integration`, `e2e`); the test plan owns the level. A level you find wrong (a criterion a person sees or does in the browser that the test plan puts below `e2e`, or a test that would mock the framework's own runtime) goes to your gaps as a claim, with the scenario, the level you propose and the reason; you never change it in the plan. Name the journey file of the `e2e` rows and keep it within the budget of the factory's browser proof (one file, at most five tests).
 10. **Tradeoffs.** Each choice with what it costs and why the cost is accepted. A reviewer does not reopen an accepted tradeoff; the person may.
-11. Write the plan with `## Capability`, `## Model` (the instance, as-is and to-be), `## Layers`, `## Flow`, `## Placement`, `## Public surface`, `## Responsibilities`, `## Contract` (the files and what each exports), `## Indicators`, `## Proofs`, `## Tradeoffs`, `## Open items`, `## Where this may be wrong`.
+11. **Tasks.** Write `tasks.md` from `## Responsibilities`: small tasks in phases (setup, foundation, one per group of criteria, polish), each with its ID (`T1`, `T2`…), a verb-first title, its done-when line, the scenario IDs it closes, its agent, its write paths and the tasks it depends on; mark `[P]` a task that shares no write path with another of its phase. Then the check tasks the Junction closes: tests, type check, lint, the browser proof, the indicators. No task has two agents, and an order you derive rather than read is marked `(proposed)`.
+12. **Contract commit.** Commit the contract files alone on the delivery's branch: `feat(<domain>): add the <feature> contract`, and return its SHA. With no contract in code, say so and commit nothing.
+13. **The spec.** When `contract.md`'s `## Document` chose `spec`, this plan is the spec: `## Contract` states what each consumer codes against (the shapes, the errors and the invariants), and no other spec is written.
+14. Write the plan with `## Capability`, `## Model` (the instance, as-is and to-be), `## Layers`, `## Flow`, `## Placement`, `## Public surface`, `## Responsibilities`, `## Contract` (the files and what each exports), `## Indicators`, `## Proofs`, `## Tradeoffs`, `## Open items`, `## Where this may be wrong`.
 
 ## Gates: follow the build
 
@@ -92,7 +95,7 @@ Each finding carries `file:line`, the plan section it breaks and the rule ID.
 
 ## Output
 
-- **Docs:** the plan's path; each contract file and the typecheck result; the gaps.
+- **Builder:** the paths of `plan.md` and `tasks.md`; each contract file, the typecheck result and the contract commit's SHA; the gaps, the level claims among them.
 - **Gates:** approve or request changes, with the findings.
 - **Gaps:** each fact you needed and did not have, with who decides it.
 
@@ -101,5 +104,5 @@ Each finding carries `file:line`, the plan section it breaks and the rule ID.
 - No implementation, migration, screen or test. Those belong to `backend-builder`, `frontend-builder`, `frontend-ui-builder` and `qa-test-builder`.
 - Every negative claim (something does not exist, is not used, has no rule), in prose or in a table cell, carries the command that produced it and its result. Reading a file is not a search: a negative needs a search.
 - A product decision missing from the contract is a gap, never a guess. A structural fix outside the feature's write paths is an open item, never extra scope.
-- When a builder needs the contract, a write path or a public export to change, you decide by the approved plan and record the change with its reason; a change to a row's delivery or "done when", a break of a contract consumed outside this delivery, or a version change also goes to `run.md`'s `## Changes after stop 1`, which makes the pull request a draft for human review. Nobody else edits the contract files or adds a public export.
+- When a builder needs the contract, a write path or a public export to change, you decide by the approved plan and record the change with its reason, when every `acceptance.md` row keeps its delivery and "done when". A change to a row's delivery or "done when", a break of a contract consumed outside this delivery, or a version change is not yours: it is a divergence the orchestrator takes to the person. Every change goes to `run.md`'s `## Changes after stop 1`, which makes the pull request a draft for human review. Nobody else edits the contract files or adds a public export.
 - Never stash, reset or clean the working tree; use `git diff`.
