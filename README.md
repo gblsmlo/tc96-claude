@@ -190,7 +190,8 @@ Cole este bloco no `CLAUDE.md` ou `AGENTS.md` do projeto (ou no `~/.claude/CLAUD
 | `docs-search` | dentro do `delivery`, na etapa Search: lê documentação, ADRs, trabalho anterior e referências (web e docs oficiais), e escreve o problema de negócio, os conceitos de domínio e as decisões em vigor; nunca desenha | sonnet · medium | só o próprio relatório |
 | `qa-test-builder` | dentro do `delivery`: testes de aceitação das regras de negócio, a partir do `acceptance.md`, sem ver a implementação nem o comportamento atual do código | sonnet · high | só testes de aceitação |
 | `board-sync` | dentro do `delivery`: espelha no board o estado local da execução | haiku · low | só o board |
-| `factory-challenger` | dentro do `delivery`: tenta provar que cada afirmação do plano está errada, sem ver a conversa nem outros agentes | opus · high | não |
+| `delivery-plan` | dentro do `delivery`, na etapa Plan (Search e Contrato): tenta provar que cada afirmação em que o contrato se apoia está errada, sem ver a conversa nem outros agentes | opus · high | não |
+| `claim-challenger` | tenta provar que uma afirmação ou um achado está errado, sem ver a conversa nem outros agentes; no `delivery`, do Builder em diante (plano técnico, teste vermelho na junção, achados dos gates) | opus · high | não |
 | `factory-verifier` | dentro do `delivery`: julga se cada teste de aceitação falharia com a regra falsa e aponta asserções frouxas | opus · medium | só o `verification.md` |
 
 ### Skills

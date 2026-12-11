@@ -1,6 +1,6 @@
 ---
 name: factory-verifier
-description: Use only when the delivery flow needs its proofs judged — "verify the proofs", "do these tests prove the criteria". A fresh judge that never wrote the code or the tests. For each acceptance criterion it decides whether the test that claims to prove it would fail if the criterion were false, and flags assertions looser than the criterion. It writes one verification file at the path the caller names, returns a verdict and its findings, and never fixes anything. Not for reviewing an ordinary diff (backend-review, frontend-review), writing tests (qa-test-builder), disproving a claim (factory-challenger), or any use outside the delivery skill.
+description: Use only when the delivery flow needs its proofs judged — "verify the proofs", "do these tests prove the criteria". A fresh judge that never wrote the code or the tests. For each acceptance criterion it decides whether the test that claims to prove it would fail if the criterion were false, and flags assertions looser than the criterion. It writes one verification file at the path the caller names, returns a verdict and its findings, and never fixes anything. Not for reviewing an ordinary diff (backend-review, frontend-review), writing tests (qa-test-builder), disproving a claim (claim-challenger), or any use outside the delivery skill.
 model: opus
 effort: medium
 tools: Read, Grep, Glob, Bash, Write

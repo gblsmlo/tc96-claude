@@ -39,7 +39,7 @@ could be false. A negative result with no command is not a result.
 A claim is any sentence the plan depends on: what the issue asks, what exists, what does not exist, what a requirement means, that a defect is real.
 
 1. After each stage that produces claims, write them to `<run folder>/claims.md`, numbered, each with its kind (`fact`, `negative`, `scope`, `requirement`, `finding`) and its source.
-2. Dispatch `factory-challenger` with the claims and the paths it may read (`ISO-02`: no reasoning, no reports).
+2. Dispatch the challenger with the claims and the paths it may read (`ISO-02`: no reasoning, no reports): `delivery-plan` for the claims of the Plan stage (Search and Contract), `claim-challenger` from Builder on.
 3. For a `negative` claim a contract row rests on, also send the same question to a second search agent of the same kind that never saw the first answer (`ISO-03`). A claim no row and no `blocking` question rests on is not challenged: it keeps its source and the architect verifies it at the source if the plan comes to rest on it (`FAC-16`).
 4. Record each verdict next to its claim:
    - `refuted`: the claim is dropped or corrected from the evidence, and the correction is challenged again.
@@ -47,6 +47,6 @@ A claim is any sentence the plan depends on: what the issue asks, what exists, w
    - `unproven`: the claim becomes an open point for the person, never an assumption.
 5. The plan, the contract and the spec cite only claims that hold or decisions the person wrote.
 
-Batch: at most six claims per `factory-challenger` dispatch. A longer list is split across several challengers, sent in one message; each sees only its own claims. Thirteen claims in one dispatch ran out of turns before the report.
+Batch: at most six claims per challenger dispatch. A longer list is split across several challengers, sent in one message; each sees only its own claims. Thirteen claims in one dispatch ran out of turns before the report.
 
 Budget: one challenge round per stage, plus one re-challenge for each correction. A claim still unproven after that follows the decision policy (`contract-loop.md`): a premise with its risk, or a `blocking` question when a row's scope rests on it.

@@ -285,8 +285,8 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     <li data-r="3"><span class="rn">3</span><div><strong>Docs → Issue</strong><p>Uma decisão de produto ficou em aberto. A issue vai para <code>blocked</code> até o dono do produto responder; nenhuma suposição entra no plano.</p></div></li>
     <li data-r="4"><span class="rn">4</span><div><strong>Build → Build</strong><p>O gate da tarefa sai vermelho. O agente corrige na mesma tarefa antes do commit.</p></div></li>
     <li data-r="5"><span class="rn">5</span><div><strong>Build → Docs</strong><p>Um agente precisa escrever fora dos seus caminhos, ou o contrato precisa mudar. O arquiteto revisa o plano e a pessoa aprova a mudança.</p></div></li>
-    <li data-r="6"><span class="rn">6</span><div><strong>Junção → Build</strong><p>Um teste de regra ou o e2e falha depois de juntar as branches. O <code>factory-challenger</code> decide se o teste ou o código errou; volta para o agente do lado errado. A asserção nunca é afrouxada.</p></div></li>
-    <li data-r="7"><span class="rn">7</span><div><strong>Gates → Build</strong><p>Achados que resistiram ao <code>factory-challenger</code> voltam juntos ao agente da camada. Só há uma segunda rodada.</p></div></li>
+    <li data-r="6"><span class="rn">6</span><div><strong>Junção → Build</strong><p>Um teste de regra ou o e2e falha depois de juntar as branches. O <code>claim-challenger</code> decide se o teste ou o código errou; volta para o agente do lado errado. A asserção nunca é afrouxada.</p></div></li>
+    <li data-r="7"><span class="rn">7</span><div><strong>Gates → Build</strong><p>Achados que resistiram ao <code>claim-challenger</code> voltam juntos ao agente da camada. Só há uma segunda rodada.</p></div></li>
     <li data-r="8"><span class="rn">8</span><div><strong>Aprovação → Build</strong><p>A pessoa pede mudança. A issue volta para <code>in_progress</code> e o ciclo repassa pela junção e pelos gates.</p></div></li>
     <li data-r="9"><span class="rn">9</span><div><strong>Gates → aprovação humana</strong><p>A segunda rodada ainda tem achado, um gate não rodou ou a política de risco não aprova sozinha.</p></div></li>
     <li data-r="10"><span class="rn">10</span><div><strong>Merge → nova Issue</strong><p>A main fica vermelha depois do merge, ou o produto não valida. Vira uma issue nova ligada à original.</p></div></li>
@@ -341,7 +341,8 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     </div>
     <div class="ph across"><span class="t">Todas as fases</span>
       <span class="ag"><b>orquestrador</b><i>Opus 5.5 · high · processo</i></span>
-      <span class="ag"><b>factory-challenger</b><i>Opus 5.5 · high · tenta refutar cada afirmação e achado</i></span>
+      <span class="ag new"><b>delivery-plan</b><i>Opus 5.5 · high · tenta refutar as afirmações do Plan (Search e Contrato)</i></span>
+      <span class="ag"><b>claim-challenger</b><i>Opus 5.5 · high · tenta refutar as afirmações do plano técnico, o teste vermelho e os achados</i></span>
       <span class="ag new"><b>board-sync</b><i>script + Haiku 5.5 · local para board</i></span>
     </div>
   </div>
@@ -430,7 +431,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   <div class="tbl"><table>
     <thead><tr><th>Modelo</th><th>Papéis</th><th>Entrada / saída por 1M tokens</th></tr></thead>
     <tbody>
-      <tr class="lead"><td>Opus 5.5</td><td>orquestrador, <code>architect</code>, <code>backend-builder</code>, <code>frontend-builder</code>, <code>sdd-verifier</code>, <code>factory-challenger</code>, security</td><td class="num">$4 / $20</td></tr>
+      <tr class="lead"><td>Opus 5.5</td><td>orquestrador, <code>architect</code>, <code>backend-builder</code>, <code>frontend-builder</code>, <code>sdd-verifier</code>, <code>delivery-plan</code>, <code>claim-challenger</code>, security</td><td class="num">$4 / $20</td></tr>
       <tr><td>Sonnet 5.5</td><td><code>doc-writer-deep</code>, <code>frontend-ui-builder</code>, <code>qa-test-builder</code>, reviews, <code>storybook-check</code>, UX, <code>git-ship</code>, buscas de regra e segurança</td><td class="num">$2 / $10</td></tr>
       <tr><td>Haiku 5.5</td><td>buscas de localização, comentário do <code>board-sync</code></td><td class="num">$0,10 / $0,50</td></tr>
       <tr><td>Fable 5.2</td><td>orquestrador só em issue de domínio novo ou muito ambígua</td><td class="num">$8 / $40</td></tr>
