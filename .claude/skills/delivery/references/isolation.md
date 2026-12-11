@@ -40,7 +40,7 @@ A claim is any sentence the plan depends on: what the issue asks, what exists, w
 
 1. After each stage that produces claims, write them to `<run folder>/claims.md`, numbered, each with its kind (`fact`, `negative`, `scope`, `requirement`, `finding`) and its source.
 2. Dispatch the challenger with the claims and the paths it may read (`ISO-02`: no reasoning, no reports): `delivery-plan` for the claims of the Plan stage (Search and Contract), `claim-challenger` from Builder on.
-3. For a `negative` claim a contract row rests on, also send the same question to a second search agent of the same kind that never saw the first answer (`ISO-03`). A claim no row and no `blocking` question rests on is not challenged: it keeps its source and the architect verifies it at the source if the plan comes to rest on it (`FAC-16`).
+3. Each stage names which claims it challenges (the Plan: `search.md` step 3). A `negative` claim gets no second search agent: the challenger runs at least two independent searches for it. A claim the stage does not name is not challenged: it keeps its source and the architect verifies it at the source if the plan comes to rest on it (`FAC-16`).
 4. In the Plan stage, save each challenger report verbatim to `<run folder>/plan/challenges/<n>.md`. Record each verdict next to its claim:
    - `refuted`: the claim is dropped or corrected from the evidence, and the correction is challenged again.
    - `holds`: the claim may enter the plan.
