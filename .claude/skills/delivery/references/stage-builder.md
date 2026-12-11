@@ -23,6 +23,7 @@ A good test plan lets someone who never saw the code say what must be true when 
 `qa-test-builder` writes it with `test-management`, from `## Contract` and the place `## Context` names:
 
 - at least one scenario for each contract row, plus the error, the limit and the security rule the row implies;
+- for a bug, a regression scenario for the reproduction row, at the lowest level that shows the failure;
 - each scenario with a stable ID, the row it comes from, its type, its level (unit, integration or e2e) and its priority;
 - in the format the repository's `test-cases/` already uses.
 

@@ -125,7 +125,7 @@ One file per delivery, at `<repo>/.specs/<board_id>/plan.md`, outside git. It gr
 
 ## Working with agents
 
-- **Each agent starts fresh.** Use a named agent, with the plugin prefix when the target repository sees the agents through the plugin (`tc96:architect`). Never fork, never pass the conversation.
+- **Each agent starts fresh.** Use a named agent, with the plugin prefix when the target repository sees the agents through the plugin (`tc96:architect`). Never fork, never pass the conversation. When neither name exists (`Agent type '…' not found`), send `general-purpose` with the agent's `model`, and make the agent's definition file (`agents/<name>.md` of the plugin or the pack) the first thing its brief says to read; note it in `run.md`.
 - **A brief carries sources, not conclusions.** Say what the agent must answer or produce, name the sections of `plan.md` and the files it may read, and paste the issue's text when it needs it. Leave out your hypothesis, another agent's report and the answer you expect.
 - **Ask every agent where it may be wrong.** A report ends with what it could not read, each negative result with the command behind it, and the strongest reason its answer could be false.
 - **The author is not the judge.** What one agent wrote, another reviews or challenges.
@@ -134,8 +134,9 @@ One file per delivery, at `<repo>/.specs/<board_id>/plan.md`, outside git. It gr
 
 ## How a run behaves
 
-- **One session per delivery.** `run.md` opens with `Session: ${CLAUDE_SESSION_ID}`. A session with another id names that one and stops; only the person's words move a delivery to a new session.
-- **Starting.** With no argument, ask for the issue's link or id. When `.specs/<board_id>/` exists, read `plan.md` and `run.md`, compare them with git and the board (git and the board win over a note), and continue from where they stand. An issue that appears in another delivery's `## Tasks` belongs to that delivery: continue it there.
+- **One session per delivery.** `run.md` opens with `Session: ${CLAUDE_SESSION_ID}`, or the `CLAUDE_CODE_SESSION_ID` environment variable when the skill is read as a file and the placeholder stays as written. A session with another id names that one and stops; only the person's words move a delivery to a new session.
+- **Starting.** With no argument, ask for the issue's link or id. When `.specs/<board_id>/` exists, read `plan.md` and `run.md`, compare them with git and the board (git and the board win over a note), and continue from where they stand.
+- **A handoff at each stage's end.** `run.md`'s `## Handoff` gets one entry per stage: done (the files and sections written), state, next (the stage and its first dispatch) and notes (what the next stage must not miss). A resumed session reads the last entry first. An issue that appears in another delivery's `## Tasks` belongs to that delivery: continue it there.
 - **The board.** Every comment the delivery writes opens with `**[tc96:delivery · <stage>]**`. The delivery never sets the status that means the person's approval, and passes `--no-start` on Multica. `board-sync` mirrors `run.md` on the board when a stage ends.
 - **No permission prompts.** The session runs in auto mode and writes only inside the target repository. The shell runs the commands of `allowed-tools` and of `scripts/`, one per call. A prompt that still appears is a defect of the skill: note it in `run.md` and report it at the next stop.
 - **What was not asked stays out.** Debt, stale documents and failing behavior found on the way are listed at stop 1 as proposed separate issues, and created only if the person asks.

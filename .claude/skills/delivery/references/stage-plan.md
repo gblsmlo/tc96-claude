@@ -12,13 +12,15 @@ A good `## Context` lets an agent start working without asking about the reposit
 
 It says:
 
+- the kind of issue: a feature, a task or a bug (see `### The kind of issue`);
 - the target: one repository, or one domain of a monorepo, and the state of the person's checkout (its branch, and whether it has uncommitted work);
 - the areas in play: the folders the issue reaches, by name;
 - how to check: the scoped test, type check and lint commands of those areas, and what CI requires;
-- who owns each area: which builder writes there, or that none does;
+- who owns each area: which builder writes there, or that none does. A package only client apps import (client hooks, actions, a client SDK) is `frontend-builder`'s; an app or package that holds only browser tests is `qa-test-builder`'s;
 - earlier work: the issues, pull requests and decisions that already touched this, one line each with its link;
 - the test plan's place: the area under `test-cases/`, the feature file and the ID prefix, marked as new when the area does not exist yet;
-- the browser tests, when the delivery changes something a person uses in a browser: the command, where the specs live, how the stack starts.
+- how to start and smoke-check the stack: install, services, migrate, seed, each app with its port, and one smoke check with its expected answer (`GET /health` → 200), each command with its source. Commands, not a script. The browser proof starts the stack this way;
+- the browser tests, when the delivery changes something a person uses in a browser: the command and where the specs live.
 
 ```markdown
 - **Areas in play.**
@@ -35,11 +37,24 @@ Things that go wrong:
 - **Copying the issue.** The board holds it. Link it.
 - **Listing the whole repository.** Name the areas the issue reaches; a map of everything helps nobody.
 - **Skipping earlier work.** A search agent that does not know a pull request already tried this sends the whole plan the wrong way. Look on the board, open and closed, and in the test names, before any search. Search with the issue's nouns and their synonyms in both languages.
-- **Reading an empty result as "nothing".** A board search that timed out found nothing because it did not finish. Run it again, narrower.
+- **Reading an empty result as "nothing".** A board search that timed out found nothing because it did not finish. Run it again, narrower. A file a permission rule blocks (`.env*` often is) is `blocked`, with the tool's message, never "none".
+- **Reading another delivery's notes.** A `.specs/<id>/` of another board id belongs to another run: list it under earlier work and read none of it.
 - **Two targets.** An issue that needs two repositories or two domains is a question for the person: which one this delivery is for.
 - **An area with no owner.** Say so here. It becomes a question at the stop, never a job handed to the closest builder.
 
 On Multica, always pass `--workspace-id`: the active workspace may be another one, and the error is a plain "not found".
+
+### The kind of issue
+
+The kind decides what the contract looks like. On GitHub, `gh issue view` does not return the type: read it with `gh api graphql -f query='{repository(owner:"<owner>",name:"<repo>"){issue(number:<n>){issueType{name}}}}'`, then the labels.
+
+| Kind | How to tell | What changes |
+| --- | --- | --- |
+| feature | what a person will use | the contract has one row per asked behavior |
+| task | `Work level=Task` on Multica, type `Task` or label `level:task` on GitHub | it belongs to its parent feature's delivery: continue that one, or deliver the parent when none exists. A task with no parent is an orphan: say so and stop |
+| bug | type or label `bug`, or a report of behavior that worked and broke | `## Context` keeps the report by part (expected, actual, steps, environment, last version that worked), each verbatim or `missing`; the contract's first row is the reproduction |
+
+A missing part of a bug report is a gap, never a guess. An issue that reports a break and also asks for new behavior is a feature, with a row for the break.
 
 ## What exists
 
@@ -51,6 +66,22 @@ The reading is done by `code-search` and `docs-search` (`FAC-16`). They get the 
 - **One agent runs the tests.** The machine holds one test run at a time. Give the test commands to one search and tell the others to run none, so they can work in parallel.
 - **Ask a question, never suggest an answer.** A brief that says "check whether X already handles this" has already designed.
 - **Facts only.** No proposal, no placement, no task. Debt found on the way is a fact with its evidence, and goes to the stop as a proposed separate issue.
+- **Check the start and smoke commands.** The search that runs the tests confirms each one exists as written (its script, port and health URL) and starts none of them.
+
+For each thing the issue asks, say what exists, in one word and with its source:
+
+| Word | Means |
+| --- | --- |
+| exists | it is there; the source is its passing test, or its `file:line` and "no test" |
+| partial | part of it is there; the source names the part that is missing |
+| missing | nothing does it; the source is the search that found nothing |
+| differs | it works, but not as the issue states it: another name, path, value or flow. The source gives the issue's value and the code's |
+| fails | it is there and broken: its test is red, or it does not do what it claims |
+| not run | checking it needs a server or a browser; the source is the command that would |
+
+Keep `differs` apart from `fails`. A repository that already ships the feature under other names reads as broken when they are merged, and the contract then asks to fix what works. Each `differs` is a question at the stop, grouped when one decision in force explains several: the issue's names and values, or the ones in force?
+
+For a bug, two more questions go to the searches: does a test the area already runs, or a command that ends on its own, show the failure (`reproduced` or `not reproduced`, with its output; a search never writes a test to find out); and where does the code decide this behavior (`file:line`, a fact, never a fix). A reproduction that needs a server or a browser is `not run`: the regression scenario will prove it.
 
 ```markdown
 ### Checked
@@ -71,11 +102,15 @@ Before a decision rests on a fact, `delivery-plan` tries to disprove it with evi
 - every "this does not exist" that a contract row rests on;
 - every fact a question to the person rests on.
 
-A fact nothing rests on is not challenged; it keeps its source under "Not checked". Send a few claims at a time: a long list runs out of turns before the report. A disproved fact is corrected from the evidence, and the correction is checked once. A fact that stays unproven is not written as a fact: it becomes a premise with its risk, or a question for the person when a row's scope depends on it.
+A fact nothing rests on is not challenged; it keeps its source under "Not checked". Send a few claims at a time, at most six per dispatch and six dispatches per round: a long list runs out of turns before the report. Past that, send first what a question to the person, a `missing`, `differs` or `fails`, or a bug's reproduction rests on, and keep the rest under "Not checked". A "this does not exist" is searched again by one second agent per area, carrying every such question of that area. A disproved fact is corrected from the evidence, and the correction is checked once; a correction disproved again is fixed from that evidence and stays under "Not checked". A fact that stays unproven is not written as a fact: it becomes a premise with its risk, or a question for the person when a row's scope depends on it.
 
 ## Contract
 
-A good `## Contract` has one row for each thing the issue asks, and for each row a "done when" that a test or a command can check.
+A good `## Contract` has one row for each thing the issue asks, and for each row a "done when" that a test or a command can check from the outside: a page, a request, a command's output.
+
+- **Not a row:** what can be checked only by reading storage or code (how a value is stored or hashed, a table's columns, which library), and the issue's environment facts (hosts, ports). They go below the table under `Design notes from the issue`, quoted, for the `architect`.
+- **One behavior, one row.** A cookie's attributes or an error body's fields are one row, not one each.
+- **A bug's first row is the reproduction.** Asked: the report's expected behavior. Done when: the report's steps now give the expected result. Its regression scenario fails on the code before the fix.
 
 | Column | Holds |
 | --- | --- |
@@ -106,6 +141,8 @@ The delivery decides what has one reasonable reading, and writes down why. The p
 | a breaking change to a contract consumed outside this delivery | behavior that fails today and that no row asks to change: proposed as a bug |
 | a version change | placement, layers, public surface and tradeoffs: the `architect`, in stage 2 |
 | an unproven fact a row's scope depends on | |
+| a bug that did not reproduce | |
+| a `differs`: the issue's names and values, or the ones in force | |
 
 Things that go wrong:
 
