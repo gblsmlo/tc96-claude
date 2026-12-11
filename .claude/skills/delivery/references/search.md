@@ -28,16 +28,13 @@ A search brief never carries a solution, a design, the orchestrator's hypothesis
 
 ## 3. Claims and the challenge
 
-Turn the reports into claims (`isolation.md`, "The challenge"). Challenge the claims a contract row or a `blocking` question will rest on, and nothing else:
+Turn the reports into claims (`isolation.md`, "The challenge"). Send `delivery-plan` only:
 
-- every such `negative` claim ("there is no …", "nothing decides …", "no test covers …"), with a second search agent of the same kind and area as well (`ISO-03`), whose brief adds the question the claim answers ("does anything in <area> decide X?"), never the claim or its verdict;
 - what the issue asks for, read back as a list of items (`scope`);
-- every row of `Asked × exists` and `Asked × documented`;
-- every claim that the prior work does or does not answer the issue;
-- every disagreement between a document and the code (the doc says X, the code does Y), and between two search reports, on a behavior an asked item touches;
-- every debt item that may block a row (`POL-BLK`).
+- every claim a `blocking` question will rest on;
+- every `Asked × exists` row whose "exists today" is a negative ("nothing", "no test", "not decided").
 
-An execution result carries its own command and output. A `works`, `fails` or `differs` is challenged when a contract row will rest on it.
+A `negative` claim gets no second search agent: `delivery-plan` runs at least two independent searches for it. Every other claim, an execution result included, keeps its source and is not challenged; the architect verifies it at the source if the plan comes to rest on it (`FAC-16`).
 
 ## 4. The current state
 

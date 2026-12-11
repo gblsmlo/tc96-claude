@@ -63,4 +63,4 @@ Stop 1 comes right after the contract and `acceptance.md`, at the end of the Pla
 2. Rewrite the issue body: `## Pedido original` with the original text verbatim, then `## Scope`, `## Done when`, `## Decisions` (each with its rule or its quote and source), `## Out of scope`, `## Evidence` (empty), `## Parent`. Use `--no-start` on Multica. The story and its criteria are added later by the Builder (`delivery.md`, `## Builder`).
 3. Set the board fields through `board-multica` or `board-gh`: one capability (`BMC-11`, `BGH-10`), the domain of the manifest as `plan/current-state.md`'s structure confirms it, a new capability only by the person's words (`ARCH-03`), the level and the discipline where the board defines them. Report what the board cannot hold.
 4. Create the issues for what went out of scope, the debt and the bugs the person asked for.
-5. Go to the Builder (`delivery.md`, `## Builder`), which registers the sub-issues.
+5. Go to the Builder (`delivery.md`, `## Builder`).
