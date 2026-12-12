@@ -115,6 +115,7 @@ Commit: <sha>
 | Check | Result | Proof |
 | --- | --- | --- |
 | C1 | pass | `<spec file> › C1 …` |
+| C2 | pass (carried from attempt 1, files unchanged) | `evaluation-1.md` › C2 |
 
 ## Findings
 ### E1 <title>

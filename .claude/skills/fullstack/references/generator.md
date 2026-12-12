@@ -55,7 +55,7 @@ Work on the branch `fullstack/<slug>`, never on the branch the person had checke
 
 ### Before you hand over
 
-Run the typecheck, the tests of what you touched and the build of each client you changed. A red check is fixed before you hand over, not reported as a known issue. Then write `build.md`:
+Run the typecheck, the tests of what you touched and the build of each client you changed. Tests of what you touched means the changed test or story files, each passed by its exact path, and the unit tests of the package folders you changed with an explicit non-empty path; never a whole folder of stories, the full suite or the repository's full gate. A red check is fixed before you hand over, not reported as a known issue. Then write `build.md`:
 
 - `## How to run`: the exact commands to install, migrate, seed and start every process, their ports, the URL to open, a test account if there is one, and how to stop each process. The Evaluator reads only this section.
 - `## Claims`: what you believe each contract check now does. The Evaluator never sees it; it is for the orchestrator and the person.
