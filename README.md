@@ -199,6 +199,8 @@ Cole este bloco no `CLAUDE.md` ou `AGENTS.md` do projeto (ou no `~/.claude/CLAUD
 | Família | Skills |
 |---|---|
 | Fábrica full-stack | `fullstack` (de uma ideia de 1 a 4 frases a um app rodando, em sprints: Planner escreve a especificação de produto, Generator constrói uma funcionalidade por sprint organizada por capacidade, Evaluator testa com Playwright e reprova a sprint quando um critério fica abaixo do mínimo; contrato por sprint, comunicação por arquivos em `.specs/fullstack-<slug>/`; `/tc96:fullstack <ideia>`) |
+| Entrega por issue (grupo) | `delivery-group` (uma issue do board até o PR com três papéis, planner, builder e tester, em sprints com gate por script; contrato aprovado pela pessoa, checks escritos antes do código, comunicação por arquivos em `.specs/<board_id>/`; `/tc96:delivery-group <issue>`) |
+| Entrega por issue (solo) | `delivery-solo` (uma issue pequena com um único agente fullstack, testes antes do código e prova rodada pelo orquestrador; escala para `delivery-group`; `/tc96:delivery-solo <issue>`) |
 | Arquitetura | `arch-monorepo`, `arch-app`, `feature-scaffold` (o boilerplate de uma capability no admin TanStack Start: `server/`, `api/`, uma página por estado, rotas em pasta, testes e `test-cases/`) |
 | React | `react-developer`, `react-structure`, `react-review`, `react-audit`, `react-hook`, `react-form`, `react-best-practices`, `react-bundle`, `react-security` |
 | TanStack | `tanstack-router`, `tanstack-query`, `tanstack-review`, `collection-loading` (uma rota de coleção do admin que bloqueia no loader passa a mostrar linhas skeleton: métrica e baseline antes, padrão nas camadas da `feature-scaffold`, medição com Playwright, validação independente) |

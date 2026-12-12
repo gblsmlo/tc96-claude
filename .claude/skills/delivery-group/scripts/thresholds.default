@@ -1,0 +1,6 @@
+# The minimum score of each criterion (references/criteria.md). One below its minimum fails the sprint.
+functionality=7
+fidelity=7
+ux=6
+robustness=8
+architecture=7
