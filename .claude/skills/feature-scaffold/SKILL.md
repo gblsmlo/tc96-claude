@@ -1,25 +1,22 @@
 ---
 name: feature-scaffold
-description: 'Use when a new capability needs its screens in the client app of a repository born from tc96-mono (TanStack Start admin, one folder per route, `features/<c>/{functions,route,pages,components,forms,hooks,lib,config,vocabulary.ts}`) — "create the invoices feature in the admin", "scaffold the screens for projects", "boilerplate for a new feature", "what goes in each folder of a feature". Picks the shape (list and detail, detail and edit, action only, guard), creates only the layers it needs from templates on the UI → Hook → Api flow (`functions/<c>.functions.ts` server functions, `functions/<c>.server.ts` api calls through the shared client in features/core, `functions/<c>.client.ts` browser-only code, TanStack Query options read by the loader and the route page, mutation options that invalidate them, one page per state in `pages/` framed by a layout of `src/layouts/`, route folders, vocabulary, navigation, the barrel), writes each layer''s tests and the test-cases file, runs a probe for the structure''s known drifts, and moves an older feature from `server/` and `api/` to `functions/`. Not for whether it is a capability or where the domain lives (arch-monorepo), the api route (elysia-build), the inside of a component or hook (react-developer, react-hook), form validation (react-form), route mechanics beyond the scaffold (tanstack-router) or a journey test (playwright-build).'
+description: 'Use when a feature has to be planned or created as folders and files that already follow the repository''s structure, whatever the stack — "plan the folders and files of this feature", "scaffold the invoices feature", "boilerplate for a new feature", "what goes in each folder of a feature", "which files does this delivery create or change". Lands the feature on its vertical (domain, infra, server app, client app), picks its shape, names the layers it needs by their role (entry, door, data, boundary, logic, view, words, config), and writes one folders-and-files tree with each file marked new or changed and the tasks that write it — the tree a plan carries and a builder follows. Then, to scaffold, it creates the files from a profile when one fits the app (TanStack Start client app: templates, error standard, probe) or from the closest existing feature when none does, writes each layer''s tests and the test-cases file, and verifies. Not for whether it is a capability or where the domain lives (arch-monorepo), the inside of one app beyond its features (arch-app), placement inside a React feature folder (react-structure), the api route itself (elysia-build), the inside of a component or hook (react-developer, react-hook), or a journey test (playwright-build).'
 source: "[Feature Architecture](../../docs/architecture/feature-architecture.md)"
 tags:
   - skill
   - architecture
-  - react
-  - tanstack
   - scaffold
 ---
 
 # feature-scaffold
 
-> **Source:** [Feature Architecture](../../docs/architecture/feature-architecture.md) § 8.2 (the client app); TanStack Start's [Server Functions](https://tanstack.com/start/latest/docs/framework/react/guide/server-functions) and [TanStack Query](https://tanstack.com/start/latest/docs/framework/react/guide/tanstack-query) guides (read on 2026-12-07); the target repository's own `AGENTS.md` and `docs/ARCHITECTURE.md` § 7, which win where they differ. The data flow, its map, the hooks rule, where TanStack Query enters and who does what between a route file, a route page, a page of a state and a component are in [layers.md](references/layers.md); the code is in [templates.md](references/templates.md). How a failure travels from the api to the screen (the error contract, `Outcome`, the platform feature `features/error`) is in [errors.md](references/errors.md).
+> **Source:** [Feature Architecture](../../docs/architecture/feature-architecture.md) § 2 (capability and feature), § 3 (verticality), § 8 (the app scale) and § 9 (a feature, end to end); the target repository's own `AGENTS.md` and `docs/ARCHITECTURE.md`, which win where they differ. What a profile adds for one kind of app is in its folder under `references/`.
 
-Builds the client-app part of one capability so that it already follows the structure. The data flows **UI → Hook → Api**: a route page or a component (UI) reads with `useSuspenseQuery` and writes with `useMutation` (Hook), through a server function in `functions/<c>.functions.ts`, the browser's only door, to a call in `functions/<c>.server.ts`, the only place that reaches `apps/api`, through the one client in `features/core/` (Api). The suffix says where a file runs: `.functions.ts` in both builds, `.server.ts` only on the server, `.client.ts` only in the browser; TanStack Start's import protection fails the build when a `.server.ts` reaches the browser or a `.client.ts` reaches the server. The loader fills the query cache, the route page (`route/`) reads it, a page of a state (`pages/`) only picks the state from its props and wraps it in a layout of `src/layouts/` (the template: the frame a set of pages shares, as `arch-app` places it), and a saved change invalidates the feature's queries. Every route is a folder (or a file `src/routes.ts` declares), every word comes from the feature's own `vocabulary.ts`, and the barrel exports exactly what the outside imports. Which layouts exist is the repository's; reuse them.
+Plans and creates one feature so that it already follows the structure. A feature lands on its capability's vertical and creates no unit of its own: the contract, rules and use-cases in the domain, the store and the migration in infra, the entry adapters in the server app, the screens in each client app, each under `features/<c>/` with the same capability name in every app. Inside each unit the files are cut by role, not by kind of file, and the outside reaches a feature folder only through its door.
 
 ```
-URL ─► route file (validateSearch, loader: await queryClient.query(<c>Queries.…)) ─► route page (useSuspenseQuery)
-    ─► pages/ page of a state (picks: error · empty · screen, inside a layout of src/layouts/) ─► components (useMutation(lib/<c>-mutations) ─► invalidateQueries)
-lib/<c>-queries.ts ─► functions/<c>.functions.ts (createServerFn + .validator) ─► functions/<c>.server.ts (createApiClient from features/core) ─► apps/api
+entry (route, page, handler, job, command) ─► door (index.ts) ─► view · logic · words · config
+                                                             └► data (reads and writes, through the unit's one client) ─► next unit of the vertical
 ```
 
 ## Scope
@@ -27,96 +24,115 @@ lib/<c>-queries.ts ─► functions/<c>.functions.ts (createServerFn + .validato
 | The question is… | Go to |
 | --- | --- |
 | is this a capability? which package owns it? | `arch-monorepo` |
-| where does a piece go in an app I am not scaffolding | `arch-app`, `react-structure` |
+| where does a piece go in an app, outside its features | `arch-app` |
+| placement inside a React feature folder | `react-structure` |
 | the api route, its schema, `type App` | `elysia-build`, `elysia-schema`, `elysia-eden` |
-| the domain, the store, the migration | `arch-monorepo`, `drizzle-*` |
-| **the folders, files, routes and tests of the capability in the client app** | **this skill** |
+| the domain's files, the store, the migration | `arch-monorepo`, `drizzle-*` |
+| **the folders and files of the feature, in every unit it touches, and their tests** | **this skill** |
 | the component or hook once it exists | `react-developer`, `react-hook`, `react-form` |
 | the test-case tree beyond this feature's file | `test-management` |
 | the browser journey | `playwright-build` |
 
-## Step 0 — Confirm the target
+## Profiles
 
-Run from the repository root:
+A profile fills these steps for one kind of app: its layers, its templates, its tests and its probe.
 
-```bash
-bash "${CLAUDE_SKILL_DIR}/scripts/probe.sh" . --structure
-```
+| Profile | The app it fits | Markers | Read |
+| --- | --- | --- | --- |
+| TanStack Start client | a client app of a repository born from tc96-mono | `@tanstack/react-start` in the app's `package.json`, `src/routes/` | [tanstack-start/profile.md](references/tanstack-start/profile.md) |
 
-It checks the markers of the structure (`apps/admin/src/routes/_authed/route.tsx`, `features/*/functions/` or the older `features/*/server/`, `config/vocabulary.ts`, `test-cases/`). If one is missing, the repository has not adopted it: stop and route to `arch-app`. Then read the repository's `AGENTS.md` (the client-app rules, the scoped test commands), how it declares routes (`src/routes.ts` with virtual file routes, or the file tree alone) and one existing feature end to end, for the page frame and the shell it uses; the repository wins over this skill.
+An app no profile fits is planned and created from the repository's own documents and its closest existing feature of the same kind: the core steps below are enough, and nothing is invented that the repository does not already do.
+
+## Step 0 — Read the target
+
+Read the repository's `AGENTS.md`, `docs/ARCHITECTURE.md` (or `ARCHITECT.md`) and, for each unit the feature touches, one existing feature end to end. For each unit, check the markers of the table above: a unit that matches a profile follows it from Step 2 on; the others follow the core. The repository wins over this skill and over a profile.
 
 ## Step 1 — Gather the input
 
-Ask once, as one list, only for what the code cannot tell:
+Ask once, as one list, only for what the code and the plan cannot tell:
 
 1. The capability's folder name (plural, `invoices`), its singular (`invoice`) and its title in the product's language.
-2. The api routes it calls, as `type App` already exposes them. **If a route does not exist, stop**: the api comes first (`elysia-build`), and the domain before it.
-3. The permission resource (`invoice:<action>`), which decides the 403 states.
-4. The shape (Step 2), unless the routes make it obvious.
+2. The units it touches, from the vertical: the domain package, infra, the server app, each client app.
+3. What each unit gains: the contract shapes, the api routes, the screens. **A client never invents a payload**: when the route it calls does not exist, the server app and the domain come first in the plan.
+4. The permission resource, when the feature has one.
 
-## Step 2 — Pick the shape
+## Step 2 — Pick the shape and the layers
 
-| Shape | When | Layers it creates |
+The shape says which layers each unit needs. In a client app:
+
+| Shape | When |
+| --- | --- |
+| **List and detail** | a collection and one item |
+| **Detail and edit** | one item reached from elsewhere, edited in place |
+| **Action only** | a verb with no screen of its own (sign-out) |
+| **Guard or session** | access decided before the screen |
+
+A unit with no screen (the domain, infra, the server app) takes the layers its part of the vertical needs: § 8.1 and § 9 of the source list them (`<c>.contract.ts`, `<c>.rules.ts`, `<c>.use-cases.ts`, the store, the migration, `<c>.routes.ts`, `<c>.refusals.ts`).
+
+Each layer by its role, and the folder or file the repository gives it:
+
+| Role | Holds | Never holds |
 | --- | --- | --- |
-| **List and detail** | the capability has a collection and one item (`tasks`) | `functions/` (the pair), `lib/` (the query options, the id's parse), `components/`, `route/` (the two route pages; search), `pages/` (list, single, empty, error), routes `<c>/index.tsx` and `<c>/$id.tsx`, `vocabulary.ts`, navigation |
-| **Detail and edit** | one item reached from elsewhere, edited in place (`users/$id`) | `functions/` (the pair), `lib/` (the query options), `components/` (the form), `forms/` (its schema), `route/` (the route page), `pages/` (single, error), route `<c>/$id.tsx`, `vocabulary.ts` |
-| **Action only** | a verb with no screen of its own (sign-out) | `functions/` (the pair), `hooks/`, one `components/` piece, `vocabulary.ts` |
-| **Guard or session** | access decided before the screen (`auth`) | `functions/` (the pair), `lib/` (the pure decision), `route/` (`<name>-guard.ts`, the `beforeLoad` the layout mounts), `vocabulary.ts`; no route folder of its own: the pathless layout's `route.tsx` mounts the guard |
+| entry | what the outside reaches: a route, a page of the router, a handler, a job | a rule, a query |
+| door | `index.ts`, `export *` of what the outside imports | a side effect, an export nobody outside imports |
+| data | reads and writes, through the unit's one client or store | a rule of the domain |
+| boundary | code that runs only on the server or only in the browser, named as the stack wants | an import from the other side |
+| logic | pure functions with their own tests | I/O |
+| view | components, one page per state | data access, a written word |
+| words | every word of the screens, in the feature's own vocabulary | words other features share |
+| config | a fixed value read twice | a word |
 
-Create only the layers of the shape. An empty folder is never scaffolded: `lib/` appears when the feature reads data or a pure function deserves its own test, `hooks/` only when an action's state outlives one component (see [Hooks](references/layers.md#hooks)), `forms/` when a form's rules outgrow its component, `config/` when a fixed value that is not a word is read twice. The full table of what each folder can be is in [layers.md](references/layers.md).
+Create only the layers the shape needs: an empty folder is never scaffolded.
 
-## Step 3 — Write the files
+## Step 3 — Write the folders-and-files tree
 
-Copy the shape's templates from [templates.md](references/templates.md), renaming `invoices` / `invoice` / `Invoice` / `Invoices`. Order, so the typecheck guides each step:
+The tree is the plan: one block for the feature, every folder and file it creates or changes, grouped by unit from the root, each file marked `new` or `changed` with the tasks that write it (`C` for the contract commit, `TP` for the test plan, `T1`… for the tasks), the package name beside each unit:
 
-0. Before the first feature that needs them: the shared client in `features/core/` (`api/api-client.ts`, behind `index.ts`), the error contract (`@<scope>/errors/contract`) with the platform feature `features/error/` ([errors.md](references/errors.md)), and the `QueryClient` of `src/router.tsx` (created in `getRouter`, with `staleTime`, through `setupRouterSsrQueryIntegration`). The probe's F16, F17 and F22 say whether they are there.
-1. `functions/<c>.server.ts` — one plain function per api call: Eden through `createApiClient()` imported from `features/core`'s barrel, its answer returned through `settle` of `features/error` as an `Outcome` (403, 404, 409, 422 a value; anything else throws). Several calls in one answer: `failureOf` on the first error, then `succeeded`.
-2. `functions/<c>.functions.ts` — one `createServerFn` per function of the `.server.ts`: `.validator()` with the domain's isomorphic contract (`@<scope>/<c>/contract`), the handler calls the `.server.ts`. Nothing else lives there. `functions/<c>.client.ts` only when the feature has browser-only code, read through `createClientOnlyFn`. The pair splits by action when it grows (`list-<c>.functions.ts` + `list-<c>.server.ts`).
-3. `features/<c>/vocabulary.ts`, or `features/<c>/config/vocabulary.ts` where the repository keeps it there (`<c>Vocabulary`, every word of the screens, internal: never in `index.ts`) and, for a list, the section's label in the app's `config/vocabulary.ts` (`navigation`) and its entry in `features/shell/navigation`. The capability adds `forbidden: { statement, subject }` and `listError`; the words of every refusal (the reasons, "Verificar de novo", "Tentar de novo") are `features/error`'s. Words the shell and features share (`shell`, `navigation`) stay in the app's file.
-4. `lib/<c>-queries.ts` — `<c>Queries.all` and one `queryOptions` per read, the key carrying the search or the id, the `queryFn` the server function; `lib/<c>-mutations.ts` — one `mutationOptions` per write, its `mutationFn` the server function, its `onSuccess` invalidating `<c>Queries.all` through `context.client` when `result.ok` and nothing on a refusal; then `config/`, the rest of `lib/`, `forms/` when the shape needs them; then `components/` (a control that writes calls `useMutation(<c>Mutations.…)` and turns the answer into a notice or an alert); then `config/route-data.ts` (`access` and `record` from the vocabulary, for the router's error pages); then `pages/` — one page per state that loaded (no error page: a failure is the router's `AppErrorPage` or `AppNotFoundPage`), each wrapping the layout of `src/layouts/` the repository's other pages of that kind use (picks the state from its props, never reads the router or the cache); then `route/` — the route page per route (reads the router and `useSuspenseQuery` with the loader's options, hands plain props), `search.ts` with the URL's schema.
-5. `index.ts` — `export *` only, of what a route file or a sibling feature imports. If the barrel would close an import cycle, the route files import from `route/<c>-route.ts` instead (see [layers.md](references/layers.md#the-barrel)).
-6. Routes, one folder per route: `<c>/index.tsx` and `<c>/$id.tsx` under the private layout, each with `staticData` from `<c>RouteData`, a `loader` that `unwrap`s `await context.queryClient.query(<c>Queries.…)` and returns nothing (no `errorComponent`, no `notFoundComponent`) and, for the list, `validateSearch` and `loaderDeps`. A route file only declares the URL's contract and mounts the route page. If the app declares its routes in `src/routes.ts`, add each file there with the product's URL.
-7. Run the app's build once: it regenerates `routeTree.gen.ts`, which is never edited by hand.
-
-### Moving an older feature
-
-A feature with `server/` and `api/` moves to `functions/` in one change, in the order of [layers.md § Moving a feature](references/layers.md#moving-a-feature-from-server-and-api): baseline runs, the types and pure code the browser reads out of `api/` into `lib/`, the merge, the rewire of imports and `mock.module` paths, one spread mock per merged module, the feature's queries out of the registry, the build, the same counts. Writes that reload with `router.invalidate()` move to mutation options in a later change of their own.
-
-## Step 4 — Write the tests and the cases
-
-| Layer | Test | Where |
-| --- | --- | --- |
-| `functions/<c>.server.ts` | each answer: `{ ok: true }`, a 403 with its reason and a 404 as `{ ok: false }`, any other status throws | `apps/admin/test/<c>.test.ts`, inside `inRequest(visitorRequest(cookie))` with a spy on `fetch` |
-| `pages/` | each state renders its title and its way out | the app's page test file, with the repository's render helper when it has one (lemind: `renderInRouter` of `test/support/router`), else `renderToStaticMarkup` inside a bare router and a `QueryClientProvider` |
-| `lib/` | the query keys (the search or the id in the key, every read under `all`), what each write invalidates (a saved change: `all`; a refusal: nothing), and the pure decision, both sides of each limit | `apps/admin/test/<c>-lib.test.ts` |
-| `route/` route pages | they read the router and the cache: no render test | the journey |
-| routes | the app's route test, when it has one (a page outside the private layout, a dotted route name) | — |
-| journey | what only the browser runs: the form's submit, the box that saves, the link to one item, the 403 page, the check-again | `apps/playwright/src/<c>/*.e2e.ts` with `<c>-fixtures.ts`, tagged `@<c>` |
-
-Then write `test-cases/<area>/<c>.md` (or one file per scenario group under `test-cases/<c>/`, when the repository keeps a folder per capability) from the template: one scenario per acceptance criterion, each with its proof, the gaps listed with who decides (`test-management`). A click in a handler has no proof below e2e while the admin has no DOM preload: write it as a gap, never as a passing render test.
-
-## Step 5 — Verify, then report
-
-```bash
-bash "${CLAUDE_SKILL_DIR}/scripts/probe.sh" . invoices    # the feature's drifts: exit 0 clean, 1 with hits
-cd apps/admin && bun run typecheck && bun test ./test/invoices.test.ts ./test/invoices-lib.test.ts   # plus the page and route test files the repository has
-bun run build                                              # in the app, once: the route tree, and the client bundle without the api client
-bun run --filter '<scope>/boundaries' test                 # from the root: imports and barrels
-cd apps/playwright && bun --bun --env-file=.env.example playwright test --list src/invoices/
+```text
+packages/
+└── core/
+    └── invoices/                                   @<scope>/invoices
+        └── src/
+            ├── invoices.contract.ts                new      C
+            └── invoices.use-cases.ts               changed  C, T1
+apps/
+└── admin/
+    └── src/
+        └── features/invoices/
+            ├── index.ts                            new      T3
+            └── components/
+                └── cancel-invoice-dialog.tsx       new      T3
+(repository root)
+└── test-cases/
+    └── billing/
+        └── invoices.md                             changed  TP, T4
 ```
 
-Pass `./` paths to `bun test`: a bare word matches by substring. Report the files created per layer, the shape chosen and why, each run with time, files, tests, passed, failed, skipped, the gaps of the cases file, and what did not run (the e2e needs the suite's `.env` and the three apps).
+- One line per file; the tree replaces lists of `file:line` citations.
+- Below the tree, one line for each place where it departs from a task as first written or from the profile, with the reason.
+- When the work is split by child feature, each child carries its own cut of the tree: the files its tasks write, with the same columns.
+
+Planning stops here: the plan carries the tree, and no file is written.
+
+## Step 4 — Write the files
+
+Only when scaffolding. With a profile, copy its templates in its order. Without one, copy the shape of the closest existing feature of the same kind, renamed, and keep its conventions (file suffixes, test helpers, the barrel). Order, so the typecheck guides each step: the domain's contract, then infra, then the server app's entry adapters, then each client: data, words, logic, view, door, entry.
+
+## Step 5 — Write the tests and the cases
+
+Each layer created has its test, in the place the repository keeps tests for that unit: data with each answer and refusal, logic with both sides of each limit, view with each state, entry with the repository's route test when it has one, and what only a browser runs in the journey. Then `test-cases/<area>/<c>.md` from the repository's template: one scenario per acceptance criterion with its proof, the gaps with who decides (`test-management`).
+
+## Step 6 — Verify, then report
+
+Run the profile's probe when there is one, then each touched unit's typecheck and scoped tests, the repository's import or boundary check, and the build of a client app once. Report the tree, the shape chosen and why, the profile used or its absence, each run with time, files, tests, passed, failed and skipped, the gaps of the cases file, and what did not run.
 
 ## Self-check
 
-- [ ] The api routes existed before the scaffold; no client file invents a payload type.
-- [ ] No `createServerFn` outside `functions/*.functions.ts`; every `.functions.ts` has its `.server.ts`; no `.server.ts` or `.client.ts` imported by a component, hook, page or barrel (a `.client.ts` only inside `createClientOnlyFn`); the build passes, which proves it; the api client comes from `features/core`'s barrel, `settle`, `Outcome` and the error pages from `features/error`'s.
-- [ ] Reads go loader → cache → route page: the loader awaits `queryClient.query` with the same options the route page passes to `useSuspenseQuery`; a page of a state never reads the router or the cache.
-- [ ] A write is `useMutation` with the feature's `lib/<c>-mutations.ts`, which invalidates the feature's queries on a saved change and nothing on a refusal; no `mutationFn` or query key written in a component; no `router.invalidate()` after a mutation; a hook in `hooks/` only when an action's state outlives one component, never a wrapper around one query.
-- [ ] One page per state, in `pages/`, wrapping a layout of `src/layouts/`; `route/` holds only route pages, the search and the guard; a 403 is a page, never a redirect or the error boundary; an expected failure is an `Outcome`, never a throw.
-- [ ] No route and no feature has its own error page, `errorComponent` or `notFoundComponent`: every failure is thrown (`unwrap`, `requirePermission`, `notFound()`) and shown by the router's pages in the error template, without navigation; every route is a folder under the private layout, declared in `src/routes.ts` when the app has one.
-- [ ] No word written in a component: the words in `features/<c>/vocabulary.ts` (or its `config/vocabulary.ts`), fixed values in `features/<c>/config/`; the app's `config/vocabulary.ts` gained only the section's label, `features/shell` only its entry.
-- [ ] The barrel is `export *` only, of what the outside imports; no file outside the feature imports a path inside it but `route/<c>-route.ts`, and another feature's `.server.ts` reaching `functions/<c>.server.ts`.
-- [ ] With a query registry in `features/core/query/`: only catalogs several features read stay there; the feature's own reads are in `lib/<c>-queries.ts`, with the same keys.
+- [ ] The feature landed on its capability's vertical and created no unit; every unit names its folder `features/<c>/` with the same capability name, or the repository's own name for it.
+- [ ] The tree lists every file the feature creates or changes, each with `new` or `changed` and its tasks; a child feature's cut has only its tasks' files.
+- [ ] A client calls only routes that exist or that the plan creates first; no payload type is written in a client.
+- [ ] Each folder holds one role; the door is `export *` only, of what the outside imports; nothing outside reaches inside a feature folder but through its door.
+- [ ] Code that runs on one side only is named as the stack wants and never imported from the other side.
+- [ ] No word written in a view; no rule in an entry or in data.
 - [ ] Each layer created has its test; each criterion has a scenario; each unproven one is a gap with an owner.
-- [ ] The probe ran clean, or each hit is justified in the report.
+- [ ] With a profile, its own self-check passed too.
