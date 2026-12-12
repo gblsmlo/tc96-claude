@@ -88,9 +88,9 @@ The files, their sections and who may write each one are in [references/files.md
 ## The loop
 
 1. **Plan.** Write `prompt.md` with the person's words. Dispatch the Planner. Read `spec.md`; if it violates `FS-04` or shrinks the idea to a toy, send it back once with the reason. **Stop 1:** show the person the spec's vision and its feature list and wait for their go-ahead; their changes go into `spec.md` through the Planner, not by the orchestrator's hand.
-2. **Contract.** For the next feature, dispatch the Generator in contract mode, then the Evaluator in review mode. At most two rounds; a disagreement left after them is settled by the orchestrator against `spec.md`, written in `contract.md`'s `## Settled` with the reason.
+2. **Contract.** For the next feature, dispatch the Generator in contract mode, then the Evaluator in review mode. At most two rounds; a disagreement left after them is settled by the orchestrator against `spec.md`, written in `contract.md`'s `## Settled` with the reason. Once agreed, dispatch the Evaluator once more to capture the baseline of the pages and stories the contract names, from the running dev server, before any build.
 3. **Build.** Dispatch the Generator in build mode with the agreed contract and, from attempt 2 on, the last evaluation and the directive.
-4. **Evaluate.** Dispatch the Evaluator in test mode. It starts the app as `build.md` says, tests, stops every process it started and writes `evaluation-<n>.md`.
+4. **Evaluate.** Dispatch the Evaluator in test mode. It starts the app as `build.md` says, tests, stops every process it started and writes `evaluation-<n>.md`. It works in productive mode (`references/evaluator.md`): tests scoped to the files the commits changed, never a full static build or a full suite, the baseline captured from the running dev server before the build (step 2), and from attempt 2 only the failed checks, the listed findings and the checks whose files changed are re-tested; the rest are carried. An evaluation aims at 10 minutes.
 5. **Gate.** `bash <this skill>/scripts/gate.sh <sprint folder> <n>`. It prints each criterion against its minimum, the contract checks, the verdict and the trend against the previous attempt. Record its output in `log.md`.
 6. **Decide.** On pass, close the sprint on its best attempt and go to step 2 with the next feature. On fail, write the directive for the next attempt (below) and go to step 3, until `--attempts` (default 3). When the attempts run out, close the sprint on its best attempt as failed, and **stop** to ask the person: continue to the next feature, give more attempts, or change the spec.
 7. **End.** After the last sprint, or at `--sprints`, report.
@@ -127,6 +127,7 @@ Each part answers something the model is assumed unable to do alone. Remove one 
 | Fresh agent per dispatch | A long context makes the builder stop early | a model that holds a whole product in one context may keep one Generator across sprints |
 | Refine-or-pivot directive | The Generator does not change course on its own when scores stall | drop it when attempts converge without it |
 | `calibration.md` | The Evaluator's judgment drifts from the person's | the examples stay while the person still disagrees with verdicts |
+| Productive mode | Full builds and full suites take 20 to 30 minutes each and cost more than the regressions they catch; scoped tests against a running dev server catch what the change can break | `--full-retest`: every attempt re-runs every check of the sprint, still without full builds; the full gate stays CI's |
 
 ## Tuning from the traces
 
