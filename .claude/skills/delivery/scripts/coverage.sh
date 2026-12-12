@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Checks that the test plan and the contract cover each other: every row of plan.md's `## Contract`
-# table is the origin of at least one scenario, and every scenario's origin is a contract row.
+# tables is the origin of at least one scenario, and every scenario's origin is a contract row.
+# A contract grouped by child feature has one table per child; a contract table is one whose first
+# header cell is `#`, so a table of questions under `## Contract` is not read as rows.
 # Usage: bash coverage.sh <plan.md> <test-cases/<area>/<feature>.md>
 # Exit 0: covered. Exit 1: gaps, one per line ("uncovered: <row>", "orphan: <scenario> -> <origin>").
 # Exit 2: a file is missing, plan.md has no `## Contract` table, or the test plan has no Origin
@@ -14,13 +16,17 @@ PLAN="${2:?usage: coverage.sh <plan.md> <test plan file>}"
 
 awk -F'|' '
   function clean(s) { gsub(/[`*]/, "", s); gsub(/^[ \t]+|[ \t]+$/, "", s); sub(/^#/, "", s); return s }
-  # plan.md: only the first table under `## Contract`; the first cell of each body row is the row id.
+  # plan.md: every table under `## Contract` whose header starts with `#`; the first cell of each body
+  # row is the row id.
   FNR == NR {
     if ($0 ~ /^## /) { in_section = ($0 ~ /^## Contract[ \t]*$/); in_table = 0; next }
-    if (!in_section || done) next
-    if ($0 !~ /^\|/) { if (in_table) done = 1; in_table = 0; next }
+    if (!in_section) next
+    if ($0 !~ /^\|/) { in_table = 0; next }
+    if (!in_table) {                                 # header row
+      in_table = 1; head = $2; gsub(/[ \t`*]/, "", head); is_contract = (head == "#"); next
+    }
+    if (!is_contract) next
     first = clean($2)
-    if (!in_table) { in_table = 1; next }          # header row
     if (first ~ /^-+$/ || first == "") next          # separator
     rows[first] = 1; order[++n] = first
     next
@@ -36,6 +42,7 @@ awk -F'|' '
     id = clean($idcol)
     if (id ~ /^-+$/ || id == "") next
     origin = clean($col)
+    if (origin == "—" || origin == "-" || tolower(origin) == "proposed") next
     m = split(origin, parts, /[,;[:space:]]+/)
     hit = 0
     for (k = 1; k <= m; k++) { p = clean(parts[k]); if (p in rows) { cited[p] = 1; hit = 1 } }

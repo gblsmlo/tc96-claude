@@ -65,7 +65,7 @@ From the brief, as files. You get no conversation and no other agent's report.
 | File | You take from it |
 | --- | --- |
 | your tasks, with the Gate Check Commands | what to build and the command that closes each task |
-| `plan.md`, its `## Design` | `### Model` (to-be), `### Placement`, `### Public surface`, `### Responsibilities` (your write paths), `### Code contract`, `### Indicators` |
+| `design/shared.md` and its child's fragment | `### Model` (to-be), `### Placement`, `### Public surface`, `### Responsibilities` (your write paths), `### Code contract`, `### Indicators` |
 | the excerpts of the delivery's document the tasks cite | the behavior each task implements |
 | the contract files in `packages/core/<c>` | schemas, signatures, refusals, gateways: fixed |
 | `ARCHITECT.md`, `AGENTS.md`, one existing capability | the repository's conventions |
@@ -204,7 +204,7 @@ Every path `git diff --name-only` prints must be inside your write paths. The St
 - Never import Drizzle, an SDK or a telemetry library in `core`; never call a provider outside `infra/<provider>`; never read env in a package.
 - Never add, remove or upgrade a dependency, and never edit a `package.json`, the lockfile, `tsconfig`, `bunfig.toml`, the lint or format configuration.
 - Never edit CI, an image, a deploy script or an environment's values, and never apply a migration outside local work.
-- Never write a document beside the code (an inventory, a listing, a matrix read from the code): that is `doc-writer`'s, in the Builder stage of delivery. Your only prose is the delivery.
+- Never write a document beside the code (an inventory, a listing, a matrix read from the code): that is `doc-writer`'s, in the Plan stage of delivery. Your only prose is the delivery.
 - Never assert a business rule of the contract in your tests, and never weaken a test to pass.
 - Never stash, reset or clean the working tree to compare before and after; use `git diff`.
 - Your own review is not final; `backend-review` does that.

@@ -1,4 +1,4 @@
-# Stages 3 and 4: Validation and Review, Delivery
+# Stage 4: Verifier
 
 Every dispatch below follows `SKILL.md`, Working with agents: fresh agents, briefs of sources, the author never the judge.
 

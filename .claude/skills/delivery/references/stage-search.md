@@ -1,6 +1,6 @@
-# Stage 1: Plan
+# Stage 1: Search
 
-The Plan answers three questions, in `plan.md`: where does this work happen (`## Context`), what is true today (`## What exists`), and what will count as done (`## Contract`). It ends when the person approves the contract.
+The Search answers three questions, in `plan.md`: where does this work happen (`## Context`), what is true today (`## What exists`), and what will count as done (`## Contract`). It ends when the person approves the contract.
 
 Nothing here is built or designed. The stage is finished when a reader who never saw the issue could say what will be delivered and how anyone would check it, and when every fact that answer stands on has a source.
 
@@ -50,11 +50,19 @@ The kind decides what the contract looks like. On GitHub, `gh issue view` does n
 
 | Kind | How to tell | What changes |
 | --- | --- | --- |
-| feature | what a person will use | the contract has one row per asked behavior |
+| feature | what a person will use | the contract has one row per asked behavior, grouped by child feature when the issue names several (see `### Child features`) |
 | task | `Work level=Task` on Multica, type `Task` or label `level:task` on GitHub | it belongs to its parent feature's delivery: continue that one, or deliver the parent when none exists. A task with no parent is an orphan: say so and stop |
 | bug | type or label `bug`, or a report of behavior that worked and broke | `## Context` keeps the report by part (expected, actual, steps, environment, last version that worked), each verbatim or `missing`; the contract's first row is the reproduction |
 
 A missing part of a bug report is a gap, never a guess. An issue that reports a break and also asks for new behavior is a feature, with a row for the break.
+
+### Child features
+
+A feature issue whose spec names several features, each with its own behavior (`F1. Register`, `F2. Login`…), is delivered as one delivery with one contract; its child features become sub-issues in stage 2, Plan.
+
+- `## Context` lists each child feature with its id, its name as the issue writes it, and the children it depends on, each dependency with the sentence of the issue it comes from. An order the issue does not state is marked `(proposed)`.
+- The split follows the issue. A child feature the issue does not name is not added here: an asked behavior that fits no child goes to the stop as a question.
+- What every child shares (an error body, the hosts, what is out of scope) is written once, for the parent, and never repeated in a child's rows.
 
 ## What exists
 
@@ -111,6 +119,7 @@ A good `## Contract` has one row for each thing the issue asks, and for each row
 - **Not a row:** what can be checked only by reading storage or code (how a value is stored or hashed, a table's columns, which library), and the issue's environment facts (hosts, ports). They go below the table under `Design notes from the issue`, quoted, for the `architect`.
 - **One behavior, one row.** A cookie's attributes or an error body's fields are one row, not one each.
 - **A bug's first row is the reproduction.** Asked: the report's expected behavior. Done when: the report's steps now give the expected result. Its regression scenario fails on the code before the fix.
+- **A feature with child features groups its rows by child.** One `### <id> <name>` heading per child feature, in dependency order, over its own table; the row ids run across the whole contract (`R1`…`Rn`), so a test plan or a task cites a row without its child. Every row belongs to exactly one child.
 
 | Column | Holds |
 | --- | --- |
@@ -139,7 +148,7 @@ The delivery decides what has one reasonable reading, and writes down why. The p
 | who may do what, or which data is kept or removed, in `auth`, `rbac`, `tenancy`, `billing` or `data` | debt that blocks no row: proposed as a separate issue |
 | a destructive migration or a data deletion | an open point that changes no row's scope: a premise with its risk |
 | a breaking change to a contract consumed outside this delivery | behavior that fails today and that no row asks to change: proposed as a bug |
-| a version change | placement, layers, public surface and tradeoffs: the `architect`, in stage 2 |
+| a version change | placement, layers, public surface and tradeoffs: the `architect`, in stage 2, Plan |
 | an unproven fact a row's scope depends on | |
 | a bug that did not reproduce | |
 | a `differs`: the issue's names and values, or the ones in force | |
@@ -156,7 +165,7 @@ Things that go wrong:
 
 The person reads the contract once, with the questions that are theirs.
 
-Post one signed comment on the card and write the same in the chat: the contract table; the numbered questions, each with a recommendation; what the delivery decided on its own, and why; what is proposed as separate issues; and a new test-plan area, when there is one. Then end the turn and wait.
+Post one signed comment on the card and write the same in the chat: the contract table, grouped by child feature when there are children, with their dependencies; the numbered questions, each with a recommendation; what the delivery decided on its own, and why; what is proposed as separate issues; and a new test-plan area, when there is one. Then end the turn and wait.
 
 - An answer goes into the row it touches, with the person's words quoted. An answer given in the chat is copied to the card.
 - An answer that leaves two readings is asked again, as one question.
@@ -164,4 +173,4 @@ Post one signed comment on the card and write the same in the chat: the contract
 - An answer that reaches an area no search read sends that area to a search.
 - The approval is the person's words approving the contract, or the issue moved by them to the status that means approval. Record it at the top of `## Contract` with the date and their words.
 
-After the approval, the issue's body on the board gets the scope, the "done when" list, the decisions and what is out of scope, with the original text kept under its own heading. The issues the person asked for are created. Then stage 2 starts.
+After the approval, the issue's body on the board gets the scope, the "done when" list, the decisions and what is out of scope, with the original text kept under its own heading. The issues the person asked for are created. Then stage 2, Plan, starts.
