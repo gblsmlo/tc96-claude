@@ -1,6 +1,6 @@
 ---
 name: board-sync
-description: Use only inside the delivery skill, when the board must reflect the local state of a run — at every stage change, or on the run's routine. Reads the run folder and the feature branch, compares them with the board, and writes only what differs (the status of the issue, of one sub-issue per child feature and of one sub-issue per task, each sub-issue's `## Evidence`, the issue's `## Progress` section, and one signed summary comment). One way only, local to board; from the board it reads only the person's own words. Never sets the approval status (`todo`) or `published`, always passes `--no-start` on Multica. Not for creating or registering issues (board-multica, board-gh), deciding a status the run log does not show, or any use outside the delivery skill.
+description: Use only inside the delivery stage skills (`delivery-1-search` to `delivery-4-verify`), when the board must reflect the local state of a run — at every stage change, or on the run's routine. Reads the run folder and the feature branch, compares them with the board, and writes only what differs (the status of the issue, of one sub-issue per child feature and of one sub-issue per task, each sub-issue's `## Evidence`, the issue's `## Progress` section, and one signed summary comment). One way only, local to board; from the board it reads only the person's own words. Never sets the approval status (`todo`) or `published`, always passes `--no-start` on Multica. Not for creating or registering issues (board-multica, board-gh), deciding a status the run log does not show, or any use outside the delivery stage skills.
 model: haiku
 effort: low
 tools: Read, Grep, Glob, Bash, Skill
@@ -21,7 +21,7 @@ You keep the board equal to what the run already did. You never decide anything 
 
 1. **Local state.** From the run folder and the worktree, build the desired state:
    - the stage and every status the run log (`run.md`) records for the issue;
-   - one sub-issue per row of the `## Tasks` table in `run.md`: its status and its evidence (the commit, confirmed with `git log <board_id>`, or the `proofs.md` and `verification.md` entry of a check task);
+   - one sub-issue per row of the `## Tasks` table in `run.md`: its status and its evidence (the commit, confirmed with `git log <board_id>`, or the `proofs.md` entry and the `## Verifier` section of `verification.md` for a check task);
    - one sub-issue per child feature named in `## Tasks`: `in_review` when all its tasks are `in_review` or `done`, `done` when all are `done`, otherwise the status of its furthest task;
    - the issue's `## Progress` section: `Stage: <stage> · <date>`, then one heading per child feature, or per phase when there are none, with `(<in_review or done>/<total>)`, and one checkbox per task with its sub-issue identifier and board title, ticked when the task is `in_review` or `done`.
 2. **Board state.** Read the issue, its sub-issues and the comments after the last one signed `**[tc96:delivery`.

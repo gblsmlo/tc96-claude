@@ -75,7 +75,7 @@ The `architect` writes `## Tasks` with the design, from who writes where: each t
 
 ## Before building
 
-`claim-challenger` tries to disprove what the design stands on: each fact about the code it rests on, that each indicator's command measures what it says, and each level the `architect` disagrees with. What is disproved is corrected. A level change that holds goes into the QA's brief. An unproven claim that touches a contract row means the row cannot be delivered as written; any other becomes a premise with its risk under the design's open points.
+`claim-challenger` tries to disprove what the design stands on: each fact about the code it rests on, that each indicator's command measures what it says, and each level the `architect` disagrees with. Each claim and its result go to `verification.md`'s `## Plan` with the next id, and `## Design` cites that id next to the sentence it supports. What is disproved is corrected. A level change that holds goes into the QA's brief. An unproven claim that touches a contract row means the row cannot be delivered as written; any other becomes a premise with its risk under the design's open points.
 
 Whether every row has a scenario and whether each "done when" can be checked were settled earlier, by the coverage script and by stage 1. They are not challenged again.
 

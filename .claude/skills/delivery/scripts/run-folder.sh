@@ -24,4 +24,11 @@ for pattern in ".claude/worktrees/" ".specs/"; do
 done
 
 mkdir -p ".specs/$RUN_ID"
+
+# factory-verifier can only edit, not create: the `## Verifier` heading must exist before stage 4.
+VERIFICATION=".specs/$RUN_ID/verification.md"
+if [ ! -f "$VERIFICATION" ]; then
+  printf '# %s — verification\n\n## Search\n\n## Plan\n\n## Verifier\n' "$RUN_ID" > "$VERIFICATION"
+fi
+
 echo "$ROOT/.specs/$RUN_ID"

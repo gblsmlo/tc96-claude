@@ -42,7 +42,7 @@ Dispatch in one message, read-only, on the same HEAD of `<board_id>`. Each gets 
 | --- | --- | --- |
 | Architecture | `architect` in Gates mode, read-only: the flow, the placement and the public surface of `## Design` kept, indicators against their targets, tradeoffs kept, every write inside its agent's paths | always |
 | Code | `backend-review` or `frontend-review`, by the layers in the diff | always |
-| Proofs | `factory-verifier`: each acceptance test fails when its rule is false, and for a bug the regression test fails at the commit the QA's worktree was cut from, before the fix; pass it `## Contract`, the test plan, the acceptance tests and the path of `verification.md` | always |
+| Proofs | `factory-verifier`: each acceptance test fails when its rule is false, and for a bug the regression test fails at the commit the QA's worktree was cut from, before the fix; pass it `## Contract`, the test plan, the acceptance tests and the path of `verification.md`, whose `## Verifier` section it writes | always |
 | UI | `storybook-check` | the diff touches components or stories |
 | UX | a `general-purpose` agent, read-only, with the brief and the `UX-*` rules of `references/ux-gate.md` | a user-facing flow changes |
 | Security | a general-purpose agent with the `security-review` skill | always for `auth`, `rbac`, `tenancy`, `billing` and `data`; otherwise when the diff touches a route, a query or input handling |
@@ -60,8 +60,8 @@ The factory pushes and opens the pull request on its own (`FAC-09`). It ships on
 | Condition | Checked by |
 | --- | --- |
 | Every gate ran, or was skipped with a recorded reason | the run log |
-| No finding open | the gates' reports and `verification.md` |
-| Tests, type check and lint green at HEAD, and the `factory-verifier` verdict is `pass` | `proofs.md` and `verification.md` |
+| No finding open | the gates' reports and `verification.md`'s `## Verifier` |
+| Tests, type check and lint green at HEAD, and the `factory-verifier` verdict is `pass` | `proofs.md` and `verification.md`'s `## Verifier` |
 | Every `e2e` scenario of the test plan has a green `*.e2e.ts` run, or the person's waiver | `proofs.md` |
 
 **Review triggers.** Any one makes the pull request a draft that asks for a human review, with the trigger and its evidence at the top of the body. The contract approved at stop 1 and the design written from it are the baseline: what they declare is not a trigger.

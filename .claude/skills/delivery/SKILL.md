@@ -109,20 +109,22 @@ One file per delivery, at `<repo>/.specs/<board_id>/plan.md`, outside git. It gr
 | Section | Answers | Written by | Stage |
 | --- | --- | --- | --- |
 | `## Context` | Where the work happens and how it is checked | the orchestrator | 1 |
-| `## What exists` | What the code and the documents say today, each fact with its source | the orchestrator, from the searches | 1 |
+| `## What exists` | What the code and the documents say today, each fact in one sentence with its id in `verification.md` | the orchestrator, from the searches | 1 |
 | `## Contract` | What is asked, what "done" means, who decided, and the person's answers | the orchestrator; the person approves | 1 |
 | `## Design` | How it will be built: a link to `design/` | `architect` | 2 |
 | `## Tasks` | Who does what, and which scenarios each task closes | `architect` | 2 |
 
 - **The issue stays on the board.** `plan.md` opens with its link and copies nothing; an agent with no board access gets the issue's text in its brief.
-- **A fact has a source.** A `file:line`, a command and its output, or a board record. A sentence with no source is not a fact, and `plan.md` says which facts a second agent tried to disprove.
+- **A fact has a source.** A `file:line`, a command and its output, or a board record. A sentence with no source is not a fact.
+- **`plan.md` is read by a person; `verification.md` holds the proof.** In `plan.md` each fact is one plain sentence followed by its id (`(V3)`), with no path, command or output. `verification.md`, beside it, holds one entry per id: the claim, its source, the command and its output, who challenged it and with what result, and the rows and questions that rest on it. A person validates `plan.md` by reading it; an agent that needs the proof opens the id.
 - **`## Contract` never says what the code does today.** That is what lets it be handed to the QA as it is (`FAC-12`).
 - **`run.md` is the log,** beside `plan.md`: the session's id, the stage, what was sent to which agent, every board write, the person's words and the status of each task. It is what lets the session resume after a compaction.
-- **Stage 4, Verifier, keeps its evidence beside them:** `proofs.md` (each check, its command and output) and `verification.md` (the verdict on the tests).
+- **`verification.md` has one section per stage.** `## Search` holds the facts of `## What exists` and what `delivery-plan` found; `## Plan` holds what `claim-challenger` found about the design; `## Verifier` holds the `factory-verifier` verdict on the tests. The ids run across the file (`V1`…`Vn`), so an id never changes when a section grows.
+- **Stage 4, Verifier, also keeps `proofs.md`:** each check, its command and output.
 - **The test plan is not here.** It is the project's record and is committed in `test-cases/`.
 - **The design is beside it, in fragments.** `design/shared.md` holds what every child feature needs; `design/<id>.md` holds one child's block and is what its sub-issue carries, copied whole. The files are the source; a change is made in the file and copied again.
 
-`bash <this skill>/scripts/run-folder.sh <board_id>`, run from the repository root, creates the folder and keeps `.specs/` and `.claude/worktrees/` out of git. The board id is the issue's key as the board shows it: `ST-67` on Multica, `135` on GitHub.
+`bash <this skill>/scripts/run-folder.sh <board_id>`, run from the repository root, creates the folder with `verification.md` and its three headings, and keeps `.specs/` and `.claude/worktrees/` out of git. The board id is the issue's key as the board shows it: `ST-67` on Multica, `135` on GitHub.
 
 ## Working with agents
 
@@ -131,7 +133,7 @@ One file per delivery, at `<repo>/.specs/<board_id>/plan.md`, outside git. It gr
 - **Ask every agent where it may be wrong.** A report ends with what it could not read, each negative result with the command behind it, and the strongest reason its answer could be false.
 - **The author is not the judge.** What one agent wrote, another reviews or challenges.
 - **Challenge what the plan stands on, and only that.** `delivery-plan` in stage 1 and `claim-challenger` from stage 2 on try to disprove a claim with evidence of their own. Send them the few claims a decision rests on, in small batches; a claim nothing rests on keeps its source and is not challenged.
-- **Reports are working material.** Read them, keep the facts in `plan.md` with their sources, and do not file the reports.
+- **Reports are working material.** Read them, keep each fact as a sentence in `plan.md` and its proof in `verification.md`, and do not file the reports.
 
 ## How a run behaves
 

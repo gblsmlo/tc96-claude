@@ -66,9 +66,9 @@ A feature issue whose spec names several features, each with its own behavior (`
 
 ## What exists
 
-A good `## What exists` is a list of facts a designer can build on without opening the code again. Each fact has its source next to it, and the section says which facts were checked by a second agent.
+A good `## What exists` is a list of facts a designer can build on without opening the code again, and that a person can validate by reading it once. Each fact is one plain sentence with its id; the source, the command and its output, and whether a second agent checked it go to `verification.md`'s `## Search` under that id.
 
-The reading is done by `code-search` and `docs-search` (`FAC-16`). They get the issue's text, `## Context` and a question; they return a report. Keep the facts and their sources, and drop the report.
+The reading is done by `code-search` and `docs-search` (`FAC-16`). They get the issue's text, `## Context` and a question; they return a report. Keep each fact in `plan.md` and its proof in `verification.md`, and drop the report.
 
 - **Keep each search narrow.** An agent that reads a whole monorepo runs out of turns and returns half an answer. One agent for the repository's structure, one per area the issue reaches, one for the documents, is a common shape; a short flow fits in fewer.
 - **One agent runs the tests.** The machine holds one test run at a time. Give the test commands to one search and tell the others to run none, so they can work in parallel.
@@ -76,7 +76,7 @@ The reading is done by `code-search` and `docs-search` (`FAC-16`). They get the 
 - **Facts only.** No proposal, no placement, no task. Debt found on the way is a fact with its evidence, and goes to the stop as a proposed separate issue.
 - **Check the start and smoke commands.** The search that runs the tests confirms each one exists as written (its script, port and health URL) and starts none of them.
 
-For each thing the issue asks, say what exists, in one word and with its source:
+For each thing the issue asks, say what exists, in one word and with its id; the source the word needs goes to its entry:
 
 | Word | Means |
 | --- | --- |
@@ -91,15 +91,28 @@ Keep `differs` apart from `fails`. A repository that already ships the feature u
 
 For a bug, two more questions go to the searches: does a test the area already runs, or a command that ends on its own, show the failure (`reproduced` or `not reproduced`, with its output; a search never writes a test to find out); and where does the code decide this behavior (`file:line`, a fact, never a fix). A reproduction that needs a server or a browser is `not run`: the regression scenario will prove it.
 
+In `plan.md`:
+
 ```markdown
-### Checked
+- **Init with no prompts — partial.** Init already asks nothing, but it has no flag for every answer. (V1)
+- **The template tests pass.** (V2)
+```
 
-- **`init` asks nothing.** One positional `<scope>` and one flag `--skip-db`; no prompt library, no stdin read (`cli.ts:101`).
-- **The template tests pass.** `bun run --filter '@tc96/template' test`: 44 pass, 0 fail, 2 files.
+In `verification.md`, under `## Search`:
 
-### Not checked
+```markdown
+### V1 — Init with no prompts: partial
 
-- How `create-*-app` tools behave: summarized from their web pages.
+- Claim: `init` asks nothing; it takes one positional `<scope>` and one flag `--skip-db`.
+- Source: `cli.ts:101`; no prompt library in `package.json`, no stdin read (`grep -rn "stdin\|prompt" src` → no match).
+- Challenged: `delivery-plan`, 2026-12-12 — holds.
+- Rests on it: R4.
+
+### V2 — The template tests pass
+
+- Command: `bun run --filter '@tc96/template' test`
+- Output: `44 pass, 0 fail, 2 files`
+- Challenged: not checked — nothing rests on it.
 ```
 
 ### Challenging a fact
@@ -110,7 +123,7 @@ Before a decision rests on a fact, `delivery-plan` tries to disprove it with evi
 - every "this does not exist" that a contract row rests on;
 - every fact a question to the person rests on.
 
-A fact nothing rests on is not challenged; it keeps its source under "Not checked". Send a few claims at a time, at most six per dispatch and six dispatches per round: a long list runs out of turns before the report. Past that, send first what a question to the person, a `missing`, `differs` or `fails`, or a bug's reproduction rests on, and keep the rest under "Not checked". A "this does not exist" is searched again by one second agent per area, carrying every such question of that area. A disproved fact is corrected from the evidence, and the correction is checked once; a correction disproved again is fixed from that evidence and stays under "Not checked". A fact that stays unproven is not written as a fact: it becomes a premise with its risk, or a question for the person when a row's scope depends on it.
+A fact nothing rests on is not challenged; its entry keeps its source and says `Challenged: not checked`, with the reason. Send a few claims at a time, at most six per dispatch and six dispatches per round: a long list runs out of turns before the report. Past that, send first what a question to the person, a `missing`, `differs` or `fails`, or a bug's reproduction rests on, and mark the rest `not checked`. A "this does not exist" is searched again by one second agent per area, carrying every such question of that area. Each result goes to the fact's entry: who challenged it, the date, `holds`, `refuted` or `unproven`, and the challenger's evidence. A disproved fact is corrected from the evidence, in its sentence and its entry, and the correction is checked once; a correction disproved again is fixed from that evidence and marked `not checked`. A fact that stays unproven is not written as a fact: it becomes a premise with its risk, or a question for the person when a row's scope depends on it.
 
 ## Contract
 
