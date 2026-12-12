@@ -223,7 +223,7 @@ done | show
 
   probe F22 "the platform feature of errors: settle, unwrap, the guard and the router's pages behind features/error/index.ts, imported through it, registered on the router"
 {
-  if [ ! -f "$SRC/features/error/index.ts" ]; then echo "missing $SRC/features/error/index.ts (see references/errors.md)"
+  if [ ! -f "$SRC/features/error/index.ts" ]; then echo "missing $SRC/features/error/index.ts (see references/tanstack-start/errors.md)"
   else
     for name in settle unwrap throwAppError requirePermission AppErrorPage AppNotFoundPage FramelessShell; do
       grep -r -q -E "export (async )?(function|const) $name\b" "$SRC/features/error" 2>/dev/null || echo "features/error does not define $name"

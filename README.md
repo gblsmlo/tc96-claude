@@ -218,7 +218,7 @@ Cole este bloco no `CLAUDE.md` ou `AGENTS.md` do projeto (ou no `~/.claude/CLAUD
 | Git e GitHub | `conventional-commit`, `gh-cli`, `git-ship` (commit e PR para humano ou agente, `--auto-approve`) |
 | CI | `ci` (auditoria e plano de CI no GitHub Actions: jobs por mudança em paralelo, review por agente via label, prova local com actionlint, zizmor e act; `tc96:ci`) |
 | Boards | `board-gh`, `board-multica` |
-| Fábrica | `delivery` (`/tc96:delivery <link ou id da issue>`: Plan, Builder, Validation and Review e Delivery, numa única sessão por delivery, com um `plan.md` por entrega) |
+| Fábrica | `delivery` (`/tc96:delivery <link ou id da issue>`: Search, Plan, Builder e Verifier, numa única sessão por delivery, com um `plan.md` por entrega) |
 
 As skills entram pela descrição: basta pedir a tarefa. As bases de conhecimento ficam em `.claude/docs/` e `.claude/referencias/`.
 

@@ -1,167 +1,109 @@
-# Stage 1: Plan
+# Stage 2: Plan
 
-The Plan answers three questions, in `plan.md`: where does this work happen (`## Context`), what is true today (`## What exists`), and what will count as done (`## Contract`). It ends when the person approves the contract.
+The Plan turns the approved contract into a test plan, a design and tasks, and shows that plan on the board: one sub-issue per child feature, and one sub-issue per task under the child it serves. No production code is written here. It asks the person nothing, unless an approved row cannot be delivered as written.
 
-Nothing here is built or designed. The stage is finished when a reader who never saw the issue could say what will be delivered and how anyone would check it, and when every fact that answer stands on has a source.
+It starts from `plan.md` with an approved `## Contract`. When the contract is not approved, or `## Context` does not say where the test plan lives, the work goes back to stage 1, Search.
 
-How much work that takes depends on the issue. A change inside one folder may need the orchestrator's own lookup and one search. A change that crosses the repository needs several searches and a longer contract. Spend the effort where a wrong reading would cost the most.
+The order below is the one that usually works, because each part feeds the next: the test plan says what must be proven, the design says how it will be built and proven, and the tasks split the design. A small delivery may fold parts together. What stays fixed is that the tests are written from the contract by an agent that never sees the new code (`FAC-12`).
 
-## Context
+## A branch of its own
 
-A good `## Context` lets an agent start working without asking about the repository.
+The plan's commits and the code go to a branch and a worktree made for this delivery (`FAC-06`):
 
-It says:
-
-- the kind of issue: a feature, a task or a bug (see `### The kind of issue`);
-- the target: one repository, or one domain of a monorepo, and the state of the person's checkout (its branch, and whether it has uncommitted work);
-- the areas in play: the folders the issue reaches, by name;
-- how to check: the scoped test, type check and lint commands of those areas, and what CI requires;
-- who owns each area: which builder writes there, or that none does. A package only client apps import (client hooks, actions, a client SDK) is `frontend-builder`'s; an app or package that holds only browser tests is `qa-test-builder`'s;
-- earlier work: the issues, pull requests and decisions that already touched this, one line each with its link;
-- the test plan's place: the area under `test-cases/`, the feature file and the ID prefix, marked as new when the area does not exist yet;
-- how to start and smoke-check the stack: install, services, migrate, seed, each app with its port, and one smoke check with its expected answer (`GET /health` → 200), each command with its source. Commands, not a script. The browser proof starts the stack this way;
-- the browser tests, when the delivery changes something a person uses in a browser: the command and where the specs live.
-
-```markdown
-- **Areas in play.**
-  - `packages/tooling/template`: the CLI (`src/cli.ts`, `rename.ts`), its tests and its README.
-  - `packages/infra/database`: migrations and roles.
-- **How to check.**
-  - One workspace: `bun run --filter '<name>' test` and its `typecheck` script.
-  - CI: required check `ci-ok`.
-- **Owners.** `packages/tooling/*` has no builder agent today.
+```bash
+bash <this skill>/scripts/worktree.sh <board_id> <default branch>
 ```
+
+It creates `.claude/worktrees/<board_id>` on the branch `<board_id>`. The session's working directory must be the target repository; a session opened elsewhere stops and tells the person where to open it.
+
+## test-plan
+
+A good test plan lets someone who never saw the code say what must be true when the delivery is done, and how each statement will be proven. It is the project's record: it lives in `test-cases/` and is committed.
+
+`qa-test-builder` writes it with the `test-plan` skill, from `## Contract`, the issue number and the place `## Context` names. The skill runs three passes:
+
+1. **Structure** (`test-management`): at least one scenario per contract row, each with a stable ID and its origin in an Origin (or Origem) column, `#<issue> R<n>`, in the format the repository's `test-cases/` already uses; for a feature with child features, the scenarios grouped by child, as the contract groups its rows.
+2. **Risk**: the riskiest scenarios first, a failure path per feature, both sides of each limit, the security rule each row implies, and the edge-case checklist; for a bug, a regression scenario for the reproduction row.
+3. **Proof**: each scenario's level (unit, integration or e2e, the lowest that proves the rule) and, in the gaps section, the test file that will prove it.
+
+It is committed alone: `test(<area>): add the test plan for <feature>`.
+
+The test plan owns each scenario's level. When the `architect` thinks a level is wrong, that is a claim to challenge, not a second opinion written into the design.
+
+Check that the plan and the contract cover each other:
+
+```bash
+bash <this skill>/scripts/coverage.sh .specs/<board_id>/plan.md test-cases/<area>/<feature>.md
+```
+
+It prints each contract row with no scenario and each scenario that cites no row; a scenario whose origin is `—` (older than the column) or `proposed` is not counted. A gap goes back to `qa-test-builder`. A row no scenario can prove cannot be delivered as written: see `## When a row cannot be delivered` in `stage-builder.md`.
+
+## The design
+
+A good `## Design` lets a builder write its part without making a decision that belongs to someone else, and lets a reviewer say later whether the build kept it.
+
+The `architect` writes it from `## Context`, `## What exists`, `## Contract` and the test plan. It never gets a search report (`FAC-16`); it opens code only to check at its source a fact the design rests on, and a fact that does not hold comes back as a claim.
+
+It covers, as far as the delivery needs:
+
+- the capability, and the model as it is and as it will be;
+- the flow, from entry points to exit points;
+- where each new thing lives, as one folders-and-files tree built with `feature-scaffold`, and what becomes public;
+- who writes where: one agent per path, so no two builders meet in a file;
+- the code contract: the files the others code against, and what each exports;
+- the indicators: each risk with what to measure, the command and the target;
+- the tradeoffs accepted, and what stays open.
+
+For a feature with child features, what the children share (the capability, the code contract they all code against, the shared tables) is written once, and each child gets its own `### <id> <name>` block: its flow, its placement with the part of the folders-and-files tree its tasks write, its public surface and its indicators. The shared part goes to `design/shared.md` and each child's block to `design/<id>.md`, beside `plan.md`; a fragment is what its sub-issue carries, copied whole, so it never points to a section of `design/shared.md`, which the sub-issue cannot open.
+
+When the delivery changes a contract or crosses workspaces, `## Design` is the spec: it states the shapes, the errors and the invariants a consumer codes against, and no other spec is written. When the delivery is a story or a feature the issue did not state well, `doc-writer` writes that document from `## Contract`, `## Design` and the test plan, as a draft beside `plan.md`.
+
+The code contract is committed alone, before any builder starts: `feat(<domain>): add the <feature> contract`. The QA's worktree is cut from that commit, so the QA has the contract and nothing a builder writes. A delivery with no contract in code, such as a command whose contract is its questions and flags, cuts the QA's worktree from the test plan's commit.
 
 Things that go wrong:
 
-- **Copying the issue.** The board holds it. Link it.
-- **Listing the whole repository.** Name the areas the issue reaches; a map of everything helps nobody.
-- **Skipping earlier work.** A search agent that does not know a pull request already tried this sends the whole plan the wrong way. Look on the board, open and closed, and in the test names, before any search. Search with the issue's nouns and their synonyms in both languages.
-- **Reading an empty result as "nothing".** A board search that timed out found nothing because it did not finish. Run it again, narrower. A file a permission rule blocks (`.env*` often is) is `blocked`, with the tool's message, never "none".
-- **Reading another delivery's notes.** A `.specs/<id>/` of another board id belongs to another run: list it under earlier work and read none of it.
-- **Two targets.** An issue that needs two repositories or two domains is a question for the person: which one this delivery is for.
-- **An area with no owner.** Say so here. It becomes a question at the stop, never a job handed to the closest builder.
+- **Designing what was not asked.** A deviation or a debt item enters the design only when a contract row includes it.
+- **Two builders, one file.** A path with two owners ends in a conflict at the join.
+- **An indicator with no command.** What cannot be measured is not an indicator.
+- **A child feature the contract does not have.** The design splits the work by the contract's children; a new child is a change to the contract, and goes to the person.
 
-On Multica, always pass `--workspace-id`: the active workspace may be another one, and the error is a plain "not found".
+## The tasks
 
-### The kind of issue
+Good tasks are small, name one agent each, and say which scenarios they close.
 
-The kind decides what the contract looks like. On GitHub, `gh issue view` does not return the type: read it with `gh api graphql -f query='{repository(owner:"<owner>",name:"<repo>"){issue(number:<n>){issueType{name}}}}'`, then the labels.
+The `architect` writes `## Tasks` with the design, from who writes where: each task with a short id, a title that starts with a verb, its "done when", the scenario IDs it closes, its agent, its write paths and the tasks it depends on. For a feature with child features, each task belongs to exactly one child, the one whose rows its scenarios prove, and the tasks are grouped by child in the contract's order; work every child needs (the shared code contract, a shared table) goes to the first child that needs it, and the others depend on that task. The checks of stage 4, Verifier (tests, type check, lint, the browser proof, the indicators) are tasks too, under the parent.
 
-| Kind | How to tell | What changes |
+## Before building
+
+`claim-challenger` tries to disprove what the design stands on: each fact about the code it rests on, that each indicator's command measures what it says, and each level the `architect` disagrees with. What is disproved is corrected. A level change that holds goes into the QA's brief. An unproven claim that touches a contract row means the row cannot be delivered as written; any other becomes a premise with its risk under the design's open points.
+
+Whether every row has a scenario and whether each "done when" can be checked were settled earlier, by the coverage script and by stage 1. They are not challenged again.
+
+## The board
+
+After the design and the tasks exist, the board shows the plan of work. The sub-issues depend on the kind of the issue:
+
+| Kind | Under the issue | Under each child feature |
 | --- | --- | --- |
-| feature | what a person will use | the contract has one row per asked behavior |
-| task | `Work level=Task` on Multica, type `Task` or label `level:task` on GitHub | it belongs to its parent feature's delivery: continue that one, or deliver the parent when none exists. A task with no parent is an orphan: say so and stop |
-| bug | type or label `bug`, or a report of behavior that worked and broke | `## Context` keeps the report by part (expected, actual, steps, environment, last version that worked), each verbatim or `missing`; the contract's first row is the reproduction |
+| feature with child features | one sub-issue per child feature, and the check tasks | one sub-issue per task of that child |
+| feature without children, task, bug | one sub-issue per task, or one per phase with `--subissues phase` | — |
 
-A missing part of a bug report is a gap, never a guess. An issue that reports a break and also asks for new behavior is a feature, with a row for the break.
+- **The issue's body** gains the story and, next to each "done when", the scenario IDs that prove it; the rest of the body stays as stage 1 left it. With child features it also gains a `## Split` table: each child, its sub-issue, the children it depends on and its status.
+- **A child feature's sub-issue** carries that child's contract rows with the scenario IDs that prove each, its fragment `design/<id>.md`, copied whole under `## Design`, `Depends on` with the sub-issues of the children it needs, and a `## Progress` section with one checkbox per task. It links to the parent issue; it never repeats what the parent holds for every child.
+- **A task's sub-issue** carries the task's "done when" and the scenarios it closes, under the child feature it belongs to.
+- **The issue's `## Progress` section** has one heading per child feature, or per phase, and one checkbox per task.
+- **`run.md`'s `## Tasks`** holds the same tasks, each with its child feature, its sub-issue, its status and its evidence: `board-sync` mirrors that table and nothing else.
 
-## What exists
+A sub-issue's title is for a person. It says what exists when the sub-issue closes, not the work the agent does:
 
-A good `## What exists` is a list of facts a designer can build on without opening the code again. Each fact has its source next to it, and the section says which facts were checked by a second agent.
-
-The reading is done by `code-search` and `docs-search` (`FAC-16`). They get the issue's text, `## Context` and a question; they return a report. Keep the facts and their sources, and drop the report.
-
-- **Keep each search narrow.** An agent that reads a whole monorepo runs out of turns and returns half an answer. One agent for the repository's structure, one per area the issue reaches, one for the documents, is a common shape; a short flow fits in fewer.
-- **One agent runs the tests.** The machine holds one test run at a time. Give the test commands to one search and tell the others to run none, so they can work in parallel.
-- **Ask a question, never suggest an answer.** A brief that says "check whether X already handles this" has already designed.
-- **Facts only.** No proposal, no placement, no task. Debt found on the way is a fact with its evidence, and goes to the stop as a proposed separate issue.
-- **Check the start and smoke commands.** The search that runs the tests confirms each one exists as written (its script, port and health URL) and starts none of them.
-
-For each thing the issue asks, say what exists, in one word and with its source:
-
-| Word | Means |
+| Not this | This |
 | --- | --- |
-| exists | it is there; the source is its passing test, or its `file:line` and "no test" |
-| partial | part of it is there; the source names the part that is missing |
-| missing | nothing does it; the source is the search that found nothing |
-| differs | it works, but not as the issue states it: another name, path, value or flow. The source gives the issue's value and the code's |
-| fails | it is there and broken: its test is red, or it does not do what it claims |
-| not run | checking it needs a server or a browser; the source is the command that would |
+| `F2 Implement login` | `Sign in with email and password` |
+| `P2·T5 Show the search trigger in the shell header` | `Search button in the top bar of every workspace page` |
+| `T1 Write the acceptance tests` | `Tests that prove each search rule` |
 
-Keep `differs` apart from `fails`. A repository that already ships the feature under other names reads as broken when they are merged, and the contract then asks to fix what works. Each `differs` is a question at the stop, grouped when one decision in force explains several: the issue's names and values, or the ones in force?
+Read each write back before the next one. On Multica, a finished stage wakes an agent assignee, so pass `--stage` only when the assignee is a person.
 
-For a bug, two more questions go to the searches: does a test the area already runs, or a command that ends on its own, show the failure (`reproduced` or `not reproduced`, with its output; a search never writes a test to find out); and where does the code decide this behavior (`file:line`, a fact, never a fix). A reproduction that needs a server or a browser is `not run`: the regression scenario will prove it.
+## Done
 
-```markdown
-### Checked
-
-- **`init` asks nothing.** One positional `<scope>` and one flag `--skip-db`; no prompt library, no stdin read (`cli.ts:101`).
-- **The template tests pass.** `bun run --filter '@tc96/template' test`: 44 pass, 0 fail, 2 files.
-
-### Not checked
-
-- How `create-*-app` tools behave: summarized from their web pages.
-```
-
-### Challenging a fact
-
-Before a decision rests on a fact, `delivery-plan` tries to disprove it with evidence of its own. What is worth sending:
-
-- the reading of the issue itself: what it asks, as a list;
-- every "this does not exist" that a contract row rests on;
-- every fact a question to the person rests on.
-
-A fact nothing rests on is not challenged; it keeps its source under "Not checked". Send a few claims at a time, at most six per dispatch and six dispatches per round: a long list runs out of turns before the report. Past that, send first what a question to the person, a `missing`, `differs` or `fails`, or a bug's reproduction rests on, and keep the rest under "Not checked". A "this does not exist" is searched again by one second agent per area, carrying every such question of that area. A disproved fact is corrected from the evidence, and the correction is checked once; a correction disproved again is fixed from that evidence and stays under "Not checked". A fact that stays unproven is not written as a fact: it becomes a premise with its risk, or a question for the person when a row's scope depends on it.
-
-## Contract
-
-A good `## Contract` has one row for each thing the issue asks, and for each row a "done when" that a test or a command can check from the outside: a page, a request, a command's output.
-
-- **Not a row:** what can be checked only by reading storage or code (how a value is stored or hashed, a table's columns, which library), and the issue's environment facts (hosts, ports). They go below the table under `Design notes from the issue`, quoted, for the `architect`.
-- **One behavior, one row.** A cookie's attributes or an error body's fields are one row, not one each.
-- **A bug's first row is the reproduction.** Asked: the report's expected behavior. Done when: the report's steps now give the expected result. Its regression scenario fails on the code before the fix.
-
-| Column | Holds |
-| --- | --- |
-| `#` | a short id (`R1`), cited by the test plan and the tasks |
-| Asked | the issue's own words, quoted |
-| Delivery | what will exist when this row is done |
-| Done when | what can be run or observed to check it |
-| Decision | who decided, and how: the person's quoted words, or the reason the delivery decided on its own |
-
-```markdown
-| R4 | "The same init runs with no prompts when every answer comes from flags." | A flag for every question, and a way to accept all defaults | With every flag and stdin closed, init exits 0 and asks nothing. With a missing answer and no terminal, it exits non-zero naming the missing flag | One reading |
-```
-
-The contract says nothing about what the code does today: that lives in `## What exists`. This is what lets the section be given to the QA as it is (`FAC-12`).
-
-Below the table: the questions and the person's answers, what is out of this delivery and where it goes instead, and what is proposed as a separate issue.
-
-### Who decides
-
-The delivery decides what has one reasonable reading, and writes down why. The person decides what only a person can. A point that fits neither is the person's.
-
-| The person decides | The delivery decides |
-| --- | --- |
-| an asked item with two readings that change what the user sees or does | an asked item with one reading |
-| a new capability, a second repository or domain | what is out of scope because the issue does not ask for it |
-| who may do what, or which data is kept or removed, in `auth`, `rbac`, `tenancy`, `billing` or `data` | debt that blocks no row: proposed as a separate issue |
-| a destructive migration or a data deletion | an open point that changes no row's scope: a premise with its risk |
-| a breaking change to a contract consumed outside this delivery | behavior that fails today and that no row asks to change: proposed as a bug |
-| a version change | placement, layers, public surface and tradeoffs: the `architect`, in stage 2 |
-| an unproven fact a row's scope depends on | |
-| a bug that did not reproduce | |
-| a `differs`: the issue's names and values, or the ones in force | |
-
-Things that go wrong:
-
-- **A "done when" nobody can check.** "Works well" and "is fast" are not checks. Write the command, the exit code, the thing a person sees.
-- **Asking too much.** Each question stops the person. Ask what changes the delivery, with a recommendation, and decide the rest.
-- **An answer without its question.** "Ok" or "Sim, os dois" means nothing to an agent that never saw the question. Keep the question next to the answer.
-- **Reading an answer as an approval.** Answering the questions is not approving the contract.
-- **Scope added on the way.** What the search found and the issue did not ask stays out.
-
-## The stop
-
-The person reads the contract once, with the questions that are theirs.
-
-Post one signed comment on the card and write the same in the chat: the contract table; the numbered questions, each with a recommendation; what the delivery decided on its own, and why; what is proposed as separate issues; and a new test-plan area, when there is one. Then end the turn and wait.
-
-- An answer goes into the row it touches, with the person's words quoted. An answer given in the chat is copied to the card.
-- An answer that leaves two readings is asked again, as one question.
-- An answer that says the code does something else is a fact to challenge before the row changes.
-- An answer that reaches an area no search read sends that area to a search.
-- The approval is the person's words approving the contract, or the issue moved by them to the status that means approval. Record it at the top of `## Contract` with the date and their words.
-
-After the approval, the issue's body on the board gets the scope, the "done when" list, the decisions and what is out of scope, with the original text kept under its own heading. The issues the person asked for are created. Then stage 2 starts.
+The stage is done when the test plan and the code contract are committed on the delivery's branch, `design/` and `## Tasks` exist, every contract row has a scenario and a task, and the board shows the sub-issues. Then stage 3, Builder, starts. There is no stop between them: the approval at stop 1 covers both (`FAC-03`).
