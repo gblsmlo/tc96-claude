@@ -8,7 +8,7 @@ Formata com o Biome e aplica as correções seguras de lint **só no arquivo que
 
 - **Evento:** `PostToolUse`, com o matcher `Edit|Write|MultiEdit`. Ou seja, logo depois de cada edição de arquivo.
 - **Onde está ligado** (frontmatter):
-  - agentes: `frontend-builder`, `frontend-ui-builder` (o `backend-builder` usa o [`bun-format`](../bun-format/README.md));
+  - agentes: `frontend-builder`, `ui-ux-designer` (o `backend-builder` usa o [`bun-format`](../bun-format/README.md));
   - skills: `react-developer`, `react-form`, `react-hook`, `tanstack-router`, `tanstack-query`, `tailwind-build`, `storybook-write`.
 - O comando procura o script, nesta ordem, em `$CLAUDE_PROJECT_DIR/.claude/hooks` (pacote no projeto), `~/.claude/hooks` (pacote na máquina) e `$CLAUDE_PLUGIN_ROOT/hooks` (plugin `tc96`, cuja raiz é a pasta `.claude/`). Se não achar em nenhum, sai com 0.
 - O hook de uma skill continua ativo até o fim da sessão depois que ela é carregada. Por isso toda saída "não fazer nada" é barata.

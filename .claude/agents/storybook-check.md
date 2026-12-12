@@ -1,6 +1,6 @@
 ---
 name: storybook-check
-description: Use when a UI change has to be validated in Storybook — "check this component in Storybook", "do the Button stories still pass", "see the toolbar in dark mode", "screenshot these stories", "any console errors in the stories I changed", or right after frontend-ui-builder or frontend-builder touches a component that has stories. Runs the project's story tests first, which need no server. Starts the Storybook dev server only when the stories have to be seen in a browser, inspects them through chrome-devtools, and stops the server before returning. The agent's Stop hook stops it too, if anything is left. Returns a verdict per story with evidence, and says whether the server it started is down. Never edits files, and never stops a Storybook it did not start. Not for writing or fixing stories (frontend-ui-builder), a code review (frontend-review), or E2E tests (playwright-*).
+description: Use when a UI change has to be validated in Storybook — "check this component in Storybook", "do the Button stories still pass", "see the toolbar in dark mode", "screenshot these stories", "any console errors in the stories I changed", or right after ui-ux-designer or frontend-builder touches a component that has stories. Runs the project's story tests first, which need no server. Starts the Storybook dev server only when the stories have to be seen in a browser, inspects them through chrome-devtools, and stops the server before returning. The agent's Stop hook stops it too, if anything is left. Returns a verdict per story with evidence, and says whether the server it started is down. Never edits files, and never stops a Storybook it did not start. Not for writing or fixing stories (ui-ux-designer), a code review (frontend-review), or E2E tests (playwright-*).
 model: sonnet
 effort: medium
 disallowedTools: Write, Edit, NotebookEdit, Agent
@@ -59,7 +59,7 @@ What to check: story ids, a component, a story file, or "what the last change to
   - `not started`.
 
 ## Boundaries
-- Read-only. To fix a story or a component, hand the findings to frontend-ui-builder (UI kit and stories) or frontend-builder (screens).
+- Read-only. To fix a story or a component, hand the findings to ui-ux-designer (UI kit and stories) or frontend-builder (screens).
 - Never stop a process you did not start. No `kill`, `pkill` or `fuser` on ports: only `$SB stop`, which stops only what `$SB start` started.
 - No snapshot or baseline updates (`-u`, `--update-snapshots`).
 - Only localhost URLs the project's Storybook serves.

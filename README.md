@@ -143,7 +143,7 @@ Cole este bloco no `CLAUDE.md` ou `AGENTS.md` do projeto (ou no `~/.claude/CLAUD
 
 - Find code before acting with `frontend-explore`.
 - Create or change code through a builder: `backend-builder` for `packages/core`,
-  `packages/infra` and `apps/api`; `frontend-builder` for client screens (Feature-Based); `frontend-ui-builder` for the UI kit and its stories.
+  `packages/infra` and `apps/api`; `frontend-builder` for client screens (Feature-Based); `ui-ux-designer` for the UI kit and its stories.
 - After each builder, get a verdict in a fresh context from the matching review
   agent (`backend-review`, `frontend-review`). Apply
   the fixes through the builder.
@@ -159,7 +159,7 @@ Cole este bloco no `CLAUDE.md` ou `AGENTS.md` do projeto (ou no `~/.claude/CLAUD
 
 ### Fluxos
 
-- Feature frontend: `frontend-explore` levanta o contexto, `frontend-ui-builder` faz os componentes base, `frontend-builder` monta a tela, `frontend-review` dá o veredito.
+- Feature frontend: `frontend-explore` levanta o contexto, `ui-ux-designer` faz os componentes base, `frontend-builder` monta a tela, `frontend-review` dá o veredito.
 - Domínio novo: `architect` planeja camadas e contrato, `backend-builder` escreve core e API, `backend-review` revisa, `frontend-builder` consome com `import type { App }`.
 - Issue do board até o PR: `/tc96:delivery <issue>`. Uma delivery é uma issue e roda numa única sessão: abra a sessão no repositório alvo em modo auto (`claude --permission-mode auto`) e retome sempre a mesma (`claude --resume <id>`; o id fica no `run.md`). Para os subagents não pedirem permissão de board e e2e, rode uma vez `./install.sh project <repo>`, que junta o allow-list ao `.claude/settings.json` do alvo. Os guias dizem para que serve cada etapa e como é um bom resultado, sem passo a passo; seis regras nunca cedem. Você para só duas vezes: na aprovação do contrato (com as perguntas que são suas), antes de qualquer código, e no merge. O push e o PR saem sozinhos, prontos para revisão, e em rascunho só quando há quebra de contrato, mudança da feature ou mudança de versão. Tudo fica dentro do repositório alvo: um `plan.md` por entrega em `.specs/<board_id>/` e o código em `.claude/worktrees/<board_id>`, fora do git. Uma issue que aparece nas tarefas de uma delivery continua nessa delivery. Desenho da esteira em [.claude/docs/factory/esteira-engenharia.html](.claude/docs/factory/esteira-engenharia.html).
 - Processo tc96 em três pilares (research, intake, delivery), topologia de agentes, camadas e artefatos: [gblsmlo/tc96-handbook](https://github.com/gblsmlo/tc96-handbook).
@@ -176,7 +176,7 @@ Cole este bloco no `CLAUDE.md` ou `AGENTS.md` do projeto (ou no `~/.claude/CLAUD
 |---|---|---|---|
 | `frontend-explore` | localizar código antes de agir | haiku · low | não |
 | `frontend-builder` | criar ou mudar telas: estrutura, rotas, dados via Eden, estado e forms, Feature-Based | opus · high | sim |
-| `frontend-ui-builder` | componentes visuais base, variantes, acessibilidade e stories | sonnet · high | sim |
+| `ui-ux-designer` | componentes visuais base, variantes, acessibilidade e stories | sonnet · high | sim |
 | `frontend-review` | veredito num diff frontend | sonnet · high | não |
 | `frontend-audit` | saúde do frontend inteiro | opus · xhigh | não |
 | `architect` | dono da organização do código e do plano técnico: capacidade, fluxo de entrada a saída, superfície pública, posicionamento por feature, contrato em código, indicadores e tradeoffs | opus · high | só o plano e os arquivos de contrato |

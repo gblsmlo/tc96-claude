@@ -2,7 +2,7 @@
 # PostToolUse hook (Edit|Write|MultiEdit): format and apply safe lint fixes with Biome
 # to ONLY the file the tool just wrote, then tell Claude about diagnostics left in it.
 #
-# Biome variant. Shared by the frontend-builder and frontend-ui-builder agents and the frontend writer skills;
+# Biome variant. Shared by the frontend-builder and ui-ux-designer agents and the frontend writer skills;
 # a project on another toolchain (e.g. Vite+) wires its own sibling script instead.
 # Safe to register more than once: a file already formatted by a previous run is
 # skipped silently.

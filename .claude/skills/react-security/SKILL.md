@@ -51,7 +51,7 @@ The levels are those of `react-review/references/severity.md`. `REACT-SEC-*` IDs
 | `REACT-SEC-12` | CSS built from input, or secrets in `data-*` | medium | `frontend-builder` |
 | `REACT-SEC-13` | SSR state serialized into a `<script>` without escaping | high | `frontend-builder` |
 | `REACT-SEC-14` | No Trusted Types enforcement | low | `frontend-builder` |
-| `REACT-SEC-15` | Privileged one-click action without a gesture gate | medium | `frontend-ui-builder` |
+| `REACT-SEC-15` | Privileged one-click action without a gesture gate | medium | `ui-ux-designer` |
 | `REACT-SEC-16` | Dev server bound to the network | medium | `tc96:bun-workspace` |
 | `REACT-SEC-17` | Unfrozen installs or unrestricted install scripts | blocking | `tc96:bun-workspace` |
 

@@ -90,7 +90,7 @@ After the design and the tasks exist, the board shows the plan of work. The sub-
 
 - **The issue's body** gains the story and, next to each "done when", the scenario IDs that prove it; the rest of the body stays as stage 1 left it. With child features it also gains a `## Split` table: each child, its sub-issue, the children it depends on and its status.
 - **A child feature's sub-issue** carries that child's contract rows with the scenario IDs that prove each, its fragment `design/<id>.md`, copied whole under `## Design`, `Depends on` with the sub-issues of the children it needs, and a `## Progress` section with one checkbox per task. It links to the parent issue; it never repeats what the parent holds for every child.
-- **A task's sub-issue** carries the task's "done when" and the scenarios it closes, under the child feature it belongs to.
+- **A task's sub-issue** carries the task's "done when", the scenarios it closes, its agent, its write paths and the tasks it depends on, under the child feature it belongs to. It is the builder's input in stage 3.
 - **The issue's `## Progress` section** has one heading per child feature, or per phase, and one checkbox per task.
 - **`run.md`'s `## Tasks`** holds the same tasks, each with its child feature, its sub-issue, its status and its evidence: `board-sync` mirrors that table and nothing else.
 
