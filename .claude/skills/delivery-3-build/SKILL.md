@@ -36,7 +36,7 @@ tags:
 
 $ARGUMENTS
 
-Stage 3 (Builder) of the tc96 delivery. The four stage skills and their contract are `references/contract.md`; the Builder's guide is `references/stage-builder.md`.
+Stage 3 (Builder) of the tc96 delivery. The four stage skills and their contract are `../delivery/references/stages.md` of the plugin; the Builder's guide is `references/stage-builder.md`.
 
 ```
 delivery-2-plan ─► [ delivery-3-build ] ─► delivery-4-verify
@@ -91,7 +91,7 @@ The merge is the person's: this stage never pushes, opens a pull request or merg
 
 1. When every builder task is `in_review` with its commit and the QA has named its commit, dispatch `board-sync`.
 2. Write `run.md`'s `## Build` (the commits per task, the QA's commit, rounds, decisions, what the next stage must not miss).
-3. Write `scorecard.md`'s `## Build` in the format of `references/contract.md`, with the four Build indicators; replace the section whole on a rerun and raise the round.
+3. Write `scorecard.md`'s `## Build` in the format of `stages.md`, with the four Build indicators; replace the section whole on a rerun and raise the round.
 4. Run `bash <this skill>/scripts/exit-check.sh <board_id>`. The stage is done only when it exits 0; otherwise fix what a `missing:` line names, or record `Result: fail` with the reason.
 5. Tell the person to start `delivery-4-verify <board_id>` in a new session.
 

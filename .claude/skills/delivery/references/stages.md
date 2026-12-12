@@ -28,6 +28,19 @@ The `delivery-plan` agent (the Search's claim challenger) keeps its name; the st
 | `run.md` `## Changes after stop 1` | any stage, only with the person's words | 4 Verify (review trigger) |
 | `scorecard.md` `## <Stage>` | that stage | the person, the next stages' entry checks |
 
+### The `## Tasks` tables
+
+Plan writes both, with these columns in this order; Build, Verify and their scripts read them by header name.
+
+- `plan.md` `## Tasks`: `| Task | Child | Title | Done when | Rows | Scenarios | Agent | Write paths | Depends on |`
+- `run.md` `## Tasks`: `| Task | Child | Sub-issue | Agent | Status | Evidence |`
+
+`Agent` is the agent that writes the task (`backend-builder`, `frontend-builder`, `ui-ux-designer`, `qa-test-builder`), or `check` for a check of the Verify stage (tests, type check, lint, the browser proof, an indicator). Build owns the builder and QA rows; Verify owns the `check` rows. `Status` is `todo`, `in_progress`, `in_review`, `blocked` or `done`; `Evidence` holds the commit hash, or the `proofs.md` entry of a check.
+
+### The approval
+
+`## Contract` opens with `Approved: <ISO date> — "<the person's words>"` only once the person approved it. Before that the line is `Approved: pending`, and Search's exit check fails on it.
+
 `verification.md` ids run across the file (`V1`…`Vn`). `delivery-1-search`'s `run-folder.sh` creates the file with the three headings `## Search`, `## Plan`, `## Verifier`.
 
 Git: 2 Plan creates the worktree `.claude/worktrees/<board_id>` on the branch `<board_id>`; 3 Build creates `.claude/worktrees/<board_id>-qa` on `<board_id>-qa`; 4 Verify joins them and, after the merge, removes both.

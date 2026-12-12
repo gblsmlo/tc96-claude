@@ -35,10 +35,13 @@ else
 fi
 
 CONTRACT="$(section "$PLAN" "## Contract")"
-if printf '%s\n' "$CONTRACT" | grep -Eq '^[[:space:]]*(\*\*)?Approved:'; then
-  ok "## Contract has an Approved: line"
-else
+APPROVED="$(printf '%s\n' "$CONTRACT" | grep -E '^[[:space:]]*(\*\*)?Approved:' | head -1)"
+if [ -z "$APPROVED" ]; then
   missing "## Contract has no Approved: line"
+elif printf '%s\n' "$APPROVED" | grep -qi 'pending'; then
+  missing "## Contract is not approved yet: $APPROVED"
+else
+  ok "## Contract has an Approved: line"
 fi
 if printf '%s\n' "$CONTRACT" | grep -Eq '^\|[[:space:]]*#[[:space:]]*\|'; then
   ok "## Contract has a table whose first header is #"

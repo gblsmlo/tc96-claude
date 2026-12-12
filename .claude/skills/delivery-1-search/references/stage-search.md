@@ -68,7 +68,7 @@ A feature issue whose spec names several features, each with its own behavior (`
 
 A good `## What exists` is a list of facts a designer can build on without opening the code again, and that a person can validate by reading it once. Each fact is one plain sentence with its id; the source, the command and its output, and whether a second agent checked it go to `verification.md`'s `## Search` under that id.
 
-The reading is done by `code-search` and `docs-search` (`FAC-16`). They get the issue's text, `## Context` and a question; they return a report. Keep each fact in `plan.md` and its proof in `verification.md`, and drop the report.
+The reading is done by `code-search` and `docs-search` (`FAC-16`). They get the issue's text, `## Context` and a question; they return a report. `docs-search` has no shell: read the issues and pull requests listed under earlier work yourself, with `gh` or `multica`, and paste their text into its brief. Keep each fact in `plan.md` and its proof in `verification.md`, and drop the report.
 
 - **Keep each search narrow.** An agent that reads a whole monorepo runs out of turns and returns half an answer. One agent for the repository's structure, one per area the issue reaches, one for the documents, is a common shape; a short flow fits in fewer.
 - **One agent runs the tests.** The machine holds one test run at a time. Give the test commands to one search and tell the others to run none, so they can work in parallel.

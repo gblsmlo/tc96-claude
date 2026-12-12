@@ -43,10 +43,10 @@ for s in Context "What exists" Contract; do
 done
 
 if has_section "$PLAN" Contract; then
-  section "$PLAN" Contract | grep -Eq 'Approved:'; check $? "plan.md ## Contract has an Approved: line"
+  section "$PLAN" Contract | grep -E 'Approved:' | grep -viq 'pending'; check $? "plan.md ## Contract has an Approved: line that is not pending"
   section "$PLAN" Contract | contract_table; check $? "plan.md ## Contract has a table whose first column is #"
 else
-  check 1 "plan.md ## Contract has an Approved: line"
+  check 1 "plan.md ## Contract has an Approved: line that is not pending"
   check 1 "plan.md ## Contract has a table whose first column is #"
 fi
 

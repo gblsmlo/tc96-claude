@@ -190,7 +190,7 @@ The `architect` writes `## Tasks` with the design, from who writes where, as tab
 - `Rows`: the contract row ids the task serves; `Scenarios`: the scenario IDs it closes.
 - `Write paths`: one path or folder per entry, separated by commas.
 - For a feature with child features, each task belongs to exactly one child, the one whose rows its scenarios prove, and the tasks are grouped by child in the contract's order; work every child needs (the shared code contract, a shared table) goes to the first child that needs it, and the others depend on that task.
-- The checks of the Verify stage (tests, type check, lint, the browser proof, the indicators) are tasks too, under the parent.
+- The checks of the Verify stage (tests, type check, lint, the browser proof, the indicators) are tasks too, under the parent, with `Agent` `check` and no write paths: `delivery-4-verify` recognizes them by that value.
 
 Every contract row id appears in some task's `Rows`, and no path is written by tasks of two different agents; `scripts/exit-check.sh` checks both.
 
