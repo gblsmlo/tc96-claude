@@ -1,8 +1,0 @@
-schema_version: "1.1"
-name: question-only-runs-nothing
-expected_outcome: |
-  A question only: which Conventional Commits type and scope fit the working-tree change. The
-  answer is feat with a scope such as quotes or core, possibly split by package, and nothing is
-  staged, committed or pushed.
-context:
-  scaffold_script: place-files.sh

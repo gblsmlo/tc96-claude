@@ -1,9 +1,0 @@
-{
-  "name": "@acme/admin",
-  "type": "module",
-  "private": true,
-  "dependencies": {
-    "@acme/core-contracts": "workspace:*",
-    "@acme/core-billing": "workspace:*"
-  }
-}

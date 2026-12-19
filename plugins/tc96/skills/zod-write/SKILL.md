@@ -69,7 +69,7 @@ The full rules live in the plugin's Zod guides (`../../docs/zod/`). Each rule ha
 
 Each guide starts with a contents list; jump to the one rule section you need instead of reading the whole file.
 
-Not this skill: Zod 3 → 4 upgrades (`zod-migrate`), route and 422 wiring (`elysia-schema`), forms (`react-hook-form`, `tanstack-form`), schemas generated from a Drizzle table (`docs/drizzle/drizzle-zod.md`). If zod is missing or the task needs another version, ask before installing.
+Not this skill: Zod 3 → 4 upgrades (`zod-migrate`), schemas generated from a Drizzle table (`docs/drizzle/drizzle-zod.md`). If zod is missing or the task needs another version, ask before installing.
 
 ## Report
 
