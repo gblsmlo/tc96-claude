@@ -134,8 +134,6 @@ applies this foundation to the plugin.
 - The `feature-architecture` skill names the plugin's copy of Feature
   Architecture its "single source of truth" (`docs:` frontmatter), while each
   project now owns a copy that may change. Breaks `KNOW-02` and `KNOW-03`.
-- The `skill-creator` rules allow a skill to link only to `plugins/tc96/docs/`,
-  so a skill cannot point to the project's foundation. Breaks `KNOW-02`.
 - The plugin's reference folder is in Portuguese while docs and skills are in
   English. Breaks `WRITE-12`.
 - The plugin defines some rules twice (summary docs repeat their leaves, two
