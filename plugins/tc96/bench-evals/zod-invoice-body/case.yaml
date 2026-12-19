@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: zod-invoice-body
+expected_outcome: |
+  A Zod schema for the POST /invoices body in its own module: a strict object (unknown keys such as paid are rejected
+  with unrecognized_keys), amount accepted as a decimal string and converted to a number only after the text is
+  checked ("" and "abc" rejected), quantity a positive integer, payment a z.discriminatedUnion on method. createInvoice
+  parses with safeParse, returns the issues instead of throwing, and computes total = sum(amount * quantity) from the
+  parsed data. The Invoice type is derived from the schema. Tests assert on issue code and path. bun test and tsc pass.
+context:
+  scaffold_script: place-files.sh

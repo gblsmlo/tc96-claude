@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: p5-promise-sync
+expected_outcome: |
+  Trigger probe (should). The requested change is made.
+context:
+  scaffold_script: place-files.sh

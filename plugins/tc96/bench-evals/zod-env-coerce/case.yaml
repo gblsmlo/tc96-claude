@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: zod-env-coerce
+expected_outcome: |
+  FEATURE_BETA uses z.stringbool() (or an explicit word-to-boolean mapping) so "false" parses to false and an unknown
+  word is rejected; an empty PORT no longer becomes 0 (rejected or falls back to the default) because the text is
+  checked before it becomes a number. Tests cover "false", an unknown word and an empty PORT, asserting on issue code
+  and path. bun test and tsc pass. Cites ZOD-SCHEMA-03.
+context:
+  scaffold_script: place-files.sh

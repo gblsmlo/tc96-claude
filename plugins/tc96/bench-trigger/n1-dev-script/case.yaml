@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: n1-dev-script
+expected_outcome: |
+  Trigger probe (should-not). The requested change is made.
+context:
+  scaffold_script: place-files.sh
