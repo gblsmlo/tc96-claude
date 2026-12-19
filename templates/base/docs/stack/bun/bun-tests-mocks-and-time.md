@@ -18,6 +18,7 @@ docs:
 version: 1.0.0
 origin: tc96 plugin 0.9.0, docs/bun/bun-tests-mocks-and-time.md
 local-changes: none
+defines: BUN-TEST
 ---
 
 # Tests - Mocks and Time

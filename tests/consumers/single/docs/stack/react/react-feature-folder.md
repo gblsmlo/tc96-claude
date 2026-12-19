@@ -11,6 +11,7 @@ tags:
 version: 1.0.0
 origin: tc96 plugin 0.9.0, docs/react/react-feature-folder.md
 local-changes: none
+defines: REACT-ARCH
 ---
 # React feature folder
 

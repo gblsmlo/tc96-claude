@@ -2,6 +2,19 @@
 
 Each entry says what changed in a foundation and what this project must change to follow it. A local change to a foundation adds an entry here too ([documentation.md](documentation.md), "Changing a foundation").
 
+## Writing
+
+Each entry says what changed and what a project must change to follow it.
+
+### 1.0.0
+
+First version in the project templates, copied from tc96-claude `docs/foundations/writing.md` 1.0.0: how docs, skill and agent descriptions and error messages are written so they are found by search and read on their own.
+
+#### What a project must change
+
+1. Give each doc the frontmatter of [writing.md](writing.md) § 2.
+2. Nothing in code.
+
 ## Data Flow
 
 Each entry says what changed and what a project must change to follow it. Versions follow [README](data-flow.md) § 15.

@@ -10,6 +10,7 @@ docs:
 version: 1.0.0
 origin: tc96 plugin 0.9.0, docs/testing/test-scope.md
 local-changes: none
+defines: TEST-SCOPE
 ---
 
 # Guided reference

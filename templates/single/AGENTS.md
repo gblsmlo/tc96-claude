@@ -27,6 +27,17 @@
 ## Commits and PRs
 - Message format, PR checklist.
 
+## Which source wins
+When two sources disagree, the higher one wins:
+1. The person, in the chat.
+2. Hooks and permissions.
+3. This project's foundation (`docs/foundations/`), on what it defines, local changes included.
+4. This project's stack guides (`docs/stack/`), maps, capability docs and specs: the more specific wins (`docs/foundations/documentation.md` § 3).
+5. A skill or agent procedure, and the tc96 plugin's tool guides and skill rule catalogs.
+6. Reference material and the plugin's own copy of a foundation.
+
+A skill whose rules differ from this project's foundation (another major version, or a rule listed in `local-changes`) follows the project and reports the difference.
+
 ## References
 <!-- Pointers to detail elsewhere, not the content itself. The docs structure: docs/README.md. -->
 - Start here, which doc governs which decision: `docs/index.md`

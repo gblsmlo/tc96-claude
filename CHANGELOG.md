@@ -8,6 +8,13 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `templates/base/docs/foundations/writing.md`: the project's copy of Writing
+  (`WRITE-*`), listed in the foundations index, the docs index and the
+  foundations changelog.
+- `bin/validate.sh` fails when a skill, agent or hook cites a rule ID that no
+  definition home defines (`KNOW-11`). A foundation, a tool guide or a skill's
+  rules catalog counts as a home only when its frontmatter has `defines:` with
+  the ID's prefix; the foundations and stack guides of the templates declare it.
 - `templates/base/docs/foundations/`: the disciplines copied into each
   project (Feature Architecture, its mental model, Data Flow with monorepo
   and BFF, Schema First, from tc96 plugin docs 0.9.0) plus new Testing,
@@ -21,13 +28,16 @@ follows [Semantic Versioning](https://semver.org/).
 - `bin/validate.sh` fails on a relative link in a consumer project whose
   file does not exist.
 - `docs/foundations/`: the harness's own foundations. Knowledge Layers
-  (`KNOW-*`: one home per rule, precedence between docs, skills, agents,
-  hooks and references, search over vector retrieval) and Writing (`WRITE-*`:
+  (`KNOW-*`: one home per rule, in a foundation, a tool guide or a skill's
+  rules catalog; precedence between docs, skills, agents, hooks and
+  references; search over vector retrieval) and Writing (`WRITE-*`:
   frontmatter, stable IDs, self-contained sections, descriptions and error
   messages).
 
 ### Changed
 
+- `templates/single/AGENTS.md` and `templates/monorepo/AGENTS.md` state which
+  source wins when two disagree.
 - Templates link only to files inside the project: every link to the tc96
   plugin on GitHub now points to `docs/foundations/` or `docs/stack/`.
 - `ARCHITECTURE.md` moved from `base/` to one version in `single/` and one in

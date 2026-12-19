@@ -25,6 +25,7 @@ this project's own: change them as the project learns, following
 | Accessibility | [accessibility.md](accessibility.md) | `A11Y-*` | 1.0.0 | the project has a user interface | none |
 | Performance | [performance.md](performance.md) | `PERF-*` | 1.0.0 | always | none |
 | Documentation | [documentation.md](documentation.md) | `DOC-*` | 1.0.0 | always | none |
+| Writing | [writing.md](writing.md) | `WRITE-*` | 1.0.0 | always | none |
 
 Words used across them: [glossary.md](glossary.md). What changed in each
 version and what a project must change to follow it: [CHANGELOG.md](CHANGELOG.md).

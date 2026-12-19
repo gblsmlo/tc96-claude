@@ -4,6 +4,7 @@ version: 1.0.0
 origin: tc96 templates, written for the foundations
 local-changes: none
 description: "The accessibility target (WCAG 2.2 AA), what is checked automatically and what by hand, and the A11Y-* rules."
+defines: A11Y
 ---
 # Accessibility
 

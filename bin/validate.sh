@@ -83,6 +83,62 @@ check_links() {
   done < <(find "$REPO_DIR/tests/consumers" -name '*.md')
 }
 
+# A rule ID is defined by "- **`ID`**", "- **`ID` Title.**", "- **ID — Title.**" or
+# a table row "| `ID` |", in a file whose frontmatter lists the ID's prefix in
+# `defines:` (a foundation, a tool guide or a skill's rules catalog).
+RULE_ID='[A-Z][A-Z0-9]*(-[A-Z][A-Z0-9]*)*-[0-9]{2}'
+
+declared_prefixes() {
+  awk '
+    NR == 1 && $0 != "---" { exit }
+    NR > 1 && $0 == "---" { exit }
+    /^defines:/ {
+      line = $0
+      sub(/^defines:[ ]*/, "", line)
+      sub(/[ ]+#.*$/, "", line)
+      gsub(/[][,]/, " ", line)
+      print line
+      exit
+    }
+  ' "$1"
+}
+
+defined_rule_ids() {
+  local root file prefixes id
+  for root in docs/foundations templates/base/docs/foundations templates/base/docs/stack plugins/tc96/docs plugins/tc96/skills; do
+    [ -d "$REPO_DIR/$root" ] || continue
+    while IFS= read -r file; do
+      prefixes="$(declared_prefixes "$file")"
+      [ -n "$prefixes" ] || continue
+      while IFS= read -r id; do
+        case " $prefixes " in *" ${id%-[0-9][0-9]} "*) printf '%s\n' "$id" ;; esac
+      done < <(
+        grep -Eo "^(- \*\*\`?${RULE_ID}[\`* ]|\| \`${RULE_ID}\` \|)" "$file" | grep -Eo "$RULE_ID"
+      )
+    done < <(find "$REPO_DIR/$root" -name '*.md' -type f)
+  done | sort -u
+}
+
+check_rule_ids() {
+  local defined file id dirs=()
+  defined="$(mktemp)"
+  defined_rule_ids >"$defined"
+  for id in plugins/tc96/skills plugins/tc96/agents plugins/tc96/hooks home/agents; do
+    [ -d "$REPO_DIR/$id" ] && dirs+=("$REPO_DIR/$id")
+  done
+  if [ "${#dirs[@]}" -gt 0 ]; then
+    while IFS= read -r file; do
+      while IFS= read -r id; do
+        fail "undefined rule ID in ${file#"$REPO_DIR"/}: $id"
+      done < <(
+        grep -Eo "(^|[^A-Za-z0-9-])$RULE_ID($|[^A-Za-z0-9-])" "$file" |
+          grep -Eo "$RULE_ID" | sort -u | grep -Fvx -f "$defined"
+      )
+    done < <(grep -rIl . "${dirs[@]}" 2>/dev/null)
+  fi
+  rm -f "$defined"
+}
+
 check_consumers() {
   "$REPO_DIR/tests/smoke.sh" || fail "consumer projects (tests/smoke.sh)"
 }
@@ -115,6 +171,7 @@ check_agents
 check_templates_index
 check_consumers
 check_links
+check_rule_ids
 check_shell
 check_manifests
 

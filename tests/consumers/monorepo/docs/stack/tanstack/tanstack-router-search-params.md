@@ -11,6 +11,7 @@ verified-at: 2026-08-14
 version: 1.0.0
 origin: tc96 plugin 0.9.0, docs/tanstack/tanstack-router-search-params.md
 local-changes: none
+defines: TSR-SEARCH
 ---
 
 # Search Params

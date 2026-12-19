@@ -4,6 +4,7 @@ version: 1.0.0
 origin: tc96 templates, written for the foundations
 local-changes: none
 description: "What each test level proves, how to pick the lowest level that proves a rule, doubles, flaky tests, scoped local runs and the full suite in CI: the TEST-* rules, tool-agnostic."
+defines: TEST
 ---
 # Testing
 

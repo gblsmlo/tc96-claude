@@ -43,6 +43,7 @@ their versions: `foundations/README.md`.
 | the accessibility target | `foundations/accessibility.md` | `foundations/accessibility.md` | `foundations/accessibility.md` |
 | a performance budget | `OPERATIONS.md`, `foundations/performance.md` | `OPERATIONS.md`, `foundations/performance.md` | `OPERATIONS.md`, `foundations/performance.md` |
 | how healthy an area is | `QUALITY_SCORE.md` | `QUALITY_SCORE.md` | `QUALITY_SCORE.md` |
+| how a doc, description or error message is written | `foundations/writing.md` | `foundations/writing.md` | `foundations/writing.md` |
 | a choice that changes how the project is built | `decisions/` | `decisions/` | `decisions/` |
 
 ## Precedence, adding a doc, changing a foundation

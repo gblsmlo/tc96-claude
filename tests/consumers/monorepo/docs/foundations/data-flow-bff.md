@@ -15,6 +15,7 @@ docs:
   - https://samnewman.io/patterns/architectural/bff/
 origin: tc96 plugin 0.9.0, docs/data-flow/bff.md
 local-changes: none
+defines: DF-BFF
 ---
 
 # Data Flow — BFF

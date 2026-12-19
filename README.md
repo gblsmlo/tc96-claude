@@ -61,7 +61,7 @@ tc96-claude/
 │   ├── install.sh                # links home/, writes settings, installs plugin
 │   ├── new-project.sh            # copies templates/ into a project
 │   ├── doctor.sh                 # checks this machine against the repo
-│   ├── validate.sh               # the gate: JSON, skills, agents, links, shell, manifests
+│   ├── validate.sh               # the gate: JSON, skills, agents, links, rule IDs, shell, manifests
 │   └── lib.sh                    # shared by install.sh and doctor.sh
 ├── tests/
 │   ├── smoke.sh                  # installs each consumer project and checks it
@@ -112,8 +112,9 @@ tc96-claude/
 
 ### Knowledge and rules (`docs/foundations/`)
 
-- A normative rule is defined once, in a foundation, under a stable ID.
-  Skills, agents and hooks cite the ID and never restate the rule
+- A normative rule is defined once, in a foundation, a tool guide or a skill's
+  rules catalog, each declaring its prefixes in `defines:`. Skills, agents and
+  hooks cite the ID and never restate the rule
   ([`KNOW-01`](docs/foundations/knowledge-layers.md)).
 - Inside a project, the project's foundation wins over the plugin's copy; a
   skill that finds a different major version follows the project and reports
@@ -277,7 +278,7 @@ following `docs/README.md`.
 
 | Task                                      | Command                           | Expected time    |
 | ----------------------------------------- | --------------------------------- | ---------------- |
-| Validate JSON, skills, links, shell, manifests | `bin/validate.sh`                 | under 30 s       |
+| Validate JSON, skills, links, rule IDs, shell, manifests | `bin/validate.sh`                 | under 30 s       |
 | Preview the install                       | `bin/install.sh --dry-run`        | under 5 s        |
 | Install on this machine                   | `bin/install.sh`                  | under 30 s       |
 | Check this machine                        | `bin/doctor.sh`                   | under 10 s       |

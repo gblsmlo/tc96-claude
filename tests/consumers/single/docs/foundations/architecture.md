@@ -12,6 +12,7 @@ description: "How a TypeScript monorepo is cut by business capability: capabilit
 version: 1.0.0
 origin: tc96 plugin 0.9.0, docs/architecture/feature-architecture.md
 local-changes: none
+defines: [ARCH, ARCH-APP]
 ---
 # Feature Architecture
 

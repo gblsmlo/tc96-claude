@@ -11,6 +11,7 @@ tags:
 description: "Which schemas a capability has, where each lives, which one is the source and how the others derive from it, what an input and an output may hold, how a value travels, how a schema in use changes and how each one is proved: the normative SCH-* rules, tool-agnostic."
 origin: tc96 plugin 0.9.0, docs/schema-first/README.md
 local-changes: none
+defines: SCH
 ---
 
 # Schema First

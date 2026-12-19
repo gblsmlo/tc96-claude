@@ -5,7 +5,7 @@ description: "How every doc, skill, agent, hook message and tool description of 
 version: 1.0.0
 origin: tc96-claude
 local-changes: []
-rules: WRITE
+defines: WRITE
 aliases:
   - style guide
   - writing style
@@ -29,9 +29,9 @@ aliases:
 - **`WRITE-03`** A rule has a stable ID, `PREFIX-NN`, defined once. An ID is
   never renumbered or reused; a removed rule keeps its line as "Removed in
   x.y.z".
-- **`WRITE-04`** Normative words (must, never, always, only) appear only in a
-  foundation, on a line with an ID. Maps, guides, skills and agents describe and
-  cite the ID.
+- **`WRITE-04`** Normative words (must, never, always, only) appear only where
+  a rule is defined (a foundation, a tool guide or a skill's rules catalog), on
+  a line with an ID. Everything else describes and cites.
 - **`WRITE-05`** One term per concept, fixed in the glossary. A synonym goes in
   `aliases`, never loose in the text.
 - **`WRITE-06`** Sizes:
@@ -63,7 +63,8 @@ version: 1.1.0          # foundations and guides
 origin: tc96-claude     # where the copy came from
 local-changes: []       # decisions that changed this copy
 applies-to: all         # maps and specs: which apps or packages
-rules: DF               # prefix this doc defines, or the ones it cites
+defines: DF             # prefixes this doc defines
+rules: [ARCH]           # prefixes it cites
 aliases: []
 ---
 ```

@@ -11,6 +11,7 @@ tags:
 description: "How a user intent travels from a route to the service and back, tool-agnostic: the layers and the trust boundary, the contract (outcome, refusals, idempotency key, version), the read and write flows, the reconcile, the normative DF-* rules, and the theory that justifies each decision."
 origin: tc96 plugin 0.9.0, docs/data-flow/README.md
 local-changes: none
+defines: DF
 ---
 
 # Data Flow

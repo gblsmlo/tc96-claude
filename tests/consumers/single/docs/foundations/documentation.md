@@ -4,6 +4,7 @@ version: 1.0.0
 origin: tc96 templates, docs/README.md "Rules" and docs/index.md "Precedence", "Adding a doc"
 local-changes: none
 description: "How this project's docs are organized, headed, ranked and changed: kinds of doc, the Status line, precedence, adding a doc, changing a foundation, and the DOC-* rules."
+defines: DOC
 ---
 # Documentation
 
@@ -51,7 +52,7 @@ change.
 
 1. A map goes at the root of `docs/`; a capability as `capabilities/<c>.md`; a
    foundation in `foundations/`; a tool guide in `stack/<tool>/`.
-2. Give it the header its kind needs (§ 1).
+2. Give it the header its kind needs (§ 1) and write it by [writing.md](writing.md).
 3. Add or change its row in the matrix of [`../index.md`](../index.md), in every
    column it applies to, and its line in [`../README.md`](../README.md).
 

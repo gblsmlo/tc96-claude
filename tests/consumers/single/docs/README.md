@@ -44,6 +44,7 @@ docs/
 │   ├── CHANGELOG.md       # what changed in each version, what to change to follow it
 │   ├── glossary.md        # words the docs use, and the domain language
 │   ├── documentation.md   # kinds of doc, headers, precedence, changing a foundation (DOC-*)
+│   ├── writing.md         # frontmatter, stable IDs, self-contained sections, descriptions, errors (WRITE-*)
 │   ├── architecture.md    # capability, feature, vertical, layers, boundaries, scales (ARCH-*)
 │   ├── architecture-mental-model.md  # the node and edge map a request is drawn on
 │   ├── data-flow.md       # layers, trust boundary, contract, reconcile (DF-*)

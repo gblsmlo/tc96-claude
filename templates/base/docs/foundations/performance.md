@@ -4,6 +4,7 @@ version: 1.0.0
 origin: tc96 templates, written for the foundations
 local-changes: none
 description: "What performance is measured by (Core Web Vitals for pages, latency percentiles for services), budgets, where they are measured, and the PERF-* rules."
+defines: PERF
 ---
 # Performance
 

@@ -34,6 +34,7 @@ docs:
 version: 1.0.0
 origin: tc96 plugin 0.9.0, docs/bun/bun-tests.md
 local-changes: none
+defines: BUN-TEST
 ---
 
 # Tests — guided reference
