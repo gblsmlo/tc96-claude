@@ -68,6 +68,8 @@ tc96-claude/
 │   └── consumers/
 │       ├── single/               # what new-project.sh must produce for a single app
 │       └── monorepo/             # ... for --monorepo --capability=billing
+├── docs/
+│   └── foundations/              # rules the harness itself follows: KNOW-*, WRITE-*
 ├── .github/workflows/validate.yml
 ├── AGENTS.md                     # rules for agents working in this repo
 ├── CLAUDE.md                     # only "@AGENTS.md"
@@ -95,6 +97,7 @@ tc96-claude/
 | File every new project starts with            | `templates/`                        |
 | Install or check logic                        | `bin/`                              |
 | What a consumer project must end up with      | `tests/consumers/` (via `--update`) |
+| Rule on how the harness writes or layers knowledge | `docs/foundations/`          |
 
 ## Rules
 
@@ -106,6 +109,18 @@ tc96-claude/
 - `.gitignore` keeps out `.env*`, `*.local.json` and
   `.claude/settings.local.json`.
 - Code, identifiers, comments, commit messages and documents in English.
+
+### Knowledge and rules (`docs/foundations/`)
+
+- A normative rule is defined once, in a foundation, under a stable ID.
+  Skills, agents and hooks cite the ID and never restate the rule
+  ([`KNOW-01`](docs/foundations/knowledge-layers.md)).
+- Inside a project, the project's foundation wins over the plugin's copy; a
+  skill that finds a different major version follows the project and reports
+  it (`KNOW-02` to `KNOW-04`).
+- What must happen every time is a hook, not an instruction (`KNOW-06`).
+- Docs, descriptions and error messages follow
+  [Writing](docs/foundations/writing.md) (`WRITE-*`).
 
 ### Plugin (`plugins/tc96/`)
 

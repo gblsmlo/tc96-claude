@@ -20,6 +20,11 @@ follows [Semantic Versioning](https://semver.org/).
   `templates/single/docs/BACKEND.md` and `templates/single/specs/_template.md`.
 - `bin/validate.sh` fails on a relative link in a consumer project whose
   file does not exist.
+- `docs/foundations/`: the harness's own foundations. Knowledge Layers
+  (`KNOW-*`: one home per rule, precedence between docs, skills, agents,
+  hooks and references, search over vector retrieval) and Writing (`WRITE-*`:
+  frontmatter, stable IDs, self-contained sections, descriptions and error
+  messages).
 
 ### Changed
 
