@@ -1,0 +1,16 @@
+{
+  "name": "tc96-claude",
+  "owner": {
+    "name": "Gabriel Melo"
+  },
+  "metadata": {
+    "description": "Single source of truth for the tc96 Claude Code harness across machines"
+  },
+  "plugins": [
+    {
+      "name": "tc96",
+      "source": "./plugins/tc96",
+      "description": "tc96 skills, agents, commands and hooks"
+    }
+  ]
+}

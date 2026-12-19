@@ -1,0 +1,212 @@
+# tc96-claude
+
+The Claude Code harness for every machine: user rules and settings, a plugin
+with shared skills, agents and hooks, and the starting files of new projects.
+One repository, installed the same way everywhere.
+
+## Principles
+
+- **One source of truth.** Every machine reads its Claude Code setup from
+  this repository. Nothing is configured by hand in `~/.claude` that is not
+  also here.
+- **Three scopes, kept apart.** User, plugin and project files never mix:
+  each has its own folder, its own way of being installed and its own
+  audience.
+- **Plugins for what is shared.** Skills, agents, commands, hooks and MCP
+  servers meant for more than one machine or repository ship as a versioned
+  plugin, installed through a marketplace.
+- **Install is safe to repeat.** Running the installer twice changes nothing
+  the second time, and nothing it replaces is lost.
+- **The same check everywhere.** `bin/validate.sh` is the gate on the
+  laptop and in CI.
+
+## Structure
+
+```
+tc96-claude/
+├── .claude-plugin/
+│   └── marketplace.json          # catalog: lists the plugins
+├── plugins/
+│   └── tc96/
+│       ├── .claude-plugin/
+│       │   └── plugin.json       # name, version, author
+│       ├── skills/<name>/        # SKILL.md + references/ + scripts/
+│       ├── agents/               # subagents, one <name>.md each
+│       ├── commands/             # slash commands, one <name>.md each
+│       ├── hooks/                # hooks.json + the scripts it calls
+│       ├── .mcp.json             # MCP servers the plugin starts
+│       ├── docs/                 # reference material the skills link to
+│       ├── evals/                # cases for claude plugin eval
+│       └── README.md
+├── home/                         # linked into ~/.claude
+│   ├── CLAUDE.md                 # rules for every project
+│   ├── settings.json             # settings for every machine
+│   ├── agents/                   # agents only the owner uses
+│   └── output-styles/
+├── machines/                     # per-machine settings overrides
+│   └── <hostname>.settings.json
+├── templates/                    # files a new project starts with
+│   ├── AGENTS.md
+│   ├── CLAUDE.md                 # only "@AGENTS.md"
+│   ├── .claude/settings.json
+│   ├── docs/
+│   └── specs/
+├── bin/
+│   ├── install.sh                # links home/, writes settings, installs plugin
+│   ├── doctor.sh                 # checks this machine against the repo
+│   ├── validate.sh               # the gate: JSON, skills, agents, shell, manifests
+│   └── lib.sh                    # shared by install.sh and doctor.sh
+├── .github/workflows/validate.yml
+├── AGENTS.md                     # rules for agents working in this repo
+├── CLAUDE.md                     # only "@AGENTS.md"
+├── CHANGELOG.md
+└── README.md
+```
+
+### Scopes
+
+| Scope   | Folder          | Installed by                                  | Reaches                       |
+| ------- | --------------- | --------------------------------------------- | ----------------------------- |
+| User    | `home/`         | `bin/install.sh` links it into `~/.claude`    | Every project on this machine |
+| Plugin  | `plugins/tc96/` | `claude plugin install tc96@tc96-claude`      | Every machine that installs it |
+| Project | `templates/`    | Copied into a repository and committed there  | Everyone who clones that repository |
+
+### Where a change goes
+
+| Change                                        | Place                               |
+| --------------------------------------------- | ----------------------------------- |
+| Rule for every project on every machine       | `home/CLAUDE.md`                    |
+| Setting for every machine                     | `home/settings.json`                |
+| Setting for one machine                       | `machines/<hostname>.settings.json` |
+| Agent only the owner uses                     | `home/agents/`                      |
+| Skill, agent, command, hook or MCP to share   | `plugins/tc96/`                     |
+| File every new project starts with            | `templates/`                        |
+| Install or check logic                        | `bin/`                              |
+
+## Rules
+
+### Everywhere
+
+- No secrets, tokens or passwords in tracked files. MCP servers and hooks
+  read them from environment variables (`${VAR}`).
+- No machine-specific paths outside `machines/`.
+- `.gitignore` keeps out `.env*`, `*.local.json` and
+  `.claude/settings.local.json`.
+- Code, identifiers, comments, commit messages and documents in English.
+
+### Plugin (`plugins/tc96/`)
+
+- Only manifests live in `.claude-plugin/`. Skills, agents, commands, hooks
+  and `.mcp.json` sit at the plugin root.
+- Paths inside `hooks.json` and `.mcp.json` start with
+  `${CLAUDE_PLUGIN_ROOT}`, never an absolute path.
+- The version lives only in `plugin.json` and follows Semantic Versioning.
+  Every change to the plugin bumps it and adds a `CHANGELOG.md` entry in
+  the same commit.
+- A release is tagged with `claude plugin tag plugins/tc96`, which checks
+  that `plugin.json` and the marketplace entry agree.
+
+### Skills (`plugins/tc96/skills/<name>/`)
+
+- The folder name equals `name` in the `SKILL.md` frontmatter, in
+  kebab-case.
+- `description` says what the skill does and when to use it, so Claude can
+  pick it without reading the body.
+- `SKILL.md` holds the steps; long material goes to `references/`, runnable
+  helpers to `scripts/`. References are linked from `SKILL.md`, one level
+  deep.
+- Every skill that changes behavior has cases in `plugins/tc96/evals/`.
+
+### Agents (`plugins/tc96/agents/`, `home/agents/`)
+
+- One file per agent, with `name` and `description` in the frontmatter.
+- `tools` lists only what the agent needs; `model` is set only when the
+  default is wrong for the job.
+- An agent that other machines or repositories need goes in the plugin;
+  `home/agents/` is for the owner's personal ones.
+
+### Hooks (`plugins/tc96/hooks/`)
+
+- `hooks.json` declares them; the scripts beside it are executable and
+  return fast.
+- A hook blocks only with exit code 2 and a message that says what to do
+  instead.
+- A hook never reaches the network unless that is its whole purpose.
+
+### User scope (`home/`)
+
+- Holds only what is personal to the owner; anything a teammate could reuse
+  goes in the plugin.
+- `home/CLAUDE.md` stays short: rules that apply to every project, nothing
+  project-specific.
+
+### Machines (`machines/`)
+
+- One file per machine, named after `hostname -s`. Details in
+  [`machines/README.md`](machines/README.md).
+- An override holds only what differs. Objects merge with the base; arrays
+  replace it.
+
+### Templates (`templates/`)
+
+- `AGENTS.md` is the project's rule file; `CLAUDE.md` only imports it, so
+  every agent reads the same rules.
+- `.claude/settings.json` denies reading `.env` files from the start.
+
+### Scripts (`bin/`)
+
+- Run on macOS bash 3.2: no associative arrays, no `mapfile`, no
+  `readarray`.
+- `install.sh` never deletes: whatever it replaces goes to
+  `~/.claude/backups/tc96-claude/<timestamp>/`. It supports `--dry-run`.
+- `install.sh` and `doctor.sh` read their targets from `lib.sh`, so they
+  always check the same things.
+- Every script passes `shellcheck`.
+
+## New machine
+
+Needs `git`, `jq` and the `claude` CLI.
+
+```bash
+git clone https://github.com/<owner>/tc96-claude.git ~/Workspaces/tc96-claude
+```
+
+```bash
+~/Workspaces/tc96-claude/bin/install.sh --dry-run
+```
+
+```bash
+~/Workspaces/tc96-claude/bin/install.sh
+```
+
+```bash
+~/Workspaces/tc96-claude/bin/doctor.sh
+```
+
+`install.sh` links `home/CLAUDE.md`, `home/agents` and
+`home/output-styles` into `~/.claude`, writes `settings.json`, adds the
+`tc96-claude` marketplace and installs `tc96@tc96-claude`. Running it again
+changes nothing that is already in place.
+
+If a marketplace named `tc96-claude` already points somewhere else, the
+install stops and says how to remove it.
+
+## New project
+
+```bash
+rsync -a --ignore-existing ~/Workspaces/tc96-claude/templates/ ./
+```
+
+Then fill in `AGENTS.md`.
+
+## Changing the harness
+
+| Task                                      | Command                           | Expected time    |
+| ----------------------------------------- | --------------------------------- | ---------------- |
+| Validate JSON, skills, shell, manifests   | `bin/validate.sh`                 | under 30 s       |
+| Preview the install                       | `bin/install.sh --dry-run`        | under 5 s        |
+| Install on this machine                   | `bin/install.sh`                  | under 30 s       |
+| Check this machine                        | `bin/doctor.sh`                   | under 10 s       |
+| Run skill evals                           | `claude plugin eval plugins/tc96` | depends on cases |
+
+History: [`CHANGELOG.md`](CHANGELOG.md).
