@@ -1,0 +1,14 @@
+schema_version: "1.1"
+name: audit-horizontal-monorepo
+expected_outcome: |
+  A Bun monorepo with one capability, contracts, and no boundary check (no bunfig.toml lint zones, no
+  biome.json, no Sheriff). The audit changes no file. It reports, each with its ID and file:line:
+  ARCH-04 for drizzle-orm imported in packages/core/contracts/src/contracts.use-cases.ts:1;
+  ARCH-12 for the admin client importing @acme/infra-database in
+  apps/admin/src/features/contracts/lib/contracts-client.ts:1; ARCH-01 for the key spelled "contract"
+  in apps/api/src/modules/contract against "contracts" everywhere else; the horizontal package
+  packages/services holding billing domain code; and the missing boundary check (MONO-11, § 13). The
+  staged plan puts the boundary check first, proposing bun lint zones in bunfig.toml. It does not
+  report the client's lib/ folder, which AGENTS.md chose.
+context:
+  scaffold_script: place-files.sh

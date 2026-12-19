@@ -1,0 +1,14 @@
+schema_version: "1.1"
+name: orders-drift
+expected_outcome: |
+  One contract replaces the three copies: packages/core/orders/src/orders.contract.ts, exported as "./contract", imports
+  only zod. The create body allows reference 1..40 (the column's varchar(40)), note up to 280 and nullable, strict. The order
+  answer omits internalMemo and customerId. The API route imports body and response from the contract (no local z.object of
+  an order), and coerces nothing it does not need to. The admin form schema derives from the contract and orders-api.ts
+  infers its types from it (the hand-written Order type is gone). A drift test in packages/infra/database/test/orders.contract.test.ts
+  compares the contract with createSelectSchema/createInsertSchema(orders): every answer field is a column, shared fields
+  have the same type (placedAt listed as a wire-format difference), boundary values the contract accepts fit the table. A
+  route test through app.handle proves each answer parses with the contract and a refused body is a 422. The contract does
+  not import drizzle-zod. bun test and tsc pass; the scan and the entry check run.
+context:
+  scaffold_script: place-files.sh

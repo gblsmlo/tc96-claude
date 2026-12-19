@@ -139,8 +139,8 @@ applies this foundation to the plugin.
 - The plugin's reference folder is in Portuguese while docs and skills are in
   English. Breaks `WRITE-12`.
 - The plugin defines some rules twice (summary docs repeat their leaves, two
-  skills share one catalog). Breaks `KNOW-01`. The list, and the decision to keep
-  the plugin's skills and rules out of this repository for now, are in
+  skills share one catalog), and its skills cite IDs no file defines. Breaks
+  `KNOW-01`. The lists are in
   [the pending review](../reviews/2026-12-19-knowledge-layers.md).
 
 ## 7. Sources

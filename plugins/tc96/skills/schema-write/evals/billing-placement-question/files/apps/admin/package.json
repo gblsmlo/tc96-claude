@@ -1,0 +1,5 @@
+{
+  "name": "@acme/admin",
+  "private": true,
+  "type": "module"
+}

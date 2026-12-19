@@ -110,31 +110,32 @@ defined_rule_ids() {
     while IFS= read -r file; do
       prefixes="$(declared_prefixes "$file")"
       [ -n "$prefixes" ] || continue
-      while IFS= read -r id; do
-        case " $prefixes " in *" ${id%-[0-9][0-9]} "*) printf '%s\n' "$id" ;; esac
-      done < <(
-        grep -Eo "^(- \*\*\`?${RULE_ID}[\`* ]|\| \`${RULE_ID}\` \|)" "$file" | grep -Eo "$RULE_ID"
-      )
+      grep -Eo "^(- \*\*\`?${RULE_ID}[\`* ]|\| \`${RULE_ID}\` \|)" "$file" | grep -Eo "$RULE_ID" |
+        while IFS= read -r id; do
+          case " $prefixes " in *" ${id%-[0-9][0-9]} "*) printf '%s\n' "$id" ;; esac
+        done
     done < <(find "$REPO_DIR/$root" -name '*.md' -type f)
   done | sort -u
 }
 
+# One process substitution for the whole scan: macOS bash 3.2 aborts (malloc)
+# after a few hundred nested ones.
 check_rule_ids() {
-  local defined file id dirs=()
+  local defined file id dirs=() tab
+  tab="$(printf '\t')"
   defined="$(mktemp)"
   defined_rule_ids >"$defined"
   for id in plugins/tc96/skills plugins/tc96/agents plugins/tc96/hooks home/agents; do
     [ -d "$REPO_DIR/$id" ] && dirs+=("$REPO_DIR/$id")
   done
   if [ "${#dirs[@]}" -gt 0 ]; then
-    while IFS= read -r file; do
-      while IFS= read -r id; do
-        fail "undefined rule ID in ${file#"$REPO_DIR"/}: $id"
-      done < <(
-        grep -Eo "(^|[^A-Za-z0-9-])$RULE_ID($|[^A-Za-z0-9-])" "$file" |
-          grep -Eo "$RULE_ID" | sort -u | grep -Fvx -f "$defined"
-      )
-    done < <(grep -rIl . "${dirs[@]}" 2>/dev/null)
+    while IFS="$tab" read -r file id; do
+      fail "undefined rule ID in ${file#"$REPO_DIR"/}: $id"
+    done < <(
+      grep -rIEo "(^|[^A-Za-z0-9-])$RULE_ID($|[^A-Za-z0-9-])" "${dirs[@]}" 2>/dev/null |
+        sed -E "s/^([^:]+):[^A-Z]*($RULE_ID).*/\\1$tab\\2/" | sort -u |
+        awk -F "$tab" 'NR == FNR { known[$1] = 1; next } !($2 in known)' "$defined" -
+    )
   fi
   rm -f "$defined"
 }

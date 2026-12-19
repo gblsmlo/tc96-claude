@@ -9,15 +9,19 @@ status: pending review
 
 ## 1. Decision in force
 
-The tc96 plugin's skills and the rules they define are **not ported** into this
-repository for now (decided 2026-12-19). `plugins/tc96/skills/` here stays empty
-until the review below is done. While it is empty, `check_rule_ids` in
-`bin/validate.sh` has nothing to check; porting the skills today would make it
-fail on the undefined IDs of § 5.
+The plugin's `skills/`, `docs/` and `hooks/` were brought into this repository
+from the plugin branch `feat/knowledge-layers-rules` (commit `f3b39e0`) on
+2026-12-19, unreviewed. Its reference folder (`referencias/`) was not brought.
+
+`bin/validate.sh` fails until this review is done: `check_rule_ids` reports the
+IDs of § 5 (1,957 file and ID pairs). Every other check passes. Three eval
+fixtures named `.env`, `.env.example` and `.env.local` (fake values, under
+`skills/bun-runtime/evals/` and `skills/git-ship/evals/`) are left out by
+`.gitignore`, so those eval cases lack them here.
 
 ## 2. What to review
 
-Two branches, neither pushed:
+Two branches, neither pushed; the second is now also copied into the first:
 
 | Repository | Branch | Holds |
 | --- | --- | --- |

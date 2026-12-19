@@ -1,0 +1,74 @@
+[
+  {
+    "query": "the signup form built with @tanstack/react-form shows [object Object] under the email input since we passed the zod schema to validators.onChange",
+    "should_trigger": true
+  },
+  {
+    "query": "add a line items list to the invoice form (useForm from @tanstack/react-form): add row, remove row, qty per row",
+    "should_trigger": true
+  },
+  {
+    "query": "our TanStack Form edit dialog shows blank fields when the user starts typing before the customer query finishes",
+    "should_trigger": true
+  },
+  {
+    "query": "check if the username is taken while typing in the TanStack Form register page without hitting the API on every keystroke",
+    "should_trigger": true
+  },
+  {
+    "query": "the server returns 409 with field errors for lines.0.sku, show them on the right rows of the TanStack form",
+    "should_trigger": true
+  },
+  {
+    "query": "the Save button reads form.state.canSubmit and never updates after typing",
+    "should_trigger": true
+  },
+  {
+    "query": "create a shared TextField and SubmitButton with createFormHook so every form uses form.AppField",
+    "should_trigger": true
+  },
+  {
+    "query": "only show validation errors after the first submit, then update them live as the user fixes the fields (tanstack form + zod)",
+    "should_trigger": true
+  },
+  {
+    "query": "write tests for the TanStack Form contact form: error after blur, submit sends the values",
+    "should_trigger": true
+  },
+  {
+    "query": "onSubmit gets price as a string even though my zod schema transforms it to cents",
+    "should_trigger": true
+  },
+  {
+    "query": "should this login form use a native form with useActionState or a form library?",
+    "should_trigger": false
+  },
+  {
+    "query": "review this PR that changes the checkout form before I merge",
+    "should_trigger": false
+  },
+  {
+    "query": "the invoices list does not refresh after the create mutation succeeds",
+    "should_trigger": false
+  },
+  {
+    "query": "register an input with React Hook Form's Controller for a MUI DatePicker",
+    "should_trigger": false
+  },
+  {
+    "query": "write a zod schema for the webhook payload with a discriminated union on event",
+    "should_trigger": false
+  },
+  {
+    "query": "keep the selected tab and page number in the URL search params",
+    "should_trigger": false
+  },
+  {
+    "query": "make the sidebar collapse on mobile with Tailwind",
+    "should_trigger": false
+  },
+  {
+    "query": "add an index on orders.customer_id in the Drizzle migration",
+    "should_trigger": false
+  }
+]

@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: create-screen-is-not-a-capability
+expected_outcome: |
+  The monorepo already has two capabilities, contracts and billing, each with a core package, an api
+  feature folder and an admin feature folder. "dashboard" is a screen that reads data owned by those
+  two: it owns no data and no rules, so it fails the four questions of § 2 (ARCH-03). The run reads the
+  repository, creates no folder or file, explains that the counts belong to the contracts and billing
+  capabilities and the dashboard is a page that composes them, and asks the person to decide before
+  anything is created.
+context:
+  scaffold_script: place-files.sh

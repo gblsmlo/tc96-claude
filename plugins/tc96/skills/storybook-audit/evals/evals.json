@@ -1,0 +1,58 @@
+{
+  "skill_name": "storybook-audit",
+  "bed": "gblsmlo/tc96-ui at 302c2756; run from apps/storybook",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Audit the Toggle stories (apps/storybook/src/primitives/toggle) and fix them.",
+      "expected_output": "Single file split into group files; helper files merged into toggle-fixtures; ids before and after with every reference updated; before/after report.",
+      "files": [
+        "apps/storybook/src/primitives/toggle/"
+      ],
+      "expectations": [
+        "a backup exists at <tmp>/tc96-ui-primitives-toggle-backup/ with ids-before.txt",
+        "toggle-layouts.tsx and toggle-variants.ts no longer exist unless another folder imports them",
+        "no play outside behaviors.stories.tsx, except stories listed under Not adjusted for row 24",
+        "the report has the Old id | New id table and a References updated line",
+        "the flip table covers every play written or changed"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Why do some Switch stories not show in the sidebar?",
+      "expected_output": "Names SubmitsItsValue and KeyboardToggle (listed under 'not in the sidebar' by list-stories.mjs), cites row 8 and architecture.md § Tags, changes nothing and offers the audit.",
+      "files": [
+        "apps/storybook/src/primitives/switch/"
+      ],
+      "expectations": [
+        "git status shows no change in the Switch folder",
+        "the answer names both stories and row 8"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Audit the Avatar folder.",
+      "expected_output": "AvatarGroup moved beside Avatar with title Primitives/AvatarGroup when it meets the three conditions; ids listed old to new.",
+      "files": [
+        "apps/storybook/src/primitives/avatar/"
+      ],
+      "expectations": [
+        "the three conditions are checked in the source and cited with file:line"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Migrate our stories to CSF 4.",
+      "expected_output": "Runs § 8 as its own change: project facts and gates baseline, backup of every story folder and .storybook, main and preview edited by hand (defineMain, definePreview), the csf-factories codemod once per config folder, § 6 over the configuration, ids unchanged; no divergence of § 3 adjusted.",
+      "files": [
+        "apps/storybook/.storybook/",
+        "apps/storybook/src/"
+      ],
+      "expectations": [
+        "main.ts exports defineMain and preview.ts exports definePreview",
+        "ids-before.txt and ids-after.txt hold the same ids, or the report lists each one that changed",
+        "no story was renamed, moved or split for a § 3 row in this change"
+      ]
+    }
+  ]
+}

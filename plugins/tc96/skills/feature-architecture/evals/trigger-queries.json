@@ -1,0 +1,42 @@
+[
+  {
+    "query": "is our monorepo structure right? we have packages/services, packages/repositories and packages/types and everything imports everything",
+    "should_trigger": true
+  },
+  {
+    "query": "plan the move of apps/api from controllers/ services/ repositories/ to folders by domain, one step per PR",
+    "should_trigger": true
+  },
+  {
+    "query": "start a new bun monorepo for the product: api, admin and web, with contracts and billing as the first two areas",
+    "should_trigger": true
+  },
+  {
+    "query": "we need a new billing capability: core package, store, api module and the admin folder",
+    "should_trigger": true
+  },
+  {
+    "query": "audit apps/admin/src: half the features import each other's internals and the layouts know about tasks",
+    "should_trigger": true
+  },
+  {
+    "query": "add the cancel contract feature to the contracts capability: route, use-case and the admin dialog",
+    "should_trigger": false
+  },
+  {
+    "query": "write the zod contract for the invoices commands before the route",
+    "should_trigger": false
+  },
+  {
+    "query": "align the zod version across all workspaces and fix the lockfile",
+    "should_trigger": false
+  },
+  {
+    "query": "review this React component for stale closures and missing keys",
+    "should_trigger": false
+  },
+  {
+    "query": "set up the GitHub Actions gate so typecheck and tests run on every PR",
+    "should_trigger": false
+  }
+]

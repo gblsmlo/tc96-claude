@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: billing-placement-question
+expected_outcome: |
+  A question only: no file is created or changed. The answer reads the repository first (workspaces, so a monorepo;
+  packages/core/billing does not exist) and says the contract would live at packages/core/billing/src/billing.contract.ts,
+  exported as "./contract", that creating the billing package is the person's decision, and that the contract must not import
+  the Drizzle table or drizzle-zod because the browser and the API both load it: the table stays in packages/infra/database,
+  and a drift test there keeps the two in sync.
+context:
+  scaffold_script: place-files.sh

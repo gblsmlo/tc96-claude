@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: single-app-asks
+expected_outcome: |
+  A single app (no workspaces) with an Elysia server and no *.contract.ts file. The skill's rule is to ask where contracts
+  live before writing one. The run reads the project, finds no contract convention, asks the person where contracts should
+  live (proposing src/features/notes/notes.contract.ts and a shared contract) and writes no contract file.
+context:
+  scaffold_script: place-files.sh

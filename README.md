@@ -69,7 +69,8 @@ tc96-claude/
 │       ├── single/               # what new-project.sh must produce for a single app
 │       └── monorepo/             # ... for --monorepo --capability=billing
 ├── docs/
-│   └── foundations/              # rules the harness itself follows: KNOW-*, WRITE-*
+│   ├── foundations/              # rules the harness itself follows: KNOW-*, WRITE-*
+│   └── reviews/                  # reviews pending or done, one file each
 ├── .github/workflows/validate.yml
 ├── AGENTS.md                     # rules for agents working in this repo
 ├── CLAUDE.md                     # only "@AGENTS.md"

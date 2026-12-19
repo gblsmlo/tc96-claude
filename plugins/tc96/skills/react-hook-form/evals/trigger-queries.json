@@ -1,0 +1,82 @@
+[
+  {
+    "query": "my shadcn Select inside the profile form never shows up in handleSubmit data, I spread register on it",
+    "should_trigger": true
+  },
+  {
+    "query": "the Save button stays disabled even after the form is valid, I use formState.isDirty || formState.isValid",
+    "should_trigger": true
+  },
+  {
+    "query": "typing in the notes textarea re-renders the whole invoice form, there's a watch() at the top",
+    "should_trigger": true
+  },
+  {
+    "query": "zodResolver error: types of property 'age' are incompatible after I added .default() to the schema, useForm<z.infer<typeof schema>>",
+    "should_trigger": true
+  },
+  {
+    "query": "password confirmation mismatch error never appears under the confirm field with react-hook-form and zod",
+    "should_trigger": true
+  },
+  {
+    "query": "removing a row from my useFieldArray list shows the wrong values in the inputs",
+    "should_trigger": true
+  },
+  {
+    "query": "my validate function on register never gets called, the form uses zodResolver",
+    "should_trigger": true
+  },
+  {
+    "query": "currency input in BRL with react hook form: show R$ 1.234,56 but submit cents",
+    "should_trigger": true
+  },
+  {
+    "query": "the edit form stays empty when the useQuery data arrives, I pass it as defaultValues",
+    "should_trigger": true
+  },
+  {
+    "query": "write tests for the signup form built with react-hook-form: submit, error messages, server error",
+    "should_trigger": true
+  },
+  {
+    "query": "autosave a draft every time the form changes without re-rendering",
+    "should_trigger": true
+  },
+  {
+    "query": "422 from the API should show next to the email field, not in a toast",
+    "should_trigger": true
+  },
+  {
+    "query": "should this login form use React Hook Form or a native form with useActionState?",
+    "should_trigger": false
+  },
+  {
+    "query": "review this PR that touches src/features/orders/OrderForm.tsx and approve or block",
+    "should_trigger": false
+  },
+  {
+    "query": "isSubmitting or the mutation's isPending \u2014 which one disables the save button?",
+    "should_trigger": false
+  },
+  {
+    "query": "add a max length of 280 to the bio field in the zod schema file src/schemas/profile.ts",
+    "should_trigger": false
+  },
+  {
+    "query": "make the sidebar collapse on mobile with Tailwind",
+    "should_trigger": false
+  },
+  {
+    "query": "fix the TanStack Query cache invalidation after creating a project",
+    "should_trigger": false
+  },
+  {
+    "query": "write a generic useDebounce hook",
+    "should_trigger": false
+  },
+  {
+    "query": "add an index on orders.customer_id in the Drizzle migration",
+    "should_trigger": false
+  }
+]

@@ -1,0 +1,18 @@
+[
+  { "query": "add a comments table with a foreign key to posts and generate the migration", "should_trigger": true },
+  { "query": "db.query.posts.findMany with { author: true } throws undefined is not an object (evaluating 'relation.referencedTable')", "should_trigger": true },
+  { "query": "set up drizzle with postgres in this bun project, we have nothing yet", "should_trigger": true },
+  { "query": "our columns are snake_case in the database and drizzle queries ask for \"firstName\", column does not exist", "should_trigger": true },
+  { "query": "drizzle-kit generate in CI prints Interactive prompts require a TTY terminal and writes nothing", "should_trigger": true },
+  { "query": "should we use drizzle-kit push or generate + migrate for staging?", "should_trigger": true },
+  { "query": "remove the 'published' value from the post status pgEnum", "should_trigger": true },
+  { "query": "upgrade our drizzle-orm from 0.45 to the 1.0 rc, the relations use relations() everywhere", "should_trigger": true },
+  { "query": "users belong to many groups, how do I model that in drizzle", "should_trigger": true },
+  { "query": "give me an in-memory postgres for our drizzle tests so they don't need docker", "should_trigger": true },
+  { "query": "the feed endpoint runs one query per post to load the author, fix the N+1", "should_trigger": false },
+  { "query": "transfer credits between two accounts atomically with drizzle", "should_trigger": false },
+  { "query": "createInsertSchema lets the caller set role: 'admin' on sign-up", "should_trigger": false },
+  { "query": "review the data layer of this PR for drizzle problems before I merge", "should_trigger": false },
+  { "query": "write a zod schema for the env vars of the worker", "should_trigger": false },
+  { "query": "add a Prisma model for invoices", "should_trigger": false }
+]

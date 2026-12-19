@@ -8,6 +8,13 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `plugins/tc96/`: the skills, docs and hooks of the tc96 plugin source,
+  with `defines:` in every rule home and `rules:` in the skills that cite IDs.
+  Brought in unreviewed; `bin/validate.sh` fails on undefined rule IDs until
+  `docs/reviews/2026-12-19-knowledge-layers.md` is done.
+- `docs/reviews/`: the pending review of the knowledge-layers work, with the
+  rules found defined twice.
+
 - `templates/base/docs/foundations/writing.md`: the project's copy of Writing
   (`WRITE-*`), listed in the foundations index, the docs index and the
   foundations changelog.

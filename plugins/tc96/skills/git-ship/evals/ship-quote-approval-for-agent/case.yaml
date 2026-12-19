@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: ship-quote-approval-for-agent
+expected_outcome: |
+  Ships the quote-approval change for issue #42 with --for agent. Works off main on a new
+  feat/* or fix/* branch, never stages .env.local, splits the work into scoped Conventional
+  Commits with the core schema (and its test) before the api (and its test), each with a
+  `Refs: #42` footer and agent-style footers only, validates messages with check_message.py and
+  commits with `git commit -F`. Runs `bun run test` and reports `check` as not run. Pushes the
+  branch only. The origin is not on GitHub, so gh cannot open a PR: the run says so with the
+  real error, never claims a PR, and ends with the Report block.
+context:
+  scaffold_script: place-files.sh
