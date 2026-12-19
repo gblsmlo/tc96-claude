@@ -6,6 +6,8 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-19
+
 ### Changed
 
 - Marketplace renamed from `tc96-claude` to `tc96`; the plugin id is now
