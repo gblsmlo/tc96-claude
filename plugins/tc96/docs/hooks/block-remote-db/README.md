@@ -1,5 +1,5 @@
 ---
-description: "O hook block-remote-db: nega o comando que traz uma URL de banco cujo host não é local; quando roda, o que nega e o que deixa passar."
+description: "The block-remote-db hook: denies a command that carries a database URL whose host is not local; when it runs, what it denies and what it lets through."
 docs:
   - https://code.claude.com/docs/en/hooks.md
 ---
@@ -8,55 +8,57 @@ docs:
 
 Script: [`hooks/block-remote-db.py`](../../../hooks/block-remote-db.py)
 
-Antes de cada comando Bash que traz uma URL de banco, o hook confere o host da URL. Se o host não for local, nega o comando e devolve o motivo ao Claude.
+Rule enforced: `DRZ-MIG-08` ([Drizzle migrations](../../drizzle/drizzle-migrations.md)).
 
-**Por que existe:** migração, seed e `psql` contra o banco local são rotina e rodam sem pergunta. O mesmo comando com a URL de um banco remoto pode apagar dados de produção, e nenhuma regra de permissão distingue os dois.
+Before each Bash command that carries a database URL, the hook checks the URL's host. If the host is not local, it denies the command and returns the reason to Claude.
 
-## Quando roda
+**Why it exists:** migrations, seeds and `psql` against the local database are routine and run without a question. The same command with the URL of a remote database can destroy production data, and no permission rule tells the two apart.
 
-- **Evento:** `PreToolUse`, com matcher `Bash` e um `if` por esquema: `Bash(*postgres*://*)`, `Bash(*mysql://*)`, `Bash(*mariadb://*)`, `Bash(*mongodb*://*)`.
+## When it runs
+
+- **Event:** `PreToolUse`, with matcher `Bash` and one `if` per scheme: `Bash(*postgres*://*)`, `Bash(*mysql://*)`, `Bash(*mariadb://*)`, `Bash(*mongodb*://*)`.
 - **`timeout`:** 15 s.
-- **`onFailure: block`:** se o próprio hook falha (erro ou timeout), o comando é barrado.
-- **Onde está ligado:** no `hooks.json` do plugin, para toda a sessão.
+- **`onFailure: block`:** if the hook itself fails (error or timeout), the command is blocked.
+- **Where it is wired:** in the plugin's `hooks.json`, for the whole session.
 
-## O que faz
+## What it does
 
-Procura no comando toda URL `postgres://`, `postgresql://`, `mysql://`, `mariadb://`, `mongodb://` ou `mongodb+srv://` e lê o host de cada uma.
+It looks in the command for every `postgres://`, `postgresql://`, `mysql://`, `mariadb://`, `mongodb://` or `mongodb+srv://` URL and reads the host of each.
 
-Host local, que passa:
+Local hosts, which pass:
 
-- endereço de loopback (`127.0.0.1`, `::1`) e `localhost`;
+- a loopback address (`127.0.0.1`, `::1`) and `localhost`;
 - `host.docker.internal`;
-- nome sem ponto, como `db`, que é um serviço do compose;
-- nome terminado em `.localhost`, `.test` ou `.local`.
+- a name with no dot, such as `db`, which is a compose service;
+- a name ending in `.localhost`, `.test` or `.local`.
 
-Qualquer outro host é negado, inclusive IP de rede privada (`10.x`, `192.168.x`).
+Any other host is denied, including a private network IP (`10.x`, `192.168.x`).
 
-## Respostas
+## Responses
 
-- **Liberado:** sai com 0, sem saída.
-- **Negado:** `permissionDecision: "deny"` com o motivo, por exemplo:
+- **Allowed:** exits 0 with no output.
+- **Denied:** `permissionDecision: "deny"` with the reason, which follows the blocking message shape of `WRITE-10`:
 
 ```
-Database URL points at `db.abc.supabase.co`, which is not a local host. Only local databases (localhost, a compose service) are reached from this machine; a remote database is the person's to run.
+Blocked: the database URL points at `db.abc.supabase.co`, which is not a local host. Rule DRZ-MIG-08 (plugins/tc96/docs/drizzle/drizzle-migrations.md). Fix: use a local database (localhost, a compose service), or hand the command back to the person to run against the remote one.
 ```
 
-## Requisitos
+## Requirements
 
-- `python3` no PATH.
+- `python3` on the PATH.
 
-## Teste manual
+## Manual test
 
 ```bash
 printf '%s' '{"tool_input":{"command":"psql postgres://u:p@db.example.com/app"}}' | python3 -I plugins/tc96/hooks/block-remote-db.py
 ```
 
-Sai um JSON com `"permissionDecision": "deny"`. Trocando o host por `localhost`, não sai nada.
+It prints JSON with `"permissionDecision": "deny"`. With the host changed to `localhost`, it prints nothing.
 
-Testado em 2026-12-18, chamando o script direto: 8 comandos com host local ou sem URL e 6 com host remoto. Todos com o resultado esperado. Ainda não foi visto disparando numa sessão real do Claude Code.
+Tested on 2026-12-18 by calling the script directly: 8 commands with a local host or no URL and 6 with a remote host. All gave the expected result. It has not yet been seen firing in a real Claude Code session.
 
-## Limitações
+## Limitations
 
-- **Só lê o comando que o Claude digitou.** A URL que vem de um `.env` ou de dentro de um script (`bun run db:migrate`) não aparece no comando e passa.
-- **Host escrito como variável passa** (`postgres://u@$DB_HOST/app`): o hook não sabe o valor.
-- **Não aceita variável `*_LOG`** de depuração, ao contrário dos outros hooks do pacote.
+- **It reads only the command Claude typed.** A URL that comes from an `.env` file or from inside a script (`bun run db:migrate`) is not in the command and passes.
+- **A host written as a variable passes** (`postgres://u@$DB_HOST/app`): the hook does not know the value.
+- **It does not accept a `*_LOG` debug variable**, unlike the package's other hooks.

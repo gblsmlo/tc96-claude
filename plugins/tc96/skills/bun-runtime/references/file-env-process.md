@@ -34,7 +34,7 @@ Is it file CONTENT (read, write, stream)?
 | `BUN-RT-06` | an environment variable is **validated at startup**; the type from interface merging is no guarantee |
 | `BUN-RT-07` | a literal `$` in a `.env` value **needs** `\` — Bun expands variables by default |
 
-**`BUN-RT-06` is the one the stack already solves:** validate with Zod at startup, as `../zod/references/rules/parse-at-boundary.md` says. Interface merging gives autocomplete and does **not** guarantee the variable exists; the type says `string` and the value is `undefined`.
+**`BUN-RT-06` is the one the stack already solves:** validate with Zod at startup, as [`ZOD-PARSE-04`](../../../docs/zod/zod-parse.md) says. Interface merging gives autocomplete and does **not** guarantee the variable exists; the type says `string` and the value is `undefined`.
 
 **`BUN-RT-07` produces a bug nobody looks for in the right place:** a password with `$` in `.env` arrives truncated, and the symptom is an authentication failure.
 

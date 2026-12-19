@@ -84,4 +84,4 @@ The report ends with these parts, in this order.
 
 ## Related skills
 
-`bun-test-review` is the equivalent audit under Bun; `react-review` and `drizzle-review` are where the finding format comes from.
+`bun-test-review` is the equivalent audit under Bun; `react-review` is where the finding format comes from.

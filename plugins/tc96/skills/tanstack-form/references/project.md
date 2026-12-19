@@ -50,7 +50,7 @@ Then, per project:
 | `unknown`, `catalog:` range | Read the version from the workspace catalog in the root `package.json` (`catalog` or `catalogs`) or from `bun pm ls @tanstack/react-form` / `npm ls @tanstack/react-form`. |
 | `unknown`, two majors in the lockfile | Same commands; the version the project's `package.json` range matches is the one in use. |
 | zod is `missing` or older than 3.24 | A schema cannot be a validator (Standard Schema arrived in zod 3.24). Write validator functions, or ask to add or upgrade zod (§ 4). |
-| zod present | Which Zod API each schema file uses: `../../zod/references/project.md § 1`. |
+| zod present | Which Zod API each schema file uses: `zod-write` step 2. |
 | exit 2, or `python3` missing or older than 3.8 | Read the same sources by hand, in the order above. |
 
 What arrived when, from the release notes (react-form version):
@@ -88,7 +88,7 @@ End every task with this block, in this order. Leave a line out only when it has
 ```text
 TanStack Form: <project>: @tanstack/react-form <version> (<source>); zod <version>; react <version> — from § 1
 Changed: <file:line> — <what> (<TSF-ID>)
-Zod: <file:line> — <what> (<ZOD-ID>) — schema changes, written by the zod rules
+Zod: <file:line> — <what> (<ZOD-ID>) — schema changes, written by `zod-write`
 Handed over: <what> — <skill>
 Checks: type check <command> → <exit>; tests <command> → <exit>; not run: <which and why>
 Assumptions: <each default picked without the person's answer>

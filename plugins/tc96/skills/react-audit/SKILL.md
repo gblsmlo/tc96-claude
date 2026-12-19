@@ -93,7 +93,7 @@ Go tier 1 to 7 in order; do not reorder by taste. For each ID with hits read up 
 
 ### 5. Backlog
 
-One item per pattern, in tier order. Each: ID, `k/m`, systemic or local, one `file:line`, the concrete fix, the owning skill (`react-best-practices`, `react-bundle`, `tanstack-query`, `tanstack-router`, `drizzle-query`) and the measurement status for tiers 5 to 7. Fill `references/audit-report.md`. State coverage (target, files, probe families that ran or were skipped, rows sampled, hotspots read) and recommend at most **three** next actions, the first from the highest non-empty tier.
+One item per pattern, in tier order. Each: ID, `k/m`, systemic or local, one `file:line`, the concrete fix, the owning skill (`react-best-practices`, `react-bundle`, `tanstack-query`, `tanstack-router`; a database read has no skill: `DRZ-QUERY`) and the measurement status for tiers 5 to 7. Fill `references/audit-report.md`. State coverage (target, files, probe families that ran or were skipped, rows sampled, hotspots read) and recommend at most **three** next actions, the first from the highest non-empty tier.
 
 ## Report format
 
@@ -118,6 +118,6 @@ Severity is the tier's; a finding never changes it.
 | fixing: waterfalls, server, client data, re-renders, rendering, JS | `react-best-practices` |
 | fixing: bundle size and Suspense boundaries | `react-bundle` |
 | remote data and cache · routing | `tanstack-query` · `tanstack-router` (they win collisions) |
-| per-row database reads | `drizzle-query` |
+| per-row database reads | no skill (`DRZ-QUERY`) |
 | TanStack verdict | `tanstack-review` |
 | diff or PR | `react-review` · `react-structure` |

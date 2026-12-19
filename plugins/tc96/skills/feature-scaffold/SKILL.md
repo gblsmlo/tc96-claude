@@ -43,7 +43,7 @@ entry (route, page, handler, job, command) ─► door (index.ts) ─► view ·
 | Which folder name the repository uses for a role (`lib/` or `api/`, `routes/` or `pages/`) | § 17 of the note, "Where the trees disagree"; the repository's own choice wins. |
 | Placement inside a React feature folder | This skill, step 2, by the `REACT-ARCH-*` rules of [React feature folder](../../docs/react/react-feature-folder.md). |
 | The api route, its schema, `type App` | `elysia-build`, `elysia-schema`, `elysia-eden`. |
-| The domain's files, the store, the migration | `drizzle`, `drizzle-*`. |
+| The domain's files, the store, the migration | `drizzle-schema`, `drizzle-*`. |
 | The component or hook once it exists | `react-developer`, `react-hook`, `react-form`, `tanstack-form`. |
 | The test-case tree beyond this feature's file | `test-management`. |
 | The browser journey | `playwright-build`. |

@@ -77,11 +77,11 @@ policy at all — and it will suffer just the same.
 | Decision | Entry note |
 | --- | --- |
 | Direction of data | [React - Patterns](react-patterns.md) § 7 |
-| Verifiable contract between front end and back end | [Schema First](../schema-first/README.md) · `schema-write` |
+| Verifiable contract between front end and back end | [Schema First](../schema-first/README.md) |
 | **Who owns each decision at the server boundary** | **`software-architect` (`BFF-*`)** |
 | When code becomes a package, and what CI needs to verify | `bun-workspace` · `monorepo-auditor` (`MONO-*`) |
 | Where to validate, and how many times | [Feature Architecture](../architecture/feature-architecture.md) § 8.2 |
-| Runtime schema | [Schema First](../schema-first/README.md) § 2 · `schema-write` |
+| Runtime schema | [Schema First](../schema-first/README.md) § 2 |
 | Capture separate from validation | [Feature Architecture](../architecture/feature-architecture.md) § 8.2 · [React Hook Form](react-hook-form.md) |
 | Extract synchronization | [React - Effects and Synchronization](react-effects-and-synchronization.md) |
 | Trust boundary on the server | [React - Server Components and Directives](react-server-components-and-directives.md) § 3 |

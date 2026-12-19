@@ -1,0 +1,16 @@
+[
+  {"query": "add a nullable archived_at timestamp column to the projects table and generate the migration", "should_trigger": true},
+  {"query": "declare a one-to-many relation between users and posts so db.query.users.findMany({ with: { posts: true } }) works", "should_trigger": true},
+  {"query": "set up Drizzle with PostgreSQL in this new project: config, schema folder and the db client", "should_trigger": true},
+  {"query": "drizzle-kit generate produced a migration with DROP COLUMN, I only renamed the field in schema.ts", "should_trigger": true},
+  {"query": "add a status pgEnum to orders and a new value 'refunded' later", "should_trigger": true},
+  {"query": "our project is on drizzle-orm 1.0.0-rc, add a many-to-many between posts and tags with defineRelations", "should_trigger": true},
+  {"query": "replace serial ids with identity columns across the schema", "should_trigger": true},
+  {"query": "index the foreign key columns that the feed query joins on", "should_trigger": true},
+  {"query": "the orders list runs one query per row, fix the N+1 in listOrders", "should_trigger": false},
+  {"query": "write an upsert for the settings table with onConflictDoUpdate and a guarded update", "should_trigger": false},
+  {"query": "generate the request body schema from the posts table with createInsertSchema", "should_trigger": false},
+  {"query": "review this PR: it touches src/db/queries.ts and the drizzle folder, is anything wrong?", "should_trigger": false},
+  {"query": "wrap the transfer in a transaction so the debit and credit cannot half-apply", "should_trigger": false},
+  {"query": "paginate the audit log with a keyset cursor using the query builder", "should_trigger": false}
+]

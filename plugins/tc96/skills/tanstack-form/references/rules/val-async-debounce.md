@@ -74,6 +74,6 @@ function UsernameField() {
   `asyncDebounceMs`; `asyncAlways: true` runs the async check even when the sync one failed
   (`../validation.md § Async validators`).
 - A Zod schema with an async `refine` can be the async validator itself
-  (`../../../zod/references/rules/parse-async-schemas.md`).
+  ([`ZOD-PARSE-02`](../../../../docs/zod/zod-parse.md)).
 - The request inside the check is a plain `fetch` with the signal; a cached lookup through
   TanStack Query is `tanstack-query`'s to write.

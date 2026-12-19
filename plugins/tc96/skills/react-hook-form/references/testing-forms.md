@@ -12,7 +12,7 @@ Scope: tests for a react-hook-form 7.x form, run with `bun test`,
 `@testing-library/react` 16, `@testing-library/user-event` 14 and happy-dom.
 Every example below ran green on react-hook-form 7.93.0, @hookform/resolvers
 7.0.22, zod 4.6.7 and react 19.3.1. Tests of the schema alone (valid and
-invalid tables, boundaries) are `../../zod/references/testing-schemas.md`; this
+invalid tables, boundaries) are `zod-write` step 5; this
 file tests the form around it.
 
 ## Setup
@@ -156,4 +156,4 @@ fixed total, which changes with React and library versions.
 | asserting on `formState` through a ref or a spy | the test passes while the UI is stale; assert what the user sees |
 | mocking `useForm` | the test then checks the mock; render the real form |
 | a snapshot of the whole form | it fails on any markup change and names no rule |
-| asserting a message by its full text when the schema owns it | import the message constant or match by role; the zod skill owns the text |
+| asserting a message by its full text when the schema owns it | import the message constant or match by role; `zod-write` owns the text |

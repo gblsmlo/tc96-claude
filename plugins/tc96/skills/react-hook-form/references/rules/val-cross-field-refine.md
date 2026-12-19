@@ -9,7 +9,7 @@ docs:
 # Check fields against each other in the schema, with the issue path on the field to fix
 
 A rule that compares two fields belongs on the object that holds both, as
-`../../../zod/references/rules/refine-cross-field.md` (`ZOD-REFINE-03`)
+[`ZOD-REFINE-03`](../../../../docs/zod/zod-refine.md)
 writes it. On the form side, the issue's `path` decides where the message
 shows: `zodResolver` puts a path-less issue under `errors[""]`, which no
 field renders (run on 7.93.0). Two `validate` functions, one per field,

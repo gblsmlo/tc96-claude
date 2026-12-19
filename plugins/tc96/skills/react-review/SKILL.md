@@ -92,7 +92,7 @@ Each is opened by the step that names it. An alias of [React.js](../../docs/reac
 
    Probe 0 (environment) changes the verdict of the others: "memoization is missing" under an active React Compiler is an invalid finding. False positives and blind spots: [probes.md](references/probes.md).
 4. **Read.** Open the hits and the code the probes cannot see, by severity: blocking, high, medium, low. A probe hit is a lead, never a finding until the passage is read. Read for these every time, no probe catches them: `REACT-HOOK-01`, `REACT-CALL-01`, `REACT-CALL-02`, `REACT-PAT-02`, `REACT-PAT-03`, `REACT-PAT-10`, `REACT-ASYNC-09`.
-5. **Check the decisions.** Compare each finding with the four decision tables listed in References. A finding that contradicts a decision there is invalid and is dropped, with one line saying so. Example: `Promise.all` asked for on per-item database reads, where `drizzle-query` wins (`conflicts.md`).
+5. **Check the decisions.** Compare each finding with the four decision tables listed in References. A finding that contradicts a decision there is invalid and is dropped, with one line saying so. Example: `Promise.all` asked for on per-item database reads, where `DRZ-QUERY` wins (`conflicts.md`).
 6. **Report and verdict.** Format, verdict line and the rule for findings with no ID: [report-format.md](references/report-format.md). Levels come from [severity.md](references/severity.md) and [id-map.md](references/id-map.md); the review never reclassifies. Never invent an ID.
 
 When a structure finding invalidates the interior (the whole Effect should not exist, the file moves), stop reviewing that interior and report the structure finding.
@@ -108,4 +108,4 @@ When a structure finding invalidates the interior (the whole Effect should not e
 | folders, imports, boundaries | `react-structure` |
 | remote data, routing | `tanstack-query`, `tanstack-router`, reviewed by `tanstack-review` |
 | a measured performance audit by impact tier | `react-audit` |
-| persistence · HTTP contract | `drizzle-review` · `http-review` |
+| persistence · HTTP contract | no skill (`docs/drizzle/README.md`) · `http-review` |

@@ -44,7 +44,7 @@ Which converter, the first yes wins:
 | --- | --- |
 | displayed text differs from the stored value (currency, mask) | `Controller` with two functions (`ctrl-two-way-transform.md`) |
 | a `Controller` or `useController` field | the schema, or `field.onChange(Number(...))` |
-| a resolver exists | the schema, with the pitfalls of `../../../zod/references/rules/schema-coercion-pitfalls.md` (`z.coerce.number()` turns `""` into `0`) |
+| a resolver exists | the schema, with the pitfalls of [`ZOD-SCHEMA-03`](../../../../docs/zod/zod-schema.md) (`z.coerce.number()` turns `""` into `0`) |
 | no resolver | `valueAsNumber` (number inputs only; empty gives `NaN`), `valueAsDate`, or `setValueAs` (text inputs only; ignored when a `valueAs*` is on) |
 
 - Run on 7.93.0: an emptied `valueAsNumber` field submits `NaN`. A schema

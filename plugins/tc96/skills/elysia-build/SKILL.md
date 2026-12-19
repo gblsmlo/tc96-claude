@@ -54,7 +54,7 @@ Read the section a step names when the step is reached. Never load the schema, E
 | `/openapi`, tags, security schemes, Zod in the spec | `elysia-openapi`. |
 | A hook or plugin that does not run for a route | `elysia-diagnose`. |
 | Which status, `Location`, idempotency or error body the protocol requires | `http-contract`. |
-| The persistence the handler calls | `drizzle-query`, `drizzle-mutation`. |
+| The persistence the handler calls | `drizzle-schema` for tables and the client; reads and writes have no skill (`DRZ-QUERY`, `DRZ-RQB`, `DRZ-TX`). |
 | The test runner itself (`bunfig.toml`, mocks) | `bun-test-build`. |
 | `elysia` is not in `package.json` | Stop and say so; installing it needs the person's yes. |
 | The project's doc for a prefix in `rules:` has another major version, or lists the rule in `local-changes` | Follow the project and report the difference. |

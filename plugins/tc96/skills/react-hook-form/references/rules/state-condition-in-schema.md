@@ -12,7 +12,7 @@ The docs state `unregister` does not affect schema validation. A field the
 UI hides but the schema still requires keeps the form invalid, with an error
 on a field the user cannot see or fill. The condition lives in the schema;
 a discriminated union also removes the impossible combination from the
-output type (`../../../zod/references/rules/schema-discriminated-union.md`).
+output type ([`ZOD-SCHEMA-02`](../../../../docs/zod/zod-schema.md)).
 
 ## Bad
 

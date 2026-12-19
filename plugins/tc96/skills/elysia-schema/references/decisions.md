@@ -21,9 +21,9 @@ Verified on elysia 1.4.30.
 
 | | `t` | Zod (Standard Schema) |
 | --- | --- | --- |
-| query/params coercion | automatic | by hand, with the pitfalls of `../../zod/references/rules/schema-coercion-pitfalls.md` (`ZOD-SCHEMA-03`) |
+| query/params coercion | automatic | by hand, with the pitfalls of [`ZOD-SCHEMA-03`](../../../docs/zod/zod-schema.md) |
 | upload | `t.File({ type })` checks the bytes | `z.file()` checks the declared type: add `fileType()` (`ELYSIA-TYPE-02`) |
-| OpenAPI | no setup | Zod 4: no setup either (Standard JSON Schema); passing `mapJsonSchema: { zod: z.toJSONSchema }` documents bodies in the output view (its options: `../../zod/references/json-schema.md § z.toJSONSchema`). Zod 3: needs `mapJsonSchema` (`ELYSIA-TYPE-07`) |
+| OpenAPI | no setup | Zod 4: no setup either (Standard JSON Schema); passing `mapJsonSchema: { zod: z.toJSONSchema }` documents bodies in the output view (its options: `ZOD-PATTERN-04`). Zod 3: needs `mapJsonSchema` (`ELYSIA-TYPE-07`) |
 | shared with a React form | type travels through Eden | the schema itself is importable on both sides |
 
 Both can live in the same route. Never declare the same shape in both.

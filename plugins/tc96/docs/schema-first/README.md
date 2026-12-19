@@ -1,6 +1,6 @@
 ---
 title: Schema First
-version: 1.0.0
+version: 1.0.2
 aliases:
   - Schema-first
   - Schemas
@@ -28,18 +28,17 @@ defines: SCH
 - [10. Proofs](#10-proofs)
 - [11. Normative rules (`SCH-*`)](#11-normative-rules-sch-)
 - [12. Antipatterns](#12-antipatterns)
-- [13. Skill contract](#13-skill-contract)
-- [14. Foundations](#14-foundations)
-- [15. Versions](#15-versions)
+- [13. Foundations](#13-foundations)
+- [14. Versions](#14-versions)
 - [References](#references)
 
-This note decides **the schemas of a capability**: which kinds exist, where each one lives, which is the source and how the others derive from it, what an input and an output may hold, how a value travels, how a schema in use changes, and how each one is proved. It is the single source of truth for those decisions. The skills `schema-write` and `schema-review` apply it; every other note and skill cites its `SCH-*` IDs and never restates them.
+This note decides **the schemas of a capability**: which kinds exist, where each one lives, which is the source and how the others derive from it, what an input and an output may hold, how a value travels, how a schema in use changes, and how each one is proved. It is the single source of truth for those decisions. Every other note and skill cites its `SCH-*` IDs and never restates them.
 
 It names kinds and roles, not library calls. The API of each tool is fixed by the tool notes, which cite the `SCH-*` rule they encode:
 
 | Tool | Fixes | Encodes |
 |---|---|---|
-| Zod, the skill `zod` and its `references/rules/` | the schema language: objects, unknown keys, coercion, codecs, inference, errors | `SCH-03`, `SCH-04`, `SCH-06`, `SCH-08` |
+| [Zod](../zod/README.md) (`ZOD-*`) | the schema language: objects, unknown keys, coercion, codecs, inference, errors | `SCH-03`, `SCH-04`, `SCH-06`, `SCH-08` |
 | [Drizzle-Zod](../drizzle/drizzle-zod.md) (`DRZ-ZOD-*`) | the table's generated schemas: generators, narrowing, refinement, PATCH | `SCH-04`, `SCH-06`, `SCH-07`, `SCH-08` |
 | [Elysia schema](../elysia/elysia-schema-and-validation.md) (`ELYSIA-TYPE-*`) | the route's schemas: coercion by source, the response map by status, the validation error | `SCH-03`, `SCH-08` |
 
@@ -72,14 +71,14 @@ Every capability that sends or stores data answers the same five questions. Left
 
 Ask in order; the first yes wins (`SCH-01`).
 
-| # | The shape | Kind | Lives in | Derived from | Written by |
+| # | The shape | Kind | Lives in | Derived from | Tool rules |
 |---|---|---|---|---|---|
-| 1 | what a caller of our API sends or sees: params, query, body, answer, refusal | contract | the capability's contract file (§ 7) | nothing: it is the source | `schema-write` |
-| 2 | how a contract value travels: a number in a path or a query string, a header | transport | the route, or the BFF's search validation | the contract's field, wrapped: `z.coerce.number().pipe(invoiceId)` | `schema-write` → `elysia-schema` |
-| 3 | a table's row, insert or update | table | the table's file in persistence | the table, by the generator | `schema-write` → `drizzle-zod` |
-| 4 | a form's fields and messages | form | the client feature's `forms/` | the contract: `.pick()`, then `.extend()` with the messages | `schema-write` → the form skills |
-| 5 | a BFF server function's input (`{ id, body, idempotencyKey }`) | function input | `functions/<c>.functions.ts` | an object of contract values | `schema-write` → `zod` |
-| 6 | env vars, an external provider's answer, a webhook from outside | external | the app's env file, the provider's adapter | nothing: the outside world is the source | `schema-write` → `zod` |
+| 1 | what a caller of our API sends or sees: params, query, body, answer, refusal | contract | the capability's contract file (§ 7) | nothing: it is the source | [Zod](../zod/README.md) (`ZOD-*`), `zod-write` |
+| 2 | how a contract value travels: a number in a path or a query string, a header | transport | the route, or the BFF's search validation | the contract's field, wrapped: `z.coerce.number().pipe(invoiceId)` | [Elysia schema](../elysia/elysia-schema-and-validation.md) (`ELYSIA-TYPE`), `elysia-schema` |
+| 3 | a table's row, insert or update | table | the table's file in persistence | the table, by the generator | [Drizzle-Zod](../drizzle/drizzle-zod.md) (`DRZ-ZOD-*`); no skill |
+| 4 | a form's fields and messages | form | the client feature's `forms/` | the contract: `.pick()`, then `.extend()` with the messages | the form skills (`react-form`, `react-hook-form`, `tanstack-form`) |
+| 5 | a BFF server function's input (`{ id, body, idempotencyKey }`) | function input | `functions/<c>.functions.ts` | an object of contract values | `zod-write` |
+| 6 | env vars, an external provider's answer, a webhook from outside | external | the app's env file, the provider's adapter | nothing: the outside world is the source | `zod-write` |
 
 The paths of each row are [Feature Architecture](../architecture/feature-architecture.md)'s (the units of [mental-model.md](../architecture/mental-model.md) § 2). A client of an API we do not own has no contract: what it parses is row 6.
 
@@ -236,7 +235,7 @@ A finding cites the ID, the file and the line. It does not paraphrase the rule.
 
 **Owned elsewhere, applied here.** `BFF-07` (the client's payload types, the case of `SCH-03` the BFF note proves by build), `DF-02` and `BFF-05` (the three validations, and which one counts), `DF-09` and `DF-MONO-02` (refusals declared in the contract), `DF-13` (nothing internal crosses), `ARCH-12` (the browser gets types or the contract entry's values).
 
-**Encoded by the tool notes.** `DRZ-ZOD-01` to `07`, `ELYSIA-TYPE-01` and `ELYSIA-TYPE-04`, `ZOD-ARCH-01`, `ZOD-PARSE-03`: each states how its tool meets the `SCH-*` rule it cites, never a second version of it.
+**Encoded by the tool notes.** [Drizzle-Zod](../drizzle/drizzle-zod.md): `DRZ-ZOD-01`, `DRZ-ZOD-03`, `DRZ-ZOD-04`. [Zod](../zod/README.md): `ZOD-ARCH-01`, `ZOD-ARCH-02`, `ZOD-PARSE-03`, `ZOD-SCHEMA-01`. [Elysia schema](../elysia/elysia-schema-and-validation.md): `ELYSIA-TYPE-01`, `ELYSIA-TYPE-04`. Each states how its tool meets the `SCH-*` rule it cites, never a second version of it; the other rules of those notes are the tool's own.
 
 **IDs moved here.** `DF-MONO-01` is now `SCH-05`, same meaning. A finding may cite either until the projects update. `BFF-07` stays in the BFF note as the client's case of `SCH-03`.
 
@@ -248,36 +247,18 @@ A finding cites the ID, the file and the line. It does not paraphrase the rule.
 |---|---|---|
 | A `type Invoice = { … }` beside the schema that parses it | `SCH-03` | the schema's inferred type |
 | The web app's form schema copied from the API's body schema | `SCH-04` | `.pick()` from the contract, `.extend()` with messages |
-| A hand-written Zod object of a table's columns in persistence | `SCH-04` | the generator (`DRZ-ZOD-01`) |
+| A hand-written Zod object of a table's columns in persistence | `SCH-04` | the generator, `createInsertSchema` or `createSelectSchema` (`DRZ-ZOD-01`) |
 | The contract exported as the table's select schema | `SCH-05` | the contract by hand; the drift test (`SCH-09`) |
 | The contract importing the table "only for the type" | `SCH-05` | no import; the drift test compares them |
-| A body that spreads the table's whole insert schema | `SCH-06` | an allow-list; owner and status from the session and the service |
-| A response with the password hash, because it was in the row | `SCH-07` | an output allow-list |
+| A body that spreads the table's whole insert schema | `SCH-06` | an allow-list, `.pick()` of the generated schema (`DRZ-ZOD-03`); owner and status from the session and the service |
+| A response with the password hash, because it was in the row | `SCH-07` | an output allow-list, `.omit()` of the generated schema (`DRZ-ZOD-03`) |
 | `z.coerce.number()` in the contract's body | `SCH-08` | the contract's value; the route coerces its params |
 | A field removed from the contract "because nobody uses it" | `SCH-10` | list the consumers; ask |
 | A schema whose only test is the happy path | `SCH-11` | one refused case per rule |
 
 ---
 
-## 13. Skill contract
-
-| Skill | Does | Hands over |
-|---|---|---|
-| `schema-write` | decides the kind (§ 2), writes the contract (row 1), and for rows 2 to 6 settles the decisions of §§ 4-6 before handing the tool's code to its skill; writes the proofs of § 10 | the tool code to `zod`, `drizzle-zod`, `elysia-schema`, the form skills |
-| `schema-review` | gives a read-only verdict on the schemas of a change against `SCH-*`, and runs the tool scans | tool-level findings come from the scans of `zod-review` and `drizzle-review` |
-
-### How to cite a finding
-
-```
-`SCH-06` — packages/core/invoices/src/invoices.contract.ts:31
-createInvoiceBody accepts ownerId, which the service sets from the session.
-Fix: drop ownerId from the body; refuse unknown keys.
-See Schema First § 5, "Input".
-```
-
----
-
-## 14. Foundations
+## 13. Foundations
 
 | Decision | Rules | Foundation | Taken from it |
 |---|---|---|---|
@@ -290,7 +271,7 @@ See Schema First § 5, "Input".
 
 ---
 
-## 15. Versions
+## 14. Versions
 
 The version is in the frontmatter of this note and follows semantic versioning, as [Data Flow](../data-flow/README.md) § 15 does: a new or stricter rule is minor, a rule removed or its meaning changed is major (a new meaning gets a new ID), wording is patch. The [CHANGELOG](CHANGELOG.md) says what a project must change. A project names the version it follows in its `ARCHITECTURE.md`.
 

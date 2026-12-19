@@ -63,4 +63,4 @@ test("saves the email", async () => {
 - Each case named in the Bad/Good rules this form follows gets a test: the error appears only
   after interaction, the submit sends the parsed values, a server error lands on its field.
 - The schema's own rules are tested on the schema, not through the form:
-  `../../../zod/references/testing-schemas.md`.
+  `zod-write` step 5.

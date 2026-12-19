@@ -72,7 +72,7 @@ Same steps: `confirm` ends with no errors.
 ## Notes
 
 - With a form-level schema the comparison belongs in the schema, as an object-level refine with
-  `path: ["confirm"]` (`../../../zod/references/rules/refine-cross-field.md`). Seen on 1.33.6:
+  `path: ["confirm"]` ([`ZOD-REFINE-03`](../../../../docs/zod/zod-refine.md)). Seen on 1.33.6:
   the issue lands on `confirm` and clears when `password` changes, with no `onChangeListenTo`.
 - Changing another field's value as a consequence (reset `province` when `country` changes) is
   a side effect, not a check: `state-listeners-for-side-effects.md`.

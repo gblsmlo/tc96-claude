@@ -45,7 +45,7 @@ Write or change application code that calls the Bun runtime (files, environment,
 | Dependency, lockfile, workspace, `trustedDependencies` | `bun-workspace`. |
 | Code that came from Node and does not run | `bun-migrate`; "it works in Node" is not evidence (`BUN-CORE-05`). |
 | Writing a test, or reviewing a suite | `bun-test-build`, `bun-test-review`. |
-| An HTTP route, or persistence | `elysia-build`, `drizzle-review`. |
+| An HTTP route, or persistence | `elysia-build`, `drizzle-schema`. |
 | The project's doc for a prefix in `rules:` has another major version, or lists the rule in `local-changes` | Follow the project and report the difference. |
 
 ## Steps

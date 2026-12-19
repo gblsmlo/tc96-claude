@@ -15,7 +15,7 @@ description: The five form tasks, each routed to the skill and rule that carries
 
 A task to skill router. It states no rule, signature or option: the rules of React Hook Form are the
 `react-hook-form` skill's (`../../react-hook-form/SKILL.md` step 3 lists the rule for each code shape, aliases included),
-the Zod side is the `zod` skill's. A TanStack Form has the same shape in `../../tanstack-form/SKILL.md` step 3.
+the Zod side is `zod-write`'s. A TanStack Form has the same shape in `../../tanstack-form/SKILL.md` step 3.
 This file only orders the tasks and keeps what `react-form` decides.
 
 ---
@@ -24,7 +24,7 @@ This file only orders the tasks and keeps what `react-form` decides.
 
 The order of **decisions** — not the order of writing the JSX:
 
-1. **Schema first**, written as the `zod` skill says; the form's type derives from it (`../../react-hook-form/references/rules/val-derive-form-type.md`).
+1. **Schema first**, written as `zod-write` says; the form's type derives from it (`../../react-hook-form/references/rules/val-derive-form-type.md`).
 2. **`defaultValues` covering every field**, the conditional ones included (`../../react-hook-form/references/rules/core-default-values.md`).
 3. **`mode` / `reValidateMode`**, a declared choice (`../../react-hook-form/references/rules/val-mode.md`).
 4. **Field by field**: `register` or `Controller` (`../../react-hook-form/references/rules/core-register-or-controller.md`); then task 2.
@@ -42,7 +42,7 @@ The criterion is technical, not about the library: check **the component** (does
 
 ## 3. Validating with Zod and mapping errors onto fields
 
-The schema is the single source, from client to server, written as the `zod` skill says. In the form:
+The schema is the single source, from client to server, written as `zod-write` says. In the form:
 
 - A rule **between** fields lives in the schema (`../../react-hook-form/references/rules/val-cross-field-refine.md`); with a resolver no `register` rule runs (`../../react-hook-form/references/rules/val-no-rules-with-resolver.md`), and `deps` is the only exception it names.
 - A server field error comes in through `setError`, a global one under `root` (`../../react-hook-form/references/rules/err-server-error-setError.md`); how long it survives is `../../react-hook-form/references/validation.md § Error lifetimes`.

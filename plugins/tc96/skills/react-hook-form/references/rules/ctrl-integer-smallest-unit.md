@@ -35,4 +35,4 @@ const defaults: Quote = { totalCents: 1999, discountBasisPoints: 1500, phoneDigi
 - Convert to the API's unit once, where the payload is built after
   `handleSubmit` (`discountBasisPoints / 10000`), unless the API takes cents.
 - When the API contract is a decimal string, the codec in
-  `../../../zod/references/rules/pattern-codec.md` converts at that boundary.
+  [`ZOD-PATTERN-02`](../../../../docs/zod/zod-pattern.md) converts at that boundary.

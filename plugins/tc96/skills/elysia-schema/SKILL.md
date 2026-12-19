@@ -51,8 +51,8 @@ Never load the routing, lifecycle, Eden or OpenAPI notes to write a schema.
 | The route, the handler, errors, cookies, tests | `elysia-build`. |
 | The client: `treaty`, TanStack Query, typed errors on the frontend | `elysia-eden`. |
 | `/openapi`, tags, security, Zod in the spec | `elysia-openapi`. |
-| A schema generated from a Drizzle table | `drizzle-zod`. |
-| Writing, fixing or testing the Zod schema itself | `zod`. |
+| A schema generated from a Drizzle table | No skill: `docs/drizzle/drizzle-zod.md` (`DRZ-ZOD-*`). |
+| Writing, fixing or testing the Zod schema itself | `zod-write`. |
 | Which status code the protocol calls for | `http-contract`. |
 | The project's doc for a prefix in `rules:` has another major version, or lists the rule in `local-changes` | Follow the project and report the difference. |
 

@@ -10,7 +10,7 @@ docs:
 # Name all three useForm generics, or none, when the schema transforms
 
 A schema with `.transform()`, `.default()`, `z.coerce` or a pipe has an input
-type and a different output type (`../../../zod/references/rules/parse-infer-types.md`).
+type and a different output type ([`ZOD-PARSE-03`](../../../../docs/zod/zod-parse.md)).
 The fields hold the input; `handleSubmit` receives the output.
 `useForm<z.infer<typeof schema>>` pins both to the output, which clashes with
 `zodResolver` and types the fields wrong.

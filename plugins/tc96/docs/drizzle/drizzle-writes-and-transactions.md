@@ -1,7 +1,12 @@
 ---
-titulo: Drizzle - Writes and Transactions
+title: Drizzle - Writes and Transactions
+kind: guide
 description: Changing data with Drizzle on PostgreSQL, insert, upsert, update, delete and transactions, with the rules DRZ-QUERY-04 to 07 and DRZ-TX-*.
+version: 1.0.0
+origin: tc96-claude
+local-changes: []
 defines: [DRZ-QUERY, DRZ-TX]
+aliases: []
 docs:
   - https://orm.drizzle.team/docs/insert
   - https://orm.drizzle.team/docs/update
@@ -14,7 +19,7 @@ tags:
   - orm
   - postgresql
   - agent-context
-verificado-em: 2026-10-24
+verified-at: 2026-10-24
 ---
 
 # Writes and transactions
@@ -140,7 +145,7 @@ const [post] = await db.insert(posts)
 
 **With `onConflictDoNothing`, a collision returns no row.** *Verified:* `.returning()` after a conflicting `onConflictDoNothing` returns `[]`. When the caller needs the existing row (an idempotent "create or get"), read it afterwards by the same key.
 
-**`target` must be a column with `UNIQUE` or a primary key in the database** — Postgres's `ON CONFLICT` requires a real constraint to know which collision to observe. *Verified:* a `target` on a column with no unique constraint fails with a database error at runtime, not at compile time. Declaring `.unique()` on the schema column (see [schema.md](../../skills/drizzle/references/schema.md) § Keys, indexes and constraints) is a prerequisite, not a Drizzle detail.
+**`target` must be a column with `UNIQUE` or a primary key in the database** — Postgres's `ON CONFLICT` requires a real constraint to know which collision to observe. *Verified:* a `target` on a column with no unique constraint fails with a database error at runtime, not at compile time. Declaring `.unique()` on the schema column (see [Drizzle schema](drizzle-schema.md)) is a prerequisite, not a Drizzle detail.
 
 ### 2.1 Rule — `DRZ-QUERY-*` (upsert)
 
@@ -213,7 +218,7 @@ The database evaluates the guard and the change in one statement, on the current
 
 ### 4.4 When the database says no
 
-A constraint violation — unique, foreign key, check, not null — is the database enforcing a rule the code may have missed, and it is usually a **client** error (409, 422), not a 500. What the rejection looks like (`DrizzleQueryError`, the PostgreSQL code on `.cause`): [connection.md](../../skills/drizzle/references/connection.md) § Errors from the database. Map the codes here:
+A constraint violation — unique, foreign key, check, not null — is the database enforcing a rule the code may have missed, and it is usually a **client** error (409, 422), not a 500. What the rejection looks like (`DrizzleQueryError`, the PostgreSQL code on `.cause`), shown below. Map the codes here:
 
 ```ts
 import { DrizzleQueryError } from 'drizzle-orm'
@@ -248,7 +253,7 @@ await db.transaction(async (tx) => {
 })
 ```
 
-Every method of `tx` mirrors `db` — including RQB (`tx.query.users.findMany(...)`). Calling the outer `db` inside the callback by mistake runs outside the transaction (`DRZ-TX-03`); what that looks like on PGlite in a test: [testing.md](../../skills/drizzle/references/testing.md) § What PGlite cannot prove. The callback's return value is what `db.transaction()` resolves to; an exception thrown inside rolls everything back and rejects with that exception (*verified*).
+Every method of `tx` mirrors `db` — including RQB (`tx.query.users.findMany(...)`). Calling the outer `db` inside the callback by mistake runs outside the transaction (`DRZ-TX-03`); what that looks like on PGlite in a test: [Drizzle ORM](drizzle-orm.md) § 8, The test database. The callback's return value is what `db.transaction()` resolves to; an exception thrown inside rolls everything back and rejects with that exception (*verified*).
 
 ### 5.1 Rollback, and what the caller sees
 
@@ -342,7 +347,7 @@ await db.transaction(
 ## Related
 
 - [Drizzle ORM](drizzle-orm.md) — entry, § 0 on which version these docs document
-- the `drizzle` skill — [schema.md](../../skills/drizzle/references/schema.md): the unique constraint an upsert needs, `$onUpdate`
+- [Drizzle schema](drizzle-schema.md) — the unique constraint an upsert needs, `$onUpdate`
 - [Drizzle - Reads and Relations](drizzle-reads-and-relations.md) — reading what was written
 - [Drizzle - Zod](drizzle-zod.md) — validating the body before it reaches `values()` or `set()`
 

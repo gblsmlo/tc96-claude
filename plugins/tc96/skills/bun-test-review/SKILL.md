@@ -76,4 +76,4 @@ Never load all six satellites; load the one that holds the finding, after you ha
 
 ## Related skills
 
-`playwright-review` is the equivalent audit in E2E; `react-review` and `drizzle-review` are where the finding format comes from.
+`playwright-review` is the equivalent audit in E2E; `react-review` is where the finding format comes from.

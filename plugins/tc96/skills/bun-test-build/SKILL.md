@@ -50,7 +50,7 @@ Read the notes of the Bun tests family by the order of step 1. Never load all si
 | An E2E test | `playwright-build`. |
 | A story or interaction test in a real browser | `storybook-test`. |
 | The component, not its test | `react-developer`, `react-review`. |
-| The persistence the test exercises | `drizzle-review`. |
+| The persistence the test exercises | `drizzle-schema` for tables and the client; otherwise no skill (`docs/drizzle/README.md`). |
 | The cache and invalidation the test observes | `tanstack-query`. |
 | The project's doc for a prefix in `rules:` has another major version, or lists the rule in `local-changes` | Follow the project and report the difference. |
 

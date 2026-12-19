@@ -17,9 +17,9 @@ is the pick. Two of the five triggers named — recording that in one sentence i
 
 ## The order of decisions, which is not the order of the JSX
 
-**1. Schema first**, written as the `zod` skill says; the form's type derives from it (`../../react-hook-form/references/rules/val-derive-form-type.md`).
+**1. Schema first**, written as `zod-write` says; the form's type derives from it (`../../react-hook-form/references/rules/val-derive-form-type.md`).
 The amount arrives as text from the input. `z.coerce.number()` would turn `""` into `0`
-(`../../zod/references/rules/schema-coercion-pitfalls.md`), so the string is checked before it is coerced
+([`ZOD-SCHEMA-03`](../../../docs/zod/zod-schema.md)), so the string is checked before it is coerced
 (`../../react-hook-form/references/rules/reg-coerce-dom-strings.md`). The rule **between** fields lives in the schema, with the issue on the
 field to fix (`../../react-hook-form/references/rules/val-cross-field-refine.md`); with a resolver no `register` rule runs (`../../react-hook-form/references/rules/val-no-rules-with-resolver.md`):
 
@@ -111,7 +111,7 @@ function Justification() {
 | Decision | Alternative that hurts later | Rule |
 | --- | --- | --- |
 | a type derived from the schema | a hand-written type, diverging from the Zod one | `../../react-hook-form/references/rules/val-derive-form-type.md` |
-| string check, then coerce | `z.coerce.number()` alone: an empty amount becomes `0` and passes | `../../zod/references/rules/schema-coercion-pitfalls.md` |
+| string check, then coerce | `z.coerce.number()` alone: an empty amount becomes `0` and passes | [`ZOD-SCHEMA-03`](../../../docs/zod/zod-schema.md) |
 | a cross-field refine with `path` | a `validate` on the justification, which never runs under a resolver | `../../react-hook-form/references/rules/val-cross-field-refine.md`, `../../react-hook-form/references/rules/val-no-rules-with-resolver.md` |
 | `defaultValues` on the conditional field | the field goes from uncontrolled to controlled mid-flight | `../../react-hook-form/references/rules/core-default-values.md` |
 | one owner of the submit | `<form action>` **and** `onSubmit` together: the order stops being yours | `RHF-BRIDGE-01` |

@@ -42,4 +42,4 @@ function ApplyForm({ apply }: { apply: (data: { name: string }) => Promise<void>
 ## Notes
 
 - Never send the field values with the event; field names and error types
-  are enough (`../../../zod/references/rules/error-no-raw-input.md`).
+  are enough ([`ZOD-ERROR-03`](../../../../docs/zod/zod-error.md)).

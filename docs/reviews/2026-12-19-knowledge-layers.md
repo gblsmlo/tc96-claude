@@ -14,7 +14,8 @@ from the plugin branch `feat/knowledge-layers-rules` (commit `f3b39e0`) on
 2026-12-19, unreviewed. Its reference folder (`referencias/`) was not brought.
 
 `bin/validate.sh` fails until this review is done: `check_rule_ids` reports the
-IDs of § 5 (1,957 file and ID pairs). Every other check passes. Three eval
+IDs of § 5 (1,957 file and ID pairs; 1,626 after § 8, none of them `SCH`,
+`ZOD` or `DRZ`). Every other check passes. Three eval
 fixtures named `.env`, `.env.example` and `.env.local` (fake values, under
 `skills/bun-runtime/evals/` and `skills/git-ship/evals/`) are left out by
 `.gitignore`, so those eval cases lack them here.
@@ -61,7 +62,6 @@ and `WRITE-03`. Paths are relative to `plugins/tc96/` of the plugin source.
 | --- | --- |
 | `docs/bun/bun.md` against its leaves | the `BUN-BUILD`, `BUN-PKG`, `BUN-RT`, `BUN-SYS` and `BUN-TEST` IDs of `bun-bundler-and-build.md`, `bun-package-manager.md`, `bun-runtime-and-apis.md`, `bun-shell-ffi-and-node-compat.md`, `bun-tests.md` |
 | `docs/bun/bun-tests.md` against its 6 sub-files | all 33 `BUN-TEST-*` (also in this repository's `templates/base/docs/stack/bun/`) |
-| `docs/drizzle/drizzle-orm.md` against its leaves | `DRZ-RQB-01`, `DRZ-RQB-02`, `DRZ-ZOD-01` |
 | `docs/elysia/elysia.md` against its leaves | `ELYSIA-TYPE`, `ELYSIA-LIFE` and `ELYSIA-CORE` IDs |
 | `docs/react/react-js.md` against its leaves | `REACT-EFFECT`, `REACT-FORM-03`, `REACT-PAT`, `REACT-ASYNC`, `REACT-PERF-01`, `REACT-RSC`, `REACT-DOM-01` |
 | `docs/react/react-rules-of-react.md` against `react-js.md` and `react-hooks.md` | `REACT-CALL-01`, `REACT-CALL-02`, `REACT-HOOK-01` to `03`, the `REACT-PURE` IDs |
@@ -74,13 +74,14 @@ Measured in the plugin branch: 1,144 IDs cited in skills and hooks, 736 defined,
 466 undefined in 85 prefixes. Most sit in `id-map.md` and `mapa-de-ids.md`
 files: `HTTP-*` (74), `PW-*` (about 83), `RHF-*` (about 90), `ZOD-*` (44),
 `DRZ-CORE`, `DRZ-MIG`, `DRZ-REL`, `DRZ-SCHEMA` (25), `TSF-*` (20), `BGH`, `BMC`,
-`GH`, `CC`, `SP`, `TD`, `TM`, `AC`, `TS-*`. Some are examples, not rules
+`GH`, `CC`, `SP`, `TD`, `TM`, `AC`, `TS-*`. The `ZOD-*` and `DRZ-*` IDs first
+listed here are defined since § 8. Some are examples, not rules
 (`AUTH-*`, `MEM-*`, `APP-01`). Inference: their defining notes live outside
 `plugins/tc96/docs/`, because the search there found none.
 
 ## 6. Hooks without a rule ID
 
-`biome-format.sh`, `bun-format.sh`, `bun-verify.sh`, `block-remote-db.py`,
+`biome-format.sh`, `bun-format.sh`, `bun-verify.sh`,
 `block-push-default.py`, `allow-scoped-paths.py`, `storybook-server.sh`, and the
 secret and attribution checks of `git-commit-check.py`. The messages of
 `git-commit-check.py` and `block-push-default.py` (in `skills/git-ship/scripts/`)
@@ -90,3 +91,43 @@ do not follow `WRITE-10` yet.
 
 - The plugin's reference folder is in Portuguese (`WRITE-12`); translating it
   (about 2 MB) waits for a decision.
+
+## 8. Resolved: Zod, Drizzle and Schema First
+
+Branch `feat/schema-knowledge-layers`, not committed.
+
+| Layer | Home | Defines |
+| --- | --- | --- |
+| Foundation | `plugins/tc96/docs/schema-first/README.md` (1.0.1), project copy `templates/base/docs/foundations/schema-first.md` | `SCH` |
+| Tool guide | `plugins/tc96/docs/zod/zod-<family>.md` (1.0.0), index `docs/zod/README.md` | the nine `ZOD-*` prefixes |
+| Tool guide | `plugins/tc96/docs/drizzle/drizzle-{core,schema,relations,migrations}.md`, `drizzle-reads-and-relations.md`, `drizzle-writes-and-transactions.md`, `drizzle-zod.md` (1.0.1); index `docs/drizzle/README.md` | the `DRZ-*` prefixes |
+| Skill | `zod-write`, `zod-migrate`, `drizzle-schema` | nothing: they cite, with `rules:` at `@^1` |
+| Hook | `hooks/block-remote-db.py` | enforces the new `DRZ-MIG-08`, message per `WRITE-10` |
+
+- Each of the 97 `SCH`, `ZOD` and `DRZ` IDs has one defining file.
+- `skills/zod/references/rules/`, `skills/drizzle/references/rules/` and the
+  four Drizzle `id-map.md` files are gone; `generate-id-map.sh` now writes the
+  index table of `docs/drizzle/README.md`.
+- Where a tool rule repeated a Schema First rule, it keeps only the tool's
+  mechanism and cites the `SCH` ID: `ZOD-ARCH-01`, `ZOD-ARCH-02`,
+  `ZOD-PARSE-03`, `ZOD-SCHEMA-01`, `DRZ-ZOD-01`, `DRZ-ZOD-03`, `DRZ-ZOD-04`.
+- The legacy skills `zod`, `zod-review`, `drizzle`, `drizzle-zod`,
+  `drizzle-query`, `drizzle-mutation`, `drizzle-review`, `schema-write` and
+  `schema-review` are deleted. Schema First (1.0.2) lost § 13 "Skill
+  contract". No skill now covers, and only the guide holds the rules for:
+  Drizzle reads (`DRZ-QUERY-01..03`, `DRZ-RQB`), writes and transactions
+  (`DRZ-QUERY-04..07`, `DRZ-TX`), Zod from tables (`DRZ-ZOD`), contract
+  placement (`SCH-*`), and any review of Zod, Drizzle or schemas.
+- Skills are named `<tool>-<task>`. `zod-write`, `zod-migrate` and
+  `drizzle-schema` were written from scratch (a `SKILL.md` of 114 to 131 lines
+  and trigger evals, no references or scripts) and replace the deleted `zod`
+  and `drizzle`. What other skills read from those folders now comes from the
+  guides: new descriptive sections in `drizzle-orm.md` (§ 0 the 1.x line, § 8
+  the test database, § 10 `Executor`), `zod-migrate.md` (which Zod an import
+  path selects) and `zod-error.md` (issue codes).
+- Still open: rule bodies in the new guides keep normative words outside the
+  definition line (`WRITE-04`); `DRZ-ZOD-02` got severity medium by choice;
+  `drizzle-review` cites `DRZ-MIG-02` where `DRZ-MIG-01` may fit `push` better;
+  the Drizzle guides
+  show 0.x forms only; `drizzle-migrations.md` names a rule file that no longer
+  exists; the plugin version is not bumped, though skills were renamed.

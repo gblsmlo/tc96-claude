@@ -12,7 +12,7 @@ docs:
 A form type written by hand next to its schema is a second copy that drifts:
 a field added to one and not the other compiles, and the resolver rejects or
 drops it at runtime. Take the type from the schema
-(`../../../zod/references/rules/parse-infer-types.md`). The same holds for a
+([`ZOD-PARSE-03`](../../../../docs/zod/zod-parse.md)). The same holds for a
 wizard (`RHF-STEP-02`): the full schema is the composition of the step
 schemas, not a third declaration.
 
@@ -56,5 +56,5 @@ function AddressFields() {
 
 ## Notes
 
-- Composing with `.shape` spreads: `../../../zod/references/rules/perf-spread-shapes.md`.
+- Composing with `.shape` spreads: [`ZOD-PERF-02`](../../../../docs/zod/zod-perf.md).
 - A cross-step rule is a `.refine()` on the composed schema, not on a step.

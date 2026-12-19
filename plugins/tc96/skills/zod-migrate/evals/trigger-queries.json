@@ -1,0 +1,58 @@
+[
+  {
+    "query": "upgrade packages/shared from zod 3 to 4, it uses z.nativeEnum, .merge and required_error everywhere",
+    "should_trigger": true
+  },
+  {
+    "query": "migrate src/schemas/user.ts to Zod 4",
+    "should_trigger": true
+  },
+  {
+    "query": "we bumped zod to 4.1 and z.string().email() is flagged as deprecated across the repo, fix it",
+    "should_trigger": true
+  },
+  {
+    "query": "z.function().args(...).returns(...) no longer compiles after the zod upgrade",
+    "should_trigger": true
+  },
+  {
+    "query": "after moving to zod 4 our stored settings with Infinity now fail validation, what changed?",
+    "should_trigger": true
+  },
+  {
+    "query": "switch every zod/v3 import in apps/api to Zod 4 and make the tests pass",
+    "should_trigger": true
+  },
+  {
+    "query": "err.errors is undefined after upgrading zod, replace it everywhere in the package",
+    "should_trigger": true
+  },
+  {
+    "query": "move this package from zod 3.25 to the zod/v4 import without bumping the dependency",
+    "should_trigger": true
+  },
+  {
+    "query": "write a zod schema for the checkout body and its tests",
+    "should_trigger": false
+  },
+  {
+    "query": "ZodError says expected number, received string for ?page=2, how do I accept query params?",
+    "should_trigger": false
+  },
+  {
+    "query": "review the zod code in this PR and rank the findings",
+    "should_trigger": false
+  },
+  {
+    "query": "upgrade drizzle-orm to 1.0 and move drizzle-zod to drizzle-orm/zod",
+    "should_trigger": false
+  },
+  {
+    "query": "migrate the Elysia routes to the new schema validation setup",
+    "should_trigger": false
+  },
+  {
+    "query": "upgrade react-hook-form to v8 and update the resolver",
+    "should_trigger": false
+  }
+]

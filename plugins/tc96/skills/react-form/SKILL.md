@@ -1,6 +1,6 @@
 ---
 name: react-form
-description: Builds or reviews a React form: native form vs a library, who owns submission state, server-error flow, reset. Not for field mechanics (react-hook-form, tanstack-form), the schema (zod) or a verdict on a diff (react-review).
+description: Builds or reviews a React form: native form vs a library, who owns submission state, server-error flow, reset. Not for field mechanics (react-hook-form, tanstack-form), the schema (zod-write) or a verdict on a diff (react-review).
 docs:
   - /reactjs/react.dev
   - ../../docs/react/react-form-authoring.md
@@ -63,10 +63,10 @@ The rules of each library are in its skill: `../react-hook-form/SKILL.md` and `.
 | --- | --- |
 | React Hook Form mechanics (`register`, `Controller`, `formState`, arrays, wizard) | `react-hook-form`; [tasks.md](references/tasks.md) and [diagnosis.md](references/diagnosis.md) route to it. |
 | TanStack Form mechanics (`useForm`, `form.Field`, `form.Subscribe`, validators) | `tanstack-form`. |
-| The schema itself (rules, messages, transforms) | `zod`. |
+| The schema itself (rules, messages, transforms) | `zod-write`. |
 | The native Action APIs themselves | [React - Forms and Actions](../../docs/react/react-forms-and-actions.md). |
 | Remote data the form edits, mutations, `isPending` | `tanstack-query`. |
-| A schema shared with the API | `drizzle-zod`, `elysia-schema` (the schema's own rules: `zod`). |
+| A schema shared with the API | `elysia-schema`; a table's generated schemas have no skill (`DRZ-ZOD-*`). The schema's own rules: `zod-write`. |
 | Writing a custom Hook | `react-hook`. |
 | Render cost, provider and shared state | `react-best-practices`. |
 | A verdict on a diff | `react-review`. |
@@ -96,7 +96,7 @@ Find the one owner of "saving" and check that every part of the form reads it, i
 
 ### 3. Validation and errors
 
-Read the data before the first `await` (`REACT-FRM-02`). An expected error is state (`REACT-ASYNC-09`); a field error from the server goes in through the library: `../react-hook-form/references/rules/err-server-error-setError.md`, `../tanstack-form/references/rules/submit-server-errors.md`. The schema is not built here (`zod`, `drizzle-zod`, `elysia-schema`).
+Read the data before the first `await` (`REACT-FRM-02`). An expected error is state (`REACT-ASYNC-09`); a field error from the server goes in through the library: `../react-hook-form/references/rules/err-server-error-setError.md`, `../tanstack-form/references/rules/submit-server-errors.md`. The schema is not built here (`zod-write`, `elysia-schema`).
 
 ### 4. Settle and reset
 

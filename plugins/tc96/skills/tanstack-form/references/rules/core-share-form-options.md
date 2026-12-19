@@ -68,5 +68,5 @@ child spreads it to get its types (`../composition.md § withForm`).
 
 - Keep `onSubmit` out of the shared options when each consumer saves differently; keep in them
   only what every consumer must agree on.
-- The schema is built once at module scope: `../../../zod/references/rules/perf-module-scope.md`.
+- The schema is built once at module scope: [`ZOD-PERF-01`](../../../../docs/zod/zod-perf.md).
 - Where the options file lives in a feature is `react-structure`'s decision, not this rule's.

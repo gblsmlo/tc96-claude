@@ -48,7 +48,7 @@ Run every command from the tc96-claude repository root.
    | Does the request name a skill that has `plugins/tc96/skills/<name>/SKILL.md`? | Change: read the whole skill folder. |
    | Does the request name a skill to change that does not exist? | Stop and ask: "`<name>` does not exist; create it as a new skill?" |
    | Does another skill take the same input and give the same output? (read `grep -h "^description:" plugins/tc96/skills/*/SKILL.md`) | Stop and ask: "Change `<that skill>` instead of creating a new one?" |
-   | Otherwise | New: name it in kebab-case with the prefix its subject's skills share (`schema-write`, `schema-review` → `schema-<verb>`); with no such prefix, a name of its own (`chrome-devtools`). |
+   | Otherwise | New: name it in kebab-case with the prefix its subject's skills share (`zod-write`, `zod-migrate` → `zod-<verb>`); with no such prefix, a name of its own (`chrome-devtools`). |
 
    Write down the hand-over skills: each skill whose description takes
    over before or after this one.

@@ -1,6 +1,22 @@
 # Schema First — Changelog
 
-Each entry says what changed and what a project must change to follow it. Versions follow [README](README.md) § 15.
+Each entry says what changed and what a project must change to follow it. Versions follow [README](README.md) § 14.
+
+## 1.0.2 — 2026-12-19
+
+The skills `schema-write` and `schema-review` are removed. § 13 "Skill contract" is removed (Foundations is now § 13, Versions § 14). The "Written by" column of § 2 is now "Tool rules": the tool guide and skill that apply to each kind.
+
+### What a project must change
+
+Nothing in its rules. Replace any mention of `schema-write` or `schema-review` with this note and the tool guides of § 2. Update the line in `ARCHITECTURE.md` to "Schemas: tc96 Schema First 1.0.2".
+
+## 1.0.1 — 2026-12-19
+
+Wording only. The tool notes that encode `SCH-*` are now the Zod guides (`ZOD-*`) and the Drizzle guides; the text points to them and lists the IDs each encodes. The antipattern fixes name `DRZ-ZOD-01` and `DRZ-ZOD-03`.
+
+### What a project must change
+
+Nothing. Update the line in `ARCHITECTURE.md` to "Schemas: tc96 Schema First 1.0.1".
 
 ## 1.0.0 — 2026-12-18
 

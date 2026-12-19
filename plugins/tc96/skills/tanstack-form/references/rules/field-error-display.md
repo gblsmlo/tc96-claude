@@ -85,6 +85,6 @@ function SignupForm() {
   same way (`../composition.md § Pre-bound field components`).
 - An error is any truthy value a validator returns (string, object, array); the type of
   `errors` and `errorMap` follows the validators (`../validation.md § What a validator returns`).
-- The message text itself is written in the schema: `../../../zod/references/rules/error-custom-messages.md`.
+- The message text itself is written in the schema: [`ZOD-ERROR-01`](../../../../docs/zod/zod-error.md).
 - Focusing the first invalid input after a failed submit: `onSubmitInvalid` plus a query for
   `[aria-invalid="true"]` (`../api-form.md § Options`).

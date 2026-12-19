@@ -38,7 +38,7 @@ Everything else has its own single source:
 | how the boundaries are checked (`bun lint` zones, Biome, Sheriff) | [Feature Architecture](../architecture/feature-architecture.md) § 13, "Inside a React client" |
 | when not to adopt the structure, and how to migrate to it | [Feature Architecture](../architecture/feature-architecture.md) §§ 13 and 14 |
 | why these decisions were taken, and where they depart from the source article | Arquitetura por capacidade: decisões e divergências |
-| the files inside a feature (the contract, queries, forms) | the skills `schema-write`, `tanstack-query`, `react-form` |
+| the files inside a feature (the contract, queries, forms) | the skills `tanstack-query`, `react-form` |
 
 The folder names below follow § 8.2 of Feature Architecture: the router's files in `routes/` (or `pages/`), capabilities in `features/<c>/`, and the generic layer in `components/`, `hooks/`, `layouts/` and `config/`. A repository that chose other names (§ 17) reads these rules with its own.
 

@@ -17,7 +17,7 @@ The criterion that decides between Blocking and High: **does the defect make CI 
 
 ## Output format of a finding
 
-Four parts, the same contract as `react-review` and `drizzle-review`:
+Four parts, the same contract as `react-review`:
 
 ```
 `RULE-ID` — file:line

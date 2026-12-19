@@ -11,7 +11,7 @@ Antes de o Claude encerrar, roda `tsc --noEmit` e `bun test` num projeto Bun com
 ## Quando roda
 
 - **Evento:** `Stop`, quando o Claude (ou o subagente) está para terminar. O `timeout` do hook é de 900 s.
-- **Onde está ligado** (frontmatter): as skills `drizzle-query`, `drizzle-mutation`, `drizzle-zod`, `elysia-build`, `elysia-schema`, `elysia-eden`, `elysia-openapi` e `elysia-diagnose`.
+- **Onde está ligado** (frontmatter): as skills `elysia-build`, `elysia-schema`, `elysia-eden`, `elysia-openapi` e `elysia-diagnose`.
 - Nas skills, o comando procura o script, nesta ordem, em `$CLAUDE_PROJECT_DIR/.claude/hooks` (pacote no projeto) e `$CLAUDE_PLUGIN_ROOT/hooks` (plugin `tc96`). Se não achar em nenhum, sai com 0.
 
 ## O que faz

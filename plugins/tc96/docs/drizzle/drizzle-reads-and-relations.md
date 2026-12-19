@@ -1,7 +1,12 @@
 ---
-titulo: Drizzle - Reads and Relations
+title: Drizzle - Reads and Relations
+kind: guide
 description: Reading data with Drizzle on PostgreSQL, select, filters, joins, aggregation, pagination, relations and Relational Queries, with the rules DRZ-QUERY-01 to 03 and DRZ-RQB-*.
+version: 1.0.0
+origin: tc96-claude
+local-changes: []
 defines: [DRZ-QUERY, DRZ-RQB]
+aliases: []
 docs:
   - https://orm.drizzle.team/docs/select
   - https://orm.drizzle.team/docs/rqb
@@ -13,7 +18,7 @@ tags:
   - orm
   - postgresql
   - agent-context
-verificado-em: 2026-10-24
+verified-at: 2026-10-24
 ---
 
 # Reads and relations
@@ -175,7 +180,7 @@ Every value interpolated inside `` sql`...` `` is **parameterized automatically*
 
 ## 2. Relations: declaring that tables relate
 
-Declaring relations (one-to-many, one-to-one, many-to-many, `relationName`) and registering them in the client: [relations.md](../../skills/drizzle/references/relations.md); the `DRZ-REL-*` rules are the `rel-*.md` files of [rules/](../../skills/drizzle/references/rules/).
+Declaring relations (one-to-many, one-to-one, many-to-many, `relationName`) and registering them in the client (`DRZ-REL-05`): the `DRZ-REL-*` rules are defined in [Drizzle relations](drizzle-relations.md).
 
 ### 2.1 Reading through a junction table
 
@@ -197,7 +202,7 @@ Filtering the **parent** by a property of the far side ("posts that have tag X")
 
 ## 3. Relational Queries (RQB)
 
-`db.query.table.findMany()`/`findFirst()`. Requires `relations` in the connected schema ([relations.md](../../skills/drizzle/references/relations.md) § Registering relations in the client).
+`db.query.table.findMany()`/`findFirst()`. Requires `relations` in the connected schema (`DRZ-REL-05`).
 
 ### 3.1 `with` — bringing nested relations
 
@@ -409,7 +414,7 @@ Fetching `pageSize + 1` rows and dropping the extra one tells the caller whether
 ## Related
 
 - [Drizzle ORM](drizzle-orm.md) — entry, § 0 on which version these docs document
-- the `drizzle` skill — [schema.md](../../skills/drizzle/references/schema.md) (tables, indexes, foreign keys) and [relations.md](../../skills/drizzle/references/relations.md)
+- [Drizzle schema](drizzle-schema.md) (tables, indexes, foreign keys) and [Drizzle relations](drizzle-relations.md)
 - [Drizzle - Writes and Transactions](drizzle-writes-and-transactions.md) — insert, update, delete and transactions
 - [Drizzle - Zod](drizzle-zod.md) — validating query parameters and response shapes
 

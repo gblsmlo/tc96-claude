@@ -1,0 +1,58 @@
+[
+  {
+    "query": "the POST /invoices handler accepts { amount: \"12.50\" } as a string and the total comes out wrong, validate the body in src/routes/invoices.ts",
+    "should_trigger": true
+  },
+  {
+    "query": "ZodError says expected number, received string for ?page=2 on the list endpoint, how do I accept query params?",
+    "should_trigger": true
+  },
+  {
+    "query": "FEATURE_FLAG=false in .env still turns the feature on, our env schema uses z.coerce.boolean()",
+    "should_trigger": true
+  },
+  {
+    "query": "safeParse blows up with 'Encountered Promise during synchronous parse' after I added a uniqueness check on email",
+    "should_trigger": true
+  },
+  {
+    "query": "write the zod schema for the Stripe webhook payload and add tests for the rejected cases",
+    "should_trigger": true
+  },
+  {
+    "query": "the confirmPassword mismatch error shows at the top of the form instead of under the confirm field, fix the schema",
+    "should_trigger": true
+  },
+  {
+    "query": "add a schema test that proves an unknown key in the settings body is rejected",
+    "should_trigger": true
+  },
+  {
+    "query": "this file imports zod/v3, add a createdAt date field with a default to its schema",
+    "should_trigger": true
+  },
+  {
+    "query": "upgrade packages/shared from zod 3 to 4, it uses z.nativeEnum, .merge and required_error everywhere",
+    "should_trigger": false
+  },
+  {
+    "query": "review this schema file for problems before I merge: src/schemas/order.ts",
+    "should_trigger": false
+  },
+  {
+    "query": "generate the insert and update schemas from the posts table with createInsertSchema",
+    "should_trigger": false
+  },
+  {
+    "query": "our Elysia route returns 422 with a different shape, set up the body validation and the error handler",
+    "should_trigger": false
+  },
+  {
+    "query": "which capability owns the contract for invoices and where does its schema file live?",
+    "should_trigger": false
+  },
+  {
+    "query": "wire the signup schema to the react-hook-form resolver and show server errors under each field",
+    "should_trigger": false
+  }
+]

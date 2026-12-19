@@ -76,5 +76,5 @@ The same `contactSchema` is the one the server parses; the form adds no rule of 
 - Which event runs the schema (`onChange`, `onBlur`, `onSubmit`, `onDynamic`):
   `val-timing.md`. The issues it stores are objects: `field-error-display.md`.
 - Zod 3.24 or later and Zod 4 implement Standard Schema; which Zod API a file is on:
-  `../../../zod/references/project.md § 1`.
-- Cross-field checks go on the object with a `path`: `../../../zod/references/rules/refine-cross-field.md`.
+  `zod-write` step 2.
+- Cross-field checks go on the object with a `path`: [`ZOD-REFINE-03`](../../../../docs/zod/zod-refine.md).

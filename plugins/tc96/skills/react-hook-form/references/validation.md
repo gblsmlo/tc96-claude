@@ -14,7 +14,7 @@ Scope: when react-hook-form 7.x validates, how `zodResolver` of
 `@hookform/resolvers` turns a Zod schema into form errors, the error shape
 and how long each error lives. Checked on react-hook-form 7.93.0,
 @hookform/resolvers 7.0.22 and zod 4.6.7, by reading the source and running
-the cases marked "run". How to write the schema is the zod skill's: this file
+the cases marked "run". How to write the schema is `zod-write`'s: this file
 points there and never restates a Zod rule.
 
 ## Three layers, one at a time
@@ -52,8 +52,8 @@ const rawResolver = zodResolver(signupSchema, undefined, { raw: true });
 | Argument | Holds |
 | --- | --- |
 | `schema` | a Zod 4 schema (needs resolvers 5.1.0 or later) or a Zod 3 schema; anything else throws "Invalid input: not a Zod schema" |
-| `schemaOptions` | the parse params of Zod (`error`, `reportInput`, `jitless`): `../../zod/references/rules/error-custom-messages.md` for `error` |
-| `resolverOptions.mode` | `"async"` (default, `parseAsync`) or `"sync"` (`parse`). Run: with `"sync"` a schema with an async refine rejects; with the default it validates. Async schema rules: `../../zod/references/rules/parse-async-schemas.md`. |
+| `schemaOptions` | the parse params of Zod (`error`, `reportInput`, `jitless`): [`ZOD-ERROR-01`](../../../docs/zod/zod-error.md) for `error` |
+| `resolverOptions.mode` | `"async"` (default, `parseAsync`) or `"sync"` (`parse`). Run: with `"sync"` a schema with an async refine rejects; with the default it validates. Async schema rules: [`ZOD-PARSE-02`](../../../docs/zod/zod-parse.md). |
 | `resolverOptions.raw` | `true`: `handleSubmit` receives the raw input instead of the parsed output, and the resolver's output type is `z.input`. Run. |
 
 Run: `handleSubmit` receives the schema's output, transforms and defaults
@@ -70,8 +70,8 @@ How issues become `errors`, run on the versions above:
 | `invalid_union` | the issues of the union option with the fewest issues |
 | a thrown error that is not a `ZodError` | rethrown: `handleSubmit` rejects |
 
-The issue shape and codes are `../../zod/references/errors.md § Issue shape`;
-the messages are set in the schema (`../../zod/references/rules/error-custom-messages.md`).
+The issue shape and codes are [Zod error](../../../docs/zod/zod-error.md) § Issue codes;
+the messages are set in the schema ([`ZOD-ERROR-01`](../../../docs/zod/zod-error.md)).
 A resolver written by hand returns `{ values, errors }` with errors nested in
 the form's shape; flat keys (`"items.1.qty"`) are not read. The resolver is
 cached; `context` reaches it as the second argument.

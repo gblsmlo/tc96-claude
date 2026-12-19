@@ -10,7 +10,7 @@ docs:
 Scope: the TypeScript side of react-hook-form 7.x with `zodResolver`,
 compiled with `tsc --strict` on react-hook-form 7.93.0, @hookform/resolvers
 7.0.22 and zod 4.6.7. What `z.input` and `z.output` hold for each Zod piece
-is `../../zod/references/rules/parse-infer-types.md`; this file says which
+is [`ZOD-PARSE-03`](../../../docs/zod/zod-parse.md); this file says which
 generic of the form takes which.
 
 ## The three generics

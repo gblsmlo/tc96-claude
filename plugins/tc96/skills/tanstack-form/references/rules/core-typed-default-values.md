@@ -70,7 +70,7 @@ type check.
 
 - Use `z.input<typeof schema>`, not `z.infer`, for the form's values: the form holds what the user
   typed, before any transform (`val-parse-on-submit.md`). Which helper gives which side:
-  `../../../zod/references/rules/parse-infer-types.md`.
+  [`ZOD-PARSE-03`](../../../../docs/zod/zod-parse.md).
 - A field the user may leave empty gets an empty value of its own type (`""`, `0`, `[]`) or a
   declared `| null`; never `undefined` as a starting value of a controlled input.
 - Checked on 1.33.6: a schema in `validators` that types a key differently, or lacks a key the

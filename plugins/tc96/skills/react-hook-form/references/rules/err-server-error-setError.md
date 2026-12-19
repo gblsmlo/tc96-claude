@@ -66,7 +66,7 @@ function SignupForm() {
 - How long each kind of error stays: `../validation.md § Error lifetimes`;
   when it must outlive the field's next validation: `err-root-survives.md`.
 - A server body built from Zod issues maps by path
-  (`../../../zod/references/errors.md § Mapping to form fields`).
+  (`ZOD-ERROR-02`: `z.flattenError(...).fieldErrors`).
 - Run on 7.93.0: `setError` inside `onValid` makes that submit's
   `isSubmitSuccessful` `false` (`state-reset-after-submit.md`).
 - Which component owns the submit and its pending state is the `react-form`

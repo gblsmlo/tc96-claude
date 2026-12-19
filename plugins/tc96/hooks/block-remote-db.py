@@ -4,7 +4,7 @@
 Local means loopback, `host.docker.internal`, a single-label name (a compose service such
 as `db`) or a name under `.localhost`, `.test` or `.local`. A host written as a shell
 variable cannot be judged and is let through.
-Silent (exit 0, no output) when the command is allowed.
+Enforces DRZ-MIG-08. Silent (exit 0, no output) when the command is allowed.
 """
 import ipaddress
 import json
@@ -45,6 +45,7 @@ def main():
                 "hookEventName": "PreToolUse",
                 "permissionDecision": "deny",
                 "permissionDecisionReason": f"Blocked: the database URL points at `{host}`, which is not a local host. "
+                "Rule DRZ-MIG-08 (plugins/tc96/docs/drizzle/drizzle-migrations.md). "
                 "Fix: use a local database (localhost, a compose service), or hand the command "
                 "back to the person to run against the remote one.",
             }}))

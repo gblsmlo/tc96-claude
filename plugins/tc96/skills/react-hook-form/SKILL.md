@@ -22,7 +22,7 @@ that does not submit, a re-render per keystroke, a resolver that rejects,
 a field array, a wizard step), apply the rule each situation needs, prove
 the change with the project's type check and tests, and report with the
 rule IDs. The `RHF-*` rules and the library facts other skills cite live in
-this skill's `references/`; the Zod side is always the zod skill's.
+this skill's `references/`; the Zod side is always `zod-write`'s.
 
 ## References
 
@@ -42,7 +42,7 @@ Good form works) and `docs:`.
 | [typing.md](references/typing.md) | the three `useForm` generics, `FieldPath`, `Control`, typed context | step 4, for a type error |
 | [testing-forms.md](references/testing-forms.md) | test setup with bun and happy-dom, what to test, a submit test, hook-level tests | step 5 |
 | `scripts/rhf_version.py` | the check of project.md § 1 | step 1 |
-| `../zod/references/` | every Zod rule and API; the schema itself is written as the zod skill says | step 4, whenever a schema changes |
+| [Zod guides](../../docs/zod/README.md) | every `ZOD-*` rule; the schema itself is written as `zod-write` says | step 4, whenever a schema changes |
 | project `docs/foundations/` and `docs/stack/` | the rules in force for the prefixes in `rules:`; the plugin note is the fallback | before the first step |
 
 ## When this skill stops or hands over
@@ -51,7 +51,7 @@ Good form works) and `docs:`.
 | --- | --- |
 | A question only ("does `validate` run with a resolver?") | Find the rule in step 3 and answer from it with its ID; a question about an option, a default or a version is answered from api-useform.md or api-fields.md. Write nothing. |
 | Native form or React Hook Form; who owns the submit (`handleSubmit` or `<form action>`, a server action, a mutation's pending state); close or reset after a submit | `react-form`, before this skill. |
-| The schema itself (a field rule, a message, a transform, a cross-field refine) | `zod`; this skill wires it into the form. |
+| The schema itself (a field rule, a message, a transform, a cross-field refine) | `zod-write`; this skill wires it into the form. |
 | A verdict on existing code, a PR or a diff | `react-review`. |
 | A request another skill owns | The skill in § Related skills. |
 | react-hook-form is not installed, or the task needs another version | Stop and ask as project.md § 4 says. |
@@ -130,7 +130,7 @@ Enter at the step the request needs; every entry starts with step 1.
 
 4. **Write the change.** Write the Good form of each rule from step 3. Take
    an option, a default or a version from api-useform.md or api-fields.md,
-   never from memory. Write each schema as the zod skill says, in the Zod API
+   never from memory. Write each schema as `zod-write` says, in the Zod API
    step 1 found; wire it with `zodResolver` as validation.md § zodResolver
    says and type the form as typing.md says. On a react-hook-form older than
    a rule's `since:`, use the rule's Notes for an older form; with none, ask
@@ -155,10 +155,10 @@ As [project.md](references/project.md) § 3 says.
 | Situation | Skill |
 | --- | --- |
 | Native form or React Hook Form, who owns the submit, its pending state, settle and reset after it | `react-form` |
-| The schema: field rules, messages, transforms, cross-field refines, Zod 3 files | `zod` |
+| The schema: field rules, messages, transforms, cross-field refines, Zod 3 files | `zod-write` |
 | A verdict on existing React or form code | `react-review` |
 | Remote data the form edits, mutations and cache invalidation | `tanstack-query` |
 | Writing a custom Hook around a form | `react-hook` |
 | Render cost outside the form's own reads | `react-best-practices` |
-| Schemas generated from a Drizzle table | `drizzle-zod` |
+| Schemas generated from a Drizzle table | No skill (`DRZ-ZOD-*`) |
 | Choosing test levels and cases | `test-design` |

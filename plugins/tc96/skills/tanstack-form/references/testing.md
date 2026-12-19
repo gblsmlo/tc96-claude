@@ -16,7 +16,7 @@ Scope: tests for code written with `@tanstack/react-form` 1.33.6. Every example 
 
 | Behaviour | Test | Where |
 | --- | --- | --- |
-| the schema accepts and rejects the right values | schema test, no form | `../../zod/references/testing-schemas.md` |
+| the schema accepts and rejects the right values | schema test, no form | `zod-write` step 5 |
 | an error shows after interaction, with its message | component test | § Component tests |
 | the submit sends the parsed values; a blocked submit sends nothing | component test | § Component tests |
 | a server error lands on its field and clears on edit | component test, or form logic | both sections |

@@ -13,7 +13,7 @@ docs:
 
 Scope: when TanStack Form 1.33.6 runs a validator, what a validator returns, where its errors
 land, and how a Zod schema is used as one. Lines marked "seen" were run on 1.33.6 with zod 4.6.7.
-The Zod side of a schema (its API, messages, refinements) is the `zod` skill's; this file only
+The Zod side of a schema (its API, messages, refinements) is `zod-write`'s; this file only
 points to it.
 
 ## Where a validator runs
@@ -67,13 +67,13 @@ Zod pointers, one hop each:
 
 | Need | Zod reference |
 | --- | --- |
-| which Zod API a file uses | `../../zod/references/project.md § 1` |
-| message text and the `error` param | `../../zod/references/rules/error-custom-messages.md` |
-| a check across fields, landing on one field | `../../zod/references/rules/refine-cross-field.md` |
-| an async refine | `../../zod/references/rules/parse-async-schemas.md` |
-| `z.input` and `z.output` | `../../zod/references/rules/parse-infer-types.md` |
-| numbers and booleans from text inputs | `../../zod/references/rules/schema-coercion-pitfalls.md` |
-| what an issue holds, by code | `../../zod/references/errors.md § Issue codes: what triggers them` |
+| which Zod API a file uses | `zod-write` step 2 |
+| message text and the `error` param | [`ZOD-ERROR-01`](../../../docs/zod/zod-error.md) |
+| a check across fields, landing on one field | [`ZOD-REFINE-03`](../../../docs/zod/zod-refine.md) |
+| an async refine | [`ZOD-PARSE-02`](../../../docs/zod/zod-parse.md) |
+| `z.input` and `z.output` | [`ZOD-PARSE-03`](../../../docs/zod/zod-parse.md) |
+| numbers and booleans from text inputs | [`ZOD-SCHEMA-03`](../../../docs/zod/zod-schema.md) |
+| what an issue holds, by code | [Zod error](../../../docs/zod/zod-error.md) § Issue codes |
 
 ## Async validators
 

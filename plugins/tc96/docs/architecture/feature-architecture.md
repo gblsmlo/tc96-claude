@@ -1119,8 +1119,8 @@ Every folder tree the plugin documents, which one governs which scale, and where
 | Scale | Governing tree | Also documents it |
 | --- | --- | --- |
 | Monorepo: `apps/` and `packages/` | § 7 of this note | Monorepo com Bun § 2 (*older*: `apps/server`, `packages/config`, no `core` or `infra`); the template `docs/MONOREPO.md`, which each project fills |
-| Capability package `packages/core/<c>` | § 7, "A capability package" | the skill `schema-write` (where the contract lives by shape); [Schema First](../schema-first/README.md) § 2 (where each schema lives) |
-| Store `packages/infra/database` | § 9, "Infra" | the skills `drizzle`, `drizzle-zod` |
+| Capability package `packages/core/<c>` | § 7, "A capability package" | [Schema First](../schema-first/README.md) § 2 (where each schema lives) |
+| Store `packages/infra/database` | § 9, "Infra" | the skill `drizzle-schema` |
 | Server app `apps/api/src/` | § 8.1 | Monorepo com Bun § 3, "Fatia do servidor" (*older*) |
 | Client app `apps/<client>/src/`, outside its features | § 8.2 | — |
 | Client feature folder, generic React | § 8.2; exposure and imports in [React feature folder](../react/react-feature-folder.md) (`REACT-ARCH-*`) | decisões e divergências § 4 (*older*: `api/`, `types/`, `stores/`, `utils/`) |

@@ -51,7 +51,7 @@ Then, per project; the first matching row wins:
 | `react-hook-form` 7.x older than a rule's `since:` | Use the rule's Notes for an older form; with none, ask to upgrade as § 4 says. |
 | a schema is needed and `@hookform/resolvers not installed` | Ask to add it (§ 4); until then, validate with `register` rules, not a resolver. |
 | `@hookform/resolvers` below 5.1.0 with zod 4 | `zodResolver` does not accept a Zod 4 schema before 5.1.0 (5.0.x has no `_zod` branch). Ask to upgrade (§ 4). |
-| `zod` resolved | Decide the Zod API of each schema file with `../../zod/references/project.md § 1`; write Zod as the zod skill says. |
+| `zod` resolved | Decide the Zod API of each schema file as `zod-write` step 2 says; write Zod as `zod-write` says. |
 | `unknown` (`catalog:`, `workspace:`, two majors) | Read the version from the workspace catalog in the root `package.json`, or from `bun pm ls <package>` / `npm ls <package>`, then decide as above. |
 | exit 2, or `python3` missing or older than 3.8 | Read the same four places by hand: `node_modules/<package>/package.json`, the lockfile, `package.json`. |
 | all of `react-hook-form` 7.x, resolvers 5.1.0 or later, zod 4 | Follow the rule files as written. |

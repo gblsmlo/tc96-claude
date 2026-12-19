@@ -1,7 +1,12 @@
 ---
-titulo: Drizzle - Zod
+title: Drizzle - Zod
+kind: guide
 description: Turning a Drizzle table into the Zod schemas that guard a route (insert, update and select), with the rules DRZ-ZOD-01 to 07.
+version: 1.0.1
+origin: tc96-claude
+local-changes: []
 defines: DRZ-ZOD
+aliases: []
 docs:
   - https://orm.drizzle.team/docs/zod
 tags:
@@ -12,14 +17,14 @@ tags:
   - zod
   - validation
   - agent-context
-verificado-em: 2026-10-24
+verified-at: 2026-10-24
 ---
 
 # Zod from tables
 
 Entry: [Drizzle ORM](drizzle-orm.md) · **Confirm § 0 there before using this note** — on the stable line the functions come from the `drizzle-zod` package; on 1.x they come from `drizzle-orm/zod` (`v1.md` § What changes).
 
-Import convention: the examples assume `createSelectSchema`, `createInsertSchema`, `createUpdateSchema` and `createSchemaFactory` imported from `'drizzle-zod'`, and `z` from `'zod'` (zod 4). Which import a file on zod 3.25 uses: `zod project.md` § 1 Which Zod. The examples use this table:
+Import convention: the examples assume `createSelectSchema`, `createInsertSchema`, `createUpdateSchema` and `createSchemaFactory` imported from `'drizzle-zod'`, and `z` from `'zod'` (zod 4). Which import a file on zod 3.25 uses: [Zod migrate](../zod/zod-migrate.md) § Which Zod an import path selects. The examples use this table:
 
 ```ts
 export const users = pgTable('users', {
@@ -103,7 +108,7 @@ Five things that table says, each one a bug when missed:
 
 - **A varchar length becomes `.max(length)`, but nothing else is inferred.** `email` is a plain string — no format check. *Verified:* `'nope'` passes as an email. The format rule is yours to add (§ 4).
 - **The insert schema includes every insertable column**, `role` and `passwordHash` included. *Verified:* `{ email, name, role: 'admin' }` parses, and the parsed object carries `role: 'admin'` — § 2.
-- **Unknown keys are dropped, not rejected.** *Verified:* `id: 7` and `extra: 1` vanish from the parsed object without an error. That protects the identity column, and hides a client bug. Choosing the policy: `schema-unknown-keys.md`.
+- **Unknown keys are dropped, not rejected.** *Verified:* `id: 7` and `extra: 1` vanish from the parsed object without an error. That protects the identity column, and hides a client bug. Choosing the policy: `ZOD-SCHEMA-01` ([Zod schema](../zod/zod-schema.md)).
 - **`$type<T>()` is invisible at runtime.** *Verified:* `settings: { theme: 42 }` passes. The JSON shape needs a Zod schema of its own (§ 4.3).
 - **A `timestamp` column is a `z.date()`**, which a JSON string does not satisfy (§ 3).
 
@@ -120,7 +125,7 @@ They differ on purpose once the request schema is narrowed: the body has no `pas
 
 ### 1.2 Zod 4, Zod 3.25 and the `zod/v4` import
 
-`drizzle-zod@0.8.x` builds its schemas with `zod/v4`. Which specifier a file imports `z` from on zod 3.25.x and on 4.x: `zod project.md` § 1 Which Zod.
+`drizzle-zod@0.8.x` builds its schemas with `zod/v4`. Which specifier a file imports `z` from on zod 3.25.x and on 4.x: [Zod migrate](../zod/zod-migrate.md) § Which Zod an import path selects.
 
 ---
 
@@ -167,7 +172,7 @@ const { createInsertSchema: createInsertSchemaCoerced } = createSchemaFactory({
 export const createPostBody = createInsertSchemaCoerced(posts).pick({ title: true, slug: true, publishedAt: true })
 ```
 
-*Verified:* with `coerce: { date: true }`, `"2026-01-01T00:00:00Z"` parses into a `Date`. Coerce only the types the transport cannot carry; what boolean and number coercion do to query-string values: `schema-coercion-pitfalls.md`.
+*Verified:* with `coerce: { date: true }`, `"2026-01-01T00:00:00Z"` parses into a `Date`. Coerce only the types the transport cannot carry; what boolean and number coercion do to query-string values: `ZOD-SCHEMA-03` ([Zod schema](../zod/zod-schema.md)).
 
 `createSchemaFactory({ zodInstance })` is the hook for a project that extends Zod or must pin a specific instance.
 
@@ -225,7 +230,7 @@ export async function createPost(db: Database, { body, session }: { body: unknow
 
 The fields the server decides — owner, author, tenant, role, timestamps — are **added after** parsing, from the authenticated context, never read from the body. Parsing the response is optional for correctness and useful at the boundary: it is what guarantees the password hash never leaves, even when someone later changes the query to `select()`.
 
-`parse` × `safeParse` and turning a `ZodError` into a 400/422: `errors.md` § Mapping to HTTP responses. The framework side (Elysia's and Hono's validators accept Zod schemas) lives in `Elysia - Schema e Eden` and `Hono - Validação e RPC`. JSON Schema for an OpenAPI document: `pattern-json-schema.md`.
+`parse` × `safeParse` and turning a `ZodError` into a 400/422: `errors.md` § Mapping to HTTP responses. The framework side (Elysia's and Hono's validators accept Zod schemas) lives in `Elysia - Schema e Eden` and `Hono - Validação e RPC`. JSON Schema for an OpenAPI document: `ZOD-PATTERN-04` ([Zod pattern](../zod/zod-pattern.md)).
 
 ---
 
@@ -246,7 +251,7 @@ export const patchProfileBody = createUpdateSchema(users, { name: (s) => s.min(2
 
 ## 7. v1: the same functions, from `drizzle-orm/zod`
 
-The 1.x import line and what else changes: `v1.md` § What changes.
+The 1.x import line and what else changes: [Drizzle ORM](drizzle-orm.md) § 0.
 
 ---
 
@@ -254,10 +259,10 @@ The 1.x import line and what else changes: `v1.md` § What changes.
 
 | ID | Rule |
 | --- | --- |
-| `DRZ-ZOD-01` | Validation of a table row **MUST** derive from `createInsertSchema`/`createSelectSchema`/`createUpdateSchema`, **NEVER** a hand-written Zod schema duplicating the columns, wherever the table can be imported. A contract entry that must reach only Zod (a capability's `<c>.contract.ts`, which the browser loads) cannot import the table: it is written by hand, and a drift test in `infra` against the generated schemas takes the place of the derivation ([Schema First](../schema-first/README.md) § 4, `SCH-09`; `schema-write` skill). *Amended 2026-12-18.* |
+| `DRZ-ZOD-01` | `SCH-04` with drizzle-zod: the schema of a table row **MUST** come from `createInsertSchema`/`createSelectSchema`/`createUpdateSchema`, **NEVER** a hand-written Zod schema duplicating the columns, wherever the table can be imported. A contract entry that cannot import the table (`SCH-05`) is the exception `SCH-04` names, covered by the drift test of `SCH-09` ([Schema First](../schema-first/README.md) § 4). *Amended 2026-12-18.* |
 | `DRZ-ZOD-02` | An additional rule on a generated field **MUST** use the second argument of `create*Schema`, **NEVER** a manual `.extend()`/`.merge()` on the outside. |
-| `DRZ-ZOD-03` | A request schema **MUST** be narrowed from the generated schema to the fields the caller may set (`.pick()`, or `.omit()` of server-owned columns), and a response schema **MUST** omit the columns the caller must not see — **NEVER** the table's whole insert or select schema at the boundary. *Added 2026-10-24, verified on drizzle-zod 0.8.3.* |
-| `DRZ-ZOD-04` | A value that the transport carries as a string (a date in JSON; anything in a query string or path) **MUST** be coerced by the schema — `createSchemaFactory({ coerce })` — **NEVER** converted by hand before or after parsing. *Added 2026-10-24, verified.* |
+| `DRZ-ZOD-03` | `SCH-06` and `SCH-07` with drizzle-zod: a request schema **MUST** be narrowed from the generated schema to the fields the caller may set (`.pick()`, or `.omit()` of server-owned columns), and a response schema **MUST** `.omit()` the columns the caller must not see — **NEVER** the table's whole insert or select schema at the boundary. *Added 2026-10-24, verified on drizzle-zod 0.8.3.* |
+| `DRZ-ZOD-04` | `SCH-08` with drizzle-zod: a value that the transport carries as a string (a date in JSON; anything in a query string or path) **MUST** be coerced by the generator factory — `createSchemaFactory({ coerce })` — **NEVER** converted by hand before or after parsing. *Added 2026-10-24, verified.* |
 | `DRZ-ZOD-05` | A refinement that replaces a nullable or optional column with a plain Zod schema **MUST** restate `.nullable()`/`.optional()`/`.nullish()` — a replacement drops them; prefer the callback form, which keeps them. *Added 2026-10-24, verified.* |
 | `DRZ-ZOD-06` | A PATCH body derived from `createUpdateSchema` **MUST** reject the empty object before it reaches `set()`. *Added 2026-10-24, verified.* |
 | `DRZ-ZOD-07` | A `json`/`jsonb` column typed with `$type<T>()` **MUST** be given a Zod schema for `T` through the refinement argument wherever it is written — the generated schema accepts any JSON. *Added 2026-10-24, verified.* |
@@ -268,17 +273,15 @@ The 1.x import line and what else changes: `v1.md` § What changes.
 
 | Antipattern | Fix |
 | --- | --- |
-| A hand-written `z.object` repeating the table's columns | `create*Schema` · `DRZ-ZOD-01` |
 | `.extend({ name: z.string().min(2) })` on a generated schema | `createInsertSchema(t, { name: (s) => s.min(2) })` · `DRZ-ZOD-02` |
-| `createInsertSchema(users)` used as the request body | `.pick()` the caller's fields, `.strict()` · `DRZ-ZOD-03` |
-| `ownerId`/`authorId`/`tenantId` read from the body | add it from the authenticated context after parsing · `DRZ-ZOD-03` · § 5 |
-| `createSelectSchema(users)` returned as-is, with the password hash | `.omit({ passwordHash: true })` · `DRZ-ZOD-03` |
 | `new Date(body.publishedAt)` before or after `parse` | `createSchemaFactory({ coerce: { date: true } })` · `DRZ-ZOD-04` |
 | `bio: z.string().max(280)` on a nullable column | `bio: (s) => s.max(280)`, or `.nullish()` · `DRZ-ZOD-05` |
 | An update schema that lets `{}` through to `set()` | `.refine(v => Object.keys(v).length > 0)` · `DRZ-ZOD-06` |
 | A `jsonb().$type<T>()` written straight from the body | a Zod schema for `T` in the refinement · `DRZ-ZOD-07` |
-| `import { z } from 'zod'` on zod 3.25 next to drizzle-zod | `zod project.md` § 1 Which Zod |
+| `import { z } from 'zod'` on zod 3.25 next to drizzle-zod | [Zod migrate](../zod/zod-migrate.md) § Which Zod an import path selects |
 | An email column trusted as validated | `(s) => s.pipe(z.email())` · § 1 |
+
+The rows that break a `SCH-*` rule are Schema First's ([§ 12](../schema-first/README.md#12-antipatterns)): a hand-written copy of the columns (`SCH-04`, fixed by `DRZ-ZOD-01`), the table's whole insert schema as the body or an owner read from it (`SCH-06`, fixed by `DRZ-ZOD-03`), a select schema returned with the hash (`SCH-07`, fixed by `DRZ-ZOD-03`).
 
 ---
 
@@ -286,7 +289,7 @@ The 1.x import line and what else changes: `v1.md` § What changes.
 
 - [Drizzle ORM](drizzle-orm.md) — entry, § 0 on which version these docs document
 - [Drizzle - Writes and Transactions](drizzle-writes-and-transactions.md) — what `values()` and `set()` do with what the schema let through
-- the `drizzle` skill — [schema.md](../../skills/drizzle/references/schema.md): the columns the schemas are generated from
+- [Drizzle schema](drizzle-schema.md) — the columns the schemas are generated from
 - `Zod - Validação de Ambiente` · `Elysia - Schema e Eden` · `Hono - Validação e RPC` — other tc96 notes, cited by name; the form side is the `react-hook-form` skill ([validation.md](../../skills/react-hook-form/references/validation.md))
 
 ## Sources consulted
@@ -302,9 +305,7 @@ See [Drizzle ORM](drizzle-orm.md) § 0 for the caveat about the live docs being 
 
 ## References
 
-- [v1.md](../../skills/drizzle/references/v1.md)
-- [zod project.md](../../skills/zod/references/project.md)
-- [schema-unknown-keys.md](../../skills/zod/references/rules/schema-unknown-keys.md)
-- [schema-coercion-pitfalls.md](../../skills/zod/references/rules/schema-coercion-pitfalls.md)
-- [errors.md](../../skills/zod/references/errors.md)
-- [pattern-json-schema.md](../../skills/zod/references/rules/pattern-json-schema.md)
+- [Zod migrate](../zod/zod-migrate.md)
+- [Zod schema](../zod/zod-schema.md)
+- [Zod error](../zod/zod-error.md)
+- [Zod pattern](../zod/zod-pattern.md)

@@ -11,7 +11,7 @@ docs:
 The resolver runs in the browser, where the user controls the code and the
 request. It improves feedback and guarantees nothing: a request can skip the
 form entirely. The handler that receives the data parses it with the same
-schema and authorizes it, as `../../../zod/references/rules/parse-at-boundary.md`
+schema and authorizes it, as [`ZOD-PARSE-04`](../../../../docs/zod/zod-parse.md)
 says.
 
 ## Bad

@@ -113,7 +113,7 @@ After editing the note, run `scripts/generate-id-map.sh`, then `scripts/check-co
 | remote data, cache, `select`, parallel queries | `tanstack-query` |
 | routes, loaders, search params | `tanstack-router` |
 | API handlers, per-request state | `elysia-build` |
-| lists with per-item data, N+1 | `drizzle-query` |
+| lists with per-item data, N+1 | no skill (`DRZ-QUERY`, `DRZ-RQB`) |
 | runtime, module-level setup | `bun-runtime` |
 | component interior · structure | `react-review` · `react-structure` |
 | bundle splitting · Suspense boundaries for progressive streaming | `react-bundle` |

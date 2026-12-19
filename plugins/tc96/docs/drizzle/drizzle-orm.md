@@ -1,7 +1,11 @@
 ---
-titulo: Drizzle ORM
-description: Entry point for Drizzle ORM on PostgreSQL, with the mental model, the version the notes document, the routing to the satellite notes and the rules by ID.
-defines: [DRZ-RQB, DRZ-ZOD]
+title: Drizzle ORM
+kind: guide
+description: Entry point for Drizzle ORM on PostgreSQL, with the mental model, the version the notes document, the routing to the satellite notes and to the guide that defines each rule family.
+version: 1.0.0
+origin: tc96-claude
+local-changes: []
+aliases: []
 docs:
   - https://orm.drizzle.team/docs/overview
   - https://orm.drizzle.team/docs/get-started-postgresql
@@ -13,7 +17,7 @@ tags:
   - postgresql
   - reference
   - agent-context
-verificado-em: 2026-10-24
+verified-at: 2026-10-24
 ---
 # Guided reference: fundamentals
 
@@ -25,7 +29,23 @@ See [Sources consulted](#sources-consulted) and, before anything else, [Verifica
 
 ## 0. Which version these docs document
 
-The notes in this folder document the `0.x` line. Which line a project is on, how to check it and why the live site shows `1.x`: `project.md` § 1 Which Drizzle. What changes on `1.x` (relations, RQB filters, the Zod import): `v1.md` § What changes.
+The notes in this folder document the `0.x` line. How a project's line is read from its dependencies, and why the live site shows `1.x`: [Drizzle core](drizzle-core.md) § DRZ-CORE-01.
+
+### What changes on 1.x
+
+Source: [Upgrade to v1](https://orm.drizzle.team/docs/upgrade-v1) and [v0 to v1 changes](https://orm.drizzle.team/docs/v0-v1-changes).
+
+| Area | 0.x | 1.x |
+| --- | --- | --- |
+| Relations | `relations(table, ({ one, many }) => ...)` from `drizzle-orm`, `fields` and `references` | `defineRelations(schema, (r) => ...)` with `r.one.<table>({ from, to })` and `r.many.<table>()` |
+| Client | `drizzle(url, { schema })` | `drizzle(url, { relations })` |
+| RQB filter | `where: (t, { eq }) => ...` callback | `where: { id: 1 }` object; an explicit `undefined` in a filter field throws |
+| Casing | `casing` in `drizzle()` and in `drizzle.config.ts` | `snakeCase.table(...)` and `camelCase.table(...)` from `drizzle-orm/pg-core` |
+| Zod | `drizzle-zod` package | `drizzle-orm/zod`; `drizzle-zod` still works and gets no updates |
+| Migration folder | `drizzle/0000_*.sql` and `drizzle/meta/_journal.json` | one folder per migration with `migration.sql` and `snapshot.json`; `drizzle-kit check` and `--force` for data-loss prompts |
+| Query errors | `DrizzleQueryError` carries the parameters | parameters omitted unless `paramsInErrors: true` |
+
+Both packages are ES modules only on 1.x, with Node.js `^20.19.0 || >=22.12.0`.
 
 ---
 
@@ -39,7 +59,7 @@ Read § 2 once. Use § 5 to find the satellite for the question at hand. § 4 is
 
 | Step | Load | When |
 | --- | --- | --- |
-| 1 | `project.md` § 1 Which Drizzle — the version check | always, before writing or judging code |
+| 1 | [Drizzle core](drizzle-core.md) § DRZ-CORE-01 — the version check | always, before writing or judging code |
 | 2 | the one satellite § 5 points to | the question decides it, not the file being edited |
 | 3 | § 6 of this note | only to find where a `DRZ-*` ID's body lives |
 
@@ -55,7 +75,7 @@ Four statements.
 
 **2. There are two read APIs, and they solve different problems.** (From here on, **RQB** = Relational Queries — the acronym the `DRZ-RQB-*` IDs use.) The *query builder* (`db.select().from(...)`) is explicit SQL — full control, one `JOIN` at a time, visible in the generated query. *Relational Queries* (`db.query.table.findMany({ with: {...} })`) solve the common case of fetching an entity with its nested relations, **always in a single SQL query** — even when the result looks like N tables nested as JSON. The docs call this the central property for serverless databases, where every round trip costs network latency.
 
-**3. The TypeScript schema is the source of truth — and migration files are a choice, not an obligation.** `drizzle-kit generate` compares the declared schema against the migration history and writes SQL; `drizzle-kit push` applies the difference directly, with no file. They are two legitimate flows for different moments of a project, not a right one and a wrong one. See `migrations.md` § Which workflow.
+**3. The TypeScript schema is the source of truth — and migration files are a choice, not an obligation.** `drizzle-kit generate` compares the declared schema against the migration history and writes SQL; `drizzle-kit push` applies the difference directly, with no file. They are two legitimate flows for different moments of a project, not a right one and a wrong one. See [Drizzle migrations](drizzle-migrations.md) § DRZ-MIG-04.
 
 **4. Nothing happens that is not in the generated SQL.** No lazy loading, no hidden N+1, no query fired by reading a property. A relation is only fetched when it is in `with`; a `JOIN` only exists when it was written; a write only touches the rows its `where` names — and with no `where`, that is every row. The price of this predictability is that **you** decide the shape of the query — the tool does not decide for you.
 
@@ -63,7 +83,7 @@ Four statements.
 
 ## 3. Package boundaries
 
-Driver packages and their `drizzle-orm/<driver>` imports: `connection.md` § Drivers. Which `drizzle-orm`, `drizzle-kit` and `drizzle-zod` versions a project has: `project.md` § 1 Which Drizzle.
+Each driver has its own `drizzle-orm/<driver>` import (`node-postgres`, `postgres-js`, `bun-sql`, `pglite`); see [Get started with PostgreSQL](https://orm.drizzle.team/docs/get-started-postgresql). Which `drizzle-orm`, `drizzle-kit` and `drizzle-zod` versions a project has: [Drizzle core](drizzle-core.md) § DRZ-CORE-01.
 
 ---
 
@@ -71,11 +91,11 @@ Driver packages and their `drizzle-orm/<driver>` imports: `connection.md` § Dri
 
 | Area | Covers | Satellite |
 | --- | --- | --- |
-| Connection | `drizzle(url)`, `drizzle({ connection })`, `drizzle({ client })` | `connection.md` |
-| Schema declaration | `pgTable`, column types, modifiers, indexes, enums, multi-schema | `schema.md` |
-| Migration | `drizzle-kit generate`/`migrate`/`push`/`pull`, `drizzle.config.ts`, `migrate()` at runtime | `migrations.md` |
+| Connection | `drizzle(url)`, `drizzle({ connection })`, `drizzle({ client })` | [Drizzle ORM](drizzle-orm.md) § 8 |
+| Schema declaration | `pgTable`, column types, modifiers, indexes, enums, multi-schema | [Drizzle schema](drizzle-schema.md) |
+| Migration | `drizzle-kit generate`/`migrate`/`push`/`pull`, `drizzle.config.ts`, `migrate()` at runtime | [Drizzle migrations](drizzle-migrations.md) |
 | Reads | `select`, `where`, joins, aggregation, subquery, CTE, pagination | [Drizzle - Reads and Relations](drizzle-reads-and-relations.md) |
-| Relations | `relations()`, `one`/`many`, many-to-many, `relationName`, wiring into the client | `relations.md` |
+| Relations | `relations()`, `one`/`many`, many-to-many, `relationName`, wiring into the client | [Drizzle relations](drizzle-relations.md) |
 | Relational Queries | `db.query.table.findMany`/`findFirst`, `with`, `columns`, `where` callback, `extras`, prepared statements | [Drizzle - Reads and Relations](drizzle-reads-and-relations.md) |
 | Writes | `insert`, `returning`, upsert, insert-from-select, `update`, `delete` | [Drizzle - Writes and Transactions](drizzle-writes-and-transactions.md) |
 | Transactions | `db.transaction`, `tx.rollback()`, savepoints, isolation | [Drizzle - Writes and Transactions](drizzle-writes-and-transactions.md) |
@@ -91,76 +111,88 @@ Each decision tree lives in the satellite that owns its context, next to the rul
 | --- | --- |
 | query builder or Relational Queries? one query or several? how do I paginate? | [Drizzle - Reads and Relations](drizzle-reads-and-relations.md) § 0 |
 | plain insert or upsert? does this need a transaction? how do I clear a field? | [Drizzle - Writes and Transactions](drizzle-writes-and-transactions.md) § 0 |
-| how do I migrate: generate + migrate, or push? | `migrations.md` § Which workflow |
+| how do I migrate: generate + migrate, or push? | [Drizzle migrations](drizzle-migrations.md) § DRZ-MIG-04 |
 | I need to validate data entering or leaving the database — where, and with which schema? | [Drizzle - Zod](drizzle-zod.md) § 0 |
-| how do I declare a table, a column, an index, a foreign key? | `schema.md` § Declaring a table |
+| how do I declare a table, a column, an index, a foreign key? | [Drizzle schema](drizzle-schema.md) |
 
 ---
 
-## 6. Normative rules
+## 6. Where each rule family is defined
 
-Rules citable by ID. `MUST`/`NEVER` are normative.
+This note defines no rule. Each `DRZ-*` family is defined once, in the guide below; the ID to section table is in [README.md](README.md).
 
-### `DRZ-CORE-*`, `DRZ-SCHEMA-*`, `DRZ-MIG-*`, `DRZ-REL-*`
-
-Each one is a rule file of the `drizzle` skill, named by the `id` (and `aliases`) in its front matter: `rules/`. `DRZ-SCHEMA-01` is an alias of `DRZ-CORE-02` (`core-export-tables.md`).
-
-### `DRZ-RQB-*` — Relational Queries
-
-| ID | Rule |
+| Prefix | Guide |
 | --- | --- |
-| `DRZ-RQB-01` | A read that nests more than one related table **MUST** use `db.query.table.findMany`/`findFirst` with `with`, **NEVER** N separate calls — RQB guarantees a single SQL query. |
-| `DRZ-RQB-02` | `offset` **MUST** stay at the root level only — it does not exist in a nested `with`. |
-
-### `DRZ-ZOD-*` — validation boundary
-
-| ID | Rule |
-| --- | --- |
-| `DRZ-ZOD-01` | Validation of a table row **MUST** derive from `createInsertSchema`/`createSelectSchema`/`createUpdateSchema`, **NEVER** a hand-written Zod schema duplicating the columns, wherever the table can be imported. A contract entry that must reach only Zod (a capability's `<c>.contract.ts`, which the browser loads) cannot import the table: it is written by hand, and a drift test in `infra` against the generated schemas takes the place of the derivation ([Schema First](../schema-first/README.md) § 4, `SCH-09`; `schema-write` skill). *Amended 2026-12-18.* |
-
-### Full families in the satellites
-
-| Family | Body in |
-| --- | --- |
-| `DRZ-CORE-*` · `DRZ-SCHEMA-*` · `DRZ-MIG-*` · `DRZ-REL-*` | `drizzle/references/rules/` |
-| `DRZ-QUERY-01`–`03` · `DRZ-RQB-*` (full body) | [Drizzle - Reads and Relations](drizzle-reads-and-relations.md) |
-| `DRZ-QUERY-04`–`07` · `DRZ-TX-*` | [Drizzle - Writes and Transactions](drizzle-writes-and-transactions.md) |
-| `DRZ-ZOD-*` (full body) | [Drizzle - Zod](drizzle-zod.md) |
+| `DRZ-CORE-*` | [Drizzle core](drizzle-core.md) |
+| `DRZ-SCHEMA-*` | [Drizzle schema](drizzle-schema.md) |
+| `DRZ-REL-*` | [Drizzle relations](drizzle-relations.md) |
+| `DRZ-MIG-*` | [Drizzle migrations](drizzle-migrations.md) |
+| `DRZ-QUERY-01`–`03`, `DRZ-RQB-*` | [Drizzle - Reads and Relations](drizzle-reads-and-relations.md) |
+| `DRZ-QUERY-04`–`07`, `DRZ-TX-*` | [Drizzle - Writes and Transactions](drizzle-writes-and-transactions.md) |
+| `DRZ-ZOD-*` | [Drizzle - Zod](drizzle-zod.md) |
 
 ---
 
 ## 7. Skill contract
 
 ```
-ALWAYS:   drizzle/references/project.md § 1 (which version) — NOT OPTIONAL
+FIRST:    drizzle-core.md § DRZ-CORE-01 (which version)
 
-drizzle-query     → Drizzle - Reads and Relations.md
-drizzle-mutation  → Drizzle - Writes and Transactions.md
-drizzle-zod       → Drizzle - Zod.md
-drizzle-review    → the one satellite the finding touches, by the ID map
+reads             → Drizzle - Reads and Relations.md (no skill)
+writes            → Drizzle - Writes and Transactions.md (no skill)
+Zod from a table  → Drizzle - Zod.md (no skill)
+a finding         → the one satellite it touches, by the ID table of README.md
 
 WHEN DECLARING A TABLE or RUNNING drizzle-kit:
-          the drizzle skill: schema.md, migrations.md
+          the drizzle-schema skill: drizzle-schema.md, drizzle-relations.md, drizzle-migrations.md
 
-NEVER:    follow a link to orm.drizzle.team without confirming
-          first that the project is not on @rc/@beta
-          load two satellites "just in case"
+AVOID:    a link to orm.drizzle.team before confirming that the
+          project is not on @rc/@beta (DRZ-CORE-01)
+          two satellites loaded "just in case" (§ 1)
 ```
 
-### Invariants the skills must enforce
+### Invariants the skills enforce
 
-1. **Check the version before generating code.** The project's `package.json` decides which relations API and which Zod import apply — not the live docs.
-2. **The source wins, with the caveat of § 0.** A divergence between these docs and the **stable** docs is a bug in these docs. A divergence between these docs and the **live** docs may just be v1 announcing itself early.
-3. **`push` never in production.** `DRZ-MIG-02` is the rule that saves the most incidents.
-4. **A write without `where` is a write to every row.** `DRZ-QUERY-04`.
-5. **Do not duplicate a table's shape in Zod by hand** where the table can be imported; a contract entry the browser loads is the exception, kept in step by a drift test. `DRZ-ZOD-01`.
-6. **`db` first, then one input object.** `DRZ-CORE-03` — two ids of the same type cannot swap places silently.
+1. Check the version before generating code: `DRZ-CORE-01`. The project's `package.json` decides which relations API and which Zod import apply, not the live docs.
+2. The source wins, with the caveat of § 0. A divergence between these docs and the **stable** docs is a bug in these docs. A divergence between these docs and the **live** docs may just be v1 announcing itself early.
+3. `push`: `DRZ-MIG-01`, `DRZ-MIG-04`.
+4. A write without `where`: `DRZ-QUERY-04`.
+5. A table's shape in Zod: `DRZ-ZOD-01`.
+6. The shape of a data-access function: `DRZ-CORE-03`.
+7. A command against a remote database: `DRZ-MIG-08`.
 
 ---
 
 ## 8. Connecting to the database
 
-The three forms of `drizzle()`, the client module and its exported types, the driver differences: `connection.md` § The client module. Passing the relations to the client: `relations.md` § Registering relations in the client. PGlite for tests: `testing.md` § The test database.
+The client is built once per process (`DRZ-CORE-04`) with one of three forms: `drizzle(url)`, `drizzle({ connection })` or `drizzle({ client })` ([Get started with PostgreSQL](https://orm.drizzle.team/docs/get-started-postgresql)). Passing the relations to it: `DRZ-REL-05`.
+
+### The test database
+
+A test gets a fresh in-memory PostgreSQL from PGlite ([Drizzle with PGlite](https://orm.drizzle.team/docs/connect-pglite)). The schema comes from the project's migration folder, so the migrations are exercised too ([migrate()](https://orm.drizzle.team/docs/migrations)):
+
+```ts
+import { PGlite } from '@electric-sql/pglite'
+import { drizzle } from 'drizzle-orm/pglite'
+import { migrate } from 'drizzle-orm/pglite/migrator'
+import * as schema from './schema'
+
+export async function createTestDb() {
+  const statements: string[] = []
+  const db = drizzle(new PGlite(), {
+    schema,
+    logger: { logQuery: (query) => void statements.push(query) },
+  })
+  await migrate(db, { migrationsFolder: './drizzle' })
+  statements.length = 0
+  return { db, statements }
+}
+```
+
+- Statement count: the `logger` option receives every statement sent to the database ([Logging](https://orm.drizzle.team/docs/goodies#logging)). A test runs the code, then reads `statements.length`; clear the array after `migrate()`.
+- A relational query (`db.query.<table>.findMany({ with })`) is one statement.
+- PGlite runs one connection, so a race between two connections cannot be reproduced on it. A guarantee that depends on one (a double submit, a lost update) is proved with the guarded `where` or the unique constraint it relies on, and the missing race test is named in the report.
+
 
 ---
 
@@ -180,13 +212,13 @@ The three forms of `drizzle()`, the client module and its exported types, the dr
 
 ## 10. The shape of a data-access function
 
-`db` first, then one typed input object: `rules/core-function-shape.md` (`DRZ-CORE-03`). `Database` or `Executor` for what receives the client: `connection.md` § Typing what receives the client.
+The shape of a data-access function: `DRZ-CORE-03`. A function that also runs inside a transaction takes a type both `db` and `tx` satisfy: `PgDatabase<PgQueryResultHKT, typeof schema>` ([Transactions](https://orm.drizzle.team/docs/transactions)); a project names it once, as `Executor`, next to the client.
 
 ---
 
 ## Related
 
-- the `drizzle` skill — [schema.md](../../skills/drizzle/references/schema.md) and [migrations.md](../../skills/drizzle/references/migrations.md): declaring tables, `drizzle-kit`
+- the `drizzle-schema` skill: declaring tables, relations, `drizzle-kit` migrations
 - [Drizzle - Reads and Relations](drizzle-reads-and-relations.md) — select, relations, RQB
 - [Drizzle - Writes and Transactions](drizzle-writes-and-transactions.md) — insert, upsert, update, delete, transactions
 - [Drizzle - Zod](drizzle-zod.md) — schemas for the route boundary
@@ -205,21 +237,6 @@ Verified on **2026-08-16**, versions re-checked on **2026-10-24**:
 
 ## Verification notes
 
-- **Which line the live docs, `relations.d.ts` and the `drizzle-zod` deprecation describe:** [project.md](../../skills/drizzle/references/project.md) § 1 Which Drizzle and [v1.md](../../skills/drizzle/references/v1.md) § What changes.
+- **Which line the live docs, `relations.d.ts` and the `drizzle-zod` deprecation describe:** [Drizzle core](drizzle-core.md) § DRZ-CORE-01 and § 0 of this note.
 - **Two claims of the previous Portuguese notes were wrong, and are corrected in the satellites:** `tx.rollback()` does not end the transaction quietly — the awaited `db.transaction()` rejects with `TransactionRollbackError`; and an inner transaction (savepoint) only spares the outer one when its rejection is caught. See [Drizzle - Writes and Transactions](drizzle-writes-and-transactions.md) § 5.
 - **Not verified in this round:** the MySQL, SQLite, SingleStore, MSSQL and CockroachDB dialects; managed drivers (Neon, Supabase, PlanetScale, Xata, Vercel Postgres); `drizzle-kit studio`/`check`/`up` in detail; `drizzle-seed`. Out of the agreed fundamentals scope.
-
----
-
-## References
-
-- [project.md](../../skills/drizzle/references/project.md)
-- [v1.md](../../skills/drizzle/references/v1.md)
-- [migrations.md](../../skills/drizzle/references/migrations.md)
-- [connection.md](../../skills/drizzle/references/connection.md)
-- [schema.md](../../skills/drizzle/references/schema.md)
-- [relations.md](../../skills/drizzle/references/relations.md)
-- [rules/](../../skills/drizzle/references/rules/)
-- [core-export-tables.md](../../skills/drizzle/references/rules/core-export-tables.md)
-- [testing.md](../../skills/drizzle/references/testing.md)
-- [rules/core-function-shape.md](../../skills/drizzle/references/rules/core-function-shape.md)

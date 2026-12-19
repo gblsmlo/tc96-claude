@@ -74,9 +74,9 @@ schema; `product.price` is `1250` for `"12.5"`.
 ## Notes
 
 - The form's values type is `z.input`; what leaves `onSubmit` is `z.output`
-  (`../../../zod/references/rules/parse-infer-types.md`). Where transforms run in a schema:
-  `../../../zod/references/codecs-and-transforms.md § The value pipeline`.
+  ([`ZOD-PARSE-03`](../../../../docs/zod/zod-parse.md)). Where transforms run in a schema:
+  `ZOD-PATTERN-02` and `ZOD-PATTERN-03`.
 - A schema with an async refine needs `parseAsync` here
-  (`../../../zod/references/rules/parse-async-schemas.md`).
+  ([`ZOD-PARSE-02`](../../../../docs/zod/zod-parse.md)).
 - Values go to the server as the schema's output; the server still parses them at its own
-  boundary (`../../../zod/references/rules/parse-at-boundary.md`).
+  boundary ([`ZOD-PARSE-04`](../../../../docs/zod/zod-parse.md)).

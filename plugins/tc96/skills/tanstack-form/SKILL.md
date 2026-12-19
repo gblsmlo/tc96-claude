@@ -45,7 +45,7 @@ its Good form works, and `docs:`, the pages behind it.
 | Native form or a form library; who owns "saving" (`isSubmitting` or a mutation's `isPending`); where a non-field server failure is shown; whether a successful submit resets or closes | `react-form` decides; this skill then writes it with TanStack Form. |
 | The record the form edits: fetching, caching, the mutation and what it invalidates | `tanstack-query`. |
 | The step of a wizard or a filter kept in the URL | `tanstack-router`. |
-| The schema itself: its checks, messages, transforms, types | The `zod` skill; this skill only wires the schema into the form (validation.md § Standard Schema). |
+| The schema itself: its checks, messages, transforms, types | `zod-write`; this skill only wires the schema into the form (validation.md § Standard Schema). |
 | A verdict on existing code or a PR | `react-review`. |
 | `@tanstack/react-form` missing, 2.x, or the task needs another version | Stop and ask as project.md § 1 and § 4 say. |
 | `tsconfig.json` is not strict, or missing | Do as project.md § 2 row 1 says. |
@@ -88,7 +88,7 @@ Symptoms, the first match wins:
    loaded record for an edit form, passed in only once loaded
    ([TSF-CORE-01](references/rules/core-typed-default-values.md),
    [TSF-CORE-03](references/rules/core-remote-initial-values.md)). The schema is written with the
-   `zod` skill's rules; the decisions in the second row of § When this skill stops or hands over
+   `zod-write`'s rules; the decisions in the second row of § When this skill stops or hands over
    come from `react-form`.
 3. **Pick the rules.** Read every rule whose row matches the code; the first column is what the
    code does or needs.
@@ -120,7 +120,7 @@ Symptoms, the first match wins:
    and prop from api-form.md, api-field.md, validation.md or composition.md, never from memory.
    When the installed version is older than a rule's `since:`, use the rule's Notes for an older
    form; when there is none, ask to upgrade as project.md § 4 says. Write schema changes with the
-   `zod` skill's rules and list them on the `Zod:` line of the report. Adding a package, changing
+   `zod-write`'s rules and list them on the `Zod:` line of the report. Adding a package, changing
    a version or a `tsconfig.json` asks first (project.md § 4).
 5. **Prove it.**
 
@@ -141,7 +141,7 @@ As [project.md](references/project.md) § 3 says.
 | Situation | Skill |
 | --- | --- |
 | Native form or form library; the owner of "saving"; reset or close after a submit; non-field server failures | `react-form` |
-| The Zod schema the form validates with | `zod` |
+| The Zod schema the form validates with | `zod-write` |
 | Fetching the record, the mutation, invalidation | `tanstack-query` |
 | URL state, route loaders, a wizard step in the URL | `tanstack-router` |
 | A verdict on a diff or a PR | `react-review` |

@@ -367,7 +367,7 @@ app.get('/me', async ({ headers }) => { currentUser = await auth(headers); retur
 app.get('/me', async ({ headers }) => render(await auth(headers)))
 ```
 
-> **Bridge:** `elysia-build` (state per request, `derive`/context, module-level setup); `drizzle-query` for per-item database reads, which are one query, not a loop.
+> **Bridge:** `elysia-build` (state per request, `derive`/context, module-level setup); `DRZ-QUERY-*` (no skill) for per-item database reads, which are one query, not a loop.
 
 ---
 
@@ -477,7 +477,7 @@ const rows = orders.map((o) => ({ ...o, user: byId.get(o.userId) }))
 
 Sorting: a sort that mutates props or state is wrong whatever the path (`REACT-PURE-03`); use `toSorted`. That is correctness, not this gate.
 
-> **Bridge:** `drizzle-query` — sort, filter and join in the database before reaching for a `Map` in JavaScript; `bun-runtime` — the runtime these snippets run on.
+> **Bridge:** `DRZ-QUERY-*`, `DRZ-RQB-*` (no skill) — sort, filter and join in the database before reaching for a `Map` in JavaScript; `bun-runtime` — the runtime these snippets run on.
 
 ---
 
@@ -500,7 +500,7 @@ The detailed table is the skill's `references/conflicts.md`. The decisions:
 | --- | --- |
 | remote data dedup | `tanstack-query`; never a manual cache for remote data |
 | subscribe to a derived value | principle here (`REACT-BP-01`); the implementation is `select` in `tanstack-query` / `tanstack-router` |
-| list plus per-item data | `drizzle-query`: one query in the database; `Promise.all` only for independent external calls |
+| list plus per-item data | `DRZ-QUERY-*`: one query in the database; `Promise.all` only for independent external calls |
 | Zustand store | never holds remote data (`REACT-PAT-03`); `tanstack-query` wins |
 | memoization | `REACT-PERF-01`/`-02` stand: evidence first, Compiler first |
 

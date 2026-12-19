@@ -68,7 +68,7 @@ function QuantityField() {
 
 - `e.target.valueAsNumber` is `NaN` for an empty number input; keep the field `number` and let
   the validator reject `NaN`. Turning text into numbers inside a schema instead:
-  `../../../zod/references/rules/schema-coercion-pitfalls.md`.
+  [`ZOD-SCHEMA-03`](../../../../docs/zod/zod-schema.md).
 - A checkbox passes `e.target.checked`; a select passes `e.target.value`; a third-party component
   passes the value its `onChange` gives, converted to the field's type.
 - `name={field.name}` matters for native `FormData` and for the server-side helpers; `id` ties a

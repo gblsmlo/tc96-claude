@@ -32,5 +32,5 @@ The order is fixed. The IDs are cited, never restated: the rule text is in `reac
 ## Collisions
 
 - `tanstack-query` and `tanstack-router` win over `react-best-practices` and `react-bundle` where `../../react-best-practices/references/conflicts.md` and `../../react-bundle/references/precedence.md` say so.
-- `drizzle-query` wins for per-row database reads in tier 3.
+- `DRZ-QUERY` wins for per-row database reads in tier 3.
 - A React Compiler that is active removes `REACT-PERF-02` rows from tier 5.

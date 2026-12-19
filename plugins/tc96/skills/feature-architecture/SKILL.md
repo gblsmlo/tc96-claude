@@ -47,7 +47,7 @@ Other skills own the neighboring jobs. Hand over instead of doing their work hal
 | Situation | Goes to |
 | --- | --- |
 | A feature inside a capability that already has its units, and where each file goes inside a feature folder | `feature-scaffold` |
-| The capability's Zod contract, and where each schema lives | `schema-write` |
+| The capability's Zod contract, and where each schema lives | No skill: `docs/schema-first/README.md` (`SCH-*`). |
 | Workspaces, lockfile, catalogs | `bun-workspace` |
 | The CI gate that runs the boundary check | `ci` |
 | A capability the person has not agreed to | stop and ask. Naming a capability is a product decision (`ARCH-03`), and a folder created on the spot becomes a boundary nobody chose. |

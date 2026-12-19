@@ -99,7 +99,7 @@ function RegisterForm() {
   `validators.onSubmitAsync` returning `{ form, fields }`, or `null` when valid. Seen on 1.33.6:
   `onSubmit` is then not called while it returns errors.
 - The server builds `issues` from its `ZodError`; what may leave the server:
-  `../../../zod/references/rules/error-no-raw-input.md`. A network failure or a 500 is not a field
+  [`ZOD-ERROR-03`](../../../../docs/zod/zod-error.md). A network failure or a 500 is not a field
   error; where that message lives is `react-form`'s decision.
 - Per the release notes, `form.setErrorMap` spreads `fields` onto the fields from 1.11; on an older
   version ask to upgrade (`../project.md § 4`).
