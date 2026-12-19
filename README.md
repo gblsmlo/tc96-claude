@@ -46,17 +46,24 @@ tc96-claude/
 ├── machines/                     # per-machine settings overrides
 │   └── <hostname>.settings.json
 ├── templates/                    # files a new project starts with
-│   ├── AGENTS.md
-│   ├── CLAUDE.md                 # only "@AGENTS.md"
-│   ├── DOCS.md                   # recommended docs/ structure
-│   ├── .claude/settings.json
-│   ├── docs/
-│   └── specs/
+│   ├── base/                     # every project: CLAUDE.md, ARCHITECTURE.md,
+│   │   │                         #   .claude/settings.json, docs/
+│   │   └── docs/README.md        # index of the docs/ template structure
+│   ├── single/                   # added on top of base for a single app: AGENTS.md
+│   ├── monorepo/                 # added on top of base for a monorepo: AGENTS.md,
+│   │                             #   MONOREPO.md, capability catalog
+│   └── capability/               # one capability: docs/capabilities/__c__.md, specs/__c__/
 ├── bin/
 │   ├── install.sh                # links home/, writes settings, installs plugin
+│   ├── new-project.sh            # copies templates/ into a project
 │   ├── doctor.sh                 # checks this machine against the repo
 │   ├── validate.sh               # the gate: JSON, skills, agents, shell, manifests
 │   └── lib.sh                    # shared by install.sh and doctor.sh
+├── tests/
+│   ├── smoke.sh                  # installs each consumer project and checks it
+│   └── consumers/
+│       ├── single/               # what new-project.sh must produce for a single app
+│       └── monorepo/             # ... for --monorepo --capability=billing
 ├── .github/workflows/validate.yml
 ├── AGENTS.md                     # rules for agents working in this repo
 ├── CLAUDE.md                     # only "@AGENTS.md"
@@ -83,6 +90,7 @@ tc96-claude/
 | Skill, agent, command, hook or MCP to share   | `plugins/tc96/`                     |
 | File every new project starts with            | `templates/`                        |
 | Install or check logic                        | `bin/`                              |
+| What a consumer project must end up with      | `tests/consumers/` (via `--update`) |
 
 ## Rules
 
@@ -153,6 +161,14 @@ tc96-claude/
 - `AGENTS.md` is the project's rule file; `CLAUDE.md` only imports it, so
   every agent reads the same rules.
 - `.claude/settings.json` denies reading `.env` files from the start.
+- `base/` holds what every project gets as is. A file that differs by kind
+  of project, like `AGENTS.md`, has one version in `single/` and one in
+  `monorepo/`, and none in `base/`. `monorepo/` also holds what only a
+  monorepo has. `capability/` is one capability, with `__c__` in paths and
+  `{{c}}` in text replaced by its key.
+- `base/docs/README.md` lists every file of `base/`, `single/` and
+  `monorepo/`; a file
+  added or removed there changes the index in the same commit.
 
 ### Scripts (`bin/`)
 
@@ -163,6 +179,21 @@ tc96-claude/
 - `install.sh` and `doctor.sh` read their targets from `lib.sh`, so they
   always check the same things.
 - Every script passes `shellcheck`.
+
+### Consumer projects (`tests/`)
+
+- A consumer is a project as `bin/new-project.sh` installs it, committed
+  in `tests/consumers/<name>/`: `single` (no option) and `monorepo`
+  (`--monorepo --capability=billing`). It is never edited by hand.
+- `tests/smoke.sh` installs each one again into a temporary folder and
+  compares it with the committed tree, file by file and line by line;
+  `bin/validate.sh` runs it.
+- `tests/smoke.sh --plugin` also starts `claude -p` in each consumer with
+  `--plugin-dir plugins/tc96` and fails when the plugin, or one of its MCP
+  servers, reports an error. It needs a logged-in `claude`, so CI leaves it
+  out.
+- A template change runs `tests/smoke.sh --update` and commits the new
+  consumer trees with it, so the diff shows what a new project gets.
 
 ## New machine
 
@@ -194,11 +225,27 @@ stops and says how to remove it.
 
 ## New project
 
+In the new project's folder, single app:
+
 ```bash
-rsync -a --ignore-existing ~/Workspaces/tc96-claude/templates/ ./
+~/Workspaces/tc96-claude/bin/new-project.sh
 ```
 
-Then fill in `AGENTS.md`.
+Monorepo, with its first capabilities:
+
+```bash
+~/Workspaces/tc96-claude/bin/new-project.sh --monorepo --capability=billing,orders
+```
+
+One more capability later:
+
+```bash
+~/Workspaces/tc96-claude/bin/new-project.sh --capability=invoices
+```
+
+Existing files are kept unless `--force`; `--dry-run` previews and
+`--target <dir>` picks another folder. Then fill in `AGENTS.md` and the docs,
+following `docs/README.md`.
 
 ## Changing the harness
 
@@ -208,6 +255,8 @@ Then fill in `AGENTS.md`.
 | Preview the install                       | `bin/install.sh --dry-run`        | under 5 s        |
 | Install on this machine                   | `bin/install.sh`                  | under 30 s       |
 | Check this machine                        | `bin/doctor.sh`                   | under 10 s       |
+| Check consumers and that the plugin loads | `tests/smoke.sh --plugin`         | under 15 s       |
+| Rebuild the committed consumers           | `tests/smoke.sh --update`         | under 5 s        |
 | Run skill evals                           | `claude plugin eval plugins/tc96` | depends on cases |
 
 History: [`CHANGELOG.md`](CHANGELOG.md).

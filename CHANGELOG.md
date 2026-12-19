@@ -14,6 +14,20 @@ follows [Semantic Versioning](https://semver.org/).
 ### Added
 
 - `templates/AGENTS.md` and `templates/DOCS.md`.
+- `templates/` split into `base/` (every project), `single/` and `monorepo/`
+  (added on top for each kind of project, each with its own `AGENTS.md`) and
+  `capability/` (one capability), with the docs
+  templates of tc96-claude 0.9.0. `templates/DOCS.md` is now
+  `templates/base/docs/README.md`, the index of that structure.
+- `bin/new-project.sh` copies the templates into a project: single app by
+  default, `--monorepo`, and `--capability=a,b` to add capabilities and list
+  them in the catalog.
+- `bin/validate.sh` checks that the docs index lists every template file.
+- `tests/smoke.sh` installs the `single` and `monorepo` consumer projects
+  and compares them with the trees committed in `tests/consumers/single/`
+  and `tests/consumers/monorepo/`; `bin/validate.sh` runs
+  it. `--plugin` also checks that `claude -p --plugin-dir plugins/tc96`
+  loads the plugin in each consumer.
 
 ## [0.1.0] - 2026-12-19
 

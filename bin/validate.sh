@@ -44,9 +44,22 @@ check_agents() {
   done
 }
 
+check_templates_index() {
+  local index="$REPO_DIR/templates/base/docs/README.md" file
+  [ -f "$index" ] || { fail "missing templates/base/docs/README.md"; return; }
+  while IFS= read -r file; do
+    grep -Fq "$(basename "$file")" "$index" ||
+      fail "not in templates/base/docs/README.md: ${file#"$REPO_DIR"/}"
+  done < <(find "$REPO_DIR/templates/base" "$REPO_DIR/templates/single" "$REPO_DIR/templates/monorepo" -type f -not -name '.DS_Store')
+}
+
+check_consumers() {
+  "$REPO_DIR/tests/smoke.sh" || fail "consumer projects (tests/smoke.sh)"
+}
+
 check_shell() {
   if command -v shellcheck >/dev/null 2>&1; then
-    shellcheck -x "$REPO_DIR"/bin/*.sh || fail "shellcheck"
+    shellcheck -x "$REPO_DIR"/bin/*.sh "$REPO_DIR"/tests/*.sh || fail "shellcheck"
   else
     printf 'skip     shellcheck not found\n'
   fi
@@ -69,6 +82,8 @@ command -v jq >/dev/null 2>&1 || { echo "error: jq is required" >&2; exit 1; }
 check_json
 check_skills
 check_agents
+check_templates_index
+check_consumers
 check_shell
 check_manifests
 

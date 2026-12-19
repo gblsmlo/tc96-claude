@@ -28,7 +28,7 @@
 - Message format, PR checklist.
 
 ## References
-<!-- Pointers to detail elsewhere, not the content itself. Scaffold with `tc96-claude docs`; see DOCS.example.md. -->
+<!-- Pointers to detail elsewhere, not the content itself. The docs structure: docs/README.md. -->
 - Start here, which doc governs which decision: `docs/index.md`
 - Architecture (layers, direction, boundaries): `ARCHITECTURE.md`
 - Frontend map (layers, placement, state): `docs/FRONTEND.md`
@@ -40,14 +40,6 @@
 - Quality (scale, dimensions; scoreboard, gaps, history): `docs/QUALITY_SCORE.md`
 - Security (topics; registries): `docs/SECURITY.md`
 - Reliability (practices; registries): `docs/RELIABILITY.md`
-
-<!-- Monorepo variant (`tc96-claude docs --monorepo`): add the lines below. -->
-- Capabilities (catalog and edges): `docs/capabilities/index.md`
-- One capability (vertical, doors, features): `docs/capabilities/<c>/<c>.md`
-- Feature specs: `specs/<c>/`
-- Apps, packages and folders: `docs/MONOREPO.md`
-- Data flow with the tools: tc96 Data Flow `monorepo.md` and, with a BFF, `bff.md`
-- Workspace rules: `AGENTS.md` in each workspace
 
 <!--
 Writing rules:

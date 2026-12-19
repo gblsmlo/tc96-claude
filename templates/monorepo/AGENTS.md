@@ -1,0 +1,61 @@
+# AGENTS.md
+
+<!-- One line: what this repo is. No folder map: agents read the repo themselves. -->
+
+## Commands
+- Install: `...`
+- Dev: `...`
+- Test all: `...` · One file: `...`
+- Typecheck / lint: `...`
+
+## Conventions
+<!-- Only decisions the code does not show. -->
+- Use X for Y, not Z (why, in a few words).
+
+## Gotchas
+<!-- Misleading code: old patterns not to copy, folders that look unused but are not. -->
+
+## Testing
+- What must pass before a task is done; the scoped command per level.
+- Level and writing rules: `docs/TESTING.md`.
+
+## Boundaries
+- Always: ...
+- Ask first: adding production dependencies, migrations, ...
+- Never: commit secrets, edit generated files, ...
+
+## Commits and PRs
+- Message format, PR checklist.
+
+## References
+<!-- Pointers to detail elsewhere, not the content itself. The docs structure: docs/README.md. -->
+- Start here, which doc governs which decision: `docs/index.md`
+- Architecture (layers, direction, boundaries): `ARCHITECTURE.md`
+- Frontend map (layers, placement, state): `docs/FRONTEND.md`
+- Data flow, contract, optimistic writes: tc96 Data Flow (`plugins/tc96/docs/data-flow/`), version in `ARCHITECTURE.md`
+- Schemas (kinds, places, derivation, allow-lists): tc96 Schema First (`plugins/tc96/docs/schema-first/`), version in `ARCHITECTURE.md`
+- Client storage (query params, local storage, cookies; key registry): `docs/STORAGE.md`
+- Testing (levels, where tests live and how they run; registries): `docs/TESTING.md`
+- Storybook (story groups; registries): `docs/STORYBOOK.md`
+- Quality (scale, dimensions; scoreboard, gaps, history): `docs/QUALITY_SCORE.md`
+- Security (topics; registries): `docs/SECURITY.md`
+- Reliability (practices; registries): `docs/RELIABILITY.md`
+- Capabilities (catalog and edges): `docs/capabilities/index.md`
+- One capability (vertical, doors, features): `docs/capabilities/<c>.md`
+- Feature specs: `specs/<c>/`
+- Apps, packages and folders: `docs/MONOREPO.md`
+- Data flow with the tools: tc96 Data Flow `monorepo.md` and, with a BFF, `bff.md`
+- Workspace rules: `AGENTS.md` in each workspace
+
+<!--
+Writing rules:
+- Under 200 lines (Anthropic); Codex stops loading at 32 KiB by default.
+- Leave out: secrets, formatting/lint rules (CI owns them), multi-step
+  procedures (skills), rules with no exceptions (hooks or deny rules),
+  personal preferences, one-off tasks.
+- Root file for repo-wide rules; one AGENTS.md per package for its own rules.
+- New doc: `Status:` and `Applies to:` on top, a line in its folder's
+  index.md and a row in the matrix of docs/index.md.
+- Claude Code reads AGENTS.md only when no CLAUDE.md exists: put `@AGENTS.md`
+  at the top of CLAUDE.md to share it.
+-->
