@@ -23,7 +23,7 @@ Four parts, the same contract as `react-review`:
 `RULE-ID` — file:line
 <what is wrong, one sentence>
 Fix: <concrete change>
-See the corresponding satellite.
+See the corresponding section of Bun Test.
 ```
 
 ### Example
@@ -32,15 +32,15 @@ See the corresponding satellite.
 `BUN-TEST-06` — apps/api/test/payment.test.ts:34
 The assertion lives in the catch and the test passes when charge does not throw: no assertion runs.
 Fix: expect.assertions(1) at the top, or switch to await expect(charge(...)).rejects.toThrow(PaymentDeclined).
-See Bun - Tests - Writing and Assertions.
+See Bun Test § 4.
 ```
 
 Rules of the format:
 
-- **ID checked against § 6** before writing.
+- **ID checked against § 13** before writing.
 - **`file:line` always.** For a probe, the evidence is the command's output — paste it, including the exit code when the exit code is the finding (S5).
 - **Concrete fix.** If the suite already has the right pattern in another file, point at that file: extending the established pattern is worth more than introducing a new one.
-- **One satellite link.**
+- **One section link.**
 
 ---
 
@@ -57,4 +57,4 @@ Two cases that are **not** findings, and confusing them burns the report's credi
 - **Absence of a test.** "This module has no test" is a strategy decision, not a rule violation —. Report it as a question, not as a defect.
 - **Assertion style.** `toEqual` where you would use `toStrictEqual` is only a finding if the exact shape is the contract. Without that argument, it is preference.
 
-If the scan finds a recurring, real defect with no matching rule, the right product is a **rule proposal** for [Bun - Tests](../../../docs/bun/bun-tests.md) § 6 — suggested ID, text and the case that motivated it — not a fake citation.
+If the scan finds a recurring, real defect with no matching rule, the right product is a **rule proposal** for [Bun Test](../../../docs/bun/bun-test.md) § 13 — suggested ID, text and the case that motivated it — not a fake citation.

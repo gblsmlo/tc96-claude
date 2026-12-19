@@ -8,8 +8,6 @@ tags:
 docs:
   - /oven-sh/bun
   - ../../docs/bun/bun.md
-  - ../../docs/bun/bun-package-manager.md
-  - ../../docs/bun/bun-bundler-and-build.md
 rules:
   - BUN-CORE
   - BUN-PKG
@@ -25,13 +23,12 @@ Change a dependency, the lockfile or a Bun workspace (add a package, align a ver
 
 | File | Holds | Read at |
 | --- | --- | --- |
-| [Bun](../../docs/bun/bun.md) | § 6 the `BUN-PKG-*` rules | step 1 |
-| [Bun - Package Manager](../../docs/bun/bun-package-manager.md) | the package manager behind the rules | step 1 |
+| [Bun](../../docs/bun/bun.md) | § 28.3 the `BUN-PKG-*` rules; §§ 14–18 the package manager behind them | step 1 |
 | [trusted-dependencies.md](references/trusted-dependencies.md) | the rule that breaks the whole build | step 2 |
 | [lockfile-monorepo-linker.md](references/lockfile-monorepo-linker.md) | lockfile and CI, monorepo, linker, patch and `bunx` | steps 3 and 4 |
 | [self-check.md](references/self-check.md) | the checklist | step 5 |
 | [antipatterns.md](references/antipatterns.md) | the grid, with IDs | any step, to name a finding |
-| [id-map.md](references/id-map.md) | the 43 `BUN-CORE/RT/PKG/SYS-*` by satellite and section | any step, to find a rule |
+| [id-map.md](references/id-map.md) | the 43 `BUN-CORE/RT/PKG/SYS-*` by doc and section | any step, to find a rule |
 | [example.md](references/example.md) | worked case | before the first task |
 | `scripts/probes.sh` | eight probes, with a JSON check of `trustedDependencies` | steps 2 and 5 |
 | project `docs/foundations/` and `docs/stack/` | the rules in force for the prefixes in `rules:`; the plugin note is the fallback | before the first step |
@@ -44,12 +41,12 @@ Change a dependency, the lockfile or a Bun workspace (add a package, align a ver
 | Application code | `bun-runtime`. |
 | Node code that does not run | `bun-migrate`. |
 | Test suite and CI gates | `bun-test-review`. |
-| Bundling and builds | [Bun - Bundler and Build](../../docs/bun/bun-bundler-and-build.md); no skill owns them. |
+| Bundling and builds | [Bun](../../docs/bun/bun.md) §§ 19–23; no skill owns them. |
 | The project's doc for a prefix in `rules:` has another major version, or lists the rule in `local-changes` | Follow the project and report the difference. |
 
 ## Steps
 
-1. **Load the rules.** Read [Bun](../../docs/bun/bun.md) § 6, then [Bun - Package Manager](../../docs/bun/bun-package-manager.md).
+1. **Load the rules.** Read [Bun](../../docs/bun/bun.md) § 28.3, then only the sections of §§ 14–18 the task needs.
 2. **Check `trustedDependencies`.** Read trusted-dependencies.md (`BUN-PKG-03`, `BUN-PKG-04`), then run the probes from the project root:
 
    ```bash

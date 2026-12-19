@@ -4,20 +4,20 @@ description: "The task to note map and the six cuts: write, replace, time, compo
 
 # The six tasks
 
-Each cut assumes step 1 of `SKILL.md` already happened and names the satellite that is missing. The satellite's content is not repeated here: it is cited.
+Each cut assumes step 1 of `SKILL.md` already happened and names the sections that are missing. Their content is not repeated here: it is cited.
 
 ## Task → note map
 
-| The task is… | Satellite | Tree |
+| The task is… | Section | Tree |
 | --- | --- | --- |
-| writing a test, choosing a matcher, modifier, snapshot | [Bun - Tests - Writing and Assertions](../../../docs/bun/bun-tests-writing-and-assertions.md) | — |
-| replacing a dependency: mock, spy, double | [Bun - Tests - Mocks and Time](../../../docs/bun/bun-tests-mocks-and-time.md) | § 5.2 |
-| freezing a date, advancing a timer, timezone | [Bun - Tests - Mocks and Time](../../../docs/bun/bun-tests-mocks-and-time.md) | § 5.3 |
-| testing a React component, DOM, interaction | [Bun - Tests - DOM and Components](../../../docs/bun/bun-tests-dom-and-components.md) | § 5.6 |
-| hooks, preload, setup scope | [Bun - Tests - Lifecycle and Isolation](../../../docs/bun/bun-tests-lifecycle-and-isolation.md) | — |
-| `bunfig.toml [test]`, discovery, filters | [Bun - Tests - Execution and Configuration](../../../docs/bun/bun-tests-execution-and-configuration.md) | — |
-| coverage, reporter, CI workflow | [Bun - Tests - Coverage and CI](../../../docs/bun/bun-tests-coverage-and-ci.md) | § 5.5 |
-| a habit from Jest or Vitest | [Bun - Tests](../../../docs/bun/bun-tests.md) § 5.4 (equivalence map) | § 5.4 |
+| writing a test, choosing a matcher, modifier, snapshot | [Bun Test](../../../docs/bun/bun-test.md) § 4, § 5 | — |
+| replacing a dependency: mock, spy, double | [Bun Test](../../../docs/bun/bun-test.md) § 6 | § 12.2 |
+| freezing a date, advancing a timer, timezone | [Bun Test](../../../docs/bun/bun-test.md) § 7 | — |
+| testing a React component, DOM, interaction | [Bun Test](../../../docs/bun/bun-test.md) § 10 | § 12.3 |
+| hooks, preload, setup scope | [Bun Test](../../../docs/bun/bun-test.md) §§ 8–9 | — |
+| `bunfig.toml [test]`, discovery, filters | [Bun Test](../../../docs/bun/bun-test.md) §§ 2–3 | — |
+| coverage, reporter, CI workflow | [Bun Test](../../../docs/bun/bun-test.md) § 11 | § 12.5 |
+| a habit from Jest or Vitest | [Bun Test](../../../docs/bun/bun-test.md) § 12.4 (equivalence map) | § 12.4 |
 
 ---
 
@@ -36,7 +36,7 @@ Each cut assumes step 1 of `SKILL.md` already happened and names the satellite t
 
 ### 2. Replace a dependency
 
-Walk the tree in [Bun - Tests](../../../docs/bun/bun-tests.md) § 5.2, in this order of preference:
+Walk the tree in [Bun Test](../../../docs/bun/bun-test.md) § 12.2, in this order of preference:
 
 1. **Does the code receive the dependency from outside?** Pass a double. No mock, no global scope, no restoration — it is the way out with nothing to leak.
 2. **Is it a method on an object the test holds?** `spyOn`, **with guaranteed restoration** in the preload — `BUN-TEST-02`.
@@ -58,18 +58,18 @@ Stop signal: if three files mock the same module, the dependency wanted to be a 
 
 ### 4. Test a React component
 
-Check the full recipe in [Bun - Tests - DOM and Components](../../../docs/bun/bun-tests-dom-and-components.md) § 2 before writing the first line — it has four pieces, and three fail silently if missing:
+Check the full recipe in [Bun Test](../../../docs/bun/bun-test.md) § 10.1 before writing the first line — it has four pieces, and three fail silently if missing:
 
 1. `GlobalRegistrator.register` in a preload, never in the test file — `BUN-TEST-07`;
 2. **two** preloads, in this order: happy-dom, then `@testing-library/*` — `BUN-TEST-25`;
 3. `expect.extend(matchers)` from `@testing-library/jest-dom/matchers` — importing the package alone **registers nothing**, `BUN-TEST-12`;
 4. `cleanup` in `afterEach` — `BUN-TEST-26`.
 
-When writing: `await` on every `userEvent`, `findBy*` to wait for an element, `waitFor` only for a condition that is not "the element exists". Before asserting on an asset, `import.meta.env` or CSS, read § 4 of the satellite — that is the boundary with Vite, and the way out is usually to receive configuration through a prop.
+When writing: `await` on every `userEvent`, `findBy*` to wait for an element, `waitFor` only for a condition that is not "the element exists". Before asserting on an asset, `import.meta.env` or CSS, read § 10.5 — that is the boundary with Vite, and the way out is usually to receive configuration through a prop.
 
 ### 5. Configure a project's suite
 
-1. `bunfig.toml`, `[test]` section — the full surface is in [Bun - Tests - Execution and Configuration](../../../docs/bun/bun-tests-execution-and-configuration.md) § 5.
+1. `bunfig.toml`, `[test]` section — the full surface is in [Bun Test](../../../docs/bun/bun-test.md) § 3.
 2. A preload with `afterEach(() => mock.restore())`. It is the line that stops a file written by someone who did not read the docs from leaking a spy into the whole suite.
 3. Scripts: `test` **with no mandatory flag** (the rest goes in `bunfig.toml`), `test:watch`, `test:changed`, `test:ci`, `typecheck`.
 4. If there are components, the two DOM preloads (task 4).
@@ -79,7 +79,7 @@ When writing: `await` on every `userEvent`, `findBy*` to wait for an element, `w
 
 ### 6. Assemble the CI command
 
-Recipe in [Bun - Tests - Coverage and CI](../../../docs/bun/bun-tests-coverage-and-ci.md) § 5. The non-negotiable decisions:
+Recipe in [Bun Test](../../../docs/bun/bun-test.md) §§ 11.3–11.5. The non-negotiable decisions:
 
 - the Bun version **pinned** — `BUN-TEST-15`;
 - `bun ci`, not `bun install` — `BUN-PKG-02`;
@@ -94,6 +94,6 @@ Recipe in [Bun - Tests - Coverage and CI](../../../docs/bun/bun-tests-coverage-a
 
 ## Related
 
-- [Bun - Tests](../../../docs/bun/bun-tests.md) § 5 — the decision trees
+- [Bun Test](../../../docs/bun/bun-test.md) § 12 — the decision trees
 - `runner-traps.md` — what you do not assume from memory
 - `self-check.md` — what to check before delivering

@@ -8,7 +8,6 @@ tags:
 docs:
   - /oven-sh/bun
   - ../../docs/bun/bun.md
-  - ../../docs/bun/bun-runtime-and-apis.md
 rules:
   - BUN-CORE
   - BUN-PKG
@@ -24,17 +23,16 @@ Write or change application code that calls the Bun runtime (files, environment,
 
 | File | Holds | Read at |
 | --- | --- | --- |
-| [Bun](../../docs/bun/bun.md) | § 2 the binary is runtime, package manager, bundler and runner; § 6 the `BUN-CORE-*` rules | step 1 |
-| [Bun - Runtime and APIs](../../docs/bun/bun-runtime-and-apis.md) | the `BUN-RT-*` rules and the API behind them | step 1 |
+| [Bun](../../docs/bun/bun.md) | § 2 the binary is runtime, package manager, bundler and runner; § 28.1 and § 28.2 the `BUN-CORE-*` and `BUN-RT-*` rules; §§ 6–13 the runtime and the API behind them | step 1 |
 | [binary-invariants.md](references/binary-invariants.md) | the five invariants that hold in any task | step 2 |
 | [file-env-process.md](references/file-env-process.md) | file, `.env`, process and shell | step 3 |
 | [hash-and-watch.md](references/hash-and-watch.md) | hashing and passwords, `--watch` × `--hot` | step 4 |
 | [self-check.md](references/self-check.md) | the checklist | step 5 |
 | [antipatterns.md](references/antipatterns.md) | the grid, with IDs | any step, to name a finding |
-| [id-map.md](references/id-map.md) | the 43 `BUN-CORE/RT/PKG/SYS-*` by satellite and section | any step, to find a rule |
+| [id-map.md](references/id-map.md) | the 43 `BUN-CORE/RT/PKG/SYS-*` by doc and section | any step, to find a rule |
 | [example.md](references/example.md) | worked case | before the first task |
 | `scripts/self-check.sh` | runs the mechanical items | step 5 |
-| `scripts/generate-id-map.sh` | regenerates the map across the three runtime, package and migration skills | after a change to the Bun notes |
+| `scripts/generate-id-map.sh` | regenerates the map across the runtime and package skills | after a change to the Bun notes |
 | project `docs/foundations/` and `docs/stack/` | the rules in force for the prefixes in `rules:`; the plugin note is the fallback | before the first step |
 
 ## When this skill stops or hands over
@@ -50,7 +48,7 @@ Write or change application code that calls the Bun runtime (files, environment,
 
 ## Steps
 
-1. **Load the rules.** Read [Bun](../../docs/bun/bun.md) § 2 and § 6, then [Bun - Runtime and APIs](../../docs/bun/bun-runtime-and-apis.md).
+1. **Load the rules.** Read [Bun](../../docs/bun/bun.md) § 2 and § 28.1–28.2, then only the sections of §§ 6–13 the task needs.
 2. **Apply the invariants of the binary.** Read binary-invariants.md. `BUN-CORE-02` costs most: Bun transpiles TypeScript and does not type-check, so a project without `tsc --noEmit` in CI has decorative types.
 3. **File, environment, process and shell.** Read file-env-process.md. The recurring decision is Bun API × `node:*` module, and it flips when the code has to run outside the `bun` process (`BUN-CORE-01`).
 4. **Hashing, passwords, watch.** Read hash-and-watch.md. A password is `Bun.password`, never `createHash`: a generic hash for a password is a security finding, not a style one. `--hot` keeps process state and `--watch` restarts, so a server with global state behaves differently between them ("only reproduces in dev").

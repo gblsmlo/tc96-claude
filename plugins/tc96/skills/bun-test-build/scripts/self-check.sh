@@ -29,7 +29,7 @@ check 11 "a wait targets the ready state, not mere presence"   BUN-TEST-30 '(wai
 check 12 "an absence assertion first proves the entry exists"  BUN-TEST-33 'not\.toContain\('
 
 # Project-level: the jest-dom type augmentation, if any. `void` as the second argument is
-# load-bearing — with `T`, tsc fails with TS2320 on toBeEmpty (Bun - Tests - DOM and Components, 2a).
+# load-bearing — with `T`, tsc fails with TS2320 on toBeEmpty (Bun Test § 10.1).
 aug="$(grep -rlE 'TestingLibraryMatchers' --include='*.d.ts' --include='*.ts' . 2>/dev/null | grep -v node_modules)"
 if [ -n "$aug" ]; then
   bad="$(grep -nE 'TestingLibraryMatchers<[^>]*,[[:space:]]*T[[:space:]]*>' $aug 2>/dev/null)"

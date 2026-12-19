@@ -7,13 +7,7 @@ tags:
   - testing
 docs:
   - /oven-sh/bun
-  - ../../docs/bun/bun-tests.md
-  - ../../docs/bun/bun-tests-writing-and-assertions.md
-  - ../../docs/bun/bun-tests-mocks-and-time.md
-  - ../../docs/bun/bun-tests-dom-and-components.md
-  - ../../docs/bun/bun-tests-lifecycle-and-isolation.md
-  - ../../docs/bun/bun-tests-execution-and-configuration.md
-  - ../../docs/bun/bun-tests-coverage-and-ci.md
+  - ../../docs/bun/bun-test.md
 rules:
   - BUN-PKG
   - BUN-TEST
@@ -25,16 +19,16 @@ Write a test that will exist, or configure a project's suite, under `bun test`: 
 
 ## References
 
-Read the notes of the Bun tests family by the order of step 1. Never load all six satellites: a unit test needs [Bun - Tests](../../docs/bun/bun-tests.md) §§ 2, 6.1 and the writing note only.
+Read the notes of the Bun tests family by the order of step 1. Load only the sections the task needs: a unit test needs [Bun Test](../../docs/bun/bun-test.md) §§ 1, 13.2 and § 4 only.
 
 | File | Holds | Read at |
 | --- | --- | --- |
-| [Bun - Tests](../../docs/bun/bun-tests.md) | § 2 the default is one global shared by every file; § 6.1 the nine silent-violation rules; § 3 import boundaries (`bun:test`, and what Bun does not read: `vite.config.ts`, `jest.config.js`); § 5 the decision trees; § 7 the contract this skill implements | step 1 (§§ 2, 6.1, 3), step 2 (§ 5) |
-| the satellite chosen in by-task.md | the surface the task touches | step 2 |
-| [by-task.md](references/by-task.md) | the task → satellite map and the six cuts (write, replace, time, component, suite, CI) | step 2 |
+| [Bun Test](../../docs/bun/bun-test.md) | § 1 the default is one global shared by every file, and the import boundaries (`bun:test`, and what Bun does not read: `vite.config.ts`, `jest.config.js`); § 13.2 the nine silent-violation rules; § 12 the decision trees; § 15 the contract this skill implements | step 1 (§§ 1, 13.2), step 2 (§ 12) |
+| the sections chosen in by-task.md | the surface the task touches | step 2 |
+| [by-task.md](references/by-task.md) | the task → section map and the six cuts (write, replace, time, component, suite, CI) | step 2 |
 | [runner-traps.md](references/runner-traps.md) | what you do not assume from memory, coming from Jest or Vitest | step 3 |
 | [self-check.md](references/self-check.md) | the checklist, the three commands that require execution, what to deliver | steps 4 and 5 |
-| [id-map.md](references/id-map.md) | the 33 `BUN-TEST-*`: where declared and in which satellite the body lives | any step, to cite |
+| [id-map.md](references/id-map.md) | the 33 `BUN-TEST-*`: doc and section | any step, to cite |
 | [example-session-expiry.md](references/example-session-expiry.md) | worked case, with what was run and what was not verified | before the first task |
 | `scripts/self-check.sh` | runs the checklist over the file you just wrote | step 4 |
 | project `docs/foundations/` and `docs/stack/` | the rules in force for the prefixes in `rules:`; the plugin note is the fallback | before the first step |
@@ -58,8 +52,8 @@ When the boundary is crossed, declare the handoff instead of opining outside thi
 
 ## Steps
 
-1. **Load the base.** Read [Bun - Tests](../../docs/bun/bun-tests.md) § 2, then § 6.1, then § 3.
-2. **Pick the cut.** Read by-task.md: write a new test, replace a dependency, control date and time, test a React component, configure the suite, assemble the CI command. Each cut names the one satellite to load; read [Bun - Tests](../../docs/bun/bun-tests.md) § 5 when in doubt between two APIs.
+1. **Load the base.** Read [Bun Test](../../docs/bun/bun-test.md) § 1, then § 13.2.
+2. **Pick the cut.** Read by-task.md: write a new test, replace a dependency, control date and time, test a React component, configure the suite, assemble the CI command. Each cut names the sections to load; read [Bun Test](../../docs/bun/bun-test.md) § 12 when in doubt between two APIs.
 3. **Check the runner traps.** Read runner-traps.md before writing: each one gives a test that is green and unverified.
 4. **Self-check.** Run the script on the file you wrote, then the three commands of self-check.md that require execution (isolation, `--randomize`, `tsc --noEmit`). If `--randomize` broke after your test, you introduced order dependence (`BUN-TEST-09`); no flag replaces moving the setup into the file. The full diagnosis is `bun-test-review`.
 

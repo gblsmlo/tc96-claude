@@ -8,7 +8,7 @@ tags:
   - code-review
 docs:
   - /oven-sh/bun
-  - ../../docs/bun/bun-tests.md
+  - ../../docs/bun/bun-test.md
 rules:
   - BUN-TEST
 ---
@@ -19,16 +19,16 @@ Give a verdict on a suite that already exists under `bun test`, or the cause of 
 
 ## References
 
-Never load all six satellites; load the one that holds the finding, after you have the cause.
+Load only the sections the finding needs, after you have the cause: § 4 writing, § 5 snapshots, § 6 mocks, § 7 time, § 8 lifecycle, § 9 isolation, § 10 DOM, § 11 coverage and CI.
 
 | File | Holds | Read at |
 | --- | --- | --- |
-| [Bun - Tests](../../docs/bun/bun-tests.md) | § 2 one `globalThis` shared by every file is the default; § 6 and § 6.1 the rules and the nine silent-violation ones; § 5.1 the flakiness tree; § 7 the contract this skill implements | step 1 |
-| [id-map.md](references/id-map.md) | the 33 `BUN-TEST-*`: declaration, satellite of the body, section | before citing |
+| [Bun Test](../../docs/bun/bun-test.md) | § 1 one `globalThis` shared by every file is the default; § 13 and § 13.2 the rules and the nine silent-violation ones; § 12.1 the flakiness tree; § 15 the contract this skill implements | step 1 |
+| [id-map.md](references/id-map.md) | the 33 `BUN-TEST-*`: doc and section | before citing |
 | [probes.md](references/probes.md) | the eight probes, the stops, and what they do not catch | step 2 |
 | [scan-order.md](references/scan-order.md) | the nine scan steps, and the symptom → cause table for flakiness | steps 3 and 4 |
 | [severity-and-report.md](references/severity-and-report.md) | classification, finding format, the finding × opinion cut | step 5 |
-| [antipatterns.md](references/antipatterns.md) | the antipattern grid with ID and satellite | any step, to name a finding |
+| [antipatterns.md](references/antipatterns.md) | the antipattern grid with ID and section | any step, to name a finding |
 | [example-review.md](references/example-review.md) | a whole review, from the probes to the "not verified" | before the first review |
 | `scripts/probes.sh` | runs the mechanical probes; with `--run`, also those that need the suite up | step 2 |
 | `scripts/generate-id-map.sh` | regenerates the map in both bun-test skills | after a change to the Bun tests notes |
@@ -48,7 +48,7 @@ Never load all six satellites; load the one that holds the finding, after you ha
 
 ## Steps
 
-1. **Load the base.** Read [Bun - Tests](../../docs/bun/bun-tests.md) §§ 2, 6, 6.1, then id-map.md, then § 5.1.
+1. **Load the base.** Read [Bun Test](../../docs/bun/bun-test.md) §§ 1, 13, 13.2, then id-map.md, then § 12.1.
 2. **Probe before reading.** Run from the project root:
 
    ```bash

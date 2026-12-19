@@ -328,7 +328,7 @@ The body of this doc is pure Tailwind, faithful to the source. In my stack (`Rea
 | `ref` on the styled component | `forwardRef` | `ref` as a prop — `REACT-REF-03` |
 | where the generic component lives | any `ui/` folder | generic layer with no feature vocabulary — `REACT-ARCH-06`, `React feature folder` |
 | tokens shared between apps | `@theme` copied into each app | `packages/ui` owns the theme — `TW-THEME-08`, `Monorepo com Bun - estrutura e tooling` |
-| bundler | Bun bundler | Vite: Tailwind has a Vite plugin and not a Bun one — `Bun - Bundler e Build` § 10.1 |
+| bundler | Bun bundler | Vite: Tailwind has a Vite plugin and not a Bun one |
 
 ---
 

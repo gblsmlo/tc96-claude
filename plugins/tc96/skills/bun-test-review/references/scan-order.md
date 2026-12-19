@@ -20,24 +20,24 @@ If a step produces a finding that invalidates the next one (the preload does not
 
 ## Flakiness diagnosis: symptom → cause
 
-The full tree is [Bun - Tests](../../../docs/bun/bun-tests.md) § 5.1. The reading of the probes:
+The full tree is [Bun Test](../../../docs/bun/bun-test.md) § 12.1. The reading of the probes:
 
-| Symptom | Likely cause | Rule / satellite |
+| Symptom | Likely cause | Rule / section |
 | --- | --- | --- |
 | Passes alone, fails together, and `--isolate` fixes it | state in the shared global: spy, mocked module, module state | `BUN-TEST-02`, `BUN-TEST-03`, `BUN-TEST-09` |
 | Fails only with `--parallel` | an external resource shared across workers | `BUN-TEST-10` |
 | Fails only with `--parallel`, and it is setup that starts something | preload hooks wrap **each file** | `BUN-TEST-24` |
 | Fails within the same file, depending on order | concurrency with mutable state | `BUN-TEST-23` |
 | A component finds an element from another test | shared `document` without cleanup | `BUN-TEST-26` |
-| Intermittent failure with no order pattern | a missing `await`, or a real timer | [Bun - Tests - DOM and Components](../../../docs/bun/bun-tests-dom-and-components.md) § 3 |
+| Intermittent failure with no order pattern | a missing `await`, or a real timer | [Bun Test](../../../docs/bun/bun-test.md) § 10.2 |
 | Passes on every laptop, fails only on the (slower) CI runner, and the diff shows the loading state | a wait satisfied by the loading render | `BUN-TEST-30` |
 | Same, and the message is about the data rather than the wait | a polling helper that gave up silently | `BUN-TEST-31` |
 | Same, and a log or event is missing right after the call | the effect lands after the response; nothing waits for it | `BUN-TEST-33` |
 | Same, and a `Bun.sleep(n)` precedes the assertion | `n` was tuned on a fast machine | `BUN-TEST-32` |
 | Snapshot fails on every run | a non-deterministic field | `BUN-TEST-19` |
 | A test "disappeared" from the report | `.skip`, or a file outside the pattern | `BUN-TEST-11`, `BUN-TEST-01` |
-| All tests green and exit ≠ 0 | an unhandled error outside a test | [Bun - Tests - Execution and Configuration](../../../docs/bun/bun-tests-execution-and-configuration.md) § 6 |
-| `beforeAll` failed and the report shows "skip" | a hook error skips the whole scope | [Bun - Tests - Lifecycle and Isolation](../../../docs/bun/bun-tests-lifecycle-and-isolation.md) § 2 |
+| All tests green and exit ≠ 0 | an unhandled error outside a test | [Bun Test](../../../docs/bun/bun-test.md) § 1 (exit code) |
+| `beforeAll` failed and the report shows "skip" | a hook error skips the whole scope | [Bun Test](../../../docs/bun/bun-test.md) § 8 |
 
 **`test.serial` never resolves a dependency between files** — it sequences within the file. If the fix proposed by someone (or by you) is `test.serial` for a test that depends on another file, it is wrong: `BUN-TEST-09`.
 
@@ -47,6 +47,6 @@ The full tree is [Bun - Tests](../../../docs/bun/bun-tests.md) § 5.1. The readi
 
 ## Related
 
-- [Bun - Tests](../../../docs/bun/bun-tests.md) § 5.1 — the full flakiness tree
+- [Bun Test](../../../docs/bun/bun-test.md) § 12.1 — the full flakiness tree
 - `probes.md` — what to run first
 - `severity-and-report.md` — classify and report

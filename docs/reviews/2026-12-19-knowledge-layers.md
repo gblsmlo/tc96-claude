@@ -60,8 +60,6 @@ and `WRITE-03`. Paths are relative to `plugins/tc96/` of the plugin source.
 
 | Where | Duplicated IDs |
 | --- | --- |
-| `docs/bun/bun.md` against its leaves | the `BUN-BUILD`, `BUN-PKG`, `BUN-RT`, `BUN-SYS` and `BUN-TEST` IDs of `bun-bundler-and-build.md`, `bun-package-manager.md`, `bun-runtime-and-apis.md`, `bun-shell-ffi-and-node-compat.md`, `bun-tests.md` |
-| `docs/bun/bun-tests.md` against its 6 sub-files | all 33 `BUN-TEST-*` (also in this repository's `templates/base/docs/stack/bun/`) |
 | `docs/elysia/elysia.md` against its leaves | `ELYSIA-TYPE`, `ELYSIA-LIFE` and `ELYSIA-CORE` IDs |
 | `docs/react/react-js.md` against its leaves | `REACT-EFFECT`, `REACT-FORM-03`, `REACT-PAT`, `REACT-ASYNC`, `REACT-PERF-01`, `REACT-RSC`, `REACT-DOM-01` |
 | `docs/react/react-rules-of-react.md` against `react-js.md` and `react-hooks.md` | `REACT-CALL-01`, `REACT-CALL-02`, `REACT-HOOK-01` to `03`, the `REACT-PURE` IDs |

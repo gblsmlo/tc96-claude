@@ -48,24 +48,24 @@ reached production.
 `BUN-TEST-01` — apps/api/test/webhookTests.ts
 S1: the name matches no discovery pattern. The file never ran, and nothing warns.
 Fix: rename to webhook.test.ts. Run it afterwards: it may have been red for months.
-See Bun - Tests - Execution and Configuration.
+See Bun Test § 2.
 
 `BUN-TEST-06` — apps/api/test/payment.test.ts:34
 The assertion lives in the catch and the test passes when charge does not throw: no assertion runs.
 Fix: expect.assertions(1) at the top, or switch to
  await expect(charge(...)).rejects.toThrow(PaymentDeclined).
-See Bun - Tests - Writing and Assertions.
+See Bun Test § 4.
 
 `BUN-TEST-28` — bunfig.toml:8
 S5: coverageThreshold declared on `statements`, which is not the metric evaluated.
 The gate has never failed.
 Fix: use `lines`/`functions`, and keep the `text` reporter in the list (BUN-TEST-27).
-See Bun - Tests - Coverage and CI.
+See Bun Test § 11.
 
 `BUN-TEST-05` — .github/workflows/ci.yml:29
 S7: `bun test -u` in CI rewrites the snapshots on every run: they never fail.
 Fix: remove the -u. Updating a snapshot is a local, reviewed act.
-See Bun - Tests - Writing and Assertions.
+See Bun Test § 5.
 
 ### High (2)
 
@@ -75,12 +75,12 @@ S6 + S2: the preload does not restore mocks, and `bun test --randomize` fails. T
  signature of that leak).
 Fix: afterEach(() => mock.restore()) in the preload — one line that closes the whole class.
  Then run --randomize again: whatever still fails is real order dependence.
-See Bun - Tests - Mocks and Time.
+See Bun Test § 6.
 
 `BUN-TEST-08` — apps/web/test/cart.test.ts:12
 S7: test.only committed. If CI runs that file, it runs 1 test out of N.
 Fix: remove it.
-See Bun - Tests - Writing and Assertions.
+See Bun Test § 2.
 
 ### Not a finding (recorded)
 

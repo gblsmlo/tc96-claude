@@ -1,7 +1,7 @@
 ---
 generated-by: skills/bun/bun-runtime/scripts/generate-id-map.sh
-description: Index of the BUN-CORE, BUN-RT, BUN-PKG and BUN-SYS rules by satellite note and section.
-generated-at: 2026-12-17
+description: Index of the BUN-CORE, BUN-RT, BUN-PKG and BUN-SYS rules by doc and section.
+generated-at: 2026-12-19
 ---
 
 # ID map `BUN-CORE/RT/PKG/SYS-*`
@@ -10,48 +10,48 @@ An index, not a copy. The `BUN-TEST-*` family is **not** here: it has a generato
 of its own, in `bun-test-review/scripts/generate-id-map.sh`.
 Regenerate with `bash skills/bun/bun-runtime/scripts/generate-id-map.sh`.
 
-| ID | Satellite | Section |
+| ID | Doc | Section |
 | --- | --- | --- |
-| `BUN-CORE-01` | [Bun](../../../docs/bun/bun.md) | 6. Normative rules |
-| `BUN-CORE-02` | [Bun](../../../docs/bun/bun.md) | 6. Normative rules |
-| `BUN-CORE-03` | [Bun](../../../docs/bun/bun.md) | 6. Normative rules |
-| `BUN-CORE-04` | [Bun](../../../docs/bun/bun.md) | 6. Normative rules |
-| `BUN-CORE-05` | [Bun](../../../docs/bun/bun.md) | 6. Normative rules |
-| `BUN-CORE-06` | [Bun](../../../docs/bun/bun.md) | 6. Normative rules |
-| `BUN-CORE-07` | [Bun](../../../docs/bun/bun.md) | 6. Normative rules |
-| `BUN-PKG-01` | [Bun - Package Manager](../../../docs/bun/bun-package-manager.md) | 3. Lockfile: `bun.lock` is text, and the CI command is not `bun install` |
-| `BUN-PKG-02` | [Bun - Package Manager](../../../docs/bun/bun-package-manager.md) | 3. Lockfile: `bun.lock` is text, and the CI command is not `bun install` |
-| `BUN-PKG-03` | [Bun - Package Manager](../../../docs/bun/bun-package-manager.md) | 4. Lifecycle scripts and `trustedDependencies`: the security point of this note |
-| `BUN-PKG-04` | [Bun - Package Manager](../../../docs/bun/bun-package-manager.md) | 4. Lifecycle scripts and `trustedDependencies`: the security point of this note |
-| `BUN-PKG-05` | [Bun - Package Manager](../../../docs/bun/bun-package-manager.md) | 2. `bun install`: what it does, and what it does not |
-| `BUN-PKG-06` | [Bun - Package Manager](../../../docs/bun/bun-package-manager.md) | 6. Monorepo: workspaces, catalogs and `--filter` |
-| `BUN-PKG-07` | [Bun - Package Manager](../../../docs/bun/bun-package-manager.md) | 6. Monorepo: workspaces, catalogs and `--filter` |
-| `BUN-PKG-08` | [Bun - Package Manager](../../../docs/bun/bun-package-manager.md) | 7. Controlling what you did not declare: `overrides` and `bun patch` |
-| `BUN-PKG-09` | [Bun - Package Manager](../../../docs/bun/bun-package-manager.md) | 7. Controlling what you did not declare: `overrides` and `bun patch` |
-| `BUN-PKG-10` | [Bun - Package Manager](../../../docs/bun/bun-package-manager.md) | 5. `node_modules` layout: hoisted × isolated |
-| `BUN-PKG-11` | [Bun - Package Manager](../../../docs/bun/bun-package-manager.md) | 9. `bun x` / `bunx`: running without installing |
-| `BUN-PKG-12` | [Bun - Package Manager](../../../docs/bun/bun-package-manager.md) | 6. Monorepo: workspaces, catalogs and `--filter` |
-| `BUN-RT-01` | [Bun - Runtime and APIs](../../../docs/bun/bun-runtime-and-apis.md) | 3. Files: `Bun.file`, `Bun.write` and where `node:fs` is still mandatory |
-| `BUN-RT-02` | [Bun - Runtime and APIs](../../../docs/bun/bun-runtime-and-apis.md) | 3. Files: `Bun.file`, `Bun.write` and where `node:fs` is still mandatory |
-| `BUN-RT-03` | [Bun - Runtime and APIs](../../../docs/bun/bun-runtime-and-apis.md) | 3. Files: `Bun.file`, `Bun.write` and where `node:fs` is still mandatory |
-| `BUN-RT-04` | [Bun - Runtime and APIs](../../../docs/bun/bun-runtime-and-apis.md) | 3. Files: `Bun.file`, `Bun.write` and where `node:fs` is still mandatory |
-| `BUN-RT-05` | [Bun - Runtime and APIs](../../../docs/bun/bun-runtime-and-apis.md) | 4. Environment: `.env`, precedence and why `Bun.env` is no different from `process.env` |
-| `BUN-RT-06` | [Bun - Runtime and APIs](../../../docs/bun/bun-runtime-and-apis.md) | 4. Environment: `.env`, precedence and why `Bun.env` is no different from `process.env` |
-| `BUN-RT-07` | [Bun - Runtime and APIs](../../../docs/bun/bun-runtime-and-apis.md) | 4. Environment: `.env`, precedence and why `Bun.env` is no different from `process.env` |
-| `BUN-RT-08` | [Bun - Runtime and APIs](../../../docs/bun/bun-runtime-and-apis.md) | 5. Processes: `Bun.spawn` × `Bun.spawnSync` |
-| `BUN-RT-09` | [Bun - Runtime and APIs](../../../docs/bun/bun-runtime-and-apis.md) | 5. Processes: `Bun.spawn` × `Bun.spawnSync` |
-| `BUN-RT-10` | [Bun - Runtime and APIs](../../../docs/bun/bun-runtime-and-apis.md) | 6. Hashing and passwords: three APIs that are not interchangeable |
-| `BUN-RT-11` | [Bun - Runtime and APIs](../../../docs/bun/bun-runtime-and-apis.md) | 7. `--watch` × `--hot`: the difference is the semantics of state |
-| `BUN-RT-12` | [Bun - Runtime and APIs](../../../docs/bun/bun-runtime-and-apis.md) | 2. Execution, module resolution and ESM/CJS interop |
-| `BUN-SYS-01` | [Bun - Shell, FFI and Node Compat](../../../docs/bun/bun-shell-ffi-and-node-compat.md) | 2. `Bun.$`: bash reimplemented in-process, safe by default |
-| `BUN-SYS-02` | [Bun - Shell, FFI and Node Compat](../../../docs/bun/bun-shell-ffi-and-node-compat.md) | 2. `Bun.$`: bash reimplemented in-process, safe by default |
-| `BUN-SYS-03` | [Bun - Shell, FFI and Node Compat](../../../docs/bun/bun-shell-ffi-and-node-compat.md) | 2. `Bun.$`: bash reimplemented in-process, safe by default |
-| `BUN-SYS-04` | [Bun - Shell, FFI and Node Compat](../../../docs/bun/bun-shell-ffi-and-node-compat.md) | 2. `Bun.$`: bash reimplemented in-process, safe by default |
-| `BUN-SYS-05` | [Bun - Shell, FFI and Node Compat](../../../docs/bun/bun-shell-ffi-and-node-compat.md) | 3. `bun:ffi`: experimental, and the doc says not to use it in production |
-| `BUN-SYS-06` | [Bun - Shell, FFI and Node Compat](../../../docs/bun/bun-shell-ffi-and-node-compat.md) | 4. `Worker`: real parallelism, also marked experimental |
-| `BUN-SYS-07` | [Bun - Shell, FFI and Node Compat](../../../docs/bun/bun-shell-ffi-and-node-compat.md) | 5. The compatibility matrix: where compatibility ends |
-| `BUN-SYS-08` | [Bun - Shell, FFI and Node Compat](../../../docs/bun/bun-shell-ffi-and-node-compat.md) | 5. The compatibility matrix: where compatibility ends |
-| `BUN-SYS-09` | [Bun - Shell, FFI and Node Compat](../../../docs/bun/bun-shell-ffi-and-node-compat.md) | 5. The compatibility matrix: where compatibility ends |
-| `BUN-SYS-10` | [Bun - Shell, FFI and Node Compat](../../../docs/bun/bun-shell-ffi-and-node-compat.md) | 5. The compatibility matrix: where compatibility ends |
-| `BUN-SYS-11` | [Bun - Shell, FFI and Node Compat](../../../docs/bun/bun-shell-ffi-and-node-compat.md) | 6. Deploy: image, memory, signals and environment |
-| `BUN-SYS-12` | [Bun - Shell, FFI and Node Compat](../../../docs/bun/bun-shell-ffi-and-node-compat.md) | 6. Deploy: image, memory, signals and environment |
+| `BUN-CORE-01` | [Bun](../../../docs/bun/bun.md) | 2. Mental model |
+| `BUN-CORE-02` | [Bun](../../../docs/bun/bun.md) | 7. Modules, TypeScript and JSX |
+| `BUN-CORE-03` | [Bun](../../../docs/bun/bun.md) | 2. Mental model |
+| `BUN-CORE-04` | [Bun](../../../docs/bun/bun.md) | 7. Modules, TypeScript and JSX |
+| `BUN-CORE-05` | [Bun](../../../docs/bun/bun.md) | 26. Node.js compatibility |
+| `BUN-CORE-06` | [Bun](../../../docs/bun/bun.md) | 5. Decision trees |
+| `BUN-CORE-07` | [Bun](../../../docs/bun/bun.md) | 6. Running code |
+| `BUN-RT-01` | [Bun](../../../docs/bun/bun.md) | 8. Reading and writing files |
+| `BUN-RT-02` | [Bun](../../../docs/bun/bun.md) | 8. Reading and writing files |
+| `BUN-RT-03` | [Bun](../../../docs/bun/bun.md) | 8. Reading and writing files |
+| `BUN-RT-04` | [Bun](../../../docs/bun/bun.md) | 8. Reading and writing files |
+| `BUN-RT-05` | [Bun](../../../docs/bun/bun.md) | 9. Environment variables |
+| `BUN-RT-06` | [Bun](../../../docs/bun/bun.md) | 9. Environment variables |
+| `BUN-RT-07` | [Bun](../../../docs/bun/bun.md) | 9. Environment variables |
+| `BUN-RT-08` | [Bun](../../../docs/bun/bun.md) | 8. Reading and writing files |
+| `BUN-RT-09` | [Bun](../../../docs/bun/bun.md) | 10. Processes |
+| `BUN-RT-10` | [Bun](../../../docs/bun/bun.md) | 11. Hashing and passwords |
+| `BUN-RT-11` | [Bun](../../../docs/bun/bun.md) | 6. Running code |
+| `BUN-RT-12` | [Bun](../../../docs/bun/bun.md) | 7. Modules, TypeScript and JSX |
+| `BUN-PKG-01` | [Bun](../../../docs/bun/bun.md) | 14. Install and CI |
+| `BUN-PKG-02` | [Bun](../../../docs/bun/bun.md) | 14. Install and CI |
+| `BUN-PKG-03` | [Bun](../../../docs/bun/bun.md) | 15. Lifecycle scripts and trustedDependencies |
+| `BUN-PKG-04` | [Bun](../../../docs/bun/bun.md) | 15. Lifecycle scripts and trustedDependencies |
+| `BUN-PKG-05` | [Bun](../../../docs/bun/bun.md) | 14. Install and CI |
+| `BUN-PKG-06` | [Bun](../../../docs/bun/bun.md) | 17. Workspaces and catalogs |
+| `BUN-PKG-07` | [Bun](../../../docs/bun/bun.md) | 17. Workspaces and catalogs |
+| `BUN-PKG-08` | [Bun](../../../docs/bun/bun.md) | 18. Overrides, patches and inspection |
+| `BUN-PKG-09` | [Bun](../../../docs/bun/bun.md) | 18. Overrides, patches and inspection |
+| `BUN-PKG-10` | [Bun](../../../docs/bun/bun.md) | 16. node_modules layout |
+| `BUN-PKG-11` | [Bun](../../../docs/bun/bun.md) | 5. Decision trees |
+| `BUN-PKG-12` | [Bun](../../../docs/bun/bun.md) | 17. Workspaces and catalogs |
+| `BUN-SYS-01` | [Bun](../../../docs/bun/bun.md) | 24. Bun Shell |
+| `BUN-SYS-02` | [Bun](../../../docs/bun/bun.md) | 24. Bun Shell |
+| `BUN-SYS-03` | [Bun](../../../docs/bun/bun.md) | 24. Bun Shell |
+| `BUN-SYS-04` | [Bun](../../../docs/bun/bun.md) | 24. Bun Shell |
+| `BUN-SYS-05` | [Bun](../../../docs/bun/bun.md) | 25. FFI and Workers |
+| `BUN-SYS-06` | [Bun](../../../docs/bun/bun.md) | 25. FFI and Workers |
+| `BUN-SYS-07` | [Bun](../../../docs/bun/bun.md) | 26. Node.js compatibility |
+| `BUN-SYS-08` | [Bun](../../../docs/bun/bun.md) | 26. Node.js compatibility |
+| `BUN-SYS-09` | [Bun](../../../docs/bun/bun.md) | 26. Node.js compatibility |
+| `BUN-SYS-10` | [Bun](../../../docs/bun/bun.md) | 26. Node.js compatibility |
+| `BUN-SYS-11` | [Bun](../../../docs/bun/bun.md) | 27. Containers and graceful shutdown |
+| `BUN-SYS-12` | [Bun](../../../docs/bun/bun.md) | 27. Containers and graceful shutdown |
