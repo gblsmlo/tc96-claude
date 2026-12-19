@@ -23,14 +23,14 @@ Status: draft · Applies to: ...
 | Dimension | Evidence | Source |
 |---|---|---|
 | Tests | ... | [TESTING.md](TESTING.md) |
-| Boundaries | ... | [tc96 Feature Architecture § 13](https://github.com/gblsmlo/tc96-claude/blob/main/plugins/tc96/docs/architecture/feature-architecture.md#13-enforcement) |
+| Boundaries | ... | [Feature Architecture § 13](foundations/architecture.md#13-enforcement) |
 | Code health | ... | ... |
 | Security | ... | [SECURITY.md](SECURITY.md) |
 | Reliability | ... | [RELIABILITY.md](RELIABILITY.md) |
-| Performance | ... | ... |
-| Accessibility | ... | ... |
-| Documentation | ... | ... |
-| Delivery | ... | ... |
+| Performance | ... | [foundations/performance.md](foundations/performance.md) |
+| Accessibility | ... | [foundations/accessibility.md](foundations/accessibility.md) |
+| Documentation | ... | [foundations/documentation.md](foundations/documentation.md) |
+| Delivery | ... | [OPERATIONS.md](OPERATIONS.md) |
 
 ## Registries
 

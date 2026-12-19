@@ -53,6 +53,36 @@ check_templates_index() {
   done < <(find "$REPO_DIR/templates/base" "$REPO_DIR/templates/single" "$REPO_DIR/templates/monorepo" -type f -not -name '.DS_Store')
 }
 
+# Prints "<file>\t<target>" for each relative Markdown link outside code.
+relative_links() {
+  awk '
+    /^[ \t]*```/ { fence = !fence; next }
+    fence { next }
+    {
+      line = $0
+      gsub(/`[^`]*`/, "", line)
+      while (match(line, /\]\([^)[:space:]]+\)/)) {
+        target = substr(line, RSTART + 2, RLENGTH - 3)
+        line = substr(line, RSTART + RLENGTH)
+        if (target ~ /^[a-z]+:/ || target ~ /^#/) continue
+        sub(/#.*/, "", target)
+        print FILENAME "\t" target
+      }
+    }
+  ' "$@"
+}
+
+# The installed consumers are what a project gets, so their links must resolve.
+check_links() {
+  local doc file target
+  while IFS= read -r doc; do
+    while IFS="$(printf '\t')" read -r file target; do
+      [ -e "$(dirname "$file")/$target" ] ||
+        fail "broken link in ${file#"$REPO_DIR"/}: $target"
+    done < <(relative_links "$doc")
+  done < <(find "$REPO_DIR/tests/consumers" -name '*.md')
+}
+
 check_consumers() {
   "$REPO_DIR/tests/smoke.sh" || fail "consumer projects (tests/smoke.sh)"
 }
@@ -84,6 +114,7 @@ check_skills
 check_agents
 check_templates_index
 check_consumers
+check_links
 check_shell
 check_manifests
 

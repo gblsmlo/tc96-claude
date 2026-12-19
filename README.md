@@ -46,18 +46,22 @@ tc96-claude/
 ├── machines/                     # per-machine settings overrides
 │   └── <hostname>.settings.json
 ├── templates/                    # files a new project starts with
-│   ├── base/                     # every project: CLAUDE.md, ARCHITECTURE.md,
-│   │   │                         #   .claude/settings.json, docs/
-│   │   └── docs/README.md        # index of the docs/ template structure
-│   ├── single/                   # added on top of base for a single app: AGENTS.md
+│   ├── base/                     # every project: CLAUDE.md, .claude/settings.json, docs/
+│   │   └── docs/
+│   │       ├── README.md         # index of the docs/ template structure
+│   │       ├── foundations/      # the disciplines, copied into each project
+│   │       ├── stack/            # how each tool applies them
+│   │       └── decisions/        # decision records
+│   ├── single/                   # added on top of base for a single app: AGENTS.md,
+│   │                             #   ARCHITECTURE.md, BACKEND.md, specs/
 │   ├── monorepo/                 # added on top of base for a monorepo: AGENTS.md,
-│   │                             #   MONOREPO.md, capability catalog
+│   │                             #   ARCHITECTURE.md, MONOREPO.md, capability catalog
 │   └── capability/               # one capability: docs/capabilities/__c__.md, specs/__c__/
 ├── bin/
 │   ├── install.sh                # links home/, writes settings, installs plugin
 │   ├── new-project.sh            # copies templates/ into a project
 │   ├── doctor.sh                 # checks this machine against the repo
-│   ├── validate.sh               # the gate: JSON, skills, agents, shell, manifests
+│   ├── validate.sh               # the gate: JSON, skills, agents, links, shell, manifests
 │   └── lib.sh                    # shared by install.sh and doctor.sh
 ├── tests/
 │   ├── smoke.sh                  # installs each consumer project and checks it
@@ -162,13 +166,20 @@ tc96-claude/
   every agent reads the same rules.
 - `.claude/settings.json` denies reading `.env` files from the start.
 - `base/` holds what every project gets as is. A file that differs by kind
-  of project, like `AGENTS.md`, has one version in `single/` and one in
-  `monorepo/`, and none in `base/`. `monorepo/` also holds what only a
+  of project, like `AGENTS.md` and `ARCHITECTURE.md`, has one version in
+  `single/` and one in `monorepo/`, and none in `base/`. `monorepo/` also holds what only a
   monorepo has. `capability/` is one capability, with `__c__` in paths and
   `{{c}}` in text replaced by its key.
 - `base/docs/README.md` lists every file of `base/`, `single/` and
   `monorepo/`; a file
   added or removed there changes the index in the same commit.
+- A consumer project is self-contained: a template links only to files the
+  project will have, or to public pages. The disciplines a project follows
+  are copied into `base/docs/foundations/`, and the guides of each tool into
+  `base/docs/stack/`, each with `version`, `origin` and `local-changes` in its
+  frontmatter. From then on the project owns its copy and changes it through
+  a decision record. `bin/validate.sh` fails on a relative link, in a
+  template or a consumer, whose file does not exist.
 
 ### Scripts (`bin/`)
 
@@ -251,7 +262,7 @@ following `docs/README.md`.
 
 | Task                                      | Command                           | Expected time    |
 | ----------------------------------------- | --------------------------------- | ---------------- |
-| Validate JSON, skills, shell, manifests   | `bin/validate.sh`                 | under 30 s       |
+| Validate JSON, skills, links, shell, manifests | `bin/validate.sh`                 | under 30 s       |
 | Preview the install                       | `bin/install.sh --dry-run`        | under 5 s        |
 | Install on this machine                   | `bin/install.sh`                  | under 30 s       |
 | Check this machine                        | `bin/doctor.sh`                   | under 10 s       |

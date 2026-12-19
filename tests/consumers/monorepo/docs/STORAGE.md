@@ -10,7 +10,7 @@ Status: draft · Applies to: ...
 
 | Type | Here | Source |
 |---|---|---|
-| URL: path and query params | ... | [tc96 TanStack Router, search params](https://github.com/gblsmlo/tc96-claude/blob/main/plugins/tc96/docs/tanstack/tanstack-router-search-params.md) |
+| URL: path and query params | ... | [TanStack Router, search params](stack/tanstack/tanstack-router-search-params.md) |
 | Memory | ... | ... |
 | Local storage | ... | ... |
 | Session storage | ... | ... |

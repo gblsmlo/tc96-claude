@@ -4,7 +4,7 @@ Status: planned · Capability: billing · PR: —
 
 ## Sentence
 
-<!-- Who can do what, and how we know it is done. What makes it a feature of billing: tc96 Feature Architecture § 2, "Is it a feature?". -->
+<!-- Who can do what, and how we know it is done. What makes it a feature of billing: Feature Architecture § 2, "Is it a feature?". -->
 
 ## Acceptance criteria
 
@@ -22,7 +22,7 @@ Status: planned · Capability: billing · PR: —
 
 ## Actions
 
-<!-- One row per write or read: tc96 Data Flow § 11. -->
+<!-- One row per write or read: Data Flow § 11. -->
 
 | Action | Route | Input | Optimistic change | Service command | Refusals handled | Reconcile |
 |---|---|---|---|---|---|---|

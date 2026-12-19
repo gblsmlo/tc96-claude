@@ -12,7 +12,7 @@ Status: draft · Applies to: ...
 |---|---|---|
 | Timeouts | ... | ... |
 | Retries and backoff | ... | ... |
-| Idempotency | ... | [tc96 Data Flow, `DF-06`, `DF-07`](https://github.com/gblsmlo/tc96-claude/blob/main/plugins/tc96/docs/data-flow/README.md#9-normative-rules-df-) |
+| Idempotency | ... | [Data Flow, `DF-06`, `DF-07`](foundations/data-flow.md#9-normative-rules-df-) |
 | Overload and limits | ... | ... |
 | Isolation and circuit breakers | ... | ... |
 | Degradation and fallback | ... | ... |

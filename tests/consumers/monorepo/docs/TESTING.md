@@ -2,22 +2,22 @@
 
 Status: draft · Applies to: ...
 
-<!-- How this project proves that its rules hold: where each level lives and how it runs, then the registries. What a level is and how a test is written live in the sources, never here. -->
+<!-- How this project proves that its rules hold: where each level lives and how it runs, then the registries. What a level is and how a test is written live in foundations/testing.md and the stack guides, never here. -->
 
 ## Levels
 
-<!-- "Here": what this project proves at that level. "Source": the doc that defines it. -->
+<!-- "Here": what this project proves at that level. "Source": the doc that defines it, then the guide of the tool that runs it. -->
 
 | Level | Here | Source |
 |---|---|---|
-| Static | ... | ... |
-| Unit | ... | [tc96 Bun tests](https://github.com/gblsmlo/tc96-claude/blob/main/plugins/tc96/docs/bun/bun-tests.md) |
-| Integration | ... | [tc96 Bun tests](https://github.com/gblsmlo/tc96-claude/blob/main/plugins/tc96/docs/bun/bun-tests.md) |
-| Contract | ... | [tc96 Schema First § 10](https://github.com/gblsmlo/tc96-claude/blob/main/plugins/tc96/docs/schema-first/README.md#10-proofs) |
-| Component | ... | [STORYBOOK.md](STORYBOOK.md) |
-| End-to-end | ... | [tc96 Playwright](https://github.com/gblsmlo/tc96-claude/blob/main/plugins/tc96/docs/playwright/README.md) |
-| Accessibility | ... | ... |
-| Load | ... | ... |
+| Static | ... | [foundations/testing.md § 1](foundations/testing.md#1-levels); [stack/lint-enforcement.md](stack/lint-enforcement.md) |
+| Unit | ... | [foundations/testing.md § 1](foundations/testing.md#1-levels); [stack/bun/bun-tests.md](stack/bun/bun-tests.md) |
+| Integration | ... | [foundations/testing.md § 1](foundations/testing.md#1-levels); [stack/bun/bun-tests.md](stack/bun/bun-tests.md) |
+| Contract | ... | [foundations/schema-first.md § 10](foundations/schema-first.md#10-proofs) |
+| Component | ... | [foundations/testing.md § 1](foundations/testing.md#1-levels); [STORYBOOK.md](STORYBOOK.md) |
+| End-to-end | ... | [foundations/testing.md § 1](foundations/testing.md#1-levels), `TEST-01` |
+| Accessibility | ... | [foundations/accessibility.md](foundations/accessibility.md) |
+| Load | ... | [foundations/performance.md](foundations/performance.md), `PERF-07` |
 
 ## By unit
 
@@ -30,7 +30,7 @@ Status: draft · Applies to: ...
 
 ### Where tests live and how they run
 
-<!-- One row per level. Scoped local runs: tc96 test scope. -->
+<!-- One row per level. Scoped local runs: `TEST-08`; with Bun, stack/test-scope.md. -->
 
 | Level | Location | Naming | Scoped command | Expected time | Runs in |
 |---|---|---|---|---|---|
@@ -61,4 +61,5 @@ Status: draft · Applies to: ...
 
 | Decision | Doc |
 |---|---|
-| Scoped local runs, the full suite in CI | [tc96 test scope](https://github.com/gblsmlo/tc96-claude/blob/main/plugins/tc96/docs/testing/test-scope.md) |
+| Test levels and rules | [foundations/testing.md](foundations/testing.md) |
+| Scoped local runs, the full suite in CI | [foundations/testing.md, `TEST-08`](foundations/testing.md#2-rules-test-); with Bun, [stack/test-scope.md](stack/test-scope.md) |

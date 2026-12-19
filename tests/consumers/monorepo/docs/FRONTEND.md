@@ -57,8 +57,8 @@ Status: draft · Applies to: ...
 
 | Decision | Doc |
 |---|---|
-| Layers, contract, reconcile | [tc96 Data Flow](https://github.com/gblsmlo/tc96-claude/blob/main/plugins/tc96/docs/data-flow/README.md#2-layers-and-the-trust-boundary) |
-| Server functions, queries, mutations, server or client | [tc96 Data Flow, BFF](https://github.com/gblsmlo/tc96-claude/blob/main/plugins/tc96/docs/data-flow/bff.md) |
-| Client app tree | [tc96 Feature Architecture § 8.2](https://github.com/gblsmlo/tc96-claude/blob/main/plugins/tc96/docs/architecture/feature-architecture.md#82-client-app-appsweb-appsadmin) |
-| Feature folder: barrel, aliases, the route composes | [tc96 React feature folder](https://github.com/gblsmlo/tc96-claude/blob/main/plugins/tc96/docs/react/react-feature-folder.md) |
-| Query params | [tc96 TanStack Router, search params](https://github.com/gblsmlo/tc96-claude/blob/main/plugins/tc96/docs/tanstack/tanstack-router-search-params.md) |
+| Layers, contract, reconcile | [Data Flow](foundations/data-flow.md#2-layers-and-the-trust-boundary) |
+| Server functions, queries, mutations, server or client | [Data Flow, BFF](foundations/data-flow-bff.md) |
+| Client app tree | [Feature Architecture § 8.2](foundations/architecture.md#82-client-app-appsweb-appsadmin) |
+| Feature folder: barrel, aliases, the route composes | [React feature folder](stack/react/react-feature-folder.md) |
+| Query params | [TanStack Router, search params](stack/tanstack/tanstack-router-search-params.md) |

@@ -16,37 +16,35 @@ decide: the cell is the doc that governs it.
 ## Decision matrix
 
 Paths are relative to `docs/` unless they start with `/`. A dash means the
-decision does not exist in that architecture. A tc96 discipline is linked
-from `/ARCHITECTURE.md`, "Decisions in force".
+decision does not exist in that architecture. The foundations in force and
+their versions: `foundations/README.md`.
 
 | Deciding… | Single app | Monorepo, feature-based | Monorepo + BFF |
 |---|---|---|---|
 | layers, direction, boundaries | `/ARCHITECTURE.md` | `/ARCHITECTURE.md` | `/ARCHITECTURE.md` |
+| what a rule means, and why | `foundations/` | `foundations/` | `foundations/` |
+| what a word means | `foundations/glossary.md` | `foundations/glossary.md` | `foundations/glossary.md` |
+| how a tool applies a rule | `stack/` | `stack/` | `stack/` |
 | apps, packages and folders | — | `MONOREPO.md` | `MONOREPO.md` |
 | which capability owns a change | — | `capabilities/index.md` | `capabilities/index.md` |
 | what one capability owns, exports and reaches | — | `capabilities/<c>.md` | `capabilities/<c>.md` |
-| what a feature must do, and its proof | the `tc96:spec-planning` skill | `../specs/<c>/<feature>.md` | `../specs/<c>/<feature>.md` |
+| what a feature must do, and its proof | `../specs/<feature>.md` | `../specs/<c>/<feature>.md` | `../specs/<c>/<feature>.md` |
 | where frontend code goes | `FRONTEND.md` | `FRONTEND.md` | `FRONTEND.md` |
-| where backend code goes | `/ARCHITECTURE.md` | `MONOREPO.md` | `MONOREPO.md` |
-| how data flows, the contract, optimistic writes | tc96 Data Flow | tc96 Data Flow, `monorepo.md` | tc96 Data Flow, `monorepo.md` and `bff.md` |
-| where a schema lives and what derives from it | tc96 Schema First | tc96 Schema First | tc96 Schema First |
+| where backend code goes | `BACKEND.md` | `MONOREPO.md` | `MONOREPO.md` |
+| how data flows, the contract, optimistic writes | `foundations/data-flow.md` | `foundations/data-flow.md`, `foundations/data-flow-monorepo.md` | `foundations/data-flow.md`, `foundations/data-flow-monorepo.md`, `foundations/data-flow-bff.md` |
+| where a schema lives and what derives from it | `foundations/schema-first.md` | `foundations/schema-first.md` | `foundations/schema-first.md` |
+| where server-side data lives, migrations, retention | `DATA.md` | `DATA.md` | `DATA.md` |
 | where a piece of client state is kept | `STORAGE.md` | `STORAGE.md` | `STORAGE.md` |
 | the level of a test and where it lives | `TESTING.md` | `TESTING.md` | `TESTING.md` |
 | which stories a component has | `STORYBOOK.md` | `STORYBOOK.md` | `STORYBOOK.md` |
 | a security control | `SECURITY.md` | `SECURITY.md` | `SECURITY.md` |
 | a reliability practice | `RELIABILITY.md` | `RELIABILITY.md` | `RELIABILITY.md` |
+| environments, config, deploy, rollback, flags | `OPERATIONS.md` | `OPERATIONS.md` | `OPERATIONS.md` |
+| the accessibility target | `foundations/accessibility.md` | `foundations/accessibility.md` | `foundations/accessibility.md` |
+| a performance budget | `OPERATIONS.md`, `foundations/performance.md` | `OPERATIONS.md`, `foundations/performance.md` | `OPERATIONS.md`, `foundations/performance.md` |
 | how healthy an area is | `QUALITY_SCORE.md` | `QUALITY_SCORE.md` | `QUALITY_SCORE.md` |
+| a choice that changes how the project is built | `decisions/` | `decisions/` | `decisions/` |
 
-## Precedence
+## Precedence, adding a doc, changing a foundation
 
-When two docs disagree, the more specific wins: a capability doc over a map,
-a map over a guide. A tc96 discipline wins over the project's docs on what
-it defines. Then fix the loser.
-
-## Adding a doc
-
-1. A map or a guide goes at the root of `docs/`; a capability as
-   `capabilities/<c>.md`.
-2. Start it with `Status:` and `Applies to:`. Status: draft, verified
-   (matches the code) or outdated.
-3. Add or change its row in the matrix above, in every column it applies to.
+[foundations/documentation.md](foundations/documentation.md), §§ 3–5.

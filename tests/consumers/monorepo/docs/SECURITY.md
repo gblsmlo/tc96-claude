@@ -21,8 +21,8 @@ Status: draft · Applies to: ...
 | Topic | Here | Source |
 |---|---|---|
 | Authentication and sessions | ... | ... |
-| Authorization | ... | [tc96 Data Flow § 2](https://github.com/gblsmlo/tc96-claude/blob/main/plugins/tc96/docs/data-flow/README.md#2-layers-and-the-trust-boundary) |
-| Input validation | ... | [tc96 Schema First § 5](https://github.com/gblsmlo/tc96-claude/blob/main/plugins/tc96/docs/schema-first/README.md#5-input-and-output) |
+| Authorization | ... | [Data Flow § 2](foundations/data-flow.md#2-layers-and-the-trust-boundary) |
+| Input validation | ... | [Schema First § 5](foundations/schema-first.md#5-input-and-output) |
 | Database queries | ... | ... |
 | Output and XSS | ... | ... |
 | CSRF | ... | ... |

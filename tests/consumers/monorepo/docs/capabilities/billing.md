@@ -14,7 +14,7 @@ Status: draft · Applies to: monorepo, feature-based
 
 ## Vertical
 
-<!-- One row per unit that carries the key billing. The layers: tc96 Feature Architecture § 3. -->
+<!-- One row per unit that carries the key billing. The layers: Feature Architecture § 3. -->
 
 | Layer | Unit |
 |---|---|
@@ -25,7 +25,7 @@ Status: draft · Applies to: monorepo, feature-based
 
 ## Doors
 
-<!-- What `packages/core/billing` exports. The doors a capability package has: tc96 Feature Architecture § 7, "A capability package". -->
+<!-- What `packages/core/billing` exports. The doors a capability package has: Feature Architecture § 7, "A capability package". -->
 
 | Export | Holds | Imported by |
 |---|---|---|

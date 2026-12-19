@@ -31,15 +31,21 @@
 <!-- Pointers to detail elsewhere, not the content itself. The docs structure: docs/README.md. -->
 - Start here, which doc governs which decision: `docs/index.md`
 - Architecture (layers, direction, boundaries): `ARCHITECTURE.md`
+- Backend map (entry points, layers, outbound): `docs/BACKEND.md`
 - Frontend map (layers, placement, state): `docs/FRONTEND.md`
-- Data flow, contract, optimistic writes: tc96 Data Flow (`plugins/tc96/docs/data-flow/`), version in `ARCHITECTURE.md`
-- Schemas (kinds, places, derivation, allow-lists): tc96 Schema First (`plugins/tc96/docs/schema-first/`), version in `ARCHITECTURE.md`
+- Feature specs: `specs/`, from `specs/_template.md`
+- Foundations, the rules every map cites by ID (architecture, data flow, schemas, testing, accessibility, performance, documentation; versions): `docs/foundations/README.md`
+- Words the docs use: `docs/foundations/glossary.md`
+- How each tool in use applies them: `docs/stack/README.md`
+- Decisions taken since, and how to record one: `docs/decisions/`
 - Client storage (query params, local storage, cookies; key registry): `docs/STORAGE.md`
 - Testing (levels, where tests live and how they run; registries): `docs/TESTING.md`
 - Storybook (story groups; registries): `docs/STORYBOOK.md`
 - Quality (scale, dimensions; scoreboard, gaps, history): `docs/QUALITY_SCORE.md`
 - Security (topics; registries): `docs/SECURITY.md`
 - Reliability (practices; registries): `docs/RELIABILITY.md`
+- Server-side data (stores, migrations, retention, backups): `docs/DATA.md`
+- Operations (environments, config, deploy, rollback, flags, budgets): `docs/OPERATIONS.md`
 
 <!--
 Writing rules:

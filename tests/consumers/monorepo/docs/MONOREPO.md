@@ -14,8 +14,8 @@ Capabilities and the edges between them:
 | App | Kind | Entry kinds (HTTP, jobs, webhooks, screens) | Serves whom | Capabilities it serves | AGENTS.md |
 |---|---|---|---|---|---|
 
-Inside a server app: [Feature Architecture § 8.1](https://github.com/gblsmlo/tc96-claude/blob/main/plugins/tc96/docs/architecture/feature-architecture.md#81-server-app-appsapi-appsworker);
-the route and its refusal map: [Data Flow, monorepo § 5](https://github.com/gblsmlo/tc96-claude/blob/main/plugins/tc96/docs/data-flow/monorepo.md#5-the-api-route-and-its-refusal-map).
+Inside a server app: [Feature Architecture § 8.1](foundations/architecture.md#81-server-app-appsapi-appsworker);
+the route and its refusal map: [Data Flow, monorepo § 5](foundations/data-flow-monorepo.md#5-the-api-route-and-its-refusal-map).
 Inside a client app: [FRONTEND.md](FRONTEND.md).
 
 ## Packages
@@ -31,15 +31,15 @@ Inside a client app: [FRONTEND.md](FRONTEND.md).
 
 | Scale | Governing tree | Here |
 |---|---|---|
-| `apps/` and `packages/` | [§ 7, "The tree"](https://github.com/gblsmlo/tc96-claude/blob/main/plugins/tc96/docs/architecture/feature-architecture.md#the-tree) | ... |
-| `packages/core/<c>` | [§ 7, "A capability package"](https://github.com/gblsmlo/tc96-claude/blob/main/plugins/tc96/docs/architecture/feature-architecture.md#a-capability-package) | ... |
-| server app `src/` | [§ 8.1](https://github.com/gblsmlo/tc96-claude/blob/main/plugins/tc96/docs/architecture/feature-architecture.md#81-server-app-appsapi-appsworker) | ... |
-| client app `src/` | [§ 8.2](https://github.com/gblsmlo/tc96-claude/blob/main/plugins/tc96/docs/architecture/feature-architecture.md#82-client-app-appsweb-appsadmin) | ... |
-| the rest | [§ 17](https://github.com/gblsmlo/tc96-claude/blob/main/plugins/tc96/docs/architecture/feature-architecture.md#17-the-documented-folder-trees) | ... |
+| `apps/` and `packages/` | [§ 7, "The tree"](foundations/architecture.md#the-tree) | ... |
+| `packages/core/<c>` | [§ 7, "A capability package"](foundations/architecture.md#a-capability-package) | ... |
+| server app `src/` | [§ 8.1](foundations/architecture.md#81-server-app-appsapi-appsworker) | ... |
+| client app `src/` | [§ 8.2](foundations/architecture.md#82-client-app-appsweb-appsadmin) | ... |
+| the rest | [§ 17](foundations/architecture.md#17-the-documented-folder-trees) | ... |
 
 ## Decisions in force
 
-<!-- Links to the tc96 disciplines: /ARCHITECTURE.md, "Decisions in force". Add a row only for a decision that is this repository's own. -->
+<!-- Links to the foundations: /ARCHITECTURE.md, "Decisions in force". Add a row only for a decision that is this repository's own. -->
 
 | Decision | Doc |
 |---|---|

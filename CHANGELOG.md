@@ -6,6 +6,30 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `templates/base/docs/foundations/`: the disciplines copied into each
+  project (Feature Architecture, its mental model, Data Flow with monorepo
+  and BFF, Schema First, from tc96 plugin docs 0.9.0) plus new Testing,
+  Accessibility, Performance, Documentation and a glossary, with a combined
+  changelog. Each carries `version`, `origin` and `local-changes`.
+- `templates/base/docs/stack/`: tool guides (lint enforcement split from
+  Feature Architecture § 13, test scope, `bun test`, React feature folder,
+  TanStack Router search params).
+- `templates/base/docs/decisions/`, `DATA.md` and `OPERATIONS.md`;
+  `templates/single/docs/BACKEND.md` and `templates/single/specs/_template.md`.
+- `bin/validate.sh` fails on a relative link in a consumer project whose
+  file does not exist.
+
+### Changed
+
+- Templates link only to files inside the project: every link to the tc96
+  plugin on GitHub now points to `docs/foundations/` or `docs/stack/`.
+- `ARCHITECTURE.md` moved from `base/` to one version in `single/` and one in
+  `monorepo/`, so the single app no longer links to monorepo docs.
+- The rules of `docs/README.md` and the precedence of `docs/index.md` moved to
+  `foundations/documentation.md`; the installer section left `docs/README.md`.
+
 ## [0.2.0] - 2026-12-19
 
 ### Changed

@@ -2,7 +2,7 @@
 
 Status: draft · Applies to: ...
 
-<!-- How this project documents and proves its components in Storybook: one row per group of stories, then the registries. How stories are written: the tc96:storybook-stories, tc96:storybook-docs and tc96:storybook-test skills. The level a rule is tested at: TESTING.md. -->
+<!-- How this project documents and proves its components in Storybook: one row per group of stories, then the registries. How stories are written: the Storybook guide in stack/, when the project adds one (stack/README.md). The level a rule is tested at: TESTING.md. -->
 
 ## Groups
 

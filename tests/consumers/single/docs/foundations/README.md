@@ -1,0 +1,49 @@
+# Foundations
+
+The disciplines this project follows, kept inside the repository so an agent
+needs nothing outside it. A foundation says what a rule means and why; the
+maps in `docs/` say where this project applies it. A foundation names no tool:
+how a tool applies it is in [`../stack/`](../stack/README.md).
+
+These files started as copies of the tc96 plugin docs. From then on they are
+this project's own: change them as the project learns, following
+[documentation.md](documentation.md), "Changing a foundation".
+
+## In force
+
+<!-- Delete the rows, and the files, this project does not follow. "Local changes": none, or the decision records that changed it. -->
+
+| Foundation | File | Rule IDs | Version | Applies when | Local changes |
+|---|---|---|---|---|---|
+| Feature Architecture | [architecture.md](architecture.md) | `ARCH-*`, `ARCH-APP-*` | 1.0.0 | always | none |
+| Architecture mental model | [architecture-mental-model.md](architecture-mental-model.md) | — | 1.0.0 | always | none |
+| Data Flow | [data-flow.md](data-flow.md) | `DF-*` | 1.1.0 | always | none |
+| Data Flow, monorepo | [data-flow-monorepo.md](data-flow-monorepo.md) | `DF-MONO-*` | 1.0.0 | the contract lives in a package and the service is an API app of the same monorepo | none |
+| Data Flow, BFF | [data-flow-bff.md](data-flow-bff.md) | `DF-BFF-*` | 1.0.0 | a client app's own server is the browser's only door to the API | none |
+| Schema First | [schema-first.md](schema-first.md) | `SCH-*` | 1.0.0 | always | none |
+| Testing | [testing.md](testing.md) | `TEST-*` | 1.0.0 | always | none |
+| Accessibility | [accessibility.md](accessibility.md) | `A11Y-*` | 1.0.0 | the project has a user interface | none |
+| Performance | [performance.md](performance.md) | `PERF-*` | 1.0.0 | always | none |
+| Documentation | [documentation.md](documentation.md) | `DOC-*` | 1.0.0 | always | none |
+
+Words used across them: [glossary.md](glossary.md). What changed in each
+version and what a project must change to follow it: [CHANGELOG.md](CHANGELOG.md).
+
+## Where each one came from
+
+Each file's frontmatter carries `version`, `origin` (the tc96 plugin version
+and path it was copied from) and `local-changes`. To compare this project's
+copy with a newer tc96 version, diff the file against that path in the plugin
+and record what you take in [CHANGELOG.md](CHANGELOG.md).
+
+Feature Architecture had no version in the plugin; 1.0.0 is the version of
+this copy.
+
+## What is not here
+
+Some foundations cite documents that were not copied: the tc96 references
+"Monorepo com Bun" (`MONO-*`), "Fronteira do BFF" (`BFF-*`), "Arquitetura por
+capacidade: decisões e divergências", the tool notes (Drizzle, Elysia, Zod,
+TanStack) and the tc96 skills. Their rule IDs stay as citations; a link to
+them was turned into plain text. When this project needs one, copy it into
+`stack/` or `foundations/` and link it.
