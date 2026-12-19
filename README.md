@@ -48,6 +48,7 @@ tc96-claude/
 ├── templates/                    # files a new project starts with
 │   ├── AGENTS.md
 │   ├── CLAUDE.md                 # only "@AGENTS.md"
+│   ├── DOCS.md                   # recommended docs/ structure
 │   ├── .claude/settings.json
 │   ├── docs/
 │   └── specs/
