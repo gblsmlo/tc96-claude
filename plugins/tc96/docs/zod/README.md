@@ -10,7 +10,7 @@ aliases: []
 
 # Zod
 
-Each guide defines the rules of one family (`KNOW-01`); this index routes an ID to its guide and holds no rule text. The skills `zod-write` and `zod-migrate` cite the IDs. The shape of a schema, where it lives and how it changes are Schema First's (`SCH-*`, [Schema First](../schema-first/README.md)); the Zod guides state how Zod meets them.
+Each guide defines the rules of one family (`KNOW-01`); this index routes an ID to its guide and holds no rule text. The skills `zod-write`, `zod-migrate` and `zod-review` cite the IDs. The shape of a schema, where it lives and how it changes are Schema First's (`SCH-*`, [Schema First](../schema-first/README.md)); the Zod guides state how Zod meets them.
 
 | Guide | Covers | IDs |
 | --- | --- | --- |

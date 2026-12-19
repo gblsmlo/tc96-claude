@@ -99,7 +99,7 @@ Branch `feat/schema-knowledge-layers`, not committed.
 | Foundation | `plugins/tc96/docs/schema-first/README.md` (1.0.1), project copy `templates/base/docs/foundations/schema-first.md` | `SCH` |
 | Tool guide | `plugins/tc96/docs/zod/zod-<family>.md` (1.0.0), index `docs/zod/README.md` | the nine `ZOD-*` prefixes |
 | Tool guide | `plugins/tc96/docs/drizzle/drizzle-{core,schema,relations,migrations}.md`, `drizzle-reads-and-relations.md`, `drizzle-writes-and-transactions.md`, `drizzle-zod.md` (1.0.1); index `docs/drizzle/README.md` | the `DRZ-*` prefixes |
-| Skill | `zod-write`, `zod-migrate`, `drizzle-schema` | nothing: they cite, with `rules:` at `@^1` |
+| Skill | `zod-write`, `zod-migrate`, `zod-review`, `drizzle-schema` | nothing: they cite, with `rules:` at `@^1` |
 | Hook | `hooks/block-remote-db.py` | enforces the new `DRZ-MIG-08`, message per `WRITE-10` |
 
 - Each of the 97 `SCH`, `ZOD` and `DRZ` IDs has one defining file.
@@ -115,7 +115,9 @@ Branch `feat/schema-knowledge-layers`, not committed.
   contract". No skill now covers, and only the guide holds the rules for:
   Drizzle reads (`DRZ-QUERY-01..03`, `DRZ-RQB`), writes and transactions
   (`DRZ-QUERY-04..07`, `DRZ-TX`), Zod from tables (`DRZ-ZOD`), contract
-  placement (`SCH-*`), and any review of Zod, Drizzle or schemas.
+  placement (`SCH-*`), and any review of Drizzle. A new `zod-review`, written
+  from scratch, now reviews Zod code against the `ZOD-*` and `SCH-*` rule
+  lines and changes nothing.
 - Skills are named `<tool>-<task>`. `zod-write`, `zod-migrate` and
   `drizzle-schema` were written from scratch (a `SKILL.md` of 114 to 131 lines
   and trigger evals, no references or scripts) and replace the deleted `zod`
