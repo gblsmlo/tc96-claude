@@ -5,7 +5,7 @@
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CLAUDE_DIR="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 MACHINE="$(hostname -s)"
-MARKETPLACE="tc96-claude"
+MARKETPLACE="tc96"
 PLUGIN="tc96@$MARKETPLACE"
 LINKED_ITEMS="CLAUDE.md agents output-styles statusline.sh"
 SETTINGS_BASE="$REPO_DIR/home/settings.json"

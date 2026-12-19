@@ -17,7 +17,7 @@ project that uses the tc96 harness.
 
 ```bash
 claude plugin marketplace add <path-or-github-repo>
-claude plugin install tc96@tc96-claude
+claude plugin install tc96@tc96
 ```
 
 `bin/install.sh` at the repository root does both.

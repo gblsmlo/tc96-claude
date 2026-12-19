@@ -69,7 +69,7 @@ tc96-claude/
 | Scope   | Folder          | Installed by                                  | Reaches                       |
 | ------- | --------------- | --------------------------------------------- | ----------------------------- |
 | User    | `home/`         | `bin/install.sh` links it into `~/.claude`    | Every project on this machine |
-| Plugin  | `plugins/tc96/` | `claude plugin install tc96@tc96-claude`      | Every machine that installs it |
+| Plugin  | `plugins/tc96/` | `claude plugin install tc96@tc96`             | Every machine that installs it |
 | Project | `templates/`    | Copied into a repository and committed there  | Everyone who clones that repository |
 
 ### Where a change goes
@@ -186,11 +186,11 @@ git clone https://github.com/<owner>/tc96-claude.git ~/Workspaces/tc96-claude
 
 `install.sh` links `home/CLAUDE.md`, `home/agents` and
 `home/output-styles` into `~/.claude`, writes `settings.json`, adds the
-`tc96-claude` marketplace and installs `tc96@tc96-claude`. Running it again
-changes nothing that is already in place.
+`tc96` marketplace and installs `tc96@tc96`. Running it again changes
+nothing that is already in place.
 
-If a marketplace named `tc96-claude` already points somewhere else, the
-install stops and says how to remove it.
+If a marketplace named `tc96` already points somewhere else, the install
+stops and says how to remove it.
 
 ## New project
 
