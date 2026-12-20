@@ -13,6 +13,7 @@ Get an Elysia server and its Eden client right, in one of two modes. The
 rules are below; the API comes from [elysiajs.com](https://elysiajs.com/); the
 setup is in [Elysia](../../docs/stack/typescript/elysia.md) § 4 and
 [Eden](../../docs/stack/typescript/eden.md) § 4.
+The code that applies the rules is in [examples](references/examples.md).
 
 | Asked to | Mode | Changes files |
 | --- | --- | --- |
@@ -34,7 +35,7 @@ setup is in [Elysia](../../docs/stack/typescript/elysia.md) § 4 and
 
 1. **Versions.** Read the installed `elysia` on the server and on each Eden client (`bun pm ls elysia`, else the lockfile). A project file with `defines:` for an `ELYSIA-*` prefix (`grep -rlE "^defines:.*ELYSIA-" docs`) wins over this skill; say so under `Open`.
 2. **Scope.** write: the route or plugin, the app chain it joins, its tests and the Eden calls it changes. review: the files named, else the diff (`git diff --name-only <base>...HEAD`), else the package; keep files that import `elysia`, `@elysia/*`, `@elysiajs/*` and their tests. review keeps `git status --short` for step 5.
-3. **Apply the rules below.** review also scans for candidates; a hit is confirmed only by its rule line and reason:
+3. **Apply the rules below.** write opens the section of [examples](references/examples.md) that matches the change and follows its shape; a departure goes under `Open`. review compares the code against that shape and also scans for candidates; a hit is confirmed only by its rule line and reason:
    `grep -nE "set\.status|throw |derive\(|onRequest|\.decorate\(|store\b|cors\(|allowUnsafeValidationDetails|@elysiajs/swagger|process\.env|secrets?:|import \{[^}]*\bApp\b|parseDate|throwHttpError|onResponse|\.data\b|retry" <files>`
 4. **Tests.** Each route has a test through `app.handle` with an accepted case and each refusal it declares (a `422` when it has a schema or a path param, a `401` when it is protected); an auth plugin is tested on a route of the app that uses it (`ELYSIA-CORE-09`, `ELYSIA-LIFE-08`). write adds the missing ones; review reports them.
 5. **Prove it.**

@@ -2,7 +2,7 @@
 title: Feature Architecture
 kind: foundation
 description: "How a TypeScript monorepo is cut by business capability: capability, feature, vertical, layers, boundaries, the two scales, normative ARCH-* and ARCH-APP-* rules, enforcement, the skill contract and the lineage of the idea. The worked example and the map of every folder tree are in feature-architecture-example.md."
-version: 1.0.0
+version: 1.0.1
 origin: tc96-claude
 local-changes: []
 defines: [ARCH, ARCH-APP]
@@ -443,7 +443,10 @@ export interface ContractStatusPort {
 const billing = createBillingUseCases({
   invoices: createInvoicesStore(db),
   contractStatus: {
-    isActive: async (id) => (await contracts.getContract(id)).ok,
+    isActive: async (id) => {
+      const result = await contracts.getContract(id)
+      return result.ok && result.value.status === 'active'
+    },
   },
 })
 ```

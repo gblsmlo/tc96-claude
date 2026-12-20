@@ -8,6 +8,11 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Plugin 0.8.1: `elysia/references/examples.md` (an app and its Eden
+  client) and `bun-test/references/examples.md`, checked with
+  `tsc --noEmit` and `bun test`; both skills open the matching section
+  before writing and compare against it in review.
+
 - Plugin 0.7.0: `zod/references/examples.md` and
   `drizzle-schema/references/examples.md`: the canonical code of each skill,
   one section per boundary or schema change, each naming the rules it
@@ -65,6 +70,17 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Plugin 0.8.1: the `mono-write` examples follow `DF-MONO-*` and
+  `ELYSIA-*`: `@elysia/eden`, a client call that encodes each answer by
+  status, a session plugin, route tests through `app.handle`, 401 declared,
+  and the idempotency key stored with a payload hash in the store's
+  transaction. Feature Architecture 1.0.1 (§ 10 fills the port with the
+  contract's status, not a bare `.ok`), its worked example 1.0.1 (§ 9 follows
+  those examples), Mental Model 1.0.1 (the client calls in `lib/`), Data Flow
+  monorepo 1.0.1 (no `tx` in the use-case, the key in the store, staged
+  coercion of a numeric param), Data Flow BFF 1.0.1 (`idempotency-key-reused`
+  throws), the Eden guide 1.0.1 and the React form guide (`elysia`, not
+  `elysia-schema`). The foundations index shows the current versions.
 - Plugin 0.8.0: Bun, Elysia and Eden become one stack guide each,
   `docs/stack/typescript/bun.md` (2.0.0), `elysia.md` (2.0.0) and `eden.md`
   (1.0.0): definition, responsibility, version line, setup and where to look

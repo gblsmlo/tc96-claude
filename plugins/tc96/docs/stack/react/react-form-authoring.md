@@ -37,7 +37,7 @@ Native form: [React - Forms and Actions](react-forms-and-actions.md) (`REACT-FOR
 
 - **Triage first** (§ 2). Rules in §§ 3 to 7 hold for both paths; the mechanics of each path stay in its own note.
 - **Cite, do not copy.** `REACT-ASYNC-09`, `RHF-ERR-*`, `RHF-STATE-02` and `RHF-BRIDGE-*` are cited where they apply (§ 5, § 7). Never cite an alias from [React.js](react-js.md) § 6.2.
-- **Not here:** remote data (`tanstack-query`), a schema shared with the API (`elysia-schema`; a table's generated schemas: `DRZ-ZOD-*`, `drizzle-zod`), writing generic Hooks, render cost, a verdict on a diff.
+- **Not here:** remote data (`tanstack-query`), a schema shared with the API (`elysia`; a table's generated schemas: `DRZ-ZOD-*`, `drizzle-zod`), writing generic Hooks, render cost, a verdict on a diff.
 
 ---
 
@@ -145,7 +145,7 @@ No new ID: both halves have a home.
 
 - **Expected error is state, never thrown.** `REACT-ASYNC-09` is the rule. With RHF, `RHF-ERR-03` forbids the throw from `onSubmit`.
 - **Mapping to a field.** With RHF, `RHF-ERR-02` (a field error on the field, one with no field in `root.serverError`) and `RHF-ERR-04` (survive revalidation). With a native form, the error comes back in the action's state, keyed by field name, and each field renders its own; no existing ID states the keying, see § 9.
-- **Server validates again.** Client validation never replaces the server's (`REACT-RSC-06`). The shared schema is `elysia-schema` / `DRZ-ZOD-*`; RHF wiring is `RHF-VAL-04`.
+- **Server validates again.** Client validation never replaces the server's (`REACT-RSC-06`). The shared schema is `elysia` / `DRZ-ZOD-*`; RHF wiring is `RHF-VAL-04`.
 
 ```tsx
 // Wrong — a 409 becomes an exception and takes the form down
@@ -161,7 +161,7 @@ async function onSubmit(values: Values) {
 }
 ```
 
-> **Bridge:** `react-hook-form` — `RHF-ERR-*`. `elysia-schema` and `DRZ-ZOD-*` — the schema both sides share. `tanstack-query` — a mutation's `onError` hands the error to the form; it does not throw it.
+> **Bridge:** `react-hook-form` — `RHF-ERR-*`. `elysia` and `DRZ-ZOD-*` — the schema both sides share. `tanstack-query` — a mutation's `onError` hands the error to the form; it does not throw it.
 
 ---
 
@@ -216,7 +216,7 @@ With React Hook Form, `reset()` is the library's (`RHF-STATE-02`), not the eleme
 | Topic | Winner |
 | --- | --- |
 | remote data a form edits | `tanstack-query`; never copied into form state as static defaults (`RHF-BRIDGE-03`) |
-| shape of the validation schema | `elysia-schema` / `DRZ-ZOD-*`; the form consumes it |
+| shape of the validation schema | `elysia` / `DRZ-ZOD-*`; the form consumes it |
 | RHF mechanics (`register`, `Controller`, `formState`) | `react-hook-form` |
 | who owns the submission | `RHF-BRIDGE-01`, `RHF-BRIDGE-05`; `REACT-FRM-01` says only that all parts read the one owner |
 

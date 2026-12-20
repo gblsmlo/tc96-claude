@@ -9,8 +9,9 @@ rules:
 
 # bun-test
 
-Get tests run by `bun test` right, in one of two modes. The rules are below;
-the API comes from [bun.com/docs/test](https://bun.com/docs/test); the setup
+Get tests run by `bun test` right, in one of two modes. The rules are below,
+the code that applies them is in [examples](references/examples.md); the API
+comes from [bun.com/docs/test](https://bun.com/docs/test); the setup
 is in [Bun](../../docs/stack/typescript/bun.md) § 4.
 
 | Asked to | Mode | Changes files |
@@ -32,7 +33,7 @@ is in [Bun](../../docs/stack/typescript/bun.md) § 4.
 
 1. **Setup.** Read the Bun version (`bun --version`, `.bun-version`), `bunfig.toml [test]` and its preload files. A project file with `defines:` for `BUN-TEST` (`grep -rlE "^defines:.*BUN-TEST" docs`) wins over this skill; say so under `Open`.
 2. **Scope.** write: the test file, the code it covers and the preload it needs. review: the files named, else the diff (`git diff --name-only <base>...HEAD`), else the package; keep test files, preloads, `bunfig.toml` and the CI test step. review keeps `git status --short` for step 5.
-3. **Apply the rules below.** review also scans for candidates; a hit is confirmed only by its rule line and reason:
+3. **Apply the rules below.** write: open the section of [examples](references/examples.md) for the case (file and run, `bunfig.toml`, preload, isolation, time, async, snapshots, component, CI) and follow its shape; a departure the rules or the project require goes under `Open`. review compares against the same section, and also scans for candidates; a hit is confirmed only by its rule line and reason:
    `grep -nE "spyOn|mock\.module|test\.(only|skip|concurrent)|done\)|setTimeout|Bun\.sleep|useFakeTimers|expectTypeOf|toMatchSnapshot|waitFor|-u\b|--update-snapshots|coverageThreshold|seed" <files>`
 4. **Order check.** write, for a fix of "passes alone, fails in the suite": reproduce with `bun test --randomize`, then fix the setup in the file (`BUN-TEST-09`).
 5. **Prove it.**

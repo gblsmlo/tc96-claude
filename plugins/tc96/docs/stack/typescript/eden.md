@@ -2,7 +2,7 @@
 title: Eden
 kind: guide
 description: "What Eden is, what it owns in a project, which form to use (treaty or edenFetch), how it is set up and where its API and its rules are. Read before adding an Eden client or when it types a route as any; the rules themselves are in the skill elysia."
-version: 1.0.0
+version: 1.0.1
 origin: tc96-claude
 local-changes: []
 aliases:
@@ -70,7 +70,7 @@ The rules are written for Eden 1.4 (checked on `@elysia/eden` 1.4.10,
 
   ```ts
   import { treaty } from '@elysia/eden'
-  import type { App } from '@acme/server'   // ELYSIA-TYPE-14
+  import type { App } from '@acme/api/app'  // ELYSIA-TYPE-14
 
   export const api = treaty<App>(import.meta.env.VITE_API_URL, {
     parseDate: false,                       // ELYSIA-TYPE-10

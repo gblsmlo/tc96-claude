@@ -1,7 +1,7 @@
 ---
 title: Data Flow — BFF
 kind: foundation
-version: 1.0.0
+version: 1.0.1
 aliases:
   - Data flow BFF
 tags:
@@ -83,6 +83,7 @@ The BFF turns every API answer into a value the feature can switch on, or a thro
 | 409, key still running | throws | failure `unavailable` | the error component, or an alert beside the control |
 | 422 with a domain reason | the domain literal the contract declares | refusal | the command's own message |
 | 422 from the contract | throws | failure `invalid` | the error component, or an alert beside the control |
+| 422, `idempotency-key-reused` | throws | failure `invalid` | the error component, or an alert beside the control |
 | timeout, 5xx, anything else | throws | failure | the route's error component, or an alert beside the control |
 
 The refusal helpers live once in the client app's `features/core/`, so every capability reads the same values:

@@ -2,7 +2,7 @@
 title: Feature Architecture Mental Model
 description: "The node and edge map of Feature Architecture: the nodes of a capability's vertical, the edges allowed between them, the public surface of each unit and the paths a request takes. Read it to draw a request on the model before a build and to check the diff against it after; the rules each edge enforces are in Feature Architecture."
 kind: foundation
-version: 1.0.0
+version: 1.0.1
 origin: tc96-claude
 local-changes: []
 docs:
@@ -53,7 +53,7 @@ Three readings of the same picture:
 | Node | Is | Lives in | Tool |
 | --- | --- | --- | --- |
 | Screen | what the person sees and does | `apps/admin/src/features/<c>/pages`, `components`, `route` | React, TanStack Router |
-| Client api | queries and mutations over the API | `apps/admin/src/features/<c>/api` | Eden (`treaty<App>`), TanStack Query |
+| Client api | the calls, queries and mutations over the API | `apps/admin/src/features/<c>/lib` | Eden (`treaty<App>`), TanStack Query |
 | Api client | the one Eden instance | `apps/admin/src/features/core/api/api-client.ts` | Eden |
 | Form schema | what a form accepts | `apps/admin/src/features/<c>/forms` | Zod, react-hook-form |
 | Entry adapter | an HTTP route, a job, a webhook | `apps/api/src/features/<c>/<c>.routes.ts`, `<c>.jobs.ts`, `<c>.webhooks.ts` | Elysia |

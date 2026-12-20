@@ -1,7 +1,7 @@
 ---
 title: Data Flow — Monorepo
 kind: foundation
-version: 1.0.0
+version: 1.0.1
 aliases:
   - Data flow monorepo
 tags:
@@ -87,24 +87,29 @@ The refusals of each command are part of its contract (`DF-09`). A business refu
 
 ## 3. The use-case
 
-Authorizes the session's user against the object, checks the version, applies the rule. A business "no" is a returned refusal, never a thrown error or a status.
+Authorizes the session's user against the object, then hands the version and the key to the store, which checks both in the write's transaction. A business "no" is a returned refusal, never a thrown error or a status. The use-case receives its gateways from the composition root (`ARCH-APP-04`) and never sees a transaction: the gateway takes no `tx`.
 
 ```ts
 // packages/core/invoices/src/invoices.use-cases.ts
-export async function renameInvoice(
-  deps: { invoices: InvoicesGateway; idempotency: IdempotencyGateway },
-  actor: Actor,
-  command: { id: InvoiceId; body: RenameInvoiceBody; idempotencyKey: string },
-): Promise<Invoice | RenameInvoiceRefusal> {
-  return deps.idempotency.once(actor, command.idempotencyKey, command, async (tx) => {
-    const current = await deps.invoices.findById(tx, actor.organizationId, command.id)
-    if (!current) return { refusal: 'not_found' }
-    if (!canEditInvoice(actor, current)) return { refusal: 'forbidden', reason: 'not-owner' }
-    const renamed = await deps.invoices.rename(tx, command.id, command.body.title, command.body.expectedVersion)
-    return renamed ?? { refusal: 'conflict' }
-  })
+export function createInvoicesUseCases({ invoices }: { invoices: InvoicesGateway }) {
+  return {
+    async renameInvoice(
+      actor: Actor,
+      command: { id: InvoiceId; body: RenameInvoiceBody; idempotencyKey: string },
+    ): Promise<Result<Invoice, RenameInvoiceRefusal>> {
+      const current = await invoices.findById(actor.organizationId, command.id)
+      if (!current) return { ok: false, refusal: { refusal: 'not_found' } }
+      if (!canEditInvoice(actor, current)) return { ok: false, refusal: { refusal: 'forbidden', reason: 'not-owner' } }
+      const saved = await invoices.rename({ actorId: actor.userId, ...command })
+      if (saved.ok) return { ok: true, value: saved.invoice }
+      return { ok: false, refusal: { refusal: saved.failure } }
+    },
+  }
 }
 ```
+
+`saved.failure` is `conflict` or `idempotency-key-reused`, both declared in `RenameInvoiceRefusal`.
+
 
 ---
 
@@ -115,29 +120,26 @@ export async function renameInvoice(
 The write compares and increments in the same statement, so two writers cannot both pass a check made before (`DF-05`). Zero rows updated is a `conflict`.
 
 ```ts
-// packages/infra/database/src/invoices/invoices.store.ts
-rename: async (tx, id, title, expectedVersion) => {
-  const [row] = await tx
-    .update(invoices)
-    .set({ title, version: sql`${invoices.version} + 1` })
-    .where(and(eq(invoices.id, id), eq(invoices.version, expectedVersion)))
-    .returning()
-  return row ?? null
-},
+// packages/infra/database/src/invoices/invoices.store.ts, inside rename's transaction
+const [row] = await tx
+  .update(invoices)
+  .set({ title: body.title, version: sql`${invoices.version} + 1` })
+  .where(and(eq(invoices.id, id), eq(invoices.version, body.expectedVersion)))
+  .returning()
+if (!row) return { ok: false, failure: 'conflict' }
 ```
 
 ### The key and the write in one transaction
 
-`once` opens the transaction, records the key scoped to the actor, runs the command and stores its answer before committing (`DF-07`).
+The store's write opens one transaction, claims the key scoped to the actor with the payload hash, runs the version-checked write and stores its answer before committing (`DF-07`). The worked code is in the `mono-write` skill's examples, § 7.
 
-| `once` finds… | It does |
+| The store finds… | It does |
 |---|---|
-| no row for the key | inserts the key as running, runs the command, stores the answer, commits |
-| the key done, same payload hash | returns the stored answer without running the command |
-| the key running | returns the failure `request-in-progress` |
+| no row for the key | inserts the key and the hash, runs the write, stores the answer, commits |
+| the key, same payload hash | returns the stored answer without running the write |
 | the key with a different payload hash | returns the failure `idempotency-key-reused` |
 
-The payload hash compares the request, never identifies it: two identical requests with two keys are two intents.
+The payload hash compares the request, never identifies it: two identical requests with two keys are two intents. Because the key and the write commit together, a concurrent request with the same key waits on the key's row and then reads the stored answer; `request-in-progress` arises only where the key is committed before the write, which this design does not do.
 
 ---
 
@@ -151,7 +153,7 @@ Validates params, headers and body with the contract, calls one use-case, and de
   const result = await renameInvoice(deps, actor, { id: params.id, body, idempotencyKey: headers['idempotency-key'] })
   return isInvoiceRefusal(result) ? invoicesRefusals.toProblem(result, status) : result
 }, {
-  params: z.object({ id: z.coerce.number().pipe(invoiceId) }),
+  params: z.object({ id: z.string().trim().min(1).pipe(z.coerce.number<string>()).pipe(invoiceId) }),
   headers: z.object({ 'idempotency-key': z.uuid() }),
   body: renameInvoiceBody,
   response: { 200: invoice, 403: problem, 404: problem, 409: problem, 422: problem },
@@ -166,7 +168,7 @@ One map per capability, in `<c>.refusals.ts`. Every refusal and failure of [READ
 | `forbidden` | 403 | the use-case's reason, such as `not-owner` |
 | `not_found` | 404 | — |
 | `conflict` | 409 | `version-conflict` |
-| `unavailable`: key still running | 409 | `request-in-progress` |
+| `unavailable`: key still running, where the key commits before the write | 409 | `request-in-progress` |
 | domain refusal | 422 | the refusal's name, such as `already-paid` |
 | `invalid`: input fails the contract, or the key is missing | 422 | the validator's default; no `reason` |
 | `invalid`: key reused with another payload | 422 | `idempotency-key-reused` |
@@ -183,7 +185,7 @@ The idempotency key travels as the bare UUID in an `idempotency-key` header, val
 |---|---|
 | Refusals as a closed list (`DF-09`) | a union type per command in the contract |
 | Version check (`DF-05`) | a compare-and-set `UPDATE … WHERE version = expected`; zero rows is `conflict` |
-| Key applied once (`DF-07`) | `once` in one transaction with the write, scoped to the actor |
+| Key applied once (`DF-07`) | the store's write, in one transaction with the key and its payload hash, scoped to the actor |
 | Key still running is `unavailable` | 409 with `reason: request-in-progress`; the client throws it, never returns it as `'conflict'` |
 | `invalid` | 422 from the route's validation, with no `reason` |
 | Errors carry nothing internal (`DF-13`) | RFC 9457 body with `type`, `title`, `status`, `reason` |

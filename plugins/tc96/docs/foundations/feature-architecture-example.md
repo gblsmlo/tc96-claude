@@ -2,7 +2,7 @@
 title: Feature Architecture, worked example and folder trees
 kind: foundation
 description: "One feature written through every layer of Feature Architecture (section 9) and the map of every documented folder tree, which one governs which scale and where they disagree (section 17). Read it to see the rules applied to code, or to audit a repository against the governing tree."
-version: 1.0.0
+version: 1.0.1
 origin: tc96-claude
 local-changes: []
 rules: [ARCH, ARCH-APP]
@@ -26,101 +26,160 @@ Feature: **"an admin cancels an active contract, giving a reason; a closed contr
 
 | Node | Unit | File | Change |
 | --- | --- | --- | --- |
-| Contract | `core/contracts` | `contracts.contract.ts` | add `cancelContractBody`, add `cancelReason` to `contractView` |
-| Rule | `core/contracts` | `contracts.rules.ts` | add `canCancel` |
-| Refusal | `core/contracts` | `contracts.refusals.ts` | add `contract-not-active` |
-| Gateway | `core/contracts` | `contracts.gateways.ts` | add `markCancelled` |
-| Use-case | `core/contracts` | `contracts.use-cases.ts` | add `cancelContract` |
-| Table, migration | `infra/database` | `schemas/contracts.ts`, `drizzle/` | add `cancel_reason`, `cancelled_at` |
-| Store | `infra/database` | `src/contracts/contracts.store.ts` | implement `markCancelled` |
+| Contract | `core/contracts` | `contracts.contract.ts` | add `cancelContractBody` (with `expectedVersion`), `version` and `cancelReason` in `contractView`, the command's refusal union |
+| Rule | `core/contracts` | `contracts.rules.ts` | add `canCancel`: the actor first, then the status |
+| Refusal | `core/contracts` | `contracts.refusals.ts` | add `contract-not-active` and its siblings |
+| Gateway | `core/contracts` | `contracts.gateways.ts` | add `findCancellation`, `cancel` |
+| Use-case | `core/contracts` | `contracts.use-cases.ts` | add `cancelContract(actor, command)` |
+| Table, migration | `infra/database` | `schemas/contracts.ts`, `schemas/idempotency.ts`, `drizzle/` | add `cancel_reason`, `cancelled_at`, `version`; the key table with its payload hash |
+| Store | `infra/database` | `src/contracts/contracts.store.ts` | implement `cancel`: key, version-checked write and answer in one transaction |
 | Route | `apps/api` | `features/contracts/contracts.routes.ts` | add `POST /contracts/:id/cancel` |
-| Refusal map | `apps/api` | `features/contracts/contracts.refusals.ts` | `contract-not-active` → 409 |
-| Mutation | `apps/admin` | `features/contracts/api/contracts-mutations.ts` | add `useCancelContract` |
+| Refusal map | `apps/api` | `features/contracts/contracts.refusals.ts` | `contract-not-active` → 422 |
+| Client call | `apps/admin` | `features/contracts/lib/contracts-api.ts` | add `cancelContract` |
 | Screen | `apps/admin` | `features/contracts/components/cancel-contract-dialog.tsx` | new; exported from the barrel |
+
+The code below is the shape of each node; the `mono-write` skill holds the same feature with its tests, the session plugin and the migration, checked with `tsc`, `drizzle-kit generate` and `bun test`.
 
 ### Domain: `packages/core/contracts`
 
 ```ts
-// src/contracts.contract.ts — written by hand; no import of infra (ARCH-10)
+// src/contracts.contract.ts — written by hand; no import of infra (ARCH-10); the refusals are declared here (DF-MONO-02)
 import { z } from 'zod'
 
 export const contractId = z.uuid()
 export const contractStatus = z.enum(['active', 'cancelled', 'expired'])
-export type ContractStatus = z.infer<typeof contractStatus>
 
-export const cancelContractBody = z.object({
+export const actor = z.object({ userId: z.uuid(), role: z.enum(['admin', 'member']) })
+
+export const cancelContractBody = z.strictObject({
   reason: z.string().trim().min(10).max(500),
+  expectedVersion: z.number().int().nonnegative(),
 })
-export type CancelContractBody = z.infer<typeof cancelContractBody>
 
 export const contractView = z.object({
   id: contractId,
   status: contractStatus,
   cancelReason: z.string().nullable(),
+  version: z.number().int().nonnegative(),
 })
+
+export const cancelContractRefusal = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('forbidden'), reason: z.literal('not-admin') }),
+  z.object({ kind: z.literal('contract-not-found'), contractId }),
+  z.object({ kind: z.literal('contract-not-active'), contractId, status: contractStatus }),
+  z.object({ kind: z.literal('version-conflict'), contractId }),
+  z.object({ kind: z.literal('idempotency-key-reused'), contractId }),
+])
+
+export type ContractId = z.infer<typeof contractId>
+export type ContractStatus = z.infer<typeof contractStatus>
+export type Actor = z.infer<typeof actor>
+export type CancelContractBody = z.infer<typeof cancelContractBody>
 export type ContractView = z.infer<typeof contractView>
+export type CancelContractRefusal = z.infer<typeof cancelContractRefusal>
 ```
 
 ```ts
 // src/contracts.refusals.ts — a business "no", no HTTP status (ARCH-APP-05)
-import type { ContractStatus } from './contracts.contract'
+import type { CancelContractRefusal as Refusal, ContractId, ContractStatus } from './contracts.contract'
 
-export type ContractRefusal =
-  | { kind: 'contract-not-found'; contractId: string }
-  | { kind: 'contract-not-active'; contractId: string; status: ContractStatus }
+export const forbidden = (): Refusal => ({ kind: 'forbidden', reason: 'not-admin' })
+export const contractNotFound = (contractId: ContractId): Refusal => ({ kind: 'contract-not-found', contractId })
+export const versionConflict = (contractId: ContractId): Refusal => ({ kind: 'version-conflict', contractId })
+export const idempotencyKeyReused = (contractId: ContractId): Refusal => ({ kind: 'idempotency-key-reused', contractId })
+export const contractNotActive = (contractId: ContractId, status: ContractStatus): Refusal => ({
+  kind: 'contract-not-active',
+  contractId,
+  status,
+})
 ```
 
 ```ts
-// src/contracts.rules.ts — pure: no I/O, no clock, no framework
-import type { ContractRefusal } from './contracts.refusals'
-import type { Contract } from './contracts.gateways'
+// src/contracts.rules.ts — pure: no I/O, no clock, no framework; authorizes first (DF-MONO-03)
+import type { Actor, CancelContractRefusal, ContractView } from './contracts.contract'
+import { contractNotActive, forbidden } from './contracts.refusals'
 
-export function canCancel(contract: Contract): ContractRefusal | null {
-  if (contract.status === 'active') return null
-  return { kind: 'contract-not-active', contractId: contract.id, status: contract.status }
+export function canCancel(actor: Actor, contract: ContractView): CancelContractRefusal | null {
+  if (actor.role !== 'admin') return forbidden()
+  if (contract.status !== 'active') return contractNotActive(contract.id, contract.status)
+  return null
 }
 ```
 
 ```ts
-// src/contracts.gateways.ts — the port belongs to the domain (ARCH-05)
-import type { ContractStatus } from './contracts.contract'
+// src/contracts.gateways.ts — the port belongs to the domain (ARCH-05); no transaction crosses it
+import type { ContractId, ContractView } from './contracts.contract'
 
-export type Contract = {
-  id: string
-  status: ContractStatus
-  cancelReason: string | null
+export type CancelInput = {
+  id: ContractId
+  actorId: string
+  idempotencyKey: string
+  reason: string
+  expectedVersion: number
+  at: Date
 }
+
+export type CancelAnswer =
+  | { ok: true; view: ContractView }
+  | { ok: false; failure: 'version-conflict' | 'idempotency-key-reused' }
 
 export interface ContractsGateway {
-  findById(id: string): Promise<Contract | null>
-  markCancelled(id: string, reason: string, at: Date): Promise<Contract>
+  findById(id: ContractId): Promise<ContractView | null>
+  findCancellation(input: CancelInput): Promise<CancelAnswer | null>
+  cancel(input: CancelInput): Promise<CancelAnswer>
 }
 ```
 
 ```ts
 // src/contracts.use-cases.ts — receives its ports; never builds them
 import type { Result } from '@acme/shell'
-import type { CancelContractBody, ContractView } from './contracts.contract'
-import type { ContractsGateway } from './contracts.gateways'
-import type { ContractRefusal } from './contracts.refusals'
+import type {
+  Actor,
+  CancelContractBody,
+  CancelContractRefusal,
+  ContractId,
+  ContractView,
+} from './contracts.contract'
+import type { CancelAnswer, CancelInput, ContractsGateway } from './contracts.gateways'
+import { contractNotFound, idempotencyKeyReused, versionConflict } from './contracts.refusals'
 import { canCancel } from './contracts.rules'
 
 type Deps = { contracts: ContractsGateway; clock: () => Date }
+type CancelCommand = { id: ContractId; body: CancelContractBody; idempotencyKey: string }
+type Outcome = Result<ContractView, CancelContractRefusal>
+
+function toOutcome(answer: CancelAnswer, id: ContractId): Outcome {
+  if (answer.ok) return { ok: true, value: answer.view }
+  const refusal = answer.failure === 'version-conflict' ? versionConflict(id) : idempotencyKeyReused(id)
+  return { ok: false, refusal }
+}
 
 export function createContractsUseCases({ contracts, clock }: Deps) {
   return {
-    async cancelContract(
-      id: string,
-      body: CancelContractBody,
-    ): Promise<Result<ContractView, ContractRefusal>> {
+    async getContract(id: ContractId): Promise<Outcome> {
       const contract = await contracts.findById(id)
-      if (!contract) return { ok: false, refusal: { kind: 'contract-not-found', contractId: id } }
+      return contract ? { ok: true, value: contract } : { ok: false, refusal: contractNotFound(id) }
+    },
 
-      const refusal = canCancel(contract)
+    async cancelContract(actor: Actor, command: CancelCommand): Promise<Outcome> {
+      const input: CancelInput = {
+        id: command.id,
+        actorId: actor.userId,
+        idempotencyKey: command.idempotencyKey,
+        reason: command.body.reason,
+        expectedVersion: command.body.expectedVersion,
+        at: clock(),
+      }
+      const replay = await contracts.findCancellation(input)
+      if (replay) return toOutcome(replay, command.id)
+
+      const contract = await contracts.findById(command.id)
+      if (!contract) return { ok: false, refusal: contractNotFound(command.id) }
+
+      const refusal = canCancel(actor, contract)
       if (refusal) return { ok: false, refusal }
 
-      const saved = await contracts.markCancelled(id, body.reason, clock())
-      return { ok: true, value: saved }
+      return toOutcome(await contracts.cancel(input), command.id)
     },
   }
 }
@@ -128,62 +187,56 @@ export function createContractsUseCases({ contracts, clock }: Deps) {
 export type ContractsUseCases = ReturnType<typeof createContractsUseCases>
 ```
 
-```ts
-// src/index.ts — the "." door: only re-exports
-export { createContractsUseCases } from './contracts.use-cases'
-export type { ContractsUseCases } from './contracts.use-cases'
-export type { ContractRefusal } from './contracts.refusals'
-```
-
 ### Infra: `packages/infra/database`
 
+The store claims the idempotency key with a hash of the command, runs the version-checked write and stores the answer, in one transaction scoped to the actor (`DF-MONO-04`, `DF-MONO-05`). The same key with another hash is `idempotency-key-reused`; with the same hash, the stored answer. The write:
+
 ```ts
-// src/contracts/contracts.store.ts — implements the port; reads only its own tables
-import { eq } from 'drizzle-orm'
-import type { Contract, ContractsGateway } from '@acme/core-contracts/gateways'
-import type { Database } from '../client'
-import { contracts } from '../schemas/contracts'
-
-const toContract = (row: typeof contracts.$inferSelect): Contract => ({
-  id: row.id,
-  status: row.status,
-  cancelReason: row.cancelReason,
-})
-
-export function createContractsStore(db: Database): ContractsGateway {
-  return {
-    async findById(id) {
-      const [row] = await db.select().from(contracts).where(eq(contracts.id, id))
-      return row ? toContract(row) : null
-    },
-    async markCancelled(id, reason, at) {
-      const [row] = await db
-        .update(contracts)
-        .set({ status: 'cancelled', cancelReason: reason, cancelledAt: at })
-        .where(eq(contracts.id, id))
-        .returning()
-      return toContract(row)
-    },
-  }
+// src/contracts/contracts.store.ts, inside cancel's transaction (the key was claimed first)
+const [row] = await tx
+  .update(contracts)
+  .set({
+    status: 'cancelled',
+    cancelReason: input.reason,
+    cancelledAt: input.at,
+    version: sql`${contracts.version} + 1`,
+  })
+  .where(
+    and(eq(contracts.id, input.id), eq(contracts.version, input.expectedVersion), eq(contracts.status, 'active')),
+  )
+  .returning()
+if (!row) {
+  await tx.delete(idempotencyKeys).where(keyIs(input))
+  return { ok: false, failure: 'version-conflict' }
 }
 ```
 
 ### Server app: `apps/api`
 
 ```ts
-// src/features/contracts/contracts.refusals.ts — refusal → problem, per module
-import type { ContractRefusal } from '@acme/core-contracts'
+// src/features/contracts/contracts.refusals.ts — one status and one reason per refusal (DF-MONO-06)
+import type { CancelContractRefusal } from '@acme/core-contracts/contract'
 import type { Problem } from '../../http/problem'
 
-export function toProblem(refusal: ContractRefusal): { status: 404 | 409; body: Problem } {
+type Mapped = { status: 403 | 404 | 409 | 422; body: Problem }
+
+const problem = (status: Mapped['status'], type: string, title: string, reason?: string): Mapped => ({
+  status,
+  body: { type, title, status, reason },
+})
+
+export function toProblem(refusal: CancelContractRefusal): Mapped {
   switch (refusal.kind) {
+    case 'forbidden':
+      return problem(403, 'forbidden', 'Only an admin can cancel a contract', refusal.reason)
     case 'contract-not-found':
-      return { status: 404, body: { type: 'contract-not-found', title: 'Contract not found', status: 404 } }
+      return problem(404, 'contract-not-found', 'Contract not found')
+    case 'version-conflict':
+      return problem(409, 'version-conflict', 'The contract changed', 'version-conflict')
+    case 'idempotency-key-reused':
+      return problem(422, 'idempotency-key-reused', 'The key was used for another request', 'idempotency-key-reused')
     case 'contract-not-active':
-      return {
-        status: 409,
-        body: { type: 'contract-not-active', title: 'Only an active contract can be cancelled', status: 409 },
-      }
+      return problem(422, 'contract-not-active', 'Only an active contract can be cancelled', 'contract-not-active')
   }
 }
 ```
@@ -195,21 +248,34 @@ import { z } from 'zod'
 import type { ContractsUseCases } from '@acme/core-contracts'
 import { cancelContractBody, contractId, contractView } from '@acme/core-contracts/contract'
 import { problemSchema } from '../../http/problem'
+import { session } from '../../http/session'
 import { toProblem } from './contracts.refusals'
 
 export const contractsRoutes = (contracts: ContractsUseCases) =>
-  new Elysia({ prefix: '/contracts' }).post(
+  new Elysia({ prefix: '/contracts' }).use(session).post(
     '/:id/cancel',
-    async ({ params, body, status }) => {
-      const result = await contracts.cancelContract(params.id, body)
+    async ({ params, body, headers, actor, status }) => {
+      const result = await contracts.cancelContract(actor, {
+        id: params.id,
+        body,
+        idempotencyKey: headers['idempotency-key'],
+      })
       if (result.ok) return result.value
       const problem = toProblem(result.refusal)
       return status(problem.status, problem.body)
     },
     {
       params: z.object({ id: contractId }),
+      headers: z.object({ 'idempotency-key': z.uuid() }),
       body: cancelContractBody,
-      response: { 200: contractView, 404: problemSchema, 409: problemSchema },
+      response: {
+        200: contractView,
+        401: problemSchema,
+        403: problemSchema,
+        404: problemSchema,
+        409: problemSchema,
+        422: problemSchema,
+      },
     },
   )
 ```
@@ -217,51 +283,61 @@ export const contractsRoutes = (contracts: ContractsUseCases) =>
 ```ts
 // src/app.ts — the composition root: the only file that sees domain and infra (ARCH-APP-04)
 import { Elysia } from 'elysia'
+import { createBillingUseCases } from '@acme/core-billing'
 import { createContractsUseCases } from '@acme/core-contracts'
-import { createContractsStore, createDatabase } from '@acme/infra-database'
-import { env } from './env'
+import { createContractsStore, type Database } from '@acme/infra-database'
+import { billingRoutes } from './features/billing'
 import { contractsRoutes } from './features/contracts'
 
-const db = createDatabase(env.DATABASE_URL)
-const contracts = createContractsUseCases({ contracts: createContractsStore(db), clock: () => new Date() })
+export function createApp({ db, clock }: { db: Database; clock: () => Date }) {
+  const contracts = createContractsUseCases({ contracts: createContractsStore(db), clock })
+  const billing = createBillingUseCases({
+    contractStatus: {
+      isActive: async (id) => {
+        const result = await contracts.getContract(id)
+        return result.ok && result.value.status === 'active'
+      },
+    },
+  })
+  return new Elysia().use(contractsRoutes(contracts)).use(billingRoutes(billing))
+}
 
-export const app = new Elysia().use(contractsRoutes(contracts))
-export type App = typeof app
+export type App = ReturnType<typeof createApp>
 ```
+
+`createApp` takes the database so a test passes PGlite; the entrypoint calls it with `createDatabase(env.DATABASE_URL)`. The `session` plugin resolves `actor` and answers 401 without a session.
 
 ### Client app: `apps/admin`
 
 ```ts
 // src/features/core/api/api-client.ts — the one typed client (ARCH-APP-06)
-import { treaty } from '@elysiajs/eden'
+import { treaty } from '@elysia/eden'
 import type { App } from '@acme/api/app'
 import { clientEnv } from '../../../client-env'
 
-export const api = treaty<App>(clientEnv.VITE_API_URL)
+export const api = treaty<App>(clientEnv.VITE_API_URL, { parseDate: false, fetch: { credentials: 'include' } })
 ```
 
 ```ts
-// src/features/contracts/api/contracts-mutations.ts — the payload type from the contract (ARCH-12)
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+// src/features/contracts/lib/contracts-api.ts — the payload type from the contract (ARCH-12); each answer translated (DF-MONO-07)
 import type { CancelContractBody } from '@acme/core-contracts/contract'
-import { api } from '@features/core'
-import { contractsKeys } from './contracts-keys'
+import { api } from '../../core/api/api-client'
+import { forbiddenFrom, isVersionConflict } from '../../core/refusals'
 
-export function useCancelContract(id: string) {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: async (body: CancelContractBody) => {
-      const { data, error } = await api.contracts({ id }).cancel.post(body)
-      if (error) throw error
-      return data
-    },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: contractsKeys.detail(id) }),
+export async function cancelContract(id: string, body: CancelContractBody, idempotencyKey: string) {
+  const { data, error } = await api.contracts({ id }).cancel.post(body, {
+    headers: { 'idempotency-key': idempotencyKey },
   })
+  if (!error) return data
+  if (error.status === 403) return forbiddenFrom(error.value)
+  if (error.status === 404) return 'not-found' as const
+  if (error.status === 409 && isVersionConflict(error.value)) return 'conflict' as const
+  if (error.status === 422 && error.value.reason === 'contract-not-active') return 'contract-not-active' as const
+  throw new Error(`cancelContract: ${error.status}`)
 }
 ```
 
-The dialog validates the reason with the client's own schema in `features/contracts/forms/`, and the barrel exports `CancelContractDialog`. Nothing in `apps/admin` imports a value from `@acme/core-contracts`.
-
+The dialog validates the reason with the client's own schema in `features/contracts/forms/`, calls `cancelContract` through a mutation in `lib/`, and the barrel exports `CancelContractDialog`. Nothing in `apps/admin` imports a value from `@acme/core-contracts`.
 
 ---
 
