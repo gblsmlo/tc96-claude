@@ -20,21 +20,29 @@ Inside a client app: [FRONTEND.md](FRONTEND.md).
 
 ## Packages
 
-<!-- One row per workspace under packages/. Type: capability, shared kernel, store, provider or generic, from Feature Architecture § 7, "Workspace types". -->
+<!-- One row per workspace under packages/, prefilled with the workspaces of Feature Architecture § 7, "Workspace types". Replace <scope> with the repository's scope and <c> with each capability key (one row per capability); delete a generic package this repository does not have. -->
 
 | Package | Path | Type | Doors (`exports`) | Capabilities | AGENTS.md |
 |---|---|---|---|---|---|
+| `@<scope>/core-shared` | `packages/core/shared` | shared kernel | `.` | all | ... |
+| `@<scope>/core-<c>` | `packages/core/<c>` | capability | `.`, `./contract`, `./gateways` | `<c>` | ... |
+| `@<scope>/infra-database` | `packages/infra/database` | store | one factory per store, the database client | each capability with data | ... |
+| `@<scope>/infra-<provider>` | `packages/infra/<provider>` | provider | the client factory | the capabilities that use it | ... |
+| `@<scope>/env` | `packages/env` | generic | `.` | none | ... |
+| `@<scope>/helpers` | `packages/helpers` | generic | `.` | none | ... |
+| `@<scope>/vocabulary` | `packages/vocabulary` | generic | `.` | none | ... |
+| `@<scope>/ui` | `packages/ui` | generic | `.` | none | ... |
 
 ## Folders
 
-<!-- The governing tree of each scale is Feature Architecture § 17. Fill "Here" only where this repository departs from it, and say why. -->
+<!-- The governing tree of each scale is Feature Architecture § 17. "Here" is prefilled with the names that § 17, "Where the trees disagree", leaves to the repository, set to the governing tree's choice. Change a cell only where this repository departs, and say why. -->
 
 | Scale | Governing tree | Here |
 |---|---|---|
-| `apps/` and `packages/` | [§ 7, "The tree"](foundations/architecture.md#the-tree) | ... |
-| `packages/core/<c>` | [§ 7, "A capability package"](foundations/architecture.md#a-capability-package) | ... |
-| server app `src/` | [§ 8.1](foundations/architecture.md#81-server-app-appsapi-appsworker) | ... |
-| client app `src/` | [§ 8.2](foundations/architecture.md#82-client-app-appsweb-appsadmin) | ... |
+| `apps/` and `packages/` | [§ 7, "The tree"](foundations/architecture.md#the-tree) | as the governing tree |
+| `packages/core/<c>` | [§ 7, "A capability package"](foundations/architecture.md#a-capability-package) | as the governing tree |
+| server app `src/` | [§ 8.1](foundations/architecture.md#81-server-app-appsapi-appsworker) | capability folder `features/<c>/`; slice files `<c>.routes.ts` and `<c>.refusals.ts`, with the contract in `packages/core/<c>` |
+| client app `src/` | [§ 8.2](foundations/architecture.md#82-client-app-appsweb-appsadmin) | data folder `features/<c>/lib/`; router files in `src/pages/` (`src/routes/` with TanStack Router); schemas: the contract from `core`, and a form's own schema; state: the layout's store |
 | the rest | [§ 17](foundations/architecture.md#17-the-documented-folder-trees) | ... |
 
 ## Decisions in force
