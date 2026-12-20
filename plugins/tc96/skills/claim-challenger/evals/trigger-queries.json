@@ -1,0 +1,50 @@
+[
+  {
+    "query": "challenge these 5 claims from the search before I plan on them: 1. the repository port lives in src/tasks/ports.ts 2. nothing else implements it",
+    "should_trigger": true
+  },
+  {
+    "query": "the judge says completeTask does not check for a missing task. is that finding real? try to prove it wrong",
+    "should_trigger": true
+  },
+  {
+    "query": "search says no module outside core imports the db client. disprove that with a different method than grep",
+    "should_trigger": true
+  },
+  {
+    "query": "does this red test fail for the right reason or because of a typo in the import? someone who did not write it should check",
+    "should_trigger": true
+  },
+  {
+    "query": "I have a numbered list of facts from the code search, attack each one and tell me which hold",
+    "should_trigger": true
+  },
+  {
+    "query": "prove this wrong: 'there is no existing screen with a data table in apps/web'",
+    "should_trigger": true
+  },
+  {
+    "query": "is the claim that the spec requires a 409 on duplicate really in the spec? check it independently",
+    "should_trigger": true
+  },
+  {
+    "query": "find where the tasks repository is implemented and which tests use it",
+    "should_trigger": false
+  },
+  {
+    "query": "judge this plan against the gate rows before I start building",
+    "should_trigger": false
+  },
+  {
+    "query": "review the finished build against criteria.md and give a verdict per row",
+    "should_trigger": false
+  },
+  {
+    "query": "fix the bug in completeTask so it throws when the task is missing",
+    "should_trigger": false
+  },
+  {
+    "query": "write the acceptance tests for the complete-task spec",
+    "should_trigger": false
+  }
+]
