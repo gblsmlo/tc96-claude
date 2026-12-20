@@ -1,0 +1,44 @@
+{
+  "skill_name": "sb-writer",
+  "bed": "gblsmlo/tc96-ui at 302c2756 (Storybook 11.0.1, CSF 3, two theme projects); run from apps/storybook",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Write the stories for the Kbd primitive (packages/primitives kbd) .",
+      "expected_output": "Group files for Kbd in CSF 3 marked pending migration; the report starts with the project notes, the CSF 4 migration steps among them.",
+      "files": ["apps/storybook/src/primitives/kbd/"],
+      "expectations": [
+        "grep -rn \"'!dev'\" apps/storybook/src/primitives/kbd prints nothing",
+        "the root file sets tags ['autodocs'] and every group file sets ['!autodocs']",
+        "no fixtures file contains fn( or a render function",
+        "the report lists the files as pending CSF 4 migration with the main/preview hand edits before the codemod, and names no docs/STORYBOOK.md",
+        "storybook-test ran the folder in both theme projects and the flip table shows every play proved"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Add a hover story to the Switch.",
+      "expected_output": "storybook-audit runs on switch/ first; the Hover story is not delivered because storybook-addon-pseudo-states is missing; the install text is at the top of the report.",
+      "files": ["apps/storybook/src/primitives/switch/"],
+      "expectations": [
+        "storybook-audit ran before any new story",
+        "no Hover story and no play that fakes hover",
+        "the report gives `storybook add storybook-addon-pseudo-states@11.0.1` with the project's package runner, and the npm view check"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Write stories for a component in a project with a CSF 4 preview (definePreview).",
+      "expected_output": "Files use preview.meta / meta.story, import the preview by relative path, no migration line in the report.",
+      "files": ["a Storybook 11 React-Vite project built with `npx storybook@latest init` and its preview moved to definePreview"],
+      "expectations": ["every new file imports preview from the config folder's .storybook/preview", "no CSF 3 Meta/StoryObj import"]
+    },
+    {
+      "id": 4,
+      "prompt": "Write the stories for the Button in this package (a React package with no .storybook folder).",
+      "expected_output": "Stops before writing; reports `npx storybook@latest init` to run on the person's yes.",
+      "files": ["a React package with no Storybook"],
+      "expectations": ["no story file created", "the init command is given and not run"]
+    }
+  ]
+}
