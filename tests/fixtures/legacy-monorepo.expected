@@ -1,0 +1,26 @@
+pass    harness.plugin      L0  tc96 plugin <version> runs this audit
+fail    install.agents      L1  AGENTS.md lacks the sections Boundaries, Which source wins, References: merge the template's sections by hand
+fail    install.claude      L1  CLAUDE.md does not start with @AGENTS.md: move its rules into AGENTS.md
+fail    install.settings    L1  no .claude/settings.json: run bin/new-project.sh --monorepo
+fail    install.docs        L1  42 template files missing, first .claude/settings.json: run bin/new-project.sh --monorepo
+pass    install.size        L1  AGENTS.md and CLAUDE.md under 200 lines
+fail    docs.version        L2  the project's own file sits where a projection goes: docs/README.md; move its content into the projection's sections, or rename it
+pass    docs.drift          L2  every edited projection lists its local-changes
+pass    tool.bun            L3  Bun lockfile, bun@1.5.0
+pass    tool.scripts        L3  typecheck, lint, test and format:check at the root
+pass    tool.formatter      L3  formats with .prettierrc, not Bun's formatter; kept by a decision record
+decide  tool.linter         L3  lint runs "eslint .", not Bun's linter
+pass    tool.githooks       L3  lefthook (lefthook.yml), installed by prepare
+fail    tool.ci             L3  CI runs a command that writes: .github/workflows/ci.yml:8:      - run: bun run lint --fix
+fail    tool.deps           L3  1 workspace imports not declared in package.json, first: apps/web→@legacy/helpers; add them as workspace:* dependencies
+fail    stack.requirements  L4  no docs/REQUIREMENTS.md: run bin/new-project.sh --monorepo
+judge   stack.review        L4  run in review mode: react-review zod
+fail    arch.structure      L5  no docs/STRUCTURE.md: run bin/new-project.sh --monorepo
+fail    arch.catalog        L5  no packages/core/<c>: the capability layer is missing (ARCH-01); run mono-review
+judge   arch.review         L5  run mono-review on the whole repository
+fail    enforce.table       L6  no ARCHITECTURE.md: run bin/new-project.sh --monorepo
+judge   enforce.planted     L6  plant a wrong import on a branch; CI must fail
+
+Level: L0 (Harness)
+Checks: pass 7, fail 11, decide 1, judge 3, skip 0
+Next: install.agents (fail) — AGENTS.md lacks the sections Boundaries, Which source wins, References: merge the template's sections by hand

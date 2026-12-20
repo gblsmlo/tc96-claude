@@ -213,13 +213,17 @@ check_consumers() {
   "$REPO_DIR/tests/smoke.sh" || fail "consumer projects (tests/smoke.sh)"
 }
 
+check_audit() {
+  "$REPO_DIR/tests/audit.sh" || fail "project audit (tests/audit.sh)"
+}
+
 check_hooks() {
   "$REPO_DIR/tests/hooks.sh" || fail "type-check layers of the hooks (tests/hooks.sh)"
 }
 
 check_shell() {
   if command -v shellcheck >/dev/null 2>&1; then
-    shellcheck -x "$REPO_DIR"/bin/*.sh "$REPO_DIR"/tests/*.sh "$REPO_DIR"/plugins/tc96/hooks/*.sh || fail "shellcheck"
+    shellcheck -x "$REPO_DIR"/bin/*.sh "$REPO_DIR"/tests/*.sh "$REPO_DIR"/plugins/tc96/hooks/*.sh "$REPO_DIR"/plugins/tc96/skills/*/scripts/*.sh || fail "shellcheck"
   else
     printf 'skip     shellcheck not found\n'
   fi
@@ -244,6 +248,7 @@ check_skills
 check_agents
 check_templates_index
 check_consumers
+check_audit
 check_hooks
 check_links
 check_rule_ids

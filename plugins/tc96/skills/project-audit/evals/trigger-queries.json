@@ -1,0 +1,38 @@
+[
+  {
+    "query": "audit tc96-mono against the tc96 harness and tell me what level it is at",
+    "should_trigger": true
+  },
+  {
+    "query": "this monorepo was created before the template; what is missing to adopt it and what do we do first?",
+    "should_trigger": true
+  },
+  {
+    "query": "where does our repo stand on tooling, stack and architecture compared to the harness rules? give me the next PR",
+    "should_trigger": true
+  },
+  {
+    "query": "we want to migrate this project to the monorepo template little by little, start with a status check",
+    "should_trigger": true
+  },
+  {
+    "query": "check if this repo has the AGENTS.md, CLAUDE.md, settings and docs a new tc96 project gets",
+    "should_trigger": true
+  },
+  {
+    "query": "review this PR's imports against the capability boundaries",
+    "should_trigger": false
+  },
+  {
+    "query": "add a cancel endpoint to the contracts capability",
+    "should_trigger": false
+  },
+  {
+    "query": "create a new monorepo project with the billing capability",
+    "should_trigger": false
+  },
+  {
+    "query": "fix the failing lint step in CI",
+    "should_trigger": false
+  }
+]
