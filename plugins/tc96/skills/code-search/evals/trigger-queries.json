@@ -1,0 +1,14 @@
+[
+  {"query": "before we plan the task-completion feature, find out what already exists in the repo for it and where it would land", "should_trigger": true},
+  {"query": "which existing screen should the new invoices list copy, and what components does it use?", "should_trigger": true},
+  {"query": "search the codebase for what the request already has: routes, tables and tests, with file and line, no opinions", "should_trigger": true},
+  {"query": "the request says the job is called send-reminder; does the code already call it something else?", "should_trigger": true},
+  {"query": "what commands run unit and integration tests here and do they work today?", "should_trigger": true},
+  {"query": "which suites outside orders read the orders table I am about to change?", "should_trigger": true},
+  {"query": "start the delivery for this request: gather the facts about the current code first", "should_trigger": true},
+  {"query": "review this PR for architecture violations", "should_trigger": false},
+  {"query": "write the spec and the task list for the cancel-contract feature", "should_trigger": false},
+  {"query": "prove this finding wrong: nothing in the repo reads the legacy_role column", "should_trigger": false},
+  {"query": "is this React component written well? check hooks and rendering", "should_trigger": false},
+  {"query": "commit the pending changes and open a pull request", "should_trigger": false}
+]
