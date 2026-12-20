@@ -4,7 +4,7 @@ pass    install.claude      L1  CLAUDE.md imports AGENTS.md
 pass    install.settings    L1  .claude/settings.json holds every deny of the template
 pass    install.docs        L1  every file a new monorepo gets exists
 pass    install.size        L1  AGENTS.md and CLAUDE.md under 200 lines
-pass    docs.version        L2  23 projections at their origin's version
+pass    docs.version        L2  25 projections at their origin's version
 pass    docs.drift          L2  every edited projection lists its local-changes
 fail    tool.bun            L3  no package.json: not a workspace root
 skip    tool.scripts        L3  no package.json
