@@ -35,6 +35,14 @@ Status: draft · Applies to: ...
 | Level | Location | Naming | Scoped command | Expected time | Runs in |
 |---|---|---|---|---|---|
 
+### Feature files and step definitions
+
+<!-- The examples of each spec (foundations/bdd.md) and the code that runs them (stack/typescript/cucumber.md). "Steps": the folder cucumber.mjs imports. A step reaches the level its rule needs (BDD-08), so its row above still applies. -->
+
+| Feature files | Steps | World and hooks | Run one spec | Run one criterion |
+|---|---|---|---|---|
+| `docs/specs/**/*.feature` | ... | ... | `bun run bdd --tags "@spec-<name>"` | `bun run bdd --tags "@spec-<name> and @AC-<n>"` |
+
 ### Journeys
 
 <!-- The end-to-end tests that exist, and why each one is not a lower-level test. -->

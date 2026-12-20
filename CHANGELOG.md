@@ -8,6 +8,18 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Plugin 0.20.0: the `cucumber` skill writes, fixes and reviews the step
+  definitions, World, hooks and `cucumber.mjs` that run feature files under
+  Bun, against its `CUKE-*` rules: `bun --bun cucumber-js`, no `--parallel`
+  and `--shard` in CI, undefined steps counted in the message output, strict
+  on, `function` steps, state on the World, one pattern per wording, thin
+  steps, hooks that reset outside state, red proofs from the contract. New
+  projects get a spec template that opens with a Story and lists Rules and
+  Questions (`BDD-*`), a `_template.feature` beside it, and a `TESTING.md`
+  table for feature files and step definitions. `check_plan.py` reads the
+  new headings and the old ones. The spike folder `spikes/cucumber-bun/` is
+  removed, as the plan decided.
+
 - Plugin 0.19.0: the foundation Behaviour-Driven Development (`BDD-*`):
   the three practices, the example-map cards and where each goes in a spec,
   the story that opens a spec and its feature file, one `Rule:` per `AC-n`,
