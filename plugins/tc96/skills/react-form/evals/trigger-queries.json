@@ -1,0 +1,20 @@
+[
+  { "query": "build a new-topic form with useActionState that shows server errors next to each field", "should_trigger": true },
+  { "query": "after a validation error the form clears everything the user typed", "should_trigger": true },
+  { "query": "the Save button never shows Saving… even though I use useFormStatus", "should_trigger": true },
+  { "query": "the create-more checkbox in the dialog footer can still be toggled while saving", "should_trigger": true },
+  { "query": "the edit profile form is empty on first load but fine after I navigate back", "should_trigger": true },
+  { "query": "I put handleSubmit and a server action on the same form and the action never runs", "should_trigger": true },
+  { "query": "the optimistic comment disappears as soon as the request finishes", "should_trigger": true },
+  { "query": "a 409 from the API takes down the whole signup form with the error boundary", "should_trigger": true },
+  { "query": "wire this react-hook-form with zodResolver to submit through our useMutation", "should_trigger": true },
+  { "query": "should this settings form use react-hook-form or just a form action?", "should_trigger": true },
+  { "query": "isPending from useActionState stays false when I call dispatch from onSubmit", "should_trigger": true },
+  { "query": "after a successful submit the controlled title input still shows the old text", "should_trigger": true },
+  { "query": "review the forms in this PR", "should_trigger": false },
+  { "query": "the todo list does not refresh after the mutation succeeds", "should_trigger": false },
+  { "query": "write the zod schema for the signup request body", "should_trigger": false },
+  { "query": "add a POST /topics route in elysia", "should_trigger": false },
+  { "query": "this useEffect fetching the user runs twice", "should_trigger": false },
+  { "query": "the product grid re-renders on every keystroke in the search box", "should_trigger": false }
+]

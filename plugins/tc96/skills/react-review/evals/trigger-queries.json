@@ -1,0 +1,18 @@
+[
+  { "query": "review the React components in this PR", "should_trigger": true },
+  { "query": "audit src/features for useEffect misuse", "should_trigger": true },
+  { "query": "why does this component render twice in dev? don't change anything yet", "should_trigger": true },
+  { "query": "after deleting a row the next row shows the deleted row's input, find out why", "should_trigger": true },
+  { "query": "we get Maximum update depth exceeded on the cart page, investigate", "should_trigger": true },
+  { "query": "check whether our hooks follow the rules of hooks before release", "should_trigger": true },
+  { "query": "the signup form loses what I typed after a server error, figure out the cause", "should_trigger": true },
+  { "query": "is this server function safe? review the 'use server' files", "should_trigger": true },
+  { "query": "typing in the search box lags, find what re-renders", "should_trigger": true },
+  { "query": "does this branch follow our REACT rules?", "should_trigger": true },
+  { "query": "hydration mismatch warning on the dashboard, why?", "should_trigger": true },
+  { "query": "write a custom hook for the online status", "should_trigger": false },
+  { "query": "add memo to the product grid to make it faster", "should_trigger": false },
+  { "query": "build the checkout form with useActionState", "should_trigger": false },
+  { "query": "review the query keys and invalidation in this PR", "should_trigger": false },
+  { "query": "where should this new feature folder go in the client?", "should_trigger": false }
+]

@@ -1,0 +1,20 @@
+[
+  { "query": "typing in the product search box lags, every keystroke takes half a second", "should_trigger": true },
+  { "query": "clicking one row in the orders table re-renders all 500 rows, fix it", "should_trigger": true },
+  { "query": "I wrapped ItemCard in React.memo and the profiler says it still renders every time", "should_trigger": true },
+  { "query": "the activity feed has 20k items and scrolling freezes the page", "should_trigger": true },
+  { "query": "our main bundle ships the Monaco editor even though only admins open it", "should_trigger": true },
+  { "query": "lazy load the chart panel and start downloading it when the user hovers the tab", "should_trigger": true },
+  { "query": "switching tabs blanks the screen for a moment while the next panel loads", "should_trigger": true },
+  { "query": "should I add useMemo and useCallback everywhere now that we have the React Compiler?", "should_trigger": true },
+  { "query": "write a benchmark for the data grid so we can compare before and after the refactor", "should_trigger": true },
+  { "query": "CI failed on a 12% slower mount but nobody touched that component", "should_trigger": true },
+  { "query": "the dashboard waits for every request before showing anything, make the header show first", "should_trigger": true },
+  { "query": "the analytics SDK is initialized before the app renders and slows the first paint", "should_trigger": true },
+  { "query": "review this PR for performance problems", "should_trigger": false },
+  { "query": "split the /settings route into its own chunk with autoCodeSplitting", "should_trigger": false },
+  { "query": "the user list refetches every time I focus the window", "should_trigger": false },
+  { "query": "this useEffect runs twice and sets state in a loop", "should_trigger": false },
+  { "query": "the signup form re-validates every field on each keystroke", "should_trigger": false },
+  { "query": "add an index to speed up the orders query in Postgres", "should_trigger": false }
+]

@@ -8,6 +8,19 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Plugin 0.10.0: the skills `react` (purity, hooks, Effects, state, refs,
+  patterns, custom hooks, Suspense, Server Components, the entry point; 67
+  rules), `react-performance` (measurement, memoization, the compiler,
+  concurrency, bundle size; 34 rules) and `react-form` (Actions,
+  `useActionState`, React Hook Form and how a form submits; 12 rules), which
+  write and fix, each with its rules in its body, its trigger queries and its
+  `references/examples.md` checked with `tsc --noEmit` and `bun test`
+  (`react-performance` also with `vite build`); and `react-review`, which
+  reviews or debugs React code read-only, with probes and a symptom-to-cause
+  table, citing the rules of the other three. `REACT-PAT-11` (a list key is
+  the item's identity) is new, and `REACT-PAT-12` (`&&` with a number) is the
+  old `REACT-BP-22`.
+
 - Plugin 0.9.0: the skills `tanstack-query` (`TSQ-*`, 47 rules) and
   `tanstack-router` (`TSR-*`, 75 rules), which write and fix, each with its
   rules in its body, its trigger queries and its `references/examples.md`
@@ -77,6 +90,17 @@ follows [Semantic Versioning](https://semver.org/).
   messages).
 
 ### Changed
+
+- Plugin 0.10.0, breaking: 20 of the 21 files of `docs/stack/react/` become
+  the guide `docs/stack/typescript/react.md` (1.0.0), with definition,
+  responsibility, version line, setup and where the API and the rules are.
+  The rules move into the skills `react`, `react-performance` and
+  `react-form`; 60 rules are removed (aliases, mistakes that fail loudly,
+  rules folded into others, and best practices that do not apply to a Vite
+  client or are not about performance), each listed in the guide's § 7.
+  `react-js.md` no longer restates its leaves, so `bin/validate.sh` drops its
+  list of allowed duplicate IDs. `react-feature-folder.md` (`REACT-ARCH-*`)
+  stays and is projected as 1.0.1, naming the skills that cite it.
 
 - Plugin 0.9.0, breaking: the 16 files of `docs/stack/tanstack/` become two
   guides, `docs/stack/typescript/tanstack-query.md` and

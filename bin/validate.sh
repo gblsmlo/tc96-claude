@@ -150,11 +150,6 @@ check_rule_ids() {
 check_one_definer() {
   local allowed=" " tab id files
   # Known duplicates the owner has not resolved. Do not add to this list.
-  # react-js.md restates rows of the react leaf guides
-  allowed="$allowed REACT-ASYNC-03 REACT-ASYNC-08 REACT-ASYNC-09 REACT-DOM-01
-    REACT-EFFECT-04 REACT-EFFECT-05 REACT-EFFECT-06 REACT-FORM-03
-    REACT-HOOK-01 REACT-HOOK-02 REACT-HOOK-03 REACT-PAT-01 REACT-PAT-03
-    REACT-PERF-01 REACT-RSC-03 REACT-RSC-06 "
   allowed="$(printf '%s' "$allowed" | tr -s '\n ' '  ') "
   tab="$(printf '\t')"
   while IFS="$tab" read -r id files; do

@@ -1,0 +1,20 @@
+[
+  { "query": "when I delete a row in the todo list the checkbox state jumps to the next row, fix it", "should_trigger": true },
+  { "query": "the chat component reconnects every time the user switches between light and dark theme", "should_trigger": true },
+  { "query": "this useEffect sets filteredItems whenever items or query change, clean it up", "should_trigger": true },
+  { "query": "after picking another customer the edit panel still shows what I typed for the previous one", "should_trigger": true },
+  { "query": "write a useOnlineStatus hook that works with SSR", "should_trigger": true },
+  { "query": "add a Suspense boundary and an error fallback with retry around the profile card", "should_trigger": true },
+  { "query": "switching tabs flashes the loading skeleton every time, keep the old tab visible", "should_trigger": true },
+  { "query": "we get a hydration mismatch warning on the header after adding the current year", "should_trigger": true },
+  { "query": "replace forwardRef in our TextField component with the React 19 way", "should_trigger": true },
+  { "query": "split this page so only the like button is a client component", "should_trigger": true },
+  { "query": "the counter goes up by one when I call setCount twice in the click handler", "should_trigger": true },
+  { "query": "set up main.tsx with createRoot and StrictMode for the new Vite app", "should_trigger": true },
+  { "query": "review the components in this PR for React rule violations", "should_trigger": false },
+  { "query": "the product grid re-renders on every keystroke, add memo where the profiler shows it", "should_trigger": false },
+  { "query": "build the signup form with useActionState and show server errors next to each field", "should_trigger": false },
+  { "query": "after saving an order the list on the dashboard still shows the old status", "should_trigger": false },
+  { "query": "add a /settings/billing route with a loader", "should_trigger": false },
+  { "query": "write the zod schema for the profile response", "should_trigger": false }
+]

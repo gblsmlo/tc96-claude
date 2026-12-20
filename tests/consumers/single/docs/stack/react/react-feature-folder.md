@@ -2,7 +2,7 @@
 title: React feature folder
 description: "Inside a React client's capability folder: the barrel as the public surface, imports inside and between features, path aliases, the route that only composes, slot inversion, the Next.js barrel, and the REACT-ARCH rules."
 kind: guide
-version: 1.0.0
+version: 1.0.1
 origin: tc96-claude
 local-changes: []
 defines: REACT-ARCH
@@ -32,7 +32,7 @@ tags:
 
 ## 1. Scope
 
-This note decides one thing: **how code inside a React client's capability folder is exposed and imported.** It is normative: rules carry `REACT-ARCH-*` IDs, cited by `react-review`, `react-bundle`, `react-best-practices` and `feature-scaffold`.
+This note decides one thing: **how code inside a React client's capability folder is exposed and imported.** It is normative: rules carry `REACT-ARCH-*` IDs, cited by the skills `react` and `react-review`.
 
 Everything else has its own single source:
 
