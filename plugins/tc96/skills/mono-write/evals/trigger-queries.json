@@ -1,0 +1,66 @@
+[
+  {
+    "query": "add a cancel contract feature: admins cancel an active contract with a reason, closed ones can't be cancelled. we have packages/core/contracts, apps/api and apps/admin",
+    "should_trigger": true
+  },
+  {
+    "query": "implement POST /invoices/:id/rename in our bun monorepo, with the version check and idempotency key, plus the admin screen",
+    "should_trigger": true
+  },
+  {
+    "query": "billing must not issue an invoice for a contract that isn't active — where does that check go and can you write it? core/billing and core/contracts are separate packages",
+    "should_trigger": true
+  },
+  {
+    "query": "which package should the new 'archive task' use-case live in? we have apps/api, apps/web and packages/core/tasks",
+    "should_trigger": true
+  },
+  {
+    "query": "build the 'list overdue invoices' screen in apps/admin end to end, the api route doesn't exist yet either",
+    "should_trigger": true
+  },
+  {
+    "query": "new feature on the orders capability: a customer can add a note to an open order. write it across core, infra/database, api and web",
+    "should_trigger": true
+  },
+  {
+    "query": "we need a refusal when someone tries to pay an already paid invoice, add it through the domain, the route and the admin dialog",
+    "should_trigger": true
+  },
+  {
+    "query": "ok the spec for S-3 is approved, implement it in the monorepo following our ARCHITECTURE.md",
+    "should_trigger": true
+  },
+  {
+    "query": "review the PR that adds cancel contract, is everything in the right packages?",
+    "should_trigger": false
+  },
+  {
+    "query": "audit the whole monorepo for imports that point the wrong way",
+    "should_trigger": false
+  },
+  {
+    "query": "write a zod schema for the signup body, unknown keys must be refused",
+    "should_trigger": false
+  },
+  {
+    "query": "add a column cancelled_at to the contracts table and generate the drizzle migration",
+    "should_trigger": false
+  },
+  {
+    "query": "our single Next.js app needs a settings page with a dark mode toggle",
+    "should_trigger": false
+  },
+  {
+    "query": "set up bun workspaces and turbo for a new monorepo, no features yet",
+    "should_trigger": false
+  },
+  {
+    "query": "fix the flaky test in apps/api/src/features/contracts/contracts.routes.test.ts",
+    "should_trigger": false
+  },
+  {
+    "query": "rename the capability 'agreements' to 'contracts' across all packages",
+    "should_trigger": false
+  }
+]

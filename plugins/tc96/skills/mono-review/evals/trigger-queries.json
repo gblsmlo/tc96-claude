@@ -1,0 +1,66 @@
+[
+  {
+    "query": "review this branch against our architecture rules before I open the PR, it adds cancel contract across core, api and admin",
+    "should_trigger": true
+  },
+  {
+    "query": "audit the contracts vertical: same key everywhere, doors, nothing importing infra from the client",
+    "should_trigger": true
+  },
+  {
+    "query": "does anything in apps/admin import server code from packages/infra or values from core? list file and line",
+    "should_trigger": true
+  },
+  {
+    "query": "check if packages/core still depends on drizzle anywhere, and whether the routes query the database directly",
+    "should_trigger": true
+  },
+  {
+    "query": "is our monorepo structure still sound before we build the next epic? give me a verdict with findings by severity",
+    "should_trigger": true
+  },
+  {
+    "query": "billing's store reads the contracts table — is that allowed? check the whole infra/database package for cross-capability reads",
+    "should_trigger": true
+  },
+  {
+    "query": "code review PR 42 for boundaries only: capabilities, layers, composition root, refusal maps",
+    "should_trigger": true
+  },
+  {
+    "query": "we have features/cancel-contract and features/st-67 in apps/web, is that ok under ARCH rules? audit the folders",
+    "should_trigger": true
+  },
+  {
+    "query": "add the cancel contract feature to core, api and admin",
+    "should_trigger": false
+  },
+  {
+    "query": "fix the ARCH-04 finding in packages/core/contracts by moving the query to a store",
+    "should_trigger": false
+  },
+  {
+    "query": "review the zod schemas in packages/core/orders/src/orders.contract.ts",
+    "should_trigger": false
+  },
+  {
+    "query": "review the drizzle migration for the invoices table",
+    "should_trigger": false
+  },
+  {
+    "query": "review the React form component in apps/web for accessibility issues",
+    "should_trigger": false
+  },
+  {
+    "query": "why does bun test hang in apps/api? look at the test setup",
+    "should_trigger": false
+  },
+  {
+    "query": "explain the difference between a capability and a feature in our docs",
+    "should_trigger": false
+  },
+  {
+    "query": "set up biome noRestrictedImports zones for the monorepo boundaries",
+    "should_trigger": false
+  }
+]

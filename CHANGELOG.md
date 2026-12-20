@@ -8,6 +8,11 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Plugin 0.5.0: `mono-write` writes one feature inside its capability's
+  vertical of a monorepo, and `mono-review` reviews a diff, a capability or
+  the whole monorepo against `ARCH`, `ARCH-APP` and `DF-MONO`, read-only.
+  Both read the project's projected docs and depend on no other skill or
+  agent.
 - `plugins/tc96/`: the skills, docs and hooks of the tc96 plugin source,
   with `defines:` in every rule home and `rules:` in the skills that cite IDs.
   Brought in unreviewed; `bin/validate.sh` fails on undefined rule IDs until
