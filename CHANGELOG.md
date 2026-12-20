@@ -48,6 +48,24 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Plugin 0.6.0: Drizzle and Zod become one stack guide each,
+  `docs/stack/typescript/drizzle.md` (2.0.0) and
+  `docs/stack/typescript/zod.md` (3.0.0): definition, responsibility, version
+  line, setup and where to look up the API (official docs). Only the
+  rules that are a project decision, a silent trap or enforced by a hook are
+  kept; 20 `DRZ-*` and 17 `ZOD-*` rules are removed (`DRZ-RQB-*` entirely)
+  and each guide lists them. The `DRZ-*` rules stay in the Drizzle guide until
+  a skill applies them. The folders `docs/stack/drizzle/` and
+  `docs/stack/zod/` are gone.
+- Plugin 0.6.0: the skill `zod` replaces `zod-write` and `zod-review`: one
+  skill in two modes, write and review, with the 19 `ZOD-*` rules in its body,
+  so they are in context whenever it runs. `zod-migrate` holds
+  `ZOD-MIGRATE-06` and cites `zod` for the rest. Their trigger queries are
+  merged into `zod/evals/`. `drizzle-schema`, `mono-review`,
+  `block-remote-db.py`, the `zod-async-signup` eval and Schema First 1.0.3
+  point to the new homes. `KNOW-01`, `KNOW-03` and `KNOW-14` move a tool's
+  rules into the skill that applies it; Writing 1.1.0 adds `docs` and `mcp`
+  to a stack guide's frontmatter.
 - Plugin 0.4.0: `plugins/tc96/docs/` takes the layout of a project's `docs/`.
   Foundations move to `foundations/` (`feature-architecture*.md`,
   `data-flow*.md`, `schema-first.md`; the Data Flow and Schema First

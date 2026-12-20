@@ -1,6 +1,6 @@
 ---
 name: mono-review
-description: 'Reviews or audits a feature, a diff or a whole TypeScript monorepo cut by capability (apps/, packages/core/<c>, packages/infra) against the ARCH, ARCH-APP and DF-MONO rules: capability keys, folders named after features, import direction, doors, cross-capability reads and writes, rules inside apps, the composition root, refusal maps and what the browser imports. Returns findings with file:line, the quoted line and the rule ID, ordered by severity, and changes nothing. Use when someone asks to review, audit or check the architecture, boundaries or structure of a monorepo, a capability, a branch or a pull request ("is this PR in the right packages", "audit the contracts vertical", "does anything import infra from the admin"). Not for writing or fixing the feature (mono-write) or Zod schema details (zod-review).'
+description: 'Reviews or audits a feature, a diff or a whole TypeScript monorepo cut by capability (apps/, packages/core/<c>, packages/infra) against the ARCH, ARCH-APP and DF-MONO rules: capability keys, folders named after features, import direction, doors, cross-capability reads and writes, rules inside apps, the composition root, refusal maps and what the browser imports. Returns findings with file:line, the quoted line and the rule ID, ordered by severity, and changes nothing. Use when someone asks to review, audit or check the architecture, boundaries or structure of a monorepo, a capability, a branch or a pull request ("is this PR in the right packages", "audit the contracts vertical", "does anything import infra from the admin"). Not for writing or fixing the feature (mono-write) or Zod schema details (zod).'
 tags:
   - skill
   - architecture
@@ -37,7 +37,7 @@ The rules live in the project's `docs/`; the plugin's copy under `${CLAUDE_SKILL
 | Workspaces, but no `packages/core/` | Each layer missing from the governing tree of § 17 is one `ARCH-01` finding with its staged move; steps 4 and 5 run for the rules that still apply. |
 | A question only ("may the admin import X") | Answer with the rule ID and the edge of the mental model § 3; no report. |
 | Fix the findings | After the report: `mono-write`, one capability per step. |
-| A Zod schema's own content | Out of scope: name the file under `Open` for `zod-review`. |
+| A Zod schema's own content | Out of scope: name the file under `Open` for `zod`. |
 | The inside of a client app (pages, layouts, components, `config/`) | Out of scope: `ARCH-APP-08` to `ARCH-APP-10` go under `Not judged`. |
 | No git | Scope: the files or folders named; the read-only check: `not run`. |
 
@@ -104,6 +104,6 @@ Findings: <severity> — <ID> — <file:line> — `<line>` — <what breaks the 
 Pass: <workspace or file>
 Checks: scan <hits> → <confirmed>; judged rows <IDs>; read-only <same | not run>
 Not judged: ARCH-APP-08 to ARCH-APP-10 (inside a client app)
-Open: <questions; project rules that differ; files for zod-review>
+Open: <questions; project rules that differ; files for zod>
 Verdict: <changes needed (<n> critical, <n> high, <n> medium) | pass | stopped (<why>)>
 ```

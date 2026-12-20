@@ -1,7 +1,7 @@
 ---
 title: Schema First
 kind: foundation
-version: 1.0.2
+version: 1.0.3
 aliases:
   - Schema-first
   - Schemas
@@ -37,11 +37,11 @@ defines: SCH
 
 This note decides **the schemas of a capability**: which kinds exist, where each one lives, which is the source and how the others derive from it, what an input and an output may hold, how a value travels, how a schema in use changes, and how each one is proved. It is the single source of truth for those decisions. Every other note and skill cites its `SCH-*` IDs and never restates them.
 
-It names kinds and roles, not library calls. The API of each tool is fixed by the tool notes, which cite the `SCH-*` rule they encode:
+It names kinds and roles, not library calls. How each tool meets these rules is fixed where its rules live, citing the `SCH-*` rule each encodes:
 
 | Tool | Fixes | Encodes |
 |---|---|---|
-| Zod (`ZOD-*`) | the schema language: objects, unknown keys, coercion, codecs, inference, errors | `SCH-03`, `SCH-04`, `SCH-06`, `SCH-08` |
+| Zod (`ZOD-*`, the skill `zod`) | the schema language: objects, unknown keys, coercion, codecs, inference, errors | `SCH-03`, `SCH-04`, `SCH-06`, `SCH-08` |
 | Drizzle-Zod (`DRZ-ZOD-*`) | the table's generated schemas: generators, narrowing, refinement, PATCH | `SCH-04`, `SCH-06`, `SCH-07`, `SCH-08` |
 | Elysia schema (`ELYSIA-TYPE-*`) | the route's schemas: coercion by source, the response map by status, the validation error | `SCH-03`, `SCH-08` |
 
@@ -76,12 +76,12 @@ Ask in order; the first yes wins (`SCH-01`).
 
 | # | The shape | Kind | Lives in | Derived from | Tool rules |
 |---|---|---|---|---|---|
-| 1 | what a caller of our API sends or sees: params, query, body, answer, refusal | contract | the capability's contract file (§ 7) | nothing: it is the source | Zod (`ZOD-*`), `zod-write` |
+| 1 | what a caller of our API sends or sees: params, query, body, answer, refusal | contract | the capability's contract file (§ 7) | nothing: it is the source | Zod (`ZOD-*`), `zod` |
 | 2 | how a contract value travels: a number in a path or a query string, a header | transport | the route, or the BFF's search validation | the contract's field, wrapped: `z.coerce.number().pipe(invoiceId)` | Elysia schema (`ELYSIA-TYPE`), `elysia-schema` |
 | 3 | a table's row, insert or update | table | the table's file in persistence | the table, by the generator | Drizzle-Zod (`DRZ-ZOD-*`); no skill |
 | 4 | a form's fields and messages | form | the client feature's `forms/` | the contract: `.pick()`, then `.extend()` with the messages | the form skills (`react-form`, `react-hook-form`, `tanstack-form`) |
-| 5 | a BFF server function's input (`{ id, body, idempotencyKey }`) | function input | `functions/<c>.functions.ts` | an object of contract values | `zod-write` |
-| 6 | env vars, an external provider's answer, a webhook from outside | external | the app's env file, the provider's adapter | nothing: the outside world is the source | `zod-write` |
+| 5 | a BFF server function's input (`{ id, body, idempotencyKey }`) | function input | `functions/<c>.functions.ts` | an object of contract values | `zod` |
+| 6 | env vars, an external provider's answer, a webhook from outside | external | the app's env file, the provider's adapter | nothing: the outside world is the source | `zod` |
 
 The paths of each row are [Feature Architecture](feature-architecture.md)'s (the units of [Feature Architecture Mental Model](feature-architecture-mental-model.md) § 2). A client of an API we do not own has no contract: what it parses is row 6.
 
@@ -238,7 +238,7 @@ A finding cites the ID, the file and the line. It does not paraphrase the rule.
 
 **Owned elsewhere, applied here.** `BFF-07` (the client's payload types, the case of `SCH-03` the BFF note proves by build), `DF-02` and `BFF-05` (the three validations, and which one counts), `DF-09` and `DF-MONO-02` (refusals declared in the contract), `DF-13` (nothing internal crosses), `ARCH-12` (the browser gets types or the contract entry's values).
 
-**Encoded by the tool notes.** Drizzle-Zod: `DRZ-ZOD-01`, `DRZ-ZOD-03`, `DRZ-ZOD-04`. Zod: `ZOD-ARCH-01`, `ZOD-ARCH-02`, `ZOD-PARSE-03`, `ZOD-SCHEMA-01`. Elysia schema: `ELYSIA-TYPE-01`, `ELYSIA-TYPE-04`. Each states how its tool meets the `SCH-*` rule it cites, never a second version of it; the other rules of those notes are the tool's own.
+**Encoded by the tools' rules.** Drizzle-Zod (the Drizzle stack guide): `DRZ-ZOD-01`, `DRZ-ZOD-03`, `DRZ-ZOD-04`. Zod (the skill `zod`): `ZOD-ARCH-01`, `ZOD-ARCH-02`, `ZOD-PARSE-03`, `ZOD-SCHEMA-01`. Elysia schema: `ELYSIA-TYPE-01`, `ELYSIA-TYPE-04`. Each states how its tool meets the `SCH-*` rule it cites, never a second version of it; the other rules of those notes are the tool's own.
 
 **IDs moved here.** `DF-MONO-01` is now `SCH-05`, same meaning. A finding may cite either until the projects update. `BFF-07` stays in the BFF note as the client's case of `SCH-03`.
 
@@ -281,6 +281,14 @@ The version is in the frontmatter of this note and follows semantic versioning, 
 ### History
 
 Each entry says what changed and what a project must change to follow it.
+
+#### 1.0.3
+
+Wording only. The Zod rules (`ZOD-*`) now live in the skill `zod`, which replaces `zod-write` and `zod-review`; the text names it.
+
+##### What a project must change
+
+Nothing in its rules. Replace any mention of `zod-write` or `zod-review` with `zod`. Update the line in `ARCHITECTURE.md` to "Schemas: tc96 Schema First 1.0.3".
 
 #### 1.0.2 — 2026-12-19
 

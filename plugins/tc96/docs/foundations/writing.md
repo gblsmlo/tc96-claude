@@ -2,7 +2,7 @@
 title: Writing
 kind: foundation
 description: "How every doc, skill, agent, hook message and tool description of this repository is written so Claude finds it by search and reads it without the rest: frontmatter, stable IDs, self-contained sections, one term per concept, sizes, descriptions and error messages. Read before writing any of them."
-version: 1.0.0
+version: 1.1.0
 origin: tc96-claude
 local-changes: []
 defines: WRITE
@@ -61,13 +61,15 @@ aliases:
 title: Data Flow
 kind: foundation        # foundation | map | guide | capability | spec | decision
 description: "What it covers and when to read it, in one or two sentences."
-version: 1.1.0          # foundations and guides
+version: 1.0.0          # foundations and guides
 origin: tc96-claude     # where this doc came from
 local-changes: []       # decisions that changed this doc
 applies-to: all         # maps and specs: which apps or packages
 defines: DF             # prefixes this doc defines
 rules: [ARCH]           # prefixes it cites
 aliases: []
+docs: https://...       # stack guides: the tool's official docs
+mcp: none               # stack guides: the tool's own MCP server, or none
 ---
 ```
 
@@ -102,6 +104,15 @@ correct call>.
 ## 5. History
 
 Each entry says what changed and what a project must change to follow it.
+
+### 1.1.0
+
+§ 2 adds `docs` and `mcp` to the frontmatter of a stack guide.
+
+#### What a project must change
+
+1. Give each stack guide written as one file per tool those two keys.
+2. Nothing in code.
 
 ### 1.0.0
 

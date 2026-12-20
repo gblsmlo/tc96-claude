@@ -7,10 +7,10 @@ tags:
   - database
   - postgresql
 rules:
-  - DRZ-CORE@^1
-  - DRZ-SCHEMA@^1
-  - DRZ-REL@^1
-  - DRZ-MIG@^1
+  - DRZ-CORE@^2
+  - DRZ-SCHEMA@^2
+  - DRZ-REL@^2
+  - DRZ-MIG@^2
 ---
 
 # drizzle-schema
@@ -21,19 +21,16 @@ Change a PostgreSQL schema with Drizzle ORM (0.x, 1.x) through a reviewed `drizz
 
 | File | Holds | Read at |
 | --- | --- | --- |
-| [Drizzle guides](../../docs/stack/drizzle/README.md) | § 2: ID to guide | step 2 |
-| [Core](../../docs/stack/drizzle/drizzle-core.md), [schema](../../docs/stack/drizzle/drizzle-schema.md), [relations](../../docs/stack/drizzle/drizzle-relations.md) | `DRZ-CORE`, `DRZ-SCHEMA`, `DRZ-REL` | step 1 (`DRZ-CORE-01` only); steps 2, 3 |
-| [Drizzle migrations](../../docs/stack/drizzle/drizzle-migrations.md) | `DRZ-MIG` | steps 4, 5 |
-| [Drizzle ORM](../../docs/stack/drizzle/drizzle-orm.md) | § 0 (1.x); § 8 (test database) | steps 1, 5 |
+| [Drizzle](../../docs/stack/typescript/drizzle.md) | § 3 (1.x); § 4 (official docs); § 6 `DRZ-CORE`, `DRZ-SCHEMA`, `DRZ-REL`; § 7 `DRZ-MIG` | step 1 (§ 3, `DRZ-CORE-01`); steps 2 to 5 |
 
 ## When this skill stops or hands over
 
 | Case | Do |
 | --- | --- |
 | A question only | Answer from the rule section. |
-| A read, a write, Zod from a table, a verdict | No skill: Drizzle guides § 2. |
+| A read, a write, Zod from a table, a verdict | No skill: Drizzle §§ 8, 9. |
 | Drizzle missing or another version | The first yes below. |
-| The project is on 1.x | Write the 1.x forms (ORM § 0); guide examples are 0.x. |
+| The project is on 1.x | Write the 1.x forms (Drizzle § 3, the official docs); the rules are written for 0.x. |
 | Not PostgreSQL | Say the rules cover PostgreSQL only; stop. |
 | A remote database | Write and prove the files; the person runs the command (`DRZ-MIG-08`). |
 | `generate` asks about a rename | The person runs it and answers. |
@@ -51,7 +48,7 @@ Ask once.
 
 ## Steps
 
-1. **Read the project.** Open only `DRZ-CORE-01` (no `node_modules`) and ORM § 0 (1.x). Collect:
+1. **Read the project.** Open only `DRZ-CORE-01` (no `node_modules`) and Drizzle § 3 (1.x). Collect:
 
    | Fact | How |
    | --- | --- |
@@ -60,25 +57,24 @@ Ask once.
    | Databases | the URL of each script and `.env`: throwaway, local or remote, `push` or migrations (`DRZ-MIG-01`, `-04`); else ask |
    | Rules | `grep -rl "^defines:" docs`; of the matches that list a prefix of `rules:`, read only `version:`, `local-changes`. A difference: follow the project, `Divergence` |
 
-2. **Pick the rules.** Open the section of each ID the change touches:
+2. **Pick the rules.** Read the line of each ID the change touches; the API itself comes from the official docs (Drizzle § 4):
 
    | The change | Rules |
    | --- | --- |
-   | A new table or column | `DRZ-SCHEMA-03` to `-06`, `DRZ-CORE-02` |
-   | A foreign key, relation | `DRZ-REL-01` to `-06`, `DRZ-SCHEMA-08` |
-   | A self-referencing table | `DRZ-SCHEMA-02` |
-   | An enum | `DRZ-MIG-05` |
+   | A new table or column | `DRZ-SCHEMA-03`, `DRZ-CORE-02` |
+   | A foreign key, relation | `DRZ-REL-06`, `DRZ-SCHEMA-08` |
+   | An enum | `DRZ-CORE-02`, `DRZ-MIG-05` |
    | `casing` | `DRZ-SCHEMA-07` |
    | An index or unique on a non-key column | `DRZ-SCHEMA-08` |
 
-3. **Write** the schema, then relations. No client, config or scripts: add them after the install yes (ask driver and line): `DRZ-CORE-04`, `DRZ-REL-05`, `dialect: 'postgresql'`, scripts `db:generate`, `db:migrate`.
+3. **Write** the schema, then relations. No client, config or scripts: add them after the install yes (ask driver and line): `DRZ-CORE-04`, the relations passed to the client, `dialect: 'postgresql'`, scripts `db:generate`, `db:migrate`.
 
 4. **Generate the migration.** `generate` needs no database.
 
    | Database | Do | IDs |
    | --- | --- | --- |
    | On `push` | no migration file; say so in the report | `DRZ-MIG-01` |
-   | On migrations | the generate script; a wrong file: fix, run again; delete the old one only as `DRZ-MIG-06` Notes allow; relation-only: no file | `DRZ-MIG-02`, `-04` |
+   | On migrations | the generate script; a wrong file: fix, run again; delete the old one only if no database applied it (`DRZ-MIG-06`); relation-only: no file | `DRZ-MIG-02`, `-04` |
    | A database applied it (else ask) | add a new one, never edit | `DRZ-MIG-06` |
 
 5. **Prove it.**
@@ -86,9 +82,9 @@ Ask once.
    | Check | How | Passes when |
    | --- | --- | --- |
    | Types | type check | exit 0 |
-   | Tests | scoped tests on a database built by `migrate()` (ORM § 8) | exit 0 |
+   | Tests | scoped tests on a PGlite database built by `migrate()` | exit 0 |
    | No drift | generate again; delete any file it writes | no changes |
-   | Reading | each new migration, by the `DRZ-MIG-07` table | each row passes |
+   | Reading | each new migration, as `DRZ-MIG-07` says | no unintended drop, rewrite or empty file |
 
    Cannot run: `Not run`.
 

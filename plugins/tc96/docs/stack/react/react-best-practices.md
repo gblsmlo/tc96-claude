@@ -477,7 +477,7 @@ const rows = orders.map((o) => ({ ...o, user: byId.get(o.userId) }))
 
 Sorting: a sort that mutates props or state is wrong whatever the path (`REACT-PURE-03`); use `toSorted`. That is correctness, not this gate.
 
-> **Bridge:** `DRZ-QUERY-*`, `DRZ-RQB-*` (no skill) — sort, filter and join in the database before reaching for a `Map` in JavaScript; `bun-runtime` — the runtime these snippets run on.
+> **Bridge:** `DRZ-QUERY-*` (no skill) — sort, filter and join in the database before reaching for a `Map` in JavaScript; `bun-runtime` — the runtime these snippets run on.
 
 ---
 

@@ -2,7 +2,7 @@
 title: Knowledge Layers
 kind: foundation
 description: "Which layer of the harness holds what (docs, AGENTS.md, skills, agents, tools, hooks, references), where a normative rule is defined, which layer wins a conflict and how docs are found. Read before writing or changing a doc, skill, agent, hook or MCP tool."
-version: 1.1.1
+version: 1.3.0
 origin: tc96-claude
 local-changes: []
 defines: KNOW
@@ -40,10 +40,10 @@ order for everything else.
 | Layer | Its job | Defines rules | Lives in |
 | --- | --- | --- | --- |
 | Foundation | The rules and reasons of one discipline | Yes | origin: `plugins/tc96/docs/foundations/`; projection: a project's `docs/foundations/` |
-| Stack guide | How one tool applies the disciplines | Yes, for that tool's prefixes | origin: `plugins/tc96/docs/stack/<tool>/`; projection: a project's `docs/stack/<tool>/` |
+| Stack guide | What one tool is, what it owns, how it is set up and where its API is looked up | Only for a tool no skill applies (`KNOW-14`) | origin: `plugins/tc96/docs/stack/<language>/<tool>.md` (`KNOW-14`), or `plugins/tc96/docs/stack/<tool>/` for a tool not yet in that shape; projection: the same path under a project's `docs/stack/` |
 | Map | Where one project applies a rule | No | a project's `ARCHITECTURE.md` and `docs/*.md`; here, `templates/` |
 | Index | Where each thing is, and the precedence | No | `AGENTS.md` (`CLAUDE.md` only imports it) |
-| Skill | How to do one task | Only in its rules catalog (`references/rules.md`), see `KNOW-01` | `plugins/tc96/skills/` |
+| Skill | How to do one task, and the rules of the tool it applies | Yes, in its `SKILL.md` body, for the prefixes it owns (`KNOW-01`) | `plugins/tc96/skills/` |
 | Agent | Who does a task and what it returns | No: cites rule IDs | `plugins/tc96/agents/`, `home/agents/` |
 | Tool (MCP) | A contract between the agent and a system | No | `plugins/tc96/.mcp.json` and its servers |
 | Hook | Makes a rule happen every time | No: enforces a rule ID | `plugins/tc96/hooks/` |
@@ -58,10 +58,13 @@ own folders, so it lives in `docs/foundations/` and has no projection.
   (`PREFIX-NN`), in one of three homes. Each home declares the prefixes it
   defines in its frontmatter as `defines:`.
   - A foundation: a discipline the project owns (`ARCH`, `DF`, `SCH`, `DOC`).
-  - A stack guide: the rules of one tool (`REACT-BP`, `TSR-NAV`), in the
-    plugin's `docs/stack/<tool>/` or a project's `docs/stack/<tool>/`.
-  - A skill's rules catalog, `references/rules.md`: only a rule that this skill
-    alone applies and no stack guide covers (`CI`).
+  - A skill: the rules of the tool it applies, in the body of its `SKILL.md`
+    (`ZOD-SCHEMA`), so they are in context whenever it runs. A prefix has one
+    owner skill; another skill that needs it cites the ID and reads the owner's
+    line. A rule only one skill applies and no tool covers may sit in its
+    `references/rules.md` (`CI`).
+  - A stack guide: the rules of a tool no skill applies yet (`REACT-BP`,
+    `DRZ-MIG`), in the plugin's `docs/stack/` or a project's `docs/stack/`.
 
   Every other file cites the ID. An index such as `id-map.md` routes an ID to
   its definition and never copies the rule text.
@@ -70,8 +73,8 @@ own folders, so it lives in `docs/foundations/` and has no projection.
   under the plugin's `docs/` only when the project has no such file.
 - **`KNOW-03`** A skill or agent lists the prefixes it cites in its frontmatter
   as `rules:`, each with a major version range (`ARCH@^1`). Its first step reads
-  those docs from the project. `defines:` is only for the catalog case of
-  `KNOW-01`.
+  those docs from the project. A skill that owns a prefix (`KNOW-01`) lists it
+  in `defines:` and carries a `version:` that those ranges name.
 - **`KNOW-04`** When the project's foundation has another major version, or its
   `local-changes` touches a rule the skill applies, the skill follows the
   project and reports the divergence. It never applies the plugin's origin silently.
@@ -100,6 +103,15 @@ own folders, so it lives in `docs/foundations/` and has no projection.
 - **`KNOW-13`** The plugin's `docs/` and a project's `docs/` share one layout,
   so a relative link and a file name are the same in both. An origin links only
   to files under `plugins/tc96/docs/` or to public pages.
+- **`KNOW-14`** A stack guide is one file per tool, `docs/stack/<language>/<tool>.md`,
+  with: definition, responsibility (what the tool owns and what it does not),
+  version line, setup, where to look up the API (official docs, the tool's
+  MCP server), and where its rules are. Its rules live in the skill
+  that applies the tool (`KNOW-01`); the guide holds them only while no skill
+  does. A rule enters, wherever it lives, only when it is a project decision, a
+  trap that is silent or shows only with real data or load, or a rule a hook
+  enforces; correct use of the library is left to the official docs
+  (`KNOW-10`). Neither holds an API reference.
 
 ## 4. Precedence
 

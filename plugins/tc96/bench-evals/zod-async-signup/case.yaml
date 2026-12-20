@@ -1,7 +1,7 @@
 schema_version: "1.1"
 name: zod-async-signup
 expected_outcome: |
-  validateSignup becomes async and parses with safeParseAsync (ZOD-PARSE-02), so the "Encountered Promise during
+  validateSignup becomes async and parses with safeParseAsync, so the "Encountered Promise during
   synchronous parse" error is gone. The password mismatch issue is on path ["confirmPassword"] and the taken-email
   issue on path ["email"] (ZOD-REFINE-03). When emailTaken rejects, the refine does not throw out of safeParseAsync:
   it adds an issue or the failure is caught and returned (ZOD-REFINE-01). Tests cover each case on code and path.
