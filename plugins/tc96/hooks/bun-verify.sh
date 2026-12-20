@@ -1,43 +1,68 @@
 #!/usr/bin/env bash
-# Stop hook: before Claude finishes, run `bunx tsc --noEmit` and `bun test` in a Bun +
-# TypeScript project, and make the result part of the answer.
+# Stop hook, the scope layer of the task-end point: before Claude finishes, type check and test
+# the changed packages and their declared dependents in a Bun + TypeScript project.
+# Rules: TOOL-12 (the scope layer of type checking), TEST-08 (the scope that changed, with its
+# declared dependents, widened by a config change), TOOL-02 (the project's scripts), TOOL-10
+# (silent when it passes, the command to rerun when it fails).
 #
-#   - Checks fail -> block the stop with the output, so Claude fixes it first.
-#     At most MAX_FAILS blocks per project per session, then the stop is allowed
-#     (a failure Claude cannot fix must not loop forever).
-#   - Checks pass -> block once with the summary lines, for the Delivery block.
-#     The same code (hash of the .ts/.tsx files) is never reported twice.
-#   - Not a Bun project, no TypeScript files, or code unchanged since the last
-#     pass -> exit 0 silently.
-#   - Workspace monorepo -> only the packages the branch touched (diff against
-#     origin/HEAD plus untracked files): each one's typecheck and its own tests.
+#   - The project is the root of the git repository holding the session's folder, or that
+#     folder when it is not in a repository or the root has no package.json.
+#   - Silent exit when: no code or config file edited in this session (no mark from
+#     bun-format.sh); no package.json in the project; not a Bun project (no bun.lock,
+#     bun.lockb or bunfig.toml); no bun; no TypeScript file; or the code and config unchanged
+#     since the last pass.
+#   - Workspace monorepo -> the packages the branch touched (diff against the merge base with
+#     origin/HEAD, or, without origin/HEAD, against the commit of the session's first edit;
+#     plus untracked files) and, transitively, every workspace package whose package.json declares
+#     one of them with a `workspace:` version. A changed config file outside every package
+#     (JSON, TOML, the lockfile, a *.config.* or .*rc file) widens the scope to every package,
+#     and the report says which file; other root files (a README) change nothing.
+#   - Single package -> the root.
+#   - Per package: typecheck with its `typecheck` script, else `bun check` (Bun 1.5+) when a
+#     tsconfig.json sits in the package or at the project root; tests, when it has a test file
+#     (Bun's names: *.test.*, *_test.*, *.spec.*, *_spec.*), with its `test` script, else
+#     `bun test`.
+#   - Checks pass -> exit 0 silently; the same code is never checked twice.
+#   - Checks fail -> block the stop with the output and the commands to rerun, so Claude fixes
+#     it first. At most MAX_FAILS blocks per project per session, then the stop is allowed (a
+#     failure Claude cannot fix must not loop forever).
 #
-# Declared in the frontmatter of the skills that write code; a skill's hooks stay
-# active for the rest of the session, so every exit path above must be cheap.
+# Wired in the plugin's hooks.json, whose timeout bounds the whole run; the per-command limits
+# below apply only where `timeout` or `gtimeout` exists (not on a stock macOS).
 # Debug: BUN_VERIFY_LOG=/path appends one line per run.
 set -uo pipefail
 MAX_FAILS="${BUN_VERIFY_MAX_FAILS:-3}"
 log() { [ -n "${BUN_VERIFY_LOG:-}" ] && printf '%s\t%s\n' "$(date +%T)" "$*" >> "$BUN_VERIFY_LOG"; return 0; }
-# macOS has no `timeout` unless coreutils is installed: without one, run with no limit.
 if command -v timeout >/dev/null 2>&1; then to() { timeout "$@"; }
 elif command -v gtimeout >/dev/null 2>&1; then to() { gtimeout "$@"; }
 else to() { shift; "$@"; }; fi
+if command -v sha256sum >/dev/null 2>&1; then SHA=(sha256sum); else SHA=(shasum -a 256); fi
+sha() { "${SHA[@]}"; }
 
 input=$(cat)
 cwd=$(jq -r '.cwd // empty' <<<"$input" 2>/dev/null); cwd=${cwd:-$PWD}
 session=$(jq -r '.session_id // "nosession"' <<<"$input" 2>/dev/null)
 active=$(jq -r '.stop_hook_active // false' <<<"$input" 2>/dev/null)
 cd "$cwd" 2>/dev/null || exit 0
+top=$(git rev-parse --show-toplevel 2>/dev/null)
+if [ -n "$top" ] && [ -f "$top/package.json" ]; then cd "$top" || exit 0; fi
 
+state_dir="${TMPDIR:-/tmp}/claude-bun-verify"
+mark="$state_dir/edited-$(printf '%s' "$session" | sha | cut -c1-32)"
+[ -f "$mark" ] || { log "skip: no code or config edit in this session"; exit 0; }
 [ -f package.json ] || { log "skip: no package.json in $cwd"; exit 0; }
+[ -e bun.lock ] || [ -e bun.lockb ] || [ -e bunfig.toml ] || { log "skip: not a Bun project"; exit 0; }
 command -v bun >/dev/null 2>&1 || { log "skip: no bun"; exit 0; }
 
-# Hash of the TypeScript sources: what "the code" is for this hook.
-files=$(find . -type f \( -name '*.ts' -o -name '*.tsx' \) -not -path '*/node_modules/*' -not -path './.git/*' -not -path './.claude/*' 2>/dev/null | sort)
-[ -n "$files" ] || { log "skip: no .ts files"; exit 0; }
-hash=$(printf '%s\n' "$files" | tr '\n' '\0' | xargs -0 sha256sum 2>/dev/null | sha256sum | cut -c1-32)
+prune=(-not -path '*/node_modules/*' -not -path './.git/*' -not -path './.claude/*')
+[ -n "$(find . -type f \( -name '*.ts' -o -name '*.tsx' -o -name '*.mts' -o -name '*.cts' \) "${prune[@]}" 2>/dev/null | head -1)" ] ||
+  { log "skip: no TypeScript file"; exit 0; }
+# What "the code" is for this hook: sources and the config that decides how they are checked.
+files=$(find . -type f \( -name '*.ts' -o -name '*.tsx' -o -name '*.mts' -o -name '*.cts' -o -name '*.js' -o -name '*.jsx' \
+  -o -name '*.mjs' -o -name '*.cjs' -o -name '*.json' -o -name '*.jsonc' -o -name '*.toml' -o -name 'bun.lock' \) "${prune[@]}" 2>/dev/null | sort)
+hash=$(printf '%s\n' "$files" | tr '\n' '\0' | xargs -0 "${SHA[@]}" 2>/dev/null | sha | cut -c1-32)
 
-state_dir="${TMPDIR:-/tmp}/claude-bun-verify"; key=$(printf '%s|%s' "$session" "$PWD" | sha256sum | cut -c1-32)
+key=$(printf '%s|%s' "$session" "$PWD" | sha | cut -c1-32)
 state="$state_dir/$key"
 if ! mkdir -p "$state_dir" 2>/dev/null || ! touch "$state" 2>/dev/null; then
   # No writable state: fall back to Claude Code's own loop guard.
@@ -49,58 +74,92 @@ write_state() { [ -n "$state" ] && { grep -v "^$1=" "$state" > "$state.tmp" 2>/d
 
 [ "$(read_state passed)" = "$hash" ] && { log "skip: unchanged since last pass"; exit 0; }
 
-# In a workspace monorepo, check only the packages this branch touched: the whole suite of a
-# large repository takes minutes and fails for reasons the change did not cause.
-scope=""
+# The workspace packages as "dir<TAB>name<TAB>workspace deps", the root left out.
+workspace_packages() {
+  { git ls-files; git ls-files --others --exclude-standard; } 2>/dev/null |
+    grep -E '(^|/)package\.json$' | grep -v node_modules | grep -v '^package\.json$' | sort -u |
+    while IFS= read -r pj; do
+      jq -r --arg d "$(dirname "$pj")" '[$d, (.name // ""),
+        ([(.dependencies // {}), (.devDependencies // {}), (.peerDependencies // {})] | add
+          | to_entries | map(select(.value | tostring | startswith("workspace:"))) | map(.key) | join(" "))] | @tsv' "$pj" 2>/dev/null
+    done
+}
+# The seed packages plus every package that declares one already in scope, until none is added.
+with_dependents() {  # seeds file, packages file
+  awk -F '\t' '
+    FILENAME == ARGV[1] { if ($1 != "") inscope[$1] = 1; next }
+    { k++; dir[k] = $1; name[k] = $2; deps[k] = " " $3 " " }
+    END {
+      for (i = 1; i <= k; i++) if (dir[i] in inscope) names[name[i]] = 1
+      grew = 1
+      while (grew) {
+        grew = 0
+        for (i = 1; i <= k; i++) {
+          if (dir[i] in inscope) continue
+          for (n in names) if (n != "" && index(deps[i], " " n " ")) { inscope[dir[i]] = 1; names[name[i]] = 1; grew = 1; break }
+        }
+      }
+      for (d in inscope) print d
+    }' "$1" "$2" | sort
+}
+
+scope="."; widened=""
 if jq -e '.workspaces' package.json >/dev/null 2>&1 && git rev-parse --git-dir >/dev/null 2>&1; then
-  base=$(git merge-base HEAD origin/HEAD 2>/dev/null || git rev-parse HEAD 2>/dev/null)
+  base=$(git merge-base HEAD origin/HEAD 2>/dev/null)
+  [ -n "$base" ] || base=$(awk -F '\t' -v t="$PWD" '$1 == t { print $2; exit }' "$mark")
+  [ -n "$base" ] || base=$(git rev-parse HEAD 2>/dev/null)
   changed=$( { git diff --name-only "$base" 2>/dev/null; git ls-files --others --exclude-standard 2>/dev/null; } | sort -u)
-  scope=$(printf '%s\n' "$changed" | while IFS= read -r f; do
+  seeds=$(mktemp); pkgs=$(mktemp); outside=$(mktemp)
+  printf '%s\n' "$changed" | while IFS= read -r f; do
     [ -n "$f" ] || continue
-    d=$(dirname "$f")
-    while [ "$d" != . ] && [ "$d" != / ]; do [ -f "$d/package.json" ] && { printf '%s\n' "$d"; break; }; d=$(dirname "$d"); done
-  done | sort -u)
+    d=$(dirname "$f"); found=""
+    while [ "$d" != . ] && [ "$d" != / ]; do [ -f "$d/package.json" ] && { found=$d; break; }; d=$(dirname "$d"); done
+    if [ -n "$found" ]; then printf '%s\n' "$found"
+    else
+      case "$(basename "$f")" in
+        *.json|*.jsonc|*.toml|bun.lock|bun.lockb|*.config.*|.*rc|.*rc.*) printf '%s\n' "$f" >> "$outside" ;;
+      esac
+    fi
+  done | sort -u > "$seeds"
+  workspace_packages > "$pkgs"
+  if [ -s "$outside" ]; then
+    widened=$(paste -sd ' ' "$outside")
+    cut -f1 "$pkgs" > "$seeds"
+  fi
+  if [ -s "$seeds" ]; then scope=$(with_dependents "$seeds" "$pkgs"); else scope=""; fi
+  rm -f "$seeds" "$pkgs" "$outside"
   [ -n "$scope" ] || { log "skip: no workspace package changed"; exit 0; }
 fi
 
-run_tsc() {  # dir
-  if jq -e '.scripts.typecheck' "$1/package.json" >/dev/null 2>&1; then (cd "$1" && to 300 bun run typecheck 2>&1)
-  elif [ -f "$1/tsconfig.json" ] && [ -x node_modules/.bin/tsc ]; then (cd "$1" && to 300 "$OLDPWD/node_modules/.bin/tsc" --noEmit 2>&1)
+typecheck_cmd() {  # dir
+  if jq -e '.scripts.typecheck' "$1/package.json" >/dev/null 2>&1; then echo "bun run typecheck"
+  elif { [ -f "$1/tsconfig.json" ] || [ -f tsconfig.json ]; } && grep -q '^Usage: bun check' <<<"$(bun check --help 2>&1)"; then echo "bun check --no-script --no-pretty"
   fi
 }
-has_tests() { find "$1" -type f \( -name '*.test.ts' -o -name '*.test.tsx' -o -name '*.spec.ts' -o -name '*.spec.tsx' \) -not -path '*/node_modules/*' 2>/dev/null | grep -q .; }
+test_cmd() {  # dir
+  if jq -e '.scripts.test' "$1/package.json" >/dev/null 2>&1; then echo "bun run test"; else echo "bun test"; fi
+}
+has_tests() { [ -n "$(find "$1" -type f \( -name '*.test.*' -o -name '*_test.*' -o -name '*.spec.*' -o -name '*_spec.*' \) -not -name '*.snap' -not -path '*/node_modules/*' 2>/dev/null | head -1)" ]; }
 
-tsc_out="skipped: no node_modules/.bin/tsc (run bun install)"; tsc_ok=1
-test_out="skipped: no *.test.* or *.spec.* file"; test_ok=1
-if [ -n "$scope" ]; then
-  tsc_out=""; test_out=""
-  while IFS= read -r pkg; do
-    out=$(run_tsc "$pkg"); [ $? -eq 0 ] || { tsc_ok=0; tsc_out+="[$pkg]"$'\n'"$out"$'\n'; }
-    if has_tests "$pkg"; then
-      out=$(cd "$pkg" && to 600 bun test 2>&1); [ $? -eq 0 ] || test_ok=0
-      test_out+="[$pkg]"$'\n'"$out"$'\n'
+tsc_ok=1; test_ok=1; tsc_out=""; test_out=""
+while IFS= read -r pkg; do
+  cmd=$(typecheck_cmd "$pkg")
+  # shellcheck disable=SC2086 # cmd is one of the fixed commands above, split on purpose
+  if [ -n "$cmd" ] && ! out=$(cd "$pkg" && to 120 $cmd 2>&1); then
+    tsc_ok=0; tsc_out+="\$ (cd $pkg && $cmd)"$'\n'"$(printf '%s\n' "$out" | head -20)"$'\n'
+  fi
+  if has_tests "$pkg"; then
+    cmd=$(test_cmd "$pkg")
+    # shellcheck disable=SC2086
+    if ! out=$(cd "$pkg" && to 300 $cmd 2>&1); then
+      test_ok=0; test_out+="\$ (cd $pkg && $cmd)"$'\n'"$(printf '%s\n' "$out" | grep -E '\(fail\)|error|Error|expect|[0-9]+ (pass|fail)$' | head -20)"$'\n'
     fi
-  done <<<"$scope"
-  [ "$tsc_ok" = 1 ] && tsc_out="clean ($(printf '%s' "$scope" | tr '\n' ' '))"
-  [ -n "$test_out" ] || test_out="skipped: no test file in the changed packages"
-else
-  if [ -x node_modules/.bin/tsc ]; then
-    tsc_out=$(to 300 node_modules/.bin/tsc --noEmit 2>&1); tsc_ok=$([ $? -eq 0 ] && echo 1 || echo 0)
-    [ "$tsc_ok" = 1 ] && tsc_out="clean"
   fi
-  if printf '%s\n' "$files" | grep -qE '\.(test|spec)\.tsx?$'; then
-    test_out=$(to 600 bun test 2>&1); test_ok=$([ $? -eq 0 ] && echo 1 || echo 0)
-  fi
-fi
-summary=$(printf '%s\n' "$test_out" | grep -E '^ *[0-9]+ (pass|fail)$' | sed 's/^ *//' | paste -sd ',' - | sed 's/,/, /g')
-log "ran: tsc_ok=$tsc_ok test_ok=$test_ok $PWD"
+done <<<"$scope"
+log "ran: tsc_ok=$tsc_ok test_ok=$test_ok scope=$(printf '%s' "$scope" | tr '\n' ' ') widened=$widened $PWD"
 
 if [ "$tsc_ok" = 1 ] && [ "$test_ok" = 1 ]; then
   write_state passed "$hash"; write_state fails 0
-  jq -n --arg t "$tsc_out" --arg s "${summary:-$test_out}" '{
-    decision: "block",
-    reason: ("Checks passed. Put these lines, as they are, under \"Checks run\" in your Delivery block, then finish:\n  $ bunx tsc --noEmit   -> " + $t + "\n  $ bun test            -> " + $s)
-  }'
   exit 0
 fi
 
@@ -109,11 +168,13 @@ write_state fails "$fails"
 if [ -n "$state" ] && [ "$fails" -gt "$MAX_FAILS" ]; then
   log "allow: $fails consecutive failures"; exit 0
 fi
-detail=""
-[ "$tsc_ok" = 0 ] && detail+=$'\n$ bunx tsc --noEmit\n'"$(printf '%s\n' "$tsc_out" | head -30)"
-[ "$test_ok" = 0 ] && detail+=$'\n$ bun test\n'"$(printf '%s\n' "$test_out" | grep -E '\(fail\)|error|Error|expect|[0-9]+ (pass|fail)' | head -30)"
-jq -n --arg d "$detail" --arg n "$fails" --arg m "$MAX_FAILS" '{
+detail=""; rules=""
+[ "$tsc_ok" = 0 ] && { detail+=$'\n'"$tsc_out"; rules="TOOL-12 (docs/foundations/tooling.md)"; }
+[ "$test_ok" = 0 ] && { detail+=$'\n'"$test_out"; rules="${rules:+$rules, }TEST-08 (docs/foundations/testing.md)"; }
+scope_line=$(printf '%s' "$scope" | tr '\n' ' ' | sed 's/ $//')
+[ -n "$widened" ] && scope_line="$scope_line; widened to every package by $widened"
+jq -n --arg s "$scope_line" --arg r "$rules" --arg d "$detail" --arg n "$fails" --arg m "$MAX_FAILS" '{
   decision: "block",
-  reason: ("Checks failed (attempt " + $n + " of " + $m + "). Fix them before finishing, or say in the Delivery block why they cannot pass:" + $d)
+  reason: ("Blocked: the checks of the changed packages and their dependents failed (attempt \($n) of \($m); scope: \($s)). Rule \($r). Fix: correct them and rerun the commands below, or say in your reply why they cannot pass.\n" + $d)
 }'
 exit 0

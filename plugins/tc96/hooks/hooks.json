@@ -1,5 +1,5 @@
 {
-  "description": "Denies a command with a remote database URL",
+  "description": "Denies a command with a remote database URL; type checks in two layers (TOOL-12): the edited file, formatted and linted with the project's Bun toolchain, and the changed packages with their dependents before Claude finishes",
   "hooks": {
     "PreToolUse": [
       {
@@ -32,6 +32,29 @@
             "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/hooks/block-remote-db.py\"",
             "timeout": 15,
             "onFailure": "block"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/bun-format.sh\"",
+            "timeout": 120
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/bun-verify.sh\"",
+            "timeout": 900
           }
         ]
       }
