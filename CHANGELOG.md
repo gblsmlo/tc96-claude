@@ -8,6 +8,17 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Plugin 0.18.0: the `project-audit` skill audits an existing monorepo,
+  read-only, against six adoption levels ordered from the least to the most
+  impact: installed, current docs, tooling, stack, architecture, enforced.
+  `scripts/audit.sh` prints one line per check (`pass`, `fail`, `decide`,
+  `judge`, `skip`), the level reached and the next step; a `decide` line
+  passes once a decision record carries `Audit: <key>`, and the skill lays out
+  its gains and losses for the person to decide. `tests/audit.sh` proves the
+  report on `tests/fixtures/legacy-monorepo` and on the monorepo consumer;
+  `bin/validate.sh` runs it and shellchecks skill scripts. The plan is in
+  `docs/reviews/2026-12-20-existing-project-adoption.md`.
+
 - Plugin 0.17.0: the stack guides es-toolkit (`ESTK-*`), ts-pattern (`TSP-*`)
   and type-fest (`TFEST-*`): definition, responsibility, version line,
   setup from the Bun catalog, and their rules, each checked on es-toolkit

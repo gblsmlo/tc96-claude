@@ -66,6 +66,8 @@ tc96-claude/
 ├── tests/
 │   ├── smoke.sh                  # installs each consumer project and checks it
 │   ├── hooks.sh                  # proves the file and scope type-check layers of the hooks (TOOL-12)
+│   ├── audit.sh                  # runs the project-audit skill on known trees and compares its report
+│   ├── fixtures/                 # legacy-monorepo and the expected reports of the audit
 │   └── consumers/
 │       ├── single/               # what new-project.sh must produce for a single app
 │       └── monorepo/             # ... for --monorepo --capability=billing
@@ -257,6 +259,12 @@ Path: `tests/`
   `--plugin-dir plugins/tc96` and fails when the plugin, or one of its MCP
   servers, reports an error. It needs a logged-in `claude`, so CI leaves it
   out.
+- `tests/audit.sh` runs the `project-audit` script on
+  `tests/fixtures/legacy-monorepo` and on the monorepo consumer, compares each
+  report with its `.expected` file, checks that the audit changes no file and
+  that the skill's reference lists match the templates; `bin/validate.sh`
+  runs it. After a template change, `tests/audit.sh --update` refreshes the
+  lists and the reports, in the same commit.
 - A template change runs `tests/smoke.sh --update` and commits the new
   consumer trees with it, so the diff shows what a new project gets.
 - `tests/hooks.sh` builds Bun projects in a temporary folder and proves the
@@ -330,6 +338,7 @@ following `docs/README.md` (from `plugins/tc96/docs/README.md`).
 | Check consumers and that the plugin loads | `tests/smoke.sh --plugin`         | under 15 s       |
 | Prove the type-check layers of the hooks  | `tests/hooks.sh`                  | under 10 s       |
 | Rebuild the committed consumers           | `tests/smoke.sh --update`         | under 5 s        |
+| Check the project audit on known trees    | `tests/audit.sh`                  | under 5 s        |
 | Run skill evals                           | `claude plugin eval plugins/tc96` | depends on cases |
 
 History: [`CHANGELOG.md`](CHANGELOG.md).
