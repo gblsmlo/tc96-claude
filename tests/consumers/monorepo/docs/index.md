@@ -25,6 +25,7 @@ their versions: `foundations/README.md`.
 | what a rule means, and why | `foundations/` | `foundations/` | `foundations/` |
 | what a word means | `foundations/glossary.md` | `foundations/glossary.md` | `foundations/glossary.md` |
 | how a tool applies a rule | `stack/` | `stack/` | `stack/` |
+| versions of the runtime, tools and libraries; compiler options | `REQUIREMENTS.md` | `REQUIREMENTS.md` | `REQUIREMENTS.md` |
 | apps, packages and folders | — | `STRUCTURE.md` | `STRUCTURE.md` |
 | which capability owns a change | — | `capabilities/README.md` | `capabilities/README.md` |
 | what one capability owns, exports and reaches | — | `capabilities/<c>.md` | `capabilities/<c>.md` |

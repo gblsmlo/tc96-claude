@@ -25,6 +25,7 @@
 - Level and writing rules: `docs/TESTING.md`.
 
 ## Boundaries
+- Always: the versions and compiler options of `docs/REQUIREMENTS.md`; changing one is a decision record.
 - Always: ...
 - Ask first: adding production dependencies, migrations, ...
 - Never: commit secrets, edit generated files, ...
@@ -53,6 +54,7 @@ A skill whose rules differ from this project's foundation (another major version
 - Foundations, the rules every map cites by ID (architecture, data flow, schemas, testing, accessibility, performance, documentation; versions): `docs/foundations/README.md`
 - Words the docs use: `docs/foundations/glossary.md`
 - How each tool in use applies them: `docs/stack/README.md`
+- Versions of the runtime, tools and libraries, and the compiler options: `docs/REQUIREMENTS.md`
 - Decisions taken since, and how to record one: `docs/decisions/`
 - Client storage (query params, local storage, cookies; key registry): `docs/STORAGE.md`
 - Testing (levels, where tests live and how they run; registries): `docs/TESTING.md`

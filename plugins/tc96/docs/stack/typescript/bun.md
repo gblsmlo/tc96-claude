@@ -2,7 +2,7 @@
 title: Bun
 kind: guide
 description: "What Bun is, what it owns in a project, how it and its test runner are set up, where to look up its API, and the BUN-* rules for the runtime, the package manager, the bundler and deploy. Read before adding Bun to a project, writing its CI or Dockerfile, or touching bunfig.toml; the bun test rules are in the skill bun-test."
-version: 2.0.1
+version: 2.0.2
 origin: tc96-claude
 local-changes: []
 defines: [BUN-CORE, BUN-RT, BUN-PKG, BUN-BUILD, BUN-SYS, BUN-HTTP, BUN-DATA]
@@ -77,9 +77,9 @@ compatibility](https://bun.com/docs/runtime/nodejs-compat)).
 - `bun add -d @types/bun`. From TypeScript 6.0, `"types": ["bun"]` in
   `compilerOptions` too: a package in `node_modules/@types` counts only when
   `types` lists it.
-- `tsconfig.json`: `"strict": true`, `"lib": ["ESNext"]`,
-  `"moduleResolution": "bundler"`, `"noEmit": true`, and `"jsx": "react-jsx"`
-  where JSX is used.
+- `tsconfig.json`: `"strict": true`, `"exactOptionalPropertyTypes": true`
+  (`TFEST-01`), `"lib": ["ESNext"]`, `"moduleResolution": "bundler"`,
+  `"noEmit": true`, and `"jsx": "react-jsx"` where JSX is used.
 
 **Scripts.**
 

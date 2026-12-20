@@ -18,3 +18,6 @@ stack/typescript/bun.md
 stack/typescript/lefthook.md
 stack/react/react-feature-folder.md
 stack/typescript/tanstack-router.md
+stack/typescript/es-toolkit.md
+stack/typescript/ts-pattern.md
+stack/typescript/type-fest.md
