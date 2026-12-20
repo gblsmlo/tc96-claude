@@ -8,6 +8,16 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Plugin 0.15.0: the agent `fullstack-solo` (`claude --agent fullstack-solo`),
+  which takes one delivery through search, plan, build, test and ship and
+  writes the code itself, and its stage skills: `code-search`,
+  `claim-challenger`, `delivery-plan` (`PLAN-*`, the plan gate rows and
+  `check_plan.py`), `plan-gate`, `proof-author` and `build-judge`. Every new
+  project gets `docs/runs/`, one folder per delivery run. The bench case
+  `solo-complete-task` checks the agent on a small in-memory task. Out of
+  scope: Storybook and new interfaces from scratch. The plan is
+  `docs/reviews/2026-12-20-fullstack-solo-agent.md`.
+
 - Plugin 0.14.0: the skill `git-ship` (commits as Conventional Commits and
   opens the PR, `--for agent|human`; `CC-*` and `GH-*` rules, three hooks). A
   release tag is `vX.Y.Z`, with no prefix (`GH-11`).
