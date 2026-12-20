@@ -1,4 +1,7 @@
 {
+  "scripts": {
+    "test": "bun test --pass-with-no-tests"
+  },
   "dependencies": {},
   "devDependencies": {
     "lefthook": "2.3.3"

@@ -336,6 +336,15 @@ follows [Semantic Versioning](https://semver.org/).
   `plugins/tc96/docs/design-docs/` (2 files, defining `DD-CORE`). No skill,
   agent or hook cited `DD-CORE-*`.
 
+### Fixed
+
+- `bun test` at the repository root no longer runs the eval fixtures under
+  `plugins/tc96/bench-evals/*/files/` and `plugins/tc96/bench-trigger/*/files/`,
+  which import `zod` and run only in their sandbox: a root `bunfig.toml`
+  ignores them, and the root `test` script passes with no test file left.
+  The Stop hook `bun-verify.sh` stops blocking every session here with
+  `TEST-08`.
+
 ## [0.2.0] - 2026-12-19
 
 ### Changed
