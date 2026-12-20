@@ -12,6 +12,7 @@ skip    tool.formatter      L3  no package.json
 skip    tool.linter         L3  no package.json
 skip    tool.githooks       L3  no package.json
 skip    tool.ci             L3  no package.json
+skip    tool.bdd            L3  no package.json
 skip    tool.deps           L3  no package.json
 skip    stack.requirements  L4  no package.json
 skip    stack.review        L4  no package.json
@@ -22,5 +23,5 @@ fail    enforce.table       L6  ARCHITECTURE.md, Enforcement, has no real row: l
 skip    enforce.planted     L6  no package.json
 
 Level: L2 (Current)
-Checks: pass 8, fail 2, decide 0, judge 0, skip 12
+Checks: pass 8, fail 2, decide 0, judge 0, skip 13
 Next: tool.bun (fail) — no package.json: not a workspace root

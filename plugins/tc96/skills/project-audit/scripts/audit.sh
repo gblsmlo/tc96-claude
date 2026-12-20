@@ -215,7 +215,7 @@ fi
 
 # --- L3 tooling --------------------------------------------------------------
 
-L3_KEYS="tool.bun tool.scripts tool.formatter tool.linter tool.githooks tool.ci tool.deps"
+L3_KEYS="tool.bun tool.scripts tool.formatter tool.linter tool.githooks tool.ci tool.bdd tool.deps"
 if [ ! -f "$PKG" ]; then
   report fail tool.bun 3 "no package.json: not a workspace root"
   for key in $L3_KEYS; do
@@ -332,6 +332,26 @@ else
     else
       report pass tool.ci 3 "$(printf '%s\n' "$workflows" | wc -l | tr -d ' ') workflows run bun scripts, none with a fix flag"
     fi
+  fi
+
+  # stack/typescript/cucumber.md: cucumber-js runs under Bun only with --bun, and fails with --parallel.
+  bdd="$(jq -r '.scripts.bdd // ""' "$PKG")"
+  bdd_config="$(find "$TARGET" -maxdepth 1 \( -name 'cucumber.mjs' -o -name 'cucumber.js' -o -name 'cucumber.cjs' -o -name 'cucumber.json' -o -name 'cucumber.yaml' -o -name 'cucumber.yml' \) 2>/dev/null | head -1)"
+  parallel="$(printf '%s\n' "$bdd" "$workflows" | while IFS= read -r item; do
+    if [ -f "$item" ]; then grep -nE 'cucumber|bdd' "$item" | grep -E -- '--parallel' | sed "s|^|${item#"$TARGET"/}:|"; else grep -E -- '--parallel' <<<"$item"; fi
+  done | head -1)"
+  if ! jq -e '((.dependencies // {}) + (.devDependencies // {})) | has("@cucumber/cucumber")' "$PKG" >/dev/null; then
+    report fail tool.bdd 3 "no @cucumber/cucumber at the root: add it, cucumber.mjs and the bdd script (stack/typescript/cucumber.md)"
+  elif [ -z "$bdd_config" ]; then
+    report fail tool.bdd 3 "no cucumber.mjs at the root: point paths at docs/specs/**/*.feature"
+  elif [ -z "$bdd" ]; then
+    report fail tool.bdd 3 "no bdd script: add \"bdd\": \"bun --bun cucumber-js\""
+  elif ! grep -qE 'bun --bun cucumber-js' <<<"$bdd"; then
+    report fail tool.bdd 3 "bdd runs \"$bdd\": run bun --bun cucumber-js, or steps run under Node"
+  elif [ -n "$parallel" ]; then
+    report fail tool.bdd 3 "cucumber-js with --parallel fails under Bun: $parallel; split with --shard"
+  else
+    report pass tool.bdd 3 "cucumber-js under Bun, ${bdd_config#"$TARGET"/}, bdd script"
   fi
 
   names=""
