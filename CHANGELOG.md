@@ -8,6 +8,18 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Plugin 0.22.0: `proof-author` 1.1.0 writes the step definitions that run
+  a spec's examples (loading `cucumber`), never edits the feature file, checks
+  that no step is undefined (`CUKE-03`) and runs the examples red by
+  `@spec-<stem>`, reporting scenario `file:line` per `AC-n`. `build-judge`
+  1.1.0 passes an `AC-n` row only when its `@AC-n` scenarios run and pass,
+  reports undefined steps as blocking and a feature file changed after the
+  contract commit as high (`PLAN-10`), and reviews step definitions with
+  `cucumber`. `code-search` 1.1.0 lists the step patterns that exist. The
+  `project-audit` script checks `tool.bdd` at L3: `@cucumber/cucumber` at the
+  root, a cucumber config, a `bdd` script with `bun --bun cucumber-js`, and no
+  `--parallel` in it or in CI.
+
 - Plugin 0.21.0: `delivery-plan` 1.1.0 writes the feature file beside each
   spec in its step 3 (story, one `Rule:` per `AC-n`, examples tagged
   `@AC-n`, existing step patterns reused) and gains `PLAN-10`: the examples

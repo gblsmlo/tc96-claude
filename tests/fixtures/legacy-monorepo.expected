@@ -12,6 +12,7 @@ pass    tool.formatter      L3  formats with .prettierrc, not Bun's formatter; k
 decide  tool.linter         L3  lint runs "eslint .", not Bun's linter
 pass    tool.githooks       L3  lefthook (lefthook.yml), installed by prepare
 fail    tool.ci             L3  CI runs a command that writes: .github/workflows/ci.yml:8:      - run: bun run lint --fix
+fail    tool.bdd            L3  no @cucumber/cucumber at the root: add it, cucumber.mjs and the bdd script (stack/typescript/cucumber.md)
 fail    tool.deps           L3  1 workspace imports not declared in package.json, first: apps/web→@legacy/helpers; add them as workspace:* dependencies
 fail    stack.requirements  L4  no docs/REQUIREMENTS.md: run bin/new-project.sh --monorepo
 judge   stack.review        L4  run in review mode: react-review zod
@@ -22,5 +23,5 @@ fail    enforce.table       L6  no ARCHITECTURE.md: run bin/new-project.sh --mon
 judge   enforce.planted     L6  plant a wrong import on a branch; CI must fail
 
 Level: L0 (Harness)
-Checks: pass 7, fail 11, decide 1, judge 3, skip 0
+Checks: pass 7, fail 12, decide 1, judge 3, skip 0
 Next: install.agents (fail) — AGENTS.md lacks the sections Boundaries, Which source wins, References: merge the template's sections by hand
