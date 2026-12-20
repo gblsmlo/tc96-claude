@@ -155,7 +155,6 @@ rule.
 - [Gherkin reference](https://cucumber.io/docs/gherkin/reference/): tags and
   their inheritance.
 - Checked on 2026-12-20 with `@cucumber/cucumber` 13.3.0, Bun 1.5.0 and Node
-  26.13.0: every fact of § 3 and every command of § 5 was run in
-  `spikes/cucumber-bun/` (see its `FINDINGS.md`) or in a copy with the
-  setup of § 4, feature files under `docs/specs/` and steps under
-  `test/steps/`, run with `bun run bdd`.
+  26.13.0: every fact of § 3 and every command of § 5 was run in a
+  throwaway Bun project with the setup of § 4, feature files under
+  `docs/specs/` and steps under `test/steps/`.
