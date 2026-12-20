@@ -8,6 +8,30 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Plugin 0.16.0: `hooks.json` runs `bun-format.sh` after every Edit, Write
+  and MultiEdit (`TOOL-02`, `TOOL-10`); it stays silent in a project with no
+  Bun format or lint config and no `typecheck` script that is `bun check`.
+  `home/` splits into `CLAUDE.md` (`@AGENTS.md`) and `AGENTS.md`, linked into
+  `~/.claude`; commit and PR attribution is off in `home/settings.json`; one
+  machine adds the `tc96` directory marketplace in
+  `machines/Gabriels-Mac-mini.settings.json`. New projects get Bun in the `AGENTS.md`
+  commands and conventions, and deny `npm`, `npx`, `yarn`, `pnpm`,
+  `bun install --force` and `bun pm cache rm`.
+
+- Tooling 1.1.0, `TOOL-12`: type checking in three layers. File: `bun-format.sh`
+  also runs `bun check --no-follow-imports` on the edited file when the
+  project's `typecheck` script is `bun check`. Scope: `bun-verify.sh`, now in
+  the plugin's `hooks.json`, type checks and tests the changed packages and
+  their declared `workspace:` dependents, widened to every package by a root
+  config file (`TEST-08`), with each package's `typecheck` and `test`
+  scripts; it runs only in a Bun project after a code or config edit in the
+  session, is silent when it passes and prints the commands to rerun when it
+  fails (`TOOL-10`). Project: pre-push and CI (`bun check`, Lefthook guide
+  1.0.1). Both hooks' messages follow `WRITE-10`. `tests/hooks.sh` proves the
+  file and scope layers on a temporary Bun workspace, and that `bun check` at
+  the root, the project layer's command, finds what the scope left out; it
+  runs in `bin/validate.sh`, and CI installs Bun 1.5.0 for it.
+
 - Plugin 0.15.0: the agent `fullstack-solo` (`claude --agent fullstack-solo`),
   which takes one delivery through search, plan, build, test and ship and
   writes the code itself, and its stage skills: `code-search`,
