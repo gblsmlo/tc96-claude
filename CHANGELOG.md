@@ -8,7 +8,7 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
-- Plugin 0.15.0: the stack guides es-toolkit (`ESTK-*`), ts-pattern (`TSP-*`)
+- Plugin 0.17.0: the stack guides es-toolkit (`ESTK-*`), ts-pattern (`TSP-*`)
   and type-fest (`TFEST-*`): definition, responsibility, version line,
   setup from the Bun catalog, and their rules, each checked on es-toolkit
   1.54.0, ts-pattern 5.9.2, type-fest 6.0.3, TypeScript 7.1.2 and Bun 1.5.0.
@@ -18,6 +18,40 @@ follows [Semantic Versioning](https://semver.org/).
   `AGENTS.md`. Data Flow 1.1.1: `DF-09` is verified by `match().exhaustive()`
   (`TSP-01`) or an exhaustive switch. Bun guide 2.0.2: the tsconfig of its
   setup sets `exactOptionalPropertyTypes`.
+
+- Plugin 0.16.0: `hooks.json` runs `bun-format.sh` after every Edit, Write
+  and MultiEdit (`TOOL-02`, `TOOL-10`); it stays silent in a project with no
+  Bun format or lint config and no `typecheck` script that is `bun check`.
+  `home/` splits into `CLAUDE.md` (`@AGENTS.md`) and `AGENTS.md`, linked into
+  `~/.claude`; commit and PR attribution is off in `home/settings.json`; one
+  machine adds the `tc96` directory marketplace in
+  `machines/Gabriels-Mac-mini.settings.json`. New projects get Bun in the `AGENTS.md`
+  commands and conventions, and deny `npm`, `npx`, `yarn`, `pnpm`,
+  `bun install --force` and `bun pm cache rm`.
+
+- Tooling 1.1.0, `TOOL-12`: type checking in three layers. File: `bun-format.sh`
+  also runs `bun check --no-follow-imports` on the edited file when the
+  project's `typecheck` script is `bun check`. Scope: `bun-verify.sh`, now in
+  the plugin's `hooks.json`, type checks and tests the changed packages and
+  their declared `workspace:` dependents, widened to every package by a root
+  config file (`TEST-08`), with each package's `typecheck` and `test`
+  scripts; it runs only in a Bun project after a code or config edit in the
+  session, is silent when it passes and prints the commands to rerun when it
+  fails (`TOOL-10`). Project: pre-push and CI (`bun check`, Lefthook guide
+  1.0.1). Both hooks' messages follow `WRITE-10`. `tests/hooks.sh` proves the
+  file and scope layers on a temporary Bun workspace, and that `bun check` at
+  the root, the project layer's command, finds what the scope left out; it
+  runs in `bin/validate.sh`, and CI installs Bun 1.5.0 for it.
+
+- Plugin 0.15.0: the agent `fullstack-solo` (`claude --agent fullstack-solo`),
+  which takes one delivery through search, plan, build, test and ship and
+  writes the code itself, and its stage skills: `code-search`,
+  `claim-challenger`, `delivery-plan` (`PLAN-*`, the plan gate rows and
+  `check_plan.py`), `plan-gate`, `proof-author` and `build-judge`. Every new
+  project gets `docs/runs/`, one folder per delivery run. The bench case
+  `solo-complete-task` checks the agent on a small in-memory task. Out of
+  scope: Storybook and new interfaces from scratch. The plan is
+  `docs/reviews/2026-12-20-fullstack-solo-agent.md`.
 
 - Plugin 0.14.0: the skill `git-ship` (commits as Conventional Commits and
   opens the PR, `--for agent|human`; `CC-*` and `GH-*` rules, three hooks). A

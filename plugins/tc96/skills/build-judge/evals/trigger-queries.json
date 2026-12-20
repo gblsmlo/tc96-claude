@@ -1,0 +1,15 @@
+[
+  {"query": "the build of docs/runs/complete-task is committed, judge it against criteria.md, round 1", "should_trigger": true},
+  {"query": "run the build judge on this delivery: run folder, spec, base main, round 2", "should_trigger": true},
+  {"query": "does the build meet every row of the criteria file? check each row and give me evidence", "should_trigger": true},
+  {"query": "check that the files changed since main stay inside the write paths of tasks.md", "should_trigger": true},
+  {"query": "fresh reviewer please: judge the finished build, placement and code rules, before we open the PR", "should_trigger": true},
+  {"query": "stage 5 of the run: judge the build and tell me which criteria rows fail", "should_trigger": true},
+  {"query": "did the screens follow the existing screen from tasks.md or did the build invent a new layout?", "should_trigger": true},
+  {"query": "judge whether this plan is ready to build: spec, tasks and criteria", "should_trigger": false},
+  {"query": "is the claim that nothing else calls cancelTask true? try to disprove it", "should_trigger": false},
+  {"query": "review the React components in apps/web/src/features/orders, no run folder, just a code review", "should_trigger": false},
+  {"query": "fix the failing criteria rows in the build", "should_trigger": false},
+  {"query": "open the pull request for the finished work", "should_trigger": false},
+  {"query": "write the acceptance tests for the spec before the build", "should_trigger": false}
+]

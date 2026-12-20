@@ -1,0 +1,13 @@
+[
+  {"query": "I have the search results for the request, now write the spec, the task list and the questions for the person before we build", "should_trigger": true},
+  {"query": "plan this feature: users must be able to complete a task, with a refusal when it does not exist", "should_trigger": true},
+  {"query": "turn docs/runs/complete-task/search.md into specs and a tasks.md with Write paths and Done when", "should_trigger": true},
+  {"query": "what should we ask the person before building the invoices list screen?", "should_trigger": true},
+  {"query": "write the criteria file the judge will use and the decisions file for this delivery", "should_trigger": true},
+  {"query": "run the plan check script on my run folder and fix what it prints", "should_trigger": true},
+  {"query": "which suites read the orders table, and where does this request land in the code?", "should_trigger": false},
+  {"query": "judge this plan against the gate rows and give me pass or fail per row", "should_trigger": false},
+  {"query": "implement the use-case from tasks.md task T-2", "should_trigger": false},
+  {"query": "disprove the claim that no retry logic exists in the api package", "should_trigger": false},
+  {"query": "commit this work and open the pull request", "should_trigger": false}
+]

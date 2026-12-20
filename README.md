@@ -61,10 +61,11 @@ tc96-claude/
 │   ├── install.sh                # links home/, writes settings, installs plugin
 │   ├── new-project.sh            # copies templates/ into a project
 │   ├── doctor.sh                 # checks this machine against the repo
-│   ├── validate.sh               # the gate: JSON, skills, agents, links, rule IDs, templates, docs manifest, shell, manifests
+│   ├── validate.sh               # the gate: JSON, skills, agents, links, rule IDs, templates, docs manifest, hooks, shell, manifests
 │   └── lib.sh                    # shared by install.sh and doctor.sh
 ├── tests/
 │   ├── smoke.sh                  # installs each consumer project and checks it
+│   ├── hooks.sh                  # proves the file and scope type-check layers of the hooks (TOOL-12)
 │   └── consumers/
 │       ├── single/               # what new-project.sh must produce for a single app
 │       └── monorepo/             # ... for --monorepo --capability=billing
@@ -179,9 +180,10 @@ Path: `plugins/tc96/agents/`, `home/agents/`
 Path: `plugins/tc96/hooks/`
 
 - `hooks.json` declares them; the scripts beside it are executable and
-  return fast.
-- A hook blocks only with exit code 2 and a message that says what to do
-  instead.
+  return fast, except a check that runs once per task (the Stop hook), whose
+  limit is its `timeout` in `hooks.json`.
+- A hook blocks with exit code 2, or with exit 0 and a JSON `decision:
+  "block"`, and a message that says what to do instead (`WRITE-10`).
 - A hook never reaches the network unless that is its whole purpose.
 
 ### User scope
@@ -239,7 +241,7 @@ Path: `bin/`
   `~/.claude/backups/tc96-claude/<timestamp>/`. It supports `--dry-run`.
 - `install.sh` and `doctor.sh` read their targets from `lib.sh`, so they
   always check the same things.
-- Every script passes `shellcheck`.
+- Every script passes `shellcheck`, the plugin's hook scripts included.
 
 ### Consumer projects
 
@@ -257,6 +259,13 @@ Path: `tests/`
   out.
 - A template change runs `tests/smoke.sh --update` and commits the new
   consumer trees with it, so the diff shows what a new project gets.
+- `tests/hooks.sh` builds Bun projects in a temporary folder and proves the
+  type-check layers of `TOOL-12`: the file layer of `bun-format.sh`, the scope
+  layer of `bun-verify.sh`, and that `bun check` at the root, the command of
+  the project layer, finds what the scope left out. A project's own pre-push
+  and CI steps are not under test here.
+  `bin/validate.sh` runs it; without a Bun that has `bun check`, it skips and
+  says so.
 
 ## New machine
 
@@ -319,6 +328,7 @@ following `docs/README.md` (from `plugins/tc96/docs/README.md`).
 | Install on this machine                   | `bin/install.sh`                  | under 30 s       |
 | Check this machine                        | `bin/doctor.sh`                   | under 10 s       |
 | Check consumers and that the plugin loads | `tests/smoke.sh --plugin`         | under 15 s       |
+| Prove the type-check layers of the hooks  | `tests/hooks.sh`                  | under 10 s       |
 | Rebuild the committed consumers           | `tests/smoke.sh --update`         | under 5 s        |
 | Run skill evals                           | `claude plugin eval plugins/tc96` | depends on cases |
 

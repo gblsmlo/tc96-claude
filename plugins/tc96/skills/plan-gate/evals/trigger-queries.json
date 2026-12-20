@@ -1,0 +1,12 @@
+[
+  {"query": "judge this plan before we build: run folder docs/runs/complete-task, spec docs/specs/complete-task.md", "should_trigger": true},
+  {"query": "run the plan gate on the run folder and tell me pass or fail per row", "should_trigger": true},
+  {"query": "is the plan ready to build? I need a reader who did not write it", "should_trigger": true},
+  {"query": "check tasks.md, criteria.md and the spec against the gate rows and give me evidence with file and line", "should_trigger": true},
+  {"query": "gate the plan for the invoices delivery with a fresh context", "should_trigger": true},
+  {"query": "did the planner leave anything open in the spec or skip a decision? judge it row by row", "should_trigger": true},
+  {"query": "write the spec and tasks for the new list screen", "should_trigger": false},
+  {"query": "fix the tasks.md so the check script passes", "should_trigger": false},
+  {"query": "disprove the claim that the orders store has no reader outside the module", "should_trigger": false},
+  {"query": "judge the build against criteria.md after the tasks are committed", "should_trigger": false}
+]

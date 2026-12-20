@@ -1,0 +1,14 @@
+[
+  {"query": "the plan is approved, write the acceptance tests for AC-1 to AC-4 of the cancel-contract spec before we build", "should_trigger": true},
+  {"query": "write the red tests for this spec using the contract commit abc123", "should_trigger": true},
+  {"query": "tests first: prove each acceptance criterion of docs/specs/invoices.md and show me they fail", "should_trigger": true},
+  {"query": "turn the ACs table into failing tests, one per criterion, named with the AC id", "should_trigger": true},
+  {"query": "stop 1 passed; author the proofs so the build has red tests to turn green", "should_trigger": true},
+  {"query": "write a test for each refusal the contract declares and run them to confirm they fail for the right reason", "should_trigger": true},
+  {"query": "we have the spec and the stubbed port; create the in-memory repository double and the acceptance tests", "should_trigger": true},
+  {"query": "this test passes alone but fails in the suite, fix it", "should_trigger": false},
+  {"query": "judge whether the build meets the criteria in criteria.md", "should_trigger": false},
+  {"query": "write unit tests for the use-case I just implemented", "should_trigger": false},
+  {"query": "write the spec and task list for this feature", "should_trigger": false},
+  {"query": "commit and open a PR for this work", "should_trigger": false}
+]

@@ -161,6 +161,8 @@ docs/
 ├── decisions/
 │   ├── README.md          # list of decision records
 │   └── _template.md       # one record: NNNN-short-title.md
+├── runs/
+│   └── README.md          # one folder per delivery run: <slug>/
 ├── foundations/
 │   ├── README.md          # foundations in force, versions, origin
 │   └── *.md               # the foundations of § 6
