@@ -1,0 +1,11 @@
+{
+  "name": "spike-cucumber-bun",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "bdd": "cucumber-js"
+  },
+  "devDependencies": {
+    "@cucumber/cucumber": "^13.3.0"
+  }
+}
