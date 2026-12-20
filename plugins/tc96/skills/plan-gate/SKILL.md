@@ -1,9 +1,10 @@
 ---
 name: plan-gate
 description: 'Judges the plan of one delivery against the gate rows of delivery-plan in a fresh, read-only context, and returns pass, fail or not checked per row with file:line evidence and one gate line. Gathers its own evidence, reports every failure of a row, never edits and never suggests a fix. Use when a plan is written and checked and needs a reader who did not write it, e.g. "judge this plan", "is the plan ready to build", "run the plan gate". Not for writing or correcting the plan (delivery-plan), disproving a claim (claim-challenger) or judging the build (build-judge).'
-version: 1.0.0
+version: 1.1.0
 rules:
   - PLAN@^1
+  - BDD@^1
 tags:
   - skill
   - verification
@@ -20,6 +21,7 @@ allowed-tools:
   - "Grep"
   - "Glob"
   - "Bash(python3 *)"
+  - "Bash(bun run bdd --dry-run*)"
   - "Bash(git log*)"
   - "Bash(git show*)"
   - "Bash(git diff*)"

@@ -8,6 +8,20 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Plugin 0.21.0: `delivery-plan` 1.1.0 writes the feature file beside each
+  spec in its step 3 (story, one `Rule:` per `AC-n`, examples tagged
+  `@AC-n`, existing step patterns reused) and gains `PLAN-10`: the examples
+  are written before the contract commit and named at stop 1, whose message
+  gains an `Examples:` line. `check_plan.py` checks the feature file beside
+  each spec: present (`BDD-10`), `@spec-<stem>` on the Feature, the story
+  lines, a `Rule:` and a tagged example per criterion, no tag for a
+  criterion the spec lacks and no example under the wrong rule (`BDD-01` to
+  `BDD-03`); a tag on a `Rule:` counts for its examples. `criteria.md` checks
+  an `AC-n` row with `bun run bdd --tags`. `plan-gate` 1.1.0 judges the new
+  row G13: the feature file parses in a dry run and its examples follow
+  `BDD-04` to `BDD-07` and `BDD-09`. Undefined steps are expected at the
+  plan gate, since step definitions come with `proof-author`.
+
 - Plugin 0.20.0: the `cucumber` skill writes, fixes and reviews the step
   definitions, World, hooks and `cucumber.mjs` that run feature files under
   Bun, against its `CUKE-*` rules: `bun --bun cucumber-js`, no `--parallel`

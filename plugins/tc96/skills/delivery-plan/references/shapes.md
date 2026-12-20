@@ -54,6 +54,7 @@ Contract: <sha>
 ```
 
 Source holds one of: `<spec-stem>:AC-n`, `D-n`, `A-n`, a project-doc rule ID, or `placement`.
+How checked, for a `<spec-stem>:AC-n` row: `bun run bdd --tags "@spec-<spec-stem> and @AC-n"` passes.
 
 ## Stop 1 message
 
@@ -62,6 +63,7 @@ One message, these lines in this order.
 ```text
 Outcome: <what the person gets, one sentence>
 Capability: <name> — <folder>
+Examples: <n> in <n> rules — <feature file path, one per spec>
 Suggested requirements: <n>
 - <requirement> — suggested — <source>
 Deviations from search.md: <request word vs code word, or none>
