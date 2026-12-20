@@ -51,6 +51,11 @@ follows [Semantic Versioning](https://semver.org/).
   `monorepo/`, so the single app no longer links to monorepo docs.
 - The rules of `docs/README.md` and the precedence of `docs/index.md` moved to
   `foundations/documentation.md`; the installer section left `docs/README.md`.
+- The architecture mental model is now Feature Architecture Mental Model:
+  `plugins/tc96/docs/architecture/mental-model.md` and
+  `templates/base/docs/foundations/architecture-mental-model.md` are renamed
+  `feature-architecture-mental-model.md`, with a `title`, a new description
+  and every link updated.
 
 ## [0.2.0] - 2026-12-19
 

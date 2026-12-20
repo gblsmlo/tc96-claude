@@ -82,7 +82,7 @@ Ask in order; the first yes wins (`SCH-01`).
 | 5 | a BFF server function's input (`{ id, body, idempotencyKey }`) | function input | `functions/<c>.functions.ts` | an object of contract values | `zod-write` |
 | 6 | env vars, an external provider's answer, a webhook from outside | external | the app's env file, the provider's adapter | nothing: the outside world is the source | `zod-write` |
 
-The paths of each row are [Feature Architecture](architecture.md)'s (the units of [mental-model.md](architecture-mental-model.md) § 2). A client of an API we do not own has no contract: what it parses is row 6.
+The paths of each row are [Feature Architecture](architecture.md)'s (the units of [Feature Architecture Mental Model](feature-architecture-mental-model.md) § 2). A client of an API we do not own has no contract: what it parses is row 6.
 
 ---
 

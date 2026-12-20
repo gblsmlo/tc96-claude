@@ -46,7 +46,7 @@ docs/
 │   ├── documentation.md   # kinds of doc, headers, precedence, changing a foundation (DOC-*)
 │   ├── writing.md         # frontmatter, stable IDs, self-contained sections, descriptions, errors (WRITE-*)
 │   ├── architecture.md    # capability, feature, vertical, layers, boundaries, scales (ARCH-*)
-│   ├── architecture-mental-model.md  # the node and edge map a request is drawn on
+│   ├── feature-architecture-mental-model.md  # the node and edge map a request is drawn on
 │   ├── data-flow.md       # layers, trust boundary, contract, reconcile (DF-*)
 │   ├── data-flow-monorepo.md  # contract package, API route, refusal map (DF-MONO-*)
 │   ├── data-flow-bff.md   # the client's own server as the only door (DF-BFF-*)

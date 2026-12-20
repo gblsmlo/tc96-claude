@@ -1,5 +1,6 @@
 ---
-description: "The node and edge map an architect draws a request on before and after a build; the drawing tool of the rulebook in feature-architecture.md."
+title: Feature Architecture Mental Model
+description: "The node and edge map of Feature Architecture: the nodes of a capability's vertical, the edges allowed between them, the public surface of each unit and the paths a request takes. Read it to draw a request on the model before a build and to check the diff against it after; the rules each edge enforces are in Feature Architecture."
 docs:
   - https://turborepo.dev/docs/core-concepts/package-types
   - https://turborepo.dev/docs/crafting-your-repository/structuring-a-repository
@@ -7,18 +8,15 @@ docs:
   - https://nx.dev/blog/mastering-the-project-boundaries-in-nx
   - https://jimmybogard.com/vertical-slice-architecture/
   - https://jmgarridopaz.github.io/content/hexagonalarchitecture
-version: 1.0.0
-origin: tc96 plugin 0.9.0, docs/architecture/mental-model.md
-local-changes: none
 ---
 
-# The solution's mental model
+# Feature Architecture Mental Model
 
 The internal representation the `architect` builds of a solution before anyone writes code, and checks against after the build. Every request is drawn on this model: which capability it lives in, which nodes it adds or changes, which edges it uses, and where the repository today differs from the target.
 
 The model is the target. A repository that differs from it is not wrong to follow: the difference is a finding with a staged change.
 
-The concepts behind it (capability, feature, vertical, layers, boundaries) and the `ARCH-*` rules that each edge below enforces are in [feature-architecture.md](architecture.md). This file is the drawing tool; that one is the rulebook.
+The concepts behind it (capability, feature, vertical, layers, boundaries) and the `ARCH-*` rules that each edge below enforces are in [Feature Architecture](feature-architecture.md). This file is the drawing tool; that one is the rulebook.
 
 ## 1. The picture
 
@@ -108,7 +106,7 @@ Only an app reads the environment; a package receives configuration as a paramet
 
 **Provider failure.** SDK throws → `errors.ts` translates it into a provider error → the use-case decides: retry, refuse or fail → a problem with 5xx when it fails.
 
-**Contract drift.** The contract is Zod written in the domain; the table's schema is drizzle-zod in infra. A test in `infra/database/test/<c>.contract.test.ts` proves they still match ([Schema First](schema-first.md) § 8, `SCH-09`).
+**Contract drift.** The contract is Zod written in the domain; the table's schema is drizzle-zod in infra. A test in `infra/database/test/<c>.contract.test.ts` proves they still match ([Schema First](../schema-first/README.md) § 8, `SCH-09`).
 
 ## 6. Using the model
 
@@ -134,4 +132,4 @@ Then list the edges the request adds and every entry and exit point.
 - Nx, project dependency rules and mastering the project boundaries: dependency rules by type and by scope, enforced by lint.
 - Bogard, vertical slice architecture: organize by request, couple inside a slice.
 - Garrido de Paz, hexagonal architecture: the domain depends on nothing; ports belong to the application.
-- Monorepo com Bun: `MONO-*`.
+- [Monorepo com Bun](../../referencias/monorepo-com-bun-estrutura-e-tooling.md): `MONO-*`.

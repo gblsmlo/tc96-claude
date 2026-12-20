@@ -43,7 +43,7 @@ This note decides **how a TypeScript monorepo is cut by business capability**: w
 
 | Question | Owner |
 | --- | --- |
-| the concrete node and edge map an architect draws a request on | [mental-model.md](architecture-mental-model.md) |
+| the concrete node and edge map an architect draws a request on | [Feature Architecture Mental Model](feature-architecture-mental-model.md) |
 | workspaces, extraction evidence, app-to-app imports, lateral fan-in, CI guards (`MONO-*`) | Monorepo com Bun |
 | how code inside a React client's capability folder is exposed and imported: barrel, aliases, sibling imports, the route that composes (`REACT-ARCH-*`) | [React feature folder](../stack/react/react-feature-folder.md) |
 | why these choices were made and where they depart from their sources | Arquitetura por capacidade: decisões e divergências |
@@ -965,7 +965,7 @@ The repository's own `AGENTS.md` and `docs/ARCHITECTURE.md` win over every row: 
 - [Bun, `bun lint`](https://bun.com/docs/lint): rules in `bunfig.toml`, reads ESLint configs and runs ESLint plugins.
 - Biome, [`noRestrictedImports`](https://biomejs.dev/linter/rules/no-restricted-imports/) and [overrides](https://biomejs.dev/reference/configuration/#overrides): patterns per path, first match wins.
 - [Sheriff](https://github.com/sheriff-arch/sheriff): modules, tags and dependency rules for TypeScript, as an ESLint plugin or the standalone CLI.
-- [mental-model.md](architecture-mental-model.md): the node and edge map this note's rules apply to.
+- [Feature Architecture Mental Model](feature-architecture-mental-model.md): the node and edge map this note's rules apply to.
 - Monorepo com Bun: `MONO-*`.
 - [React feature folder](../stack/react/react-feature-folder.md): `REACT-ARCH-*`.
 - Arquitetura por capacidade: decisões e divergências: the reasons behind this note and the source article.
