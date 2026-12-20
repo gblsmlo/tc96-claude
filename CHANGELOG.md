@@ -8,6 +8,10 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Plugin 0.14.0: the skill `git-ship` (commits as Conventional Commits and
+  opens the PR, `--for agent|human`; `CC-*` and `GH-*` rules, three hooks). A
+  release tag is `vX.Y.Z`, with no prefix (`GH-11`).
+
 - Plugin 0.12.0: the stack guide Lefthook (`stack/typescript/lefthook.md`):
   definition, responsibility, version line (2.3.3), setup on a Bun project
   (`lefthook.yml` with pre-commit, commit-msg, pre-push and post-merge, the
