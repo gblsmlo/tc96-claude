@@ -106,6 +106,13 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Plugin 0.13.0, breaking: `bun-test` 3.0.0 removes `BUN-TEST-14`,
+  `BUN-TEST-20` and `BUN-TEST-27`: on Bun 1.5.0 a `seed` without `randomize`
+  is a config error, fake timers move `Date`, and `coverageThreshold` fails
+  the run with any reporter. `BUN-TEST-34` replaces `BUN-TEST-20`: reset the
+  clock and fake timers after each test, since both stay on for the rest of
+  the file. The Bun guide 2.0.1 lists the removals; the examples follow.
+
 - Plugin 0.10.0, breaking: 20 of the 21 files of `docs/stack/react/` become
   the guide `docs/stack/typescript/react.md` (1.0.0), with definition,
   responsibility, version line, setup and where the API and the rules are.
@@ -128,12 +135,6 @@ follows [Semantic Versioning](https://semver.org/).
   `FRONTEND.md` and the stack index point to it. `react-bundle.md` cites
   `REACT-EFFECT-06` in place of the removed `TSR-LOAD-01`.
 
-- Plugin 0.9.0: `bun-test` 3.0.0 removes `BUN-TEST-14`, `BUN-TEST-20` and
-  `BUN-TEST-27`: on Bun 1.5.0 a `seed` without `randomize` is a config
-  error, fake timers move `Date`, and `coverageThreshold` fails the run with
-  any reporter. `BUN-TEST-34` replaces `BUN-TEST-20`: reset the clock and
-  fake timers after each test, since both stay on for the rest of the file.
-  The Bun guide 2.0.1 lists the removals; the examples follow.
 - Plugin 0.8.1: the `mono-write` examples follow `DF-MONO-*` and
   `ELYSIA-*`: `@elysia/eden`, a client call that encodes each answer by
   status, a session plugin, route tests through `app.handle`, 401 declared,
