@@ -7,7 +7,7 @@ CLAUDE_DIR="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 MACHINE="$(hostname -s)"
 MARKETPLACE="tc96"
 PLUGIN="tc96@$MARKETPLACE"
-LINKED_ITEMS="CLAUDE.md agents output-styles statusline.sh"
+LINKED_ITEMS="CLAUDE.md AGENTS.md agents output-styles statusline.sh"
 SETTINGS_BASE="$REPO_DIR/home/settings.json"
 SETTINGS_OVERLAY="$REPO_DIR/machines/$MACHINE.settings.json"
 
