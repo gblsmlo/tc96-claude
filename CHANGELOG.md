@@ -65,6 +65,19 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Plugin 0.8.0: Bun, Elysia and Eden become one stack guide each,
+  `docs/stack/typescript/bun.md` (2.0.0), `elysia.md` (2.0.0) and `eden.md`
+  (1.0.0): definition, responsibility, version line, setup and where to look
+  up the API. The skill `bun-test` holds the 27 `BUN-TEST-*` rules and the
+  skill `elysia` the 48 `ELYSIA-*` rules of the server and its Eden client,
+  each in two modes, write and review. The runtime, package, build and deploy
+  rules (`BUN-CORE`, `RT`, `PKG`, `BUILD`, `SYS`, `HTTP`, `DATA`) stay in the
+  Bun guide, since no skill applies them. Only project decisions and silent
+  traps are kept: 18 `BUN-*` and 3 `ELYSIA-*` rules are removed and the
+  guides list them. The folders `docs/stack/bun/` and `docs/stack/elysia/`
+  are gone, with the rule IDs they defined twice; projects get
+  `stack/typescript/bun.md` instead of the seven `bun-tests*.md` guides.
+  Schema First 1.0.5 names the skill `elysia`.
 - Plugin 0.7.0: `ZOD-SCHEMA-03` writes the staged number as
   `z.coerce.number<string>()`; the bare form does not type-check as a
   `.pipe()` target on zod 4.6.7.

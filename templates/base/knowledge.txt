@@ -13,12 +13,6 @@ foundations/writing.md
 foundations/glossary.md
 stack/lint-enforcement.md
 stack/test-scope.md
-stack/bun/bun-tests.md
-stack/bun/bun-tests-writing-and-assertions.md
-stack/bun/bun-tests-lifecycle-and-isolation.md
-stack/bun/bun-tests-mocks-and-time.md
-stack/bun/bun-tests-dom-and-components.md
-stack/bun/bun-tests-execution-and-configuration.md
-stack/bun/bun-tests-coverage-and-ci.md
+stack/typescript/bun.md
 stack/react/react-feature-folder.md
 stack/tanstack/tanstack-router-search-params.md

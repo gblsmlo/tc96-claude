@@ -150,18 +150,6 @@ check_rule_ids() {
 check_one_definer() {
   local allowed=" " tab id files
   # Known duplicates the owner has not resolved. Do not add to this list.
-  # bun-test.md, the router bun-tests.md and its leaves define the same IDs
-  allowed="$allowed BUN-TEST-01 BUN-TEST-02 BUN-TEST-03 BUN-TEST-04 BUN-TEST-05
-    BUN-TEST-06 BUN-TEST-07 BUN-TEST-08 BUN-TEST-09 BUN-TEST-10
-    BUN-TEST-11 BUN-TEST-12 BUN-TEST-13 BUN-TEST-14 BUN-TEST-15
-    BUN-TEST-16 BUN-TEST-17 BUN-TEST-18 BUN-TEST-19 BUN-TEST-20
-    BUN-TEST-21 BUN-TEST-22 BUN-TEST-23 BUN-TEST-24 BUN-TEST-25
-    BUN-TEST-26 BUN-TEST-27 BUN-TEST-28 BUN-TEST-29 BUN-TEST-30
-    BUN-TEST-31 BUN-TEST-32 BUN-TEST-33 "
-  # elysia.md restates rows of the elysia leaf guides
-  allowed="$allowed ELYSIA-CORE-01 ELYSIA-CORE-03 ELYSIA-CORE-06 ELYSIA-LIFE-01
-    ELYSIA-LIFE-02 ELYSIA-LIFE-03 ELYSIA-TYPE-01 ELYSIA-TYPE-06
-    ELYSIA-TYPE-08 ELYSIA-TYPE-09 ELYSIA-TYPE-11 "
   # react-js.md restates rows of the react leaf guides
   allowed="$allowed REACT-ASYNC-03 REACT-ASYNC-08 REACT-ASYNC-09 REACT-DOM-01
     REACT-EFFECT-04 REACT-EFFECT-05 REACT-EFFECT-06 REACT-FORM-03

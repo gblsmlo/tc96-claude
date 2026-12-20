@@ -11,8 +11,8 @@ Status: draft · Applies to: ...
 | Level | Here | Source |
 |---|---|---|
 | Static | ... | [foundations/testing.md § 1](foundations/testing.md#1-levels); [stack/lint-enforcement.md](stack/lint-enforcement.md) |
-| Unit | ... | [foundations/testing.md § 1](foundations/testing.md#1-levels); [stack/bun/bun-tests.md](stack/bun/bun-tests.md) |
-| Integration | ... | [foundations/testing.md § 1](foundations/testing.md#1-levels); [stack/bun/bun-tests.md](stack/bun/bun-tests.md) |
+| Unit | ... | [foundations/testing.md § 1](foundations/testing.md#1-levels); [stack/typescript/bun.md](stack/typescript/bun.md), the skill `bun-test` |
+| Integration | ... | [foundations/testing.md § 1](foundations/testing.md#1-levels); [stack/typescript/bun.md](stack/typescript/bun.md), the skill `bun-test` |
 | Contract | ... | [foundations/schema-first.md § 10](foundations/schema-first.md#10-proofs) |
 | Component | ... | [foundations/testing.md § 1](foundations/testing.md#1-levels); [STORYBOOK.md](STORYBOOK.md) |
 | End-to-end | ... | [foundations/testing.md § 1](foundations/testing.md#1-levels), `TEST-01` |

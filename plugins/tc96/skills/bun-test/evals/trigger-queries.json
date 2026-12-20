@@ -1,0 +1,74 @@
+[
+  {
+    "query": "orders.test.ts passes when I run it alone but fails in the full bun test run, fix it",
+    "should_trigger": true
+  },
+  {
+    "query": "the spyOn on logger.info in auth.test.ts breaks assertions in other test files",
+    "should_trigger": true
+  },
+  {
+    "query": "I added mock.module for ./db in one test and now every other file gets the mock",
+    "should_trigger": true
+  },
+  {
+    "query": "write tests for src/pricing/discount.ts with bun:test",
+    "should_trigger": true
+  },
+  {
+    "query": "our coverage threshold is 0.9 but CI passes at 60%, bunfig has coverageReporter = [\"lcov\"]",
+    "should_trigger": true
+  },
+  {
+    "query": "the CartSummary component test is flaky: sometimes it reads the loading skeleton",
+    "should_trigger": true
+  },
+  {
+    "query": "setSystemTime vs useFakeTimers: my test date is not frozen in bun",
+    "should_trigger": true
+  },
+  {
+    "query": "review the tests in packages/api/test before I merge",
+    "should_trigger": true
+  },
+  {
+    "query": "set up happy-dom and testing-library for component tests under bun test",
+    "should_trigger": true
+  },
+  {
+    "query": "my file orders.tests.ts never runs and bun test says nothing",
+    "should_trigger": true
+  },
+  {
+    "query": "the date assertion passes on my machine and fails in CI with a different hour",
+    "should_trigger": true
+  },
+  {
+    "query": "should CI run bun test -u to refresh snapshots?",
+    "should_trigger": true
+  },
+  {
+    "query": "which test level should prove the refund rule, unit or integration?",
+    "should_trigger": false
+  },
+  {
+    "query": "write a Playwright test for the checkout flow",
+    "should_trigger": false
+  },
+  {
+    "query": "our vitest config ignores the setup file, fix vitest.config.ts",
+    "should_trigger": false
+  },
+  {
+    "query": "add a zod schema for the signup body",
+    "should_trigger": false
+  },
+  {
+    "query": "bun install fails with a lockfile error in CI",
+    "should_trigger": false
+  },
+  {
+    "query": "add a route GET /orders/:id to the Elysia app",
+    "should_trigger": false
+  }
+]

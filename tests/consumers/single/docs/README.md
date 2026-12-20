@@ -124,7 +124,7 @@ This file is the foundation for documentation itself (`DOC-*`).
 |---|---|---|---|
 | [stack/lint-enforcement.md](stack/lint-enforcement.md) | `bun lint`, Biome, Sheriff | the import checks of Feature Architecture § 13 | none |
 | [stack/test-scope.md](stack/test-scope.md) | Bun, Vitest, Biome | scoped local test runs | `TEST-SCOPE-*` |
-| [stack/bun/bun-tests.md](stack/bun/bun-tests.md) | `bun test` | the entry point; it routes to [writing and assertions](stack/bun/bun-tests-writing-and-assertions.md), [lifecycle and isolation](stack/bun/bun-tests-lifecycle-and-isolation.md), [mocks and time](stack/bun/bun-tests-mocks-and-time.md), [DOM and components](stack/bun/bun-tests-dom-and-components.md), [execution and configuration](stack/bun/bun-tests-execution-and-configuration.md) and [coverage and CI](stack/bun/bun-tests-coverage-and-ci.md) | `BUN-TEST-*` |
+| [stack/typescript/bun.md](stack/typescript/bun.md) | Bun, `bun test` | runtime, packages, build and deploy, and the setup of `bun test`; its test rules are in the skill `bun-test` | `BUN-*` |
 | [stack/react/react-feature-folder.md](stack/react/react-feature-folder.md) | React | a client capability folder: barrel, aliases, the route composes | `REACT-ARCH-*` |
 | [stack/tanstack/tanstack-router-search-params.md](stack/tanstack/tanstack-router-search-params.md) | TanStack Router | query params as state | `TSR-SEARCH-*` |
 

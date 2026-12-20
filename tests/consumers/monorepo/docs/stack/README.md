@@ -20,7 +20,7 @@ comes in.
 |---|---|---|---|
 | [lint-enforcement.md](lint-enforcement.md) | bun lint, Biome, Sheriff | boundaries of [feature-architecture.md § 13](../foundations/feature-architecture.md#13-enforcement) | 1.0.0 |
 | [test-scope.md](test-scope.md) | Bun, Vitest, Biome | scoped local runs, `TEST-08` | 1.0.0 |
-| [bun/bun-tests.md](bun/bun-tests.md) | `bun test` | unit and integration levels; it routes to the six `bun/bun-tests-*.md` guides | 1.0.0 |
+| [typescript/bun.md](typescript/bun.md) | Bun, `bun test` | runtime, packages, build and deploy, `BUN-*`; the setup of unit and integration tests, whose rules are in the skill `bun-test` | 2.0.0 |
 | [react/react-feature-folder.md](react/react-feature-folder.md) | React | a client capability folder, `REACT-ARCH-*` | 1.0.0 |
 | [tanstack/tanstack-router-search-params.md](tanstack/tanstack-router-search-params.md) | TanStack Router | query params as state, `STORAGE.md` | 1.0.0 |
 
