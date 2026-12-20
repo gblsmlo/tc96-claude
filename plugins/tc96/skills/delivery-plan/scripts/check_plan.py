@@ -58,7 +58,50 @@ def check_spec(spec):
     for n, c in section_rows(lines, "Questions") + section_rows(lines, "Open questions"):
         if any(x.strip("—- ") for x in c):
             fail(spec, n, "PLAN-03", f"open question left in the spec: {c[0][:60]}")
+    check_feature(spec, [c[0] for _, c in rows if c and c[0]])
     return ids
+
+
+def check_feature(spec, criteria):
+    feature = spec.with_suffix(".feature")
+    if not feature.is_file():
+        fail(spec, 1, "BDD-10", f"no feature file beside the spec: {feature.name}")
+        return
+    lines = feature.read_text().splitlines()
+    text = "\n".join(lines)
+    if not re.search(rf"^[ \t]*(?:@\S+[ \t]+)*@spec-{re.escape(spec.stem)}(?:[ \t]+@\S+)*[ \t]*\n\s*Feature:", text, re.M):
+        fail(feature, 1, "BDD-03", f"Feature: is not tagged @spec-{spec.stem}")
+    for words in ("As a", "I want", "So that"):
+        if not re.search(rf"^\s*{words}\b", text, re.M):
+            fail(feature, 1, "BDD-01", f"the story has no '{words}' line")
+    rules, examples, current, pending_tags, rule_tags = {}, {}, None, [], []
+    for n, line in enumerate(lines, 1):
+        s = line.strip()
+        if s.startswith("@"):
+            pending_tags += s.split()
+            continue
+        m = re.match(r"Rule:\s*(AC-\d+)\b", s)
+        if m:
+            current = m.group(1)
+            rules[current] = n
+            rule_tags = pending_tags
+        elif re.match(r"(Example|Scenario|Scenario Outline|Scenario Template):", s):
+            for tag in set(pending_tags + rule_tags):
+                if re.fullmatch(r"@AC-\d+", tag):
+                    examples.setdefault(tag[1:], []).append((n, current))
+        if s and not s.startswith("#"):
+            pending_tags = []
+    for ac in criteria:
+        if ac not in rules:
+            fail(feature, 1, "BDD-02", f"{ac} has no 'Rule: {ac}'")
+        if ac not in examples:
+            fail(feature, rules.get(ac, 1), "BDD-03", f"{ac} has no example tagged @{ac}")
+    for ac, found in examples.items():
+        for n, rule in found:
+            if ac not in criteria:
+                fail(feature, n, "BDD-03", f"@{ac} is not a criterion of {spec.name}")
+            elif rule != ac:
+                fail(feature, n, "BDD-03", f"@{ac} sits under Rule: {rule or 'none'}")
 
 
 def parse_tasks(tasks_md):
