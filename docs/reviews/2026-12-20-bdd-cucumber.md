@@ -2,7 +2,7 @@
 title: Proposal — BDD with Cucumber in the delivery flow
 kind: review
 description: "Plan to adopt Behaviour-Driven Development with Cucumber in the tc96 harness: how Discovery, Formulation and Automation map onto the stages of fullstack-solo, the story template that replaces the spec's Sentence, the feature file shape with one @AC-n tag per criterion, the result of the cucumber-js spike under Bun, the docs, skill and stage changes to write, the order of the work and the owner's decisions. Read before adding Gherkin, cucumber-js or step definitions to the plugin or the templates."
-status: proposed
+status: accepted
 rules: [KNOW, WRITE, PLAN, TEST]
 ---
 
@@ -231,22 +231,24 @@ ID without restating them (`KNOW-01`).
 
 ## 9. Decisions for the owner
 
-1. **Runner.** Proposed: cucumber-js under Bun (`bun --bun cucumber-js`),
+All five decided by the owner on 2026-12-20, as proposed.
+
+1. **Runner.** Decided: cucumber-js under Bun (`bun --bun cucumber-js`),
    serial locally, `--shard` in CI. The other option, feature files read by
    `bun test` through `@cucumber/gherkin`, means writing and keeping a runner
    and loses Cucumber's reports.
-2. **Gherkin language.** Proposed: English, by `WRITE-12` (one language per
+2. **Gherkin language.** Decided: English, by `WRITE-12` (one language per
    corpus). The spike shows `# language: pt` works, so this is policy only.
-3. **Where the feature file lives.** Proposed: beside its spec,
+3. **Where the feature file lives.** Decided: beside its spec,
    `docs/specs/<feature>.feature` (single app) or
    `docs/specs/<capability>/<feature>.feature` (monorepo), so story and
    examples are read together. Step definitions live where the project's
    `TESTING.md` puts tests.
-4. **Which criteria are examples.** Proposed: every `AC-n` is a `Rule` with
+4. **Which criteria are examples.** Decided: every `AC-n` is a `Rule` with
    examples. The other option keeps plain `bun test` proofs for criteria with
    no business meaning (a type, a lint rule) and uses Gherkin only for
    behavior.
-5. **The spike branch.** Proposed: this proposal and `spikes/cucumber-bun/`
+5. **The spike branch.** Decided: this proposal and `spikes/cucumber-bun/`
    (without `node_modules` and `reports/`) ship on one branch; the spike
    folder is removed when step 2 lands.
 
