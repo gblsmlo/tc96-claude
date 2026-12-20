@@ -38,13 +38,12 @@ bun test ./src/invoice.test.ts
 
 ## 2. `bunfig.toml [test]`
 
-Rules: `BUN-TEST-14`, `BUN-TEST-27`, `BUN-TEST-28`, `BUN-TEST-24`, `BUN-TEST-25`.
+Rules: `BUN-TEST-28`, `BUN-TEST-24`, `BUN-TEST-25`.
 
 The order of the files is random on every run and the seed is fixed, so a
-failure that depends on order repeats. `seed` is written only next to
-`randomize`. The threshold gates `lines` and `functions` and the `text`
-reporter stays in the list. The DOM preload comes before the Testing Library
-one.
+failure that depends on order repeats (Bun refuses a `seed` without
+`randomize`). The threshold gates `lines` and `functions`. The DOM preload
+comes before the Testing Library one.
 
 ```toml
 [test]
@@ -58,15 +57,15 @@ coverageThreshold = { lines = 0.85, functions = 0.85 }
 ## 3. Preloads
 
 Rules: `BUN-TEST-02`, `BUN-TEST-03`, `BUN-TEST-04`, `BUN-TEST-24`,
-`BUN-TEST-25`, `BUN-TEST-26`.
+`BUN-TEST-25`, `BUN-TEST-26`, `BUN-TEST-34`.
 
 `setup.ts` holds what every file needs: the module mock that stops a
-connection from opening at import, and the hook that undoes spies and the
-frozen clock after each test. `mock.restore()` does not undo the module mock,
+connection from opening at import, and the hook that undoes spies, the
+frozen clock and fake timers after each test. `mock.restore()` does not undo the module mock,
 which stays for the whole process.
 
 ```ts
-import { afterEach, mock, setSystemTime } from 'bun:test'
+import { afterEach, jest, mock, setSystemTime } from 'bun:test'
 
 mock.module('../src/db', () => ({
   db: { query: async () => [{ id: 'inv_1', total: 120 }] },
@@ -75,6 +74,7 @@ mock.module('../src/db', () => ({
 afterEach(() => {
   mock.restore()
   setSystemTime()
+  jest.useRealTimers()
 })
 ```
 
@@ -130,7 +130,7 @@ describe('loadTotals', () => {
 
 ## 5. Time and time zone
 
-Rules: `BUN-TEST-20`, `BUN-TEST-21`.
+Rules: `BUN-TEST-34`, `BUN-TEST-21`.
 
 The date is frozen with `setSystemTime` and thawed by the preload. A test of a
 formatted date sets `TZ` itself and puts the previous value back.
@@ -242,7 +242,7 @@ test('shows the loaded count and adds one on click', async () => {
 
 ## 9. The CI step
 
-Rules: `BUN-TEST-15`, `BUN-TEST-05`, `BUN-TEST-18`, `BUN-TEST-27`.
+Rules: `BUN-TEST-15`, `BUN-TEST-05`, `BUN-TEST-18`.
 
 Bun comes from a version file, the type check is its own step, and the tests
 run with coverage and no snapshot update.

@@ -2,7 +2,7 @@
 title: Bun
 kind: guide
 description: "What Bun is, what it owns in a project, how it and its test runner are set up, where to look up its API, and the BUN-* rules for the runtime, the package manager, the bundler and deploy. Read before adding Bun to a project, writing its CI or Dockerfile, or touching bunfig.toml; the bun test rules are in the skill bun-test."
-version: 2.0.0
+version: 2.0.1
 origin: tc96-claude
 local-changes: []
 defines: [BUN-CORE, BUN-RT, BUN-PKG, BUN-BUILD, BUN-SYS, BUN-HTTP, BUN-DATA]
@@ -105,7 +105,7 @@ linker = "isolated"                 # BUN-PKG-10
 
 [test]
 preload = ["./test/setup.ts"]
-coverageReporter = ["text", "lcov"] # text keeps the gate (BUN-TEST-27)
+coverageReporter = ["text", "lcov"]
 coverageThreshold = { lines = 0.85, functions = 0.85 }
 ```
 
@@ -346,6 +346,16 @@ another rule covers them.
 - `BUN-TEST-16` `retry` with `repeats`.
 - `BUN-TEST-22` `onTestFinished` in a concurrent test.
 - `BUN-TEST-29` `--reporter-outfile` with JUnit.
+
+Removed in `bun-test` 3.0.0, checked on Bun 1.5.0: the behavior they
+described does not happen.
+
+- `BUN-TEST-14` `seed` only with `randomize`: Bun refuses to load a
+  `bunfig.toml` with `seed` alone.
+- `BUN-TEST-20` `setSystemTime` because `useFakeTimers` leaves `Date`: fake
+  timers move `Date` too. Resetting the clock is `BUN-TEST-34`.
+- `BUN-TEST-27` the `text` reporter beside `coverageThreshold`: the threshold
+  fails the run with any reporter, `--parallel` included.
 
 ## 14. Sources
 

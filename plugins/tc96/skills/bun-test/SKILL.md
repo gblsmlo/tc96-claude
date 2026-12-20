@@ -1,7 +1,7 @@
 ---
 name: bun-test
 description: 'Writes, fixes or reviews tests run by bun test (bun:test), their preload, bunfig.toml [test] and their CI step, against the BUN-TEST-* rules it holds and the TEST-* rules. Use whenever a change, bug or review is about a Bun test, even if Bun is not named: a test that passes alone and fails in the suite, a spy or module mock leaking into other tests, a flaky wait in a component test, a frozen date that is not frozen, a coverage gate that passes below its threshold, snapshots updated in CI, a test file that never runs, or "review these tests". Not for which level proves a rule (TEST-*), Playwright end-to-end tests, or suites run by Vitest or Jest.'
-version: 2.0.0
+version: 3.0.0
 defines: [BUN-TEST]
 rules:
   - TEST@^1
@@ -55,7 +55,6 @@ Each rule: the kind (a project **decision**, or a **trap** that fails silently, 
 
 - **`BUN-TEST-01`** trap. Name test files `*.test.*`, `*_test.*`, `*.spec.*` or `*_spec.*`. Why: any other name never runs, and nothing warns.
 - **`BUN-TEST-13`** trap. A filter that names a file starts with `./` or `/`; globs are never accepted. Why: without the prefix it matches any path containing the text.
-- **`BUN-TEST-14`** trap. `seed` in `bunfig.toml` only with `randomize = true`. Why: alone it does nothing.
 - **`BUN-TEST-15`** decision. CI pins the Bun version (`oven-sh/setup-bun` with a fixed version or a version file). Why: runner flags and defaults change between minors, and `latest` breaks CI with no commit.
 
 ### Isolation and mocks
@@ -79,7 +78,7 @@ Each rule: the kind (a project **decision**, or a **trap** that fails silently, 
 
 ### Time
 
-- **`BUN-TEST-20`** trap. Freeze the date with `setSystemTime`. Why: unlike Jest, `useFakeTimers` does not replace `Date` in `bun:test`.
+- **`BUN-TEST-34`** trap. Reset the clock after each test that changes it: `setSystemTime()` with no argument, and `jest.useRealTimers()` after `jest.useFakeTimers()`, in `afterEach` or the preload. Why: a frozen date or fake timers stay on for the later tests of the same file, which then pass or fail by their position.
 - **`BUN-TEST-21`** trap. An assertion on a formatted date or time sets `TZ` itself. Why: the runner's UTC holds only while the environment sets no `TZ`, so it fails on another machine.
 
 ### Components and waits
@@ -93,7 +92,6 @@ Each rule: the kind (a project **decision**, or a **trap** that fails silently, 
 
 ### Coverage
 
-- **`BUN-TEST-27`** trap. `coverageThreshold` goes with the `text` reporter on every run outside `--parallel`. Why: with only `lcov` the process exits `0` below the threshold.
 - **`BUN-TEST-28`** trap. Gate on `lines` and `functions`; never on `statements`. Why: `statements` is accepted and not enforced.
 
 ## Report
