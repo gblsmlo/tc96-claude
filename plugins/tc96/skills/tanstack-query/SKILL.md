@@ -72,7 +72,9 @@ The code that applies the rules is in [examples](references/examples.md).
 ## Rules
 
 Each rule: the kind (a project **decision**, or a **trap** that fails
-silently, only with real data or only under load), the rule, and why.
+silently, only with real data or only under load), the rule, and why. The IDs
+missing from a series were removed in 2.0.0; each is listed in
+[TanStack Query](../../docs/stack/typescript/tanstack-query.md) § 7.
 
 ### Client, keys and query functions (`TSQ-BASE-*`)
 

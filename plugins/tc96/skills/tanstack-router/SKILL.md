@@ -54,9 +54,10 @@ The code that applies the rules is in [examples](references/examples.md).
 4. **Apply the rules below.** Open the section of
    [examples](references/examples.md) that matches the change (plugin,
    router and context, guard, login, list with search and loader, component
-   outside the route file, detail, form, tests) and follow its shape. Never edit `routeTree.gen.ts` or the path inside
-   `createFileRoute`: rename the file (`TSR-FILE-05`, `TSR-ROUTE-01`). A
-   departure the project requires goes under `Open` with its reason.
+   outside the route file, detail, form, tests) and follow its shape. A
+   change to a route's path or to the route tree is a file rename
+   (`TSR-FILE-05`, `TSR-ROUTE-01`). A departure the project requires goes
+   under `Open` with its reason.
 5. **Tests.** Each guard has a test that the protected route redirects without
    credentials before its loader runs; each search schema a test with a
    missing and a malformed value; a post-login destination a test with an
@@ -74,7 +75,9 @@ The code that applies the rules is in [examples](references/examples.md).
 ## Rules
 
 Each rule: the kind (a project **decision**, or a **trap** that fails
-silently, only with real data or only under load), the rule, and why.
+silently, only with real data or only under load), the rule, and why. The IDs
+missing from a series were removed in 2.0.0; each is listed in
+[TanStack Router](../../docs/stack/typescript/tanstack-router.md) § 7.
 
 ### Routes and files (`TSR-ROUTE-*`, `TSR-FILE-*`)
 
