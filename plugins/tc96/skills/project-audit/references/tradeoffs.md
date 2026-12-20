@@ -10,6 +10,7 @@ moving to the harness's way; keeping the project's way swaps them.
 2. `tool.linter`
 3. `tool.githooks`
 4. The record
+5. The review record
 
 ## 1. `tool.formatter`
 
@@ -66,3 +67,22 @@ Gains: … Losses: …
 
 A record that moves to the harness's way needs no `Audit:` line: the check
 passes once the change lands.
+
+## 5. The review record
+
+A `judge` line passes the same way, once its review returns no critical
+finding. The record names the commit reviewed and each review's counts:
+
+```markdown
+# NNNN Stack review with no critical finding
+
+Status: accepted
+Audit: stack.review
+
+Context: the audit asked for react-review, zod and elysia on commit abc1234.
+Decision: the level holds; react-review 0 critical, zod 0, elysia 0.
+Open: the high and medium findings, each with its own pull request.
+```
+
+A large change to the code reviewed calls for the review again; the record is
+then replaced, not kept.

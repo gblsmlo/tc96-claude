@@ -77,7 +77,7 @@ skill hands it to the review skill named.
 | `pass` | the check holds |
 | `fail` | the check does not hold; the line says what to change |
 | `decide` | the project does it another way; the person decides in the session (§ 5) |
-| `judge` | a review skill settles it; the line names the skill |
+| `judge` | a review skill settles it; the line names the skill, and a record with `Audit: <key>` keeps the verdict |
 | `skip` | the check does not apply (no such file, no such library) |
 
 | Key | Level | Passes when | Rule |

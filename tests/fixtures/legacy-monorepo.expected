@@ -14,7 +14,7 @@ pass    tool.githooks       L3  lefthook (lefthook.yml), installed by prepare
 fail    tool.ci             L3  CI runs a command that writes: .github/workflows/ci.yml:8:      - run: bun run lint --fix
 fail    tool.deps           L3  1 workspace imports not declared in package.json, first: apps/web→@legacy/helpers; add them as workspace:* dependencies
 fail    stack.requirements  L4  no docs/REQUIREMENTS.md: run bin/new-project.sh --monorepo
-judge   stack.review        L4  run in review mode: react-review zod
+pass    stack.review        L4  settled by a review record
 fail    arch.structure      L5  no docs/STRUCTURE.md: run bin/new-project.sh --monorepo
 fail    arch.catalog        L5  no packages/core/<c>: the capability layer is missing (ARCH-01); run mono-review
 judge   arch.review         L5  run mono-review on the whole repository
@@ -22,5 +22,5 @@ fail    enforce.table       L6  no ARCHITECTURE.md: run bin/new-project.sh --mon
 judge   enforce.planted     L6  plant a wrong import on a branch; CI must fail
 
 Level: L0 (Harness)
-Checks: pass 7, fail 11, decide 1, judge 3, skip 0
+Checks: pass 8, fail 11, decide 1, judge 2, skip 0
 Next: install.agents (fail) — AGENTS.md lacks the sections Boundaries, Which source wins, References: merge the template's sections by hand

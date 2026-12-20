@@ -8,6 +8,11 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Plugin 0.19.0: a `judge` line of `project-audit` passes once a decision
+  record carries `Audit: <key>`, as a `decide` line does: the record holds
+  the review's verdict, so the level it settled stays reached on the next
+  run.
+
 - Plugin 0.18.0: the `project-audit` skill audits an existing monorepo,
   read-only, against six adoption levels ordered from the least to the most
   impact: installed, current docs, tooling, stack, architecture, enforced.
