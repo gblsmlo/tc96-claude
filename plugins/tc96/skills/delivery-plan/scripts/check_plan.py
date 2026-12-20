@@ -1,0 +1,152 @@
+#!/usr/bin/env python3
+"""Mechanical checks of a delivery plan. Usage: check_plan.py <run folder> <spec path...>"""
+import fnmatch
+import re
+import sys
+from pathlib import Path
+
+TASK_COLUMNS = ["ID", "Task", "Serves", "Write paths", "Waits for", "Done when"]
+NONE = {"", "-", "—", "none", "n/a"}
+failures = []
+
+
+def fail(path, line, rule, what):
+    failures.append(f"{path}:{line} {rule} {what}")
+
+
+def cells(line):
+    return [c.strip() for c in line.strip().strip("|").split("|")]
+
+
+def is_separator(line):
+    return bool(re.match(r"^\s*\|[\s:|-]+\|\s*$", line))
+
+
+def section_rows(lines, heading):
+    """Table rows under a '## heading' as (line number, cells), header and separator skipped."""
+    rows, inside, header_seen = [], False, False
+    for n, line in enumerate(lines, 1):
+        if line.startswith("## "):
+            inside = line[3:].strip().lower() == heading.lower()
+            header_seen = False
+            continue
+        if not inside or not line.lstrip().startswith("|") or is_separator(line):
+            continue
+        if not header_seen:
+            header_seen = True
+            continue
+        rows.append((n, cells(line)))
+    return rows
+
+
+def split_list(cell):
+    parts = re.split(r"<br\s*/?>|,|;", cell)
+    return [p.strip().strip("`").strip() for p in parts if p.strip().strip("`").strip()]
+
+
+def check_spec(spec):
+    lines = spec.read_text().splitlines()
+    ids = []
+    rows = section_rows(lines, "Acceptance criteria")
+    if not rows:
+        fail(spec, 1, "PLAN-01", "no acceptance criteria row")
+    for n, c in rows:
+        ident = c[0] if c else ""
+        if len(c) < 4 or c[3].strip("`—- ") == "" or c[2].strip("—- ") == "":
+            fail(spec, n, "PLAN-01", f"criterion {ident or '?'} has no level or no test file")
+        ids.append(f"{spec.stem}:{ident}")
+    for n, c in section_rows(lines, "Open questions"):
+        if any(x.strip("—- ") for x in c):
+            fail(spec, n, "PLAN-03", f"open question left in the spec: {c[0][:60]}")
+    return ids
+
+
+def parse_tasks(tasks_md):
+    lines = tasks_md.read_text().splitlines()
+    header_line = next((n for n, l in enumerate(lines, 1) if l.lstrip().startswith("|")), None)
+    if header_line is None or cells(lines[header_line - 1]) != TASK_COLUMNS:
+        fail(tasks_md, header_line or 1, "PLAN-06", "tasks table lacks the six columns " + " | ".join(TASK_COLUMNS))
+        return {}
+    tasks = {}
+    for n, line in enumerate(lines[header_line:], header_line + 1):
+        if not line.lstrip().startswith("|") or is_separator(line):
+            continue
+        c = cells(line)
+        if len(c) != 6:
+            fail(tasks_md, n, "PLAN-06", f"row has {len(c)} cells, expected 6")
+            continue
+        tasks[c[0]] = {"line": n, "serves": split_list(c[2]),
+                       "paths": [re.sub(r"\s*\(new\)", "", p.replace("`", "")).strip() for p in split_list(c[3])],
+                       "waits": [w for w in split_list(c[4]) if w.lower() not in NONE],
+                       "done": c[5]}
+    return tasks
+
+
+def reaches(tasks, a, b):
+    seen, stack = set(), [a]
+    while stack:
+        t = stack.pop()
+        if t == b:
+            return True
+        if t in seen or t not in tasks:
+            continue
+        seen.add(t)
+        stack.extend(tasks[t]["waits"])
+    return False
+
+
+def overlap(p, q):
+    return p == q or fnmatch.fnmatch(p, q) or fnmatch.fnmatch(q, p)
+
+
+def check_tasks(tasks_md, tasks, ac_ids):
+    served = set()
+    for tid, t in tasks.items():
+        served.update(t["serves"])
+        if not t["paths"]:
+            fail(tasks_md, t["line"], "PLAN-06", f"task {tid} has no write paths")
+        if "`" not in t["done"] or not t["done"].replace("`", "").strip():
+            fail(tasks_md, t["line"], "PLAN-06", f"task {tid} has no command in Done when")
+    for ac in ac_ids:
+        if ac not in served:
+            fail(tasks_md, 1, "PLAN-02", f"{ac} is served by no task")
+    ids = list(tasks)
+    for i, a in enumerate(ids):
+        for b in ids[i + 1:]:
+            shared = [p for p in tasks[a]["paths"] for q in tasks[b]["paths"] if overlap(p, q)]
+            if shared and not (reaches(tasks, a, b) or reaches(tasks, b, a)):
+                fail(tasks_md, tasks[b]["line"], "PLAN-05", f"tasks {a} and {b} share {shared[0]} with no Waits for between them")
+
+
+def check_criteria(criteria_md, ac_ids):
+    text = "\n".join(l for l in criteria_md.read_text().splitlines() if l.lstrip().startswith("|"))
+    for ac in ac_ids:
+        if ac not in text:
+            fail(criteria_md, 1, "PLAN-02", f"no criteria row for {ac}")
+
+
+def main(argv):
+    if len(argv) < 3:
+        print("usage: check_plan.py <run folder> <spec path...>", file=sys.stderr)
+        return 2
+    run = Path(argv[1])
+    ac_ids = []
+    for s in argv[2:]:
+        spec = Path(s)
+        if spec.is_file():
+            ac_ids += check_spec(spec)
+        else:
+            fail(spec, 1, "PLAN-01", "spec file not found")
+    tasks_md, criteria_md = run / "tasks.md", run / "criteria.md"
+    for f in (tasks_md, criteria_md):
+        if not f.is_file():
+            fail(f, 1, "PLAN-06" if f is tasks_md else "PLAN-02", "file not found")
+    if tasks_md.is_file():
+        check_tasks(tasks_md, parse_tasks(tasks_md), ac_ids)
+    if criteria_md.is_file():
+        check_criteria(criteria_md, ac_ids)
+    print("\n".join(failures))
+    return 1 if failures else 0
+
+
+sys.exit(main(sys.argv))
