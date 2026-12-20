@@ -2,7 +2,7 @@
 title: Lefthook
 kind: guide
 description: "What Lefthook is, what it owns in a project, which version this guide targets, how it is set up on a Bun project (lefthook.yml with pre-commit, commit-msg, pre-push and post-merge, the commit message script, CI), what skips its hooks, and where its API and rules are. Read before adding git hooks to a project, changing lefthook.yml or deciding what a git hook runs; the rules are TOOL-* in the foundation Tooling."
-version: 1.0.0
+version: 1.0.1
 origin: tc96-claude
 local-changes: []
 rules: [TOOL]
@@ -121,6 +121,9 @@ What each part does, as checked on the fixture of § 4, "Verified":
   dropped. The cost is one line per passing tool at commit time.
 - `--no-script`: runs Bun's built-in, not a `package.json` script of the same
   name.
+- `typecheck` in `pre-push` checks the whole project: the project layer of
+  `TOOL-12`. The file and scope layers are the agent's edit and stop hooks,
+  so pre-commit carries no type check (`TOOL-08`).
 - `stage_fixed: true`: the fixed files are added back to the commit
   (`TOOL-08`). A file staged in part keeps its unstaged lines out of the
   commit and in the working tree.

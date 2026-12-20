@@ -1,7 +1,7 @@
 ---
 title: Tooling
 kind: foundation
-version: 1.0.0
+version: 1.1.0
 description: "How a project lints, formats and type checks its code, and where those checks run: when a file is edited, in git hooks (pre-commit, commit-msg, pre-push, post-checkout, post-merge) and in CI, for people and for coding agents. The TOOL-* rules, tool-agnostic. Read before choosing a linter or formatter, writing a git hook or a CI check step, or wiring an agent's edit hook."
 origin: tc96-claude
 local-changes: []
@@ -20,7 +20,7 @@ these rules is in `stack/`.
 
 ## Contents
 
-1. Three points, one set of checks
+1. Where the checks run
 2. Rules (`TOOL-*`)
 3. Choosing a toolchain
 4. What each git hook runs
@@ -28,16 +28,19 @@ these rules is in `stack/`.
 6. Antipatterns
 7. History
 
-## 1. Three points, one set of checks
+## 1. Where the checks run
 
 A toolchain is the linter, the formatter and the type checker a project uses.
-Its checks run at three points; each point is cheaper to fail at than the next.
+Its checks run at four points; each point is cheaper to fail at than the next.
 
 | Point | Who triggers it | Checks | Changes files | Blocks |
 |---|---|---|---|---|
-| Edit | an agent's edit hook, or the editor | the edited file: format, safe lint fixes, what is left | yes | the agent sees what is left |
-| Git | `git commit`, `git push` | the staged files, then the changed packages | yes at commit, no at push | the commit or the push |
+| Edit | an agent's edit hook, or the editor | the edited file: format, safe lint fixes, its type errors, what is left | yes | the agent sees what is left |
+| Task end | an agent's stop hook | the changed packages and their declared dependents: type check and tests | no | the agent's finish |
+| Git | `git commit`, `git push` | at commit, the staged files; at push, the type check of the project, the lint of the changed files and the tests of the changed packages | yes at commit, no at push | the commit or the push |
 | CI | every push to a pull request | every file, every check | no | the merge |
+
+Type checking has its own three layers across these points (`TOOL-12`).
 
 CI is the gate. The earlier points exist so a failure is found while its cause
 is still in mind; none of them replaces the next.
@@ -84,6 +87,18 @@ is still in mind; none of them replaces the next.
 - **`TOOL-11` A tooling change is its own commit.** A new rule, a changed
   formatter option or a version upgrade lands apart from feature code, so its
   effect on the codebase is one reviewable diff.
+- **`TOOL-12` Type checking runs in three layers, each asking its own
+  question.** File: the edit hook checks the edited file without following
+  its imports and reports only that file's errors ("is this file sound?").
+  Scope: the agent's stop hook checks the changed packages and their declared
+  dependents (`TEST-08`) once per change of the code ("did the change break
+  who uses it?"). Project: pre-push and CI check every package ("is the
+  whole coherent?"). A layer never widens into the next one: the file layer
+  never checks the project, and the scope layer runs again only when the code
+  changed since it last passed. Each layer runs the project's `typecheck`
+  script or the same checker on fewer files (`TOOL-02`): the file layer runs
+  where that script is a checker that takes one file, and the scope layer
+  checks a package without the script with the toolchain's own checker.
 
 ## 3. Choosing a toolchain
 
@@ -106,7 +121,7 @@ The tools that answer these questions, and when to pick each, are in
 |---|---|---|---|
 | `pre-commit` | format and safe lint fixes on the staged files, then add them back (`TOOL-08`); a scan of the staged diff for secrets | 5 s | blocks the commit |
 | `commit-msg` | the message follows the project's commit convention | 1 s | blocks the commit |
-| `pre-push` | type check; lint of the files changed against the default branch; tests of the changed packages (`TEST-08`) | 60 s | blocks the push |
+| `pre-push` | type check of the project (`TOOL-12`); lint of the files changed against the default branch; tests of the changed packages (`TEST-08`) | 60 s | blocks the push |
 | `post-checkout`, `post-merge`, `post-rewrite` | when the lockfile or a generator's input changed, print the command to run (`TOOL-09`) | 1 s | never blocks |
 
 The budgets are defaults; a project writes its own next to its commands in
@@ -125,6 +140,10 @@ checks reach it at edit time and in a short form.
   end mixes unrelated lines into the diff.
 - The edit hook runs the toolchain the project declares and stays silent when
   the project declares none. One edit hook per project.
+- The edit hook also type checks the file just edited, and the stop hook type
+  checks and tests the changed packages and their declared dependents before
+  the agent finishes (`TOOL-12`). Both stay silent when they pass
+  (`TOOL-10`).
 - A command that would skip the git hooks is denied by a hook, not by an
   instruction (`TOOL-07`).
 - An agent that edits the lint or format config is asked first (`TOOL-04`).
@@ -147,8 +166,22 @@ checks reach it at edit time and in a short form.
 | `post-merge` runs the install | print the command (`TOOL-09`) |
 | The whole test suite in pre-commit | tests of the changed packages in pre-push (`TOOL-08`, `TEST-08`) |
 | A rule upgrade inside a feature pull request | its own commit (`TOOL-11`) |
+| The whole project type checked on every edit | the edited file at edit, the scope at task end, the project at push and in CI (`TOOL-12`) |
 
 ## 7. History
+
+### 1.1.0
+
+`TOOL-12`: type checking in three layers (file, scope, project). § 1 adds the
+task-end point and says what push checks; § 4 says pre-push type checks the
+project; § 5 adds the type check of the edit and stop hooks.
+
+#### What a project must change
+
+1. Keep a `typecheck` script; the edit hook type checks a file when that
+   script is `bun check`.
+2. Declare a workspace package's dependencies on other workspace packages in
+   its `package.json`, so the scope layer finds its dependents.
 
 ### 1.0.0
 
