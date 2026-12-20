@@ -144,8 +144,12 @@ Path: `plugins/tc96/`
 - The version lives only in `plugin.json` and follows Semantic Versioning.
   Every change to the plugin bumps it and adds a `CHANGELOG.md` entry in
   the same commit.
-- A release is tagged with `claude plugin tag plugins/tc96`, which checks
-  that `plugin.json` and the marketplace entry agree.
+- A release tag is `v<major>.<minor>.<patch>`, with no prefix (`GH-11` in
+  [gh-rules.md](plugins/tc96/skills/git-ship/references/gh-rules.md)).
+  `claude plugin tag` always writes `tc96--v<version>`, so it only checks:
+  `claude plugin tag --dry-run plugins/tc96` confirms that `plugin.json` and
+  the marketplace entry agree. The tag is then created with
+  `git tag -a v<version> -m "v<version>"`.
 
 ### Skills
 
