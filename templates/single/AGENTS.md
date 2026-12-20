@@ -44,7 +44,7 @@ A skill whose rules differ from this project's foundation (another major version
 - Architecture (layers, direction, boundaries): `ARCHITECTURE.md`
 - Backend map (entry points, layers, outbound): `docs/BACKEND.md`
 - Frontend map (layers, placement, state): `docs/FRONTEND.md`
-- Feature specs: `specs/`, from `specs/_template.md`
+- Feature specs: `docs/specs/`, from `docs/specs/_template.md`
 - Foundations, the rules every map cites by ID (architecture, data flow, schemas, testing, accessibility, performance, documentation; versions): `docs/foundations/README.md`
 - Words the docs use: `docs/foundations/glossary.md`
 - How each tool in use applies them: `docs/stack/README.md`

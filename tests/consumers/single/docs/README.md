@@ -41,7 +41,7 @@ this repository. Three kinds of doc, kept apart:
 | Stack guide | `docs/stack/` | how one tool applies a foundation | frontmatter: `version`, `origin`, `local-changes` |
 | Map | `/ARCHITECTURE.md`, `docs/*.md` | where a project applies each rule, and its registries | `Status:` and `Applies to:` |
 | Capability | `docs/capabilities/<c>.md` (monorepo) | what one capability owns, exports and reaches | `Status:` and `Applies to:` |
-| Spec | `specs/` | what one feature must do, and its proof | `Status:` and its capability |
+| Spec | `docs/specs/` | what one feature must do, and its proof | `Status:` and its capability |
 | Decision record | `docs/decisions/` | one decision, its context and what it rules out | `Status:` and `Date:` |
 | Index | `README.md`, `index.md` of a folder | where things are | none |
 
@@ -137,8 +137,6 @@ AGENTS.md                  # map: commands, boundaries, pointers into docs/
 CLAUDE.md                  # only "@AGENTS.md"
 ARCHITECTURE.md            # domains, layers, enforcement, the foundations in force
 .claude/settings.json      # denies reading .env files
-specs/
-└── _template.md           # one spec per feature: <feature>.md
 docs/
 ├── README.md              # this index
 ├── index.md               # decision matrix: what you are deciding × architecture → doc
@@ -152,6 +150,8 @@ docs/
 ├── SECURITY.md            # topics in use; registries
 ├── RELIABILITY.md         # practices in use; registries
 ├── OPERATIONS.md          # environments, config, deploy, rollback, flags, budgets
+├── specs/
+│   └── _template.md       # one spec per feature: <feature>.md
 ├── decisions/
 │   ├── README.md          # list of decision records
 │   └── _template.md       # one record: NNNN-short-title.md
@@ -165,20 +165,20 @@ docs/
 
 ### Monorepo, feature-based
 
-Everything in the single app but `BACKEND.md` and `specs/_template.md`, with
+Everything in the single app but `BACKEND.md` and `docs/specs/_template.md`, with
 its own `AGENTS.md` and `ARCHITECTURE.md`, plus:
 
 ```
 AGENTS.md                  # the single app's, plus pointers to the files below
 ARCHITECTURE.md            # layers, enforcement, the foundations in force; no domains
-specs/
-└── <c>/                   # one folder per capability
-    ├── _template.md
-    └── <slug>/            # one epic
 docs/
-├── MONOREPO.md            # apps, packages, folders
+├── STRUCTURE.md           # apps, packages, folders
+├── specs/
+│   └── <c>/               # one folder per capability
+│       ├── _template.md
+│       └── <slug>/        # one epic
 └── capabilities/
-    ├── index.md           # catalog and edges between capabilities
+    ├── README.md          # catalog and edges between capabilities
     └── <c>.md             # one per capability: data, rules, vertical, doors, reaches, features
 ```
 

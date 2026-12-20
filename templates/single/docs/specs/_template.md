@@ -8,14 +8,14 @@ Status: planned · Domain: ... · PR: —
 
 ## Acceptance criteria
 
-<!-- Each one a sentence that can be false. Level and proof: ../docs/TESTING.md and ../docs/foundations/testing.md. -->
+<!-- Each one a sentence that can be false. Level and proof: ../TESTING.md and ../foundations/testing.md. -->
 
 | # | Criterion | Level | Proof (test file) |
 |---|---|---|---|
 
 ## Landing
 
-<!-- One row per layer the feature touches: ../ARCHITECTURE.md, "Layers"; ../docs/BACKEND.md and ../docs/FRONTEND.md. -->
+<!-- One row per layer the feature touches: ../../ARCHITECTURE.md, "Layers"; ../BACKEND.md and ../FRONTEND.md. -->
 
 | Layer | Where | Change |
 |---|---|---|

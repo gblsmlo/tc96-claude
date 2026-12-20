@@ -72,7 +72,7 @@ Three readings of the same picture:
 | Composition | wires stores and providers into use-cases | `apps/api/src/app.ts` | |
 | Env | reads the environment, once per app | `apps/api/src/env.ts`, `apps/admin/src/client-env.ts`, built with `packages/env` | Zod, t3-env |
 | Helper | pure, no domain, no I/O | `packages/helpers` | |
-| Shared kernel | domain values several capabilities share | `packages/core/shared` | |
+| Shell | domain values several capabilities share | `packages/shell` | |
 | Vocabulary | product text and locale | `packages/vocabulary` | |
 | UI kit | visual components, no domain | `packages/ui` or the client's UI folder | |
 
@@ -82,7 +82,7 @@ Three readings of the same picture:
 | --- | --- | --- |
 | `apps/api`, `apps/worker` | `core/*`, `infra/*`, `env`, `helpers` | another app |
 | `apps/admin` | `type App` from `@<scope>/api/app` (type-only, one file), `core/<c>` contract types, or the values of its isomorphic contract entry (one that reaches only Zod), `ui`, `env`, `helpers`, `vocabulary` | `infra`, any other value from `core`, any value from `api` |
-| `core/<c>` | `core/shared`, `helpers`, Zod | `infra`, Drizzle, an SDK, an app, another capability except through its public surface |
+| `core/<c>` | `shell`, `helpers`, Zod | `infra`, Drizzle, an SDK, an app, another capability except through its public surface |
 | `infra/database` | `core/*` gateways and types, Drizzle | apps |
 | `infra/<provider>` | `core/*` gateways and types, its SDK | apps, `infra/database` |
 | `env` | its schema library | anything else in the repository |

@@ -53,10 +53,10 @@ tc96-claude/
 │   │       ├── stack/            # README.md only: the tools in use; the guides are projected
 │   │       └── decisions/        # decision records
 │   ├── single/                   # added on top of base for a single app: AGENTS.md,
-│   │                             #   ARCHITECTURE.md, BACKEND.md, specs/
+│   │                             #   ARCHITECTURE.md, BACKEND.md, docs/specs/
 │   ├── monorepo/                 # added on top of base for a monorepo: AGENTS.md,
-│   │                             #   ARCHITECTURE.md, MONOREPO.md, capability catalog
-│   └── capability/               # one capability: docs/capabilities/__c__.md, specs/__c__/
+│   │                             #   ARCHITECTURE.md, STRUCTURE.md, capability catalog
+│   └── capability/               # one capability: docs/capabilities/__c__.md, docs/specs/__c__/
 ├── bin/
 │   ├── install.sh                # links home/, writes settings, installs plugin
 │   ├── new-project.sh            # copies templates/ into a project

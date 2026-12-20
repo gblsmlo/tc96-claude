@@ -25,12 +25,12 @@ their versions: `foundations/README.md`.
 | what a rule means, and why | `foundations/` | `foundations/` | `foundations/` |
 | what a word means | `foundations/glossary.md` | `foundations/glossary.md` | `foundations/glossary.md` |
 | how a tool applies a rule | `stack/` | `stack/` | `stack/` |
-| apps, packages and folders | — | `MONOREPO.md` | `MONOREPO.md` |
-| which capability owns a change | — | `capabilities/index.md` | `capabilities/index.md` |
+| apps, packages and folders | — | `STRUCTURE.md` | `STRUCTURE.md` |
+| which capability owns a change | — | `capabilities/README.md` | `capabilities/README.md` |
 | what one capability owns, exports and reaches | — | `capabilities/<c>.md` | `capabilities/<c>.md` |
-| what a feature must do, and its proof | `../specs/<feature>.md` | `../specs/<c>/<feature>.md` | `../specs/<c>/<feature>.md` |
+| what a feature must do, and its proof | `specs/<feature>.md` | `specs/<c>/<feature>.md` | `specs/<c>/<feature>.md` |
 | where frontend code goes | `FRONTEND.md` | `FRONTEND.md` | `FRONTEND.md` |
-| where backend code goes | `BACKEND.md` | `MONOREPO.md` | `MONOREPO.md` |
+| where backend code goes | `BACKEND.md` | `STRUCTURE.md` | `STRUCTURE.md` |
 | how data flows, the contract, optimistic writes | `foundations/data-flow.md` | `foundations/data-flow.md`, `foundations/data-flow-monorepo.md` | `foundations/data-flow.md`, `foundations/data-flow-monorepo.md`, `foundations/data-flow-bff.md` |
 | where a schema lives and what derives from it | `foundations/schema-first.md` | `foundations/schema-first.md` | `foundations/schema-first.md` |
 | where server-side data lives, migrations, retention | `DATA.md` | `DATA.md` | `DATA.md` |

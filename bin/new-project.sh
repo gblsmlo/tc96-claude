@@ -4,7 +4,7 @@ set -euo pipefail
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TEMPLATES="$REPO_DIR/templates"
 PLUGIN_DOCS="$REPO_DIR/plugins/tc96/docs"
-CAPABILITY_INDEX="docs/capabilities/index.md"
+CAPABILITY_INDEX="docs/capabilities/README.md"
 
 TARGET="$PWD"
 MONOREPO=0
@@ -24,8 +24,8 @@ Existing files are kept unless --force.
 
   (no flag)         single app: templates/base plus templates/single
   --monorepo        templates/base plus templates/monorepo (its AGENTS.md,
-                    MONOREPO.md and the capability catalog)
-  --capability=a,b  docs/capabilities/<c>.md and specs/<c>/ for each key, listed
+                    STRUCTURE.md and the capability catalog)
+  --capability=a,b  docs/capabilities/<c>.md and docs/specs/<c>/ for each key, listed
                     in $CAPABILITY_INDEX; alone, it copies nothing else and
                     needs that catalog to exist
   --target <dir>    destination directory

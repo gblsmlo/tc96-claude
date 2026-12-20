@@ -6,7 +6,7 @@ Status: draft · Applies to: ...
 
 ## Client apps
 
-<!-- Single app: one row. Monorepo: one row per client app, also listed in MONOREPO.md. -->
+<!-- Single app: one row. Monorepo: one row per client app, also listed in STRUCTURE.md. -->
 
 | App | Serves whom | Capabilities it serves | Layouts |
 |---|---|---|---|

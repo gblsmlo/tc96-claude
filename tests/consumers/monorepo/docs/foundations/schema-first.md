@@ -167,11 +167,11 @@ Coercion lives in the transport schema (row 2) or in the table's generator facto
 The browser, the BFF and the API all load the contract, so its entry reaches **only** the schema library and other contract entries (`SCH-05`):
 
 - the schema library's own import (`zod`, or the entry the project pins);
-- the shared kernel's contract, or another capability's contract entry.
+- the shell's contract, or another capability's contract entry.
 
 Never the ORM, the table's generator, an app, persistence, the env, an SDK, the route framework's schema builder, or a helper that reaches one of them, not even as a type-only import. Where the entry lives and how it is exported is [Feature Architecture](feature-architecture.md)'s (`ARCH-12`); in a monorepo it is `packages/core/<c>/src/<c>.contract.ts`, exported as `./contract` ([monorepo.md](data-flow-monorepo.md) § 1).
 
-Values several capabilities share (the problem shape, `version`, `idempotencyKey`) live once in the shared kernel's contract. A shape the project already declares is reused, never declared a second time (`SCH-04`).
+Values several capabilities share (the problem shape, `version`, `idempotencyKey`) live once in the shell's contract. A shape the project already declares is reused, never declared a second time (`SCH-04`).
 
 ---
 

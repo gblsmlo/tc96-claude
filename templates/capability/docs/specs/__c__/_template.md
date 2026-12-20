@@ -1,21 +1,21 @@
 # <Feature>
 
-Status: planned · Capability: billing · PR: —
+Status: planned · Capability: {{c}} · PR: —
 
 ## Sentence
 
-<!-- Who can do what, and how we know it is done. What makes it a feature of billing: Feature Architecture § 2, "Is it a feature?". -->
+<!-- Who can do what, and how we know it is done. What makes it a feature of {{c}}: Feature Architecture § 2, "Is it a feature?". -->
 
 ## Acceptance criteria
 
-<!-- Each one a sentence that can be false. Level and proof: ../../docs/TESTING.md. -->
+<!-- Each one a sentence that can be false. Level and proof: ../../TESTING.md. -->
 
 | # | Criterion | Level | Proof (test file) |
 |---|---|---|---|
 
 ## Landing
 
-<!-- One row per unit of the vertical the feature touches: ../../docs/capabilities/billing.md, "Vertical". -->
+<!-- One row per unit of the vertical the feature touches: ../../capabilities/{{c}}.md, "Vertical". -->
 
 | Layer | Unit | Change |
 |---|---|---|
@@ -29,7 +29,7 @@ Status: planned · Capability: billing · PR: —
 
 ## Reaches
 
-<!-- Other capabilities this feature needs. Add the edge to ../../docs/capabilities/index.md. -->
+<!-- Other capabilities this feature needs. Add the edge to ../../capabilities/README.md. -->
 
 | Capability | Through | What |
 |---|---|---|

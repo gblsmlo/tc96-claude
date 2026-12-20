@@ -34,9 +34,9 @@ The rules live in the project's `docs/`; the plugin's copy under `${CLAUDE_SKILL
 | Case | Do |
 | --- | --- |
 | The root `package.json` has no `workspaces`, or the product has one capability | Stop: Feature Architecture § 14. Say so; write nothing. |
-| No capability owns the feature's nouns | Stop and ask: "Is `<key>` a new capability? <the four questions, each yes or no>". Only on yes: create the whole vertical in one step (§ 7, "Grow, create or split") and add its row to `docs/capabilities/index.md`. |
+| No capability owns the feature's nouns | Stop and ask: "Is `<key>` a new capability? <the four questions, each yes or no>". Only on yes: create the whole vertical in one step (§ 7, "Grow, create or split") and add its row to `docs/capabilities/README.md`. |
 | The feature changes the rules of two capabilities | The owner is the one whose contract or rules change (`ARCH-02`); the other changes only what the owner needs from its door. Both change: ask which one owns it. |
-| The repository names a unit differently from the governing tree (`modules/<c>`, `api/` for `lib/`) | Follow `docs/MONOREPO.md`, "Folders", column "Here", and the neighbors; list the difference under `Open`. |
+| The repository names a unit differently from the governing tree (`modules/<c>`, `api/` for `lib/`) | Follow `docs/STRUCTURE.md`, "Folders", column "Here", and the neighbors; list the difference under `Open`. |
 | Existing code the feature does not touch breaks a rule | Leave it; list it under `Open`. |
 | The feature needs a capability split or merged | Stop; propose the staged move, one pull request per step (§ 7). |
 | The feature needs a screen | Write up to the client call; name the screen under `Open`. |
@@ -44,7 +44,7 @@ The rules live in the project's `docs/`; the plugin's copy under `${CLAUDE_SKILL
 
 ## Steps
 
-1. **Read the rules and the map.** `grep -rlE "^defines: \[?(ARCH|DF-MONO|SCH)" docs`; read only `version:` and `local-changes` of the matches. A major other than the one in `rules:`, or a local change to a rule you apply: follow the project and note it under `Open`. Then read `docs/MONOREPO.md`, `docs/capabilities/index.md`, `docs/capabilities/<c>.md` and the `AGENTS.md` of each workspace you will touch. List the workspaces (`workspaces` in the root `package.json`, then `ls apps packages/core packages/infra`) and take `<scope>` from their package names.
+1. **Read the rules and the map.** `grep -rlE "^defines: \[?(ARCH|DF-MONO|SCH)" docs`; read only `version:` and `local-changes` of the matches. A major other than the one in `rules:`, or a local change to a rule you apply: follow the project and note it under `Open`. Then read `docs/STRUCTURE.md`, `docs/capabilities/README.md`, `docs/capabilities/<c>.md` and the `AGENTS.md` of each workspace you will touch. List the workspaces (`workspaces` in the root `package.json`, then `ls apps packages/core packages/infra`) and take `<scope>` from their package names.
 2. **Name the capability and the feature.** The key comes from the catalog or `packages/core/*`, spelled as it is there. The feature is one sentence: who does what, and how we know it is done. No "done when" in the request: ask for it.
 3. **Draw the instance.** Walk the rows of the worked example § 9 in order and keep only the ones the feature touches:
 
@@ -56,7 +56,7 @@ The rules live in the project's `docs/`; the plugin's copy under `${CLAUDE_SKILL
 5. **Check direction and doors.** Each hit is read before it counts:
 
    ```sh
-   # ARCH-04: only the shared kernel, generic packages, the schema library, another capability's door
+   # ARCH-04: only the shell, generic packages, the schema library, another capability's door
    grep -rhoE "from ['\"][^'\".][^'\"]*['\"]" packages/core/<c>/src | sort -u
    # ARCH-08: no hit may cross a workspace or skip an `exports` entry
    grep -rnE "from ['\"](@<scope>/[^'\"]+/src/|(\.\./){3,})" <touched files>
@@ -88,7 +88,7 @@ The rules live in the project's `docs/`; the plugin's copy under `${CLAUDE_SKILL
 | Client call | `apps/<client>/src/features/<c>/lib/`, through the one `treaty<App>`; types derived | a second client, a bare `fetch`, a hand-written payload type | `ARCH-APP-06`, `SCH-03`, `DF-MONO-07` |
 | Client import of server code | `import type` from the API and `core`; values only from `@<scope>/core-<c>/contract` | `infra`; values from the domain's main entry | `ARCH-12` |
 | A fact owned by another capability | a port in the consumer's `<c>.gateways.ts`, filled in `app.ts` | the owner's tables or `src/` files | `ARCH-07`, `ARCH-08` |
-| A value two capabilities share | stays where it is until a third consumer, then `core/shared` | `core/shared` holding one capability's rule | `ARCH-13` |
+| A value two capabilities share | stays where it is until a third consumer, then `shell` | `shell` holding one capability's rule | `ARCH-13` |
 
 ## Report
 

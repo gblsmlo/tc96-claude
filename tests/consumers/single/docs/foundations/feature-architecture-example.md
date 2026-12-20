@@ -99,7 +99,7 @@ export interface ContractsGateway {
 
 ```ts
 // src/contracts.use-cases.ts — receives its ports; never builds them
-import type { Result } from '@acme/core-shared'
+import type { Result } from '@acme/shell'
 import type { CancelContractBody, ContractView } from './contracts.contract'
 import type { ContractsGateway } from './contracts.gateways'
 import type { ContractRefusal } from './contracts.refusals'
@@ -273,7 +273,7 @@ Every folder tree this repository documents, which one governs which scale, and 
 
 | Scale | Governing tree | Also documents it |
 | --- | --- | --- |
-| Monorepo: `apps/` and `packages/` | § 7 of this note | Monorepo com Bun § 2 (*older*: `apps/server`, `packages/config`, no `core` or `infra`); `docs/MONOREPO.md`, which each project fills |
+| Monorepo: `apps/` and `packages/` | § 7 of this note | Monorepo com Bun § 2 (*older*: `apps/server`, `packages/config`, no `core` or `infra`); `docs/STRUCTURE.md`, which each project fills |
 | Capability package `packages/core/<c>` | § 7, "A capability package" | [Schema First](schema-first.md) § 2 (where each schema lives) |
 | Store `packages/infra/database` | § 9, "Infra" | the skill `drizzle-schema` |
 | Server app `apps/api/src/` | § 8.1 | Monorepo com Bun § 3, "Fatia do servidor" (*older*) |
@@ -308,8 +308,8 @@ acme/
 │       ├── config/                               constants.ts, vocabulary.ts, named configuration
 │       └── env.ts
 ├── packages/
+│   ├── shell/                                    values every capability shares: ids, money, Result
 │   ├── core/
-│   │   ├── shared/                               shared kernel: ids, money, Result
 │   │   └── contracts/src/
 │   │       ├── contracts.contract.ts · .use-cases.ts · .rules.ts · .refusals.ts · .gateways.ts
 │   │       └── index.ts                          doors: ".", "./contract", "./gateways"

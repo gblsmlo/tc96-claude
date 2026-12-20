@@ -55,10 +55,10 @@ A skill whose rules differ from this project's foundation (another major version
 - Reliability (practices; registries): `docs/RELIABILITY.md`
 - Server-side data (stores, migrations, retention, backups): `docs/DATA.md`
 - Operations (environments, config, deploy, rollback, flags, budgets): `docs/OPERATIONS.md`
-- Capabilities (catalog and edges): `docs/capabilities/index.md`
+- Capabilities (catalog and edges): `docs/capabilities/README.md`
 - One capability (vertical, doors, features): `docs/capabilities/<c>.md`
-- Feature specs: `specs/<c>/`
-- Apps, packages and folders: `docs/MONOREPO.md`
+- Feature specs: `docs/specs/<c>/`
+- Apps, packages and folders: `docs/STRUCTURE.md`
 - Workspace rules: `AGENTS.md` in each workspace
 
 <!--

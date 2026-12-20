@@ -39,7 +39,7 @@ Status: draft · Applies to: monorepo, feature-based
 
 ## Features
 
-<!-- A spec starts from specs/<c>/_template.md. Status: planned, active or shipped. -->
+<!-- A spec starts from docs/specs/<c>/_template.md. Status: planned, active or shipped. -->
 
 | Feature (who can do what, done when) | Spec | Status | PR |
 |---|---|---|---|

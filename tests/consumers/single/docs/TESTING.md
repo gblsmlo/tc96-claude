@@ -21,7 +21,7 @@ Status: draft · Applies to: ...
 
 ## By unit
 
-<!-- Monorepo: one row per unit of a capability's vertical (MONOREPO.md). Single app: one row per kind of code (FRONTEND.md). -->
+<!-- Monorepo: one row per unit of a capability's vertical (STRUCTURE.md). Single app: one row per kind of code (FRONTEND.md). -->
 
 | Unit | Level | Proves | Replaced |
 |---|---|---|---|

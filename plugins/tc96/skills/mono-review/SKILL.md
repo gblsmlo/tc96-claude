@@ -43,7 +43,7 @@ The rules live in the project's `docs/`; the plugin's copy under `${CLAUDE_SKILL
 
 ## Steps
 
-1. **Read the rules and the map.** Keep `git status --short` for step 6. `grep -rlE "^defines: \[?(ARCH|DF-MONO|SCH)" docs`; read only `version:` and `local-changes` of the matches; a difference from `rules:`: follow the project, note it under `Open`. Read `ARCHITECTURE.md` ("Rule IDs", "Enforcement", "Decisions in force"), `docs/MONOREPO.md` ("Folders", column "Here", wins over the governing tree), `docs/capabilities/index.md` and the root `package.json`. Take `<scope>` from the workspace names.
+1. **Read the rules and the map.** Keep `git status --short` for step 6. `grep -rlE "^defines: \[?(ARCH|DF-MONO|SCH)" docs`; read only `version:` and `local-changes` of the matches; a difference from `rules:`: follow the project, note it under `Open`. Read `ARCHITECTURE.md` ("Rule IDs", "Enforcement", "Decisions in force"), `docs/STRUCTURE.md` ("Folders", column "Here", wins over the governing tree), `docs/capabilities/README.md` and the root `package.json`. Take `<scope>` from the workspace names.
 2. **Set the scope.** A diff or branch: `git diff --name-only <base>...HEAD`, `<base>` the one named, else `git merge-base HEAD main`; no `main`: ask "Which branch is the base?". A capability: every unit carrying its key. Else the whole repository. Note the capabilities and workspaces the scope touches.
 3. **Map the verticals.** For each capability key in scope, list the unit in every layer: `ls -d packages/core/*/ packages/infra/database/src/*/ apps/*/src/features/*/ apps/*/src/modules/*/ 2>/dev/null`. Compare each column with the catalog and with the governing tree:
    - a key spelled two ways, or a unit missing from the catalog (`ARCH-01`);
@@ -52,7 +52,7 @@ The rules live in the project's `docs/`; the plugin's copy under `${CLAUDE_SKILL
 4. **Scan the edges.** Each hit is a candidate, not a finding. On a diff, run them on the changed files; on an audit, on the whole tree:
 
    ```sh
-   # ARCH-04: what each domain package imports; anything outside the shared kernel, generic packages, the schema library and another capability's door
+   # ARCH-04: what each domain package imports; anything outside the shell, generic packages, the schema library and another capability's door
    grep -rnoE "from ['\"][^'\".][^'\"]*['\"]" packages/core --include='*.ts'
    # ARCH-08: deep paths and relative paths across workspaces
    grep -rnE "from ['\"](@<scope>/[^'\"]+/src/|(\.\./){3,})" apps packages --include='*.ts' --include='*.tsx'

@@ -25,7 +25,7 @@ a project's business terms under "Domain language".
 | Door | a unit's public surface: its `exports` field or `index.ts` | [feature-architecture.md § 5](feature-architecture.md#5-boundaries) |
 | Port | what a consumer capability declares it needs from another; the composition root fills it | [feature-architecture.md § 10](feature-architecture.md#10-one-capability-reaching-another) |
 | Edge, reach | one capability depending on another through its door or a port | [feature-architecture.md § 10](feature-architecture.md#10-one-capability-reaching-another) |
-| Shared kernel | values several capabilities share, moved there at the third consumer | [feature-architecture.md § 7](feature-architecture.md#workspace-types) |
+| Shell | values several capabilities share, moved there at the third consumer | [feature-architecture.md § 7](feature-architecture.md#workspace-types) |
 | Store | the unit that holds tables, migrations and one store per capability | [feature-architecture.md § 7](feature-architecture.md#workspace-types) |
 | Provider | the unit that wraps an external SDK and translates its errors | [feature-architecture.md § 7](feature-architecture.md#workspace-types) |
 | Scale | monorepo (`apps/`, `packages/`) or app (inside one app); the same pattern at each | [feature-architecture.md § 6](feature-architecture.md#6-two-scales-one-pattern) |

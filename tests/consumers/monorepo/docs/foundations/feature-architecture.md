@@ -143,7 +143,7 @@ Layers are the technical roles **inside** each vertical. Verticality does not re
 | Layer | Holds | Monorepo unit | Depends on |
 | --- | --- | --- | --- |
 | **Entry** | what receives the outside world: HTTP routes, jobs, webhooks, screens | `apps/*` | domain, generic; infra only in the composition root |
-| **Domain** | what the business decides: contract, use-cases, rules, refusals, gateways (ports) | `packages/core/<c>` | the shared kernel, generic packages, its schema library. **Nothing technical** |
+| **Domain** | what the business decides: contract, use-cases, rules, refusals, gateways (ports) | `packages/core/<c>` | the shell, generic packages, its schema library. **Nothing technical** |
 | **Infra** | how the domain reaches the world: stores (database), provider clients (SDKs) | `packages/infra/*` | domain (to implement its gateways), its driver or SDK |
 | **Generic** | what knows no capability: helpers, UI kit, env builder, product text | `packages/helpers`, `ui`, `env`, `vocabulary` | each other at most |
 | **Composition** | the one place that knows which store fills which gateway | `apps/api/src/app.ts` (one per server app) | domain and infra |
@@ -174,7 +174,7 @@ A boundary is where a unit stops. Five kinds exist, and each one has a legal way
 | **Process** | server-side workspaces and the browser | types, the values of an isomorphic contract, and HTTP at runtime | infra, secrets, server runtime code (`ARCH-12`) |
 | **Door** | inside and outside of any unit | the `exports` field, the `index.ts` | a deep path, a relative path across workspaces (`ARCH-08`) |
 
-**Lateral edges are allowed and counted.** One capability may depend on another through its door, as one React feature may import another's barrel. The edge is visible and cheap to undo, but a graph of siblings can become a tangle, so the number of consumers is counted: at the **third** distinct consumer, the shared piece moves to the shared kernel (`core/shared`) or its own package and the direct edges are cut. The rule belongs to `MONO-12`; `ARCH-13` says what the shared kernel may hold.
+**Lateral edges are allowed and counted.** One capability may depend on another through its door, as one React feature may import another's barrel. The edge is visible and cheap to undo, but a graph of siblings can become a tangle, so the number of consumers is counted: at the **third** distinct consumer, the shared piece moves to the shell (`shell`) or its own package and the direct edges are cut. The rule belongs to `MONO-12`; `ARCH-13` says what the shell may hold.
 
 ---
 
@@ -209,8 +209,8 @@ acme/
 │   ├── admin/                   client: back-office screens
 │   └── web/                     client: customer-facing screens
 └── packages/
+    ├── shell/                   values every capability shares: ids, money, Result
     ├── core/
-    │   ├── shared/              shared kernel: ids, money, Result
     │   ├── contracts/           capability
     │   └── billing/             capability
     ├── infra/
@@ -228,15 +228,15 @@ acme/
 
 | Type | Path | Holds | May import | Door |
 | --- | --- | --- | --- | --- |
-| Capability | `packages/core/<c>` | contract, use-cases, rules, refusals, gateways | `core/shared`, generic, its schema library; another capability's door (counted) | `.`, `./contract`, `./gateways` |
-| Shared kernel | `packages/core/shared` | values several capabilities share | generic, its schema library | `.` |
+| Capability | `packages/core/<c>` | contract, use-cases, rules, refusals, gateways | `shell`, generic, its schema library; another capability's door (counted) | `.`, `./contract`, `./gateways` |
+| Shell | `packages/shell` | values several capabilities share | generic, its schema library | `.` |
 | Store | `packages/infra/database` | tables, migrations, `src/<c>/<c>.store.ts` | capability gateways and types, the ORM | one factory per store, the database client |
 | Provider | `packages/infra/<provider>` | the SDK client and its error translation | capability gateways and types, the SDK | the client factory |
 | Generic | `packages/helpers`, `ui`, `env`, `vocabulary` | what knows no capability | each other at most | `.` |
 | Server app | `apps/api`, `apps/worker` | entry adapters, composition, env | everything above | `./app` (`type App` only) on the API; nothing on a worker |
 | Client app | `apps/admin`, `apps/web` | screens, client calls, form schemas | generic; `type App`, type-only; the contract, as types or as the values of its isomorphic entry | nothing |
 
-Package names follow the repository's convention (`@acme/core-contracts`, `@acme/contracts`); what matters is one name per workspace and the capability key in its path.
+A capability package is named `@<scope>/core-<c>` (`@acme/core-contracts` for `packages/core/contracts`): an npm name has one slash, so `core` is a prefix of the name, and the prefix keeps it from colliding with `env`, `helpers`, `ui` or `vocabulary`. What matters is one name per workspace and the capability key in both.
 
 ### A capability package
 
@@ -263,7 +263,7 @@ packages/core/contracts/
     "./gateways": "./src/contracts.gateways.ts"
   },
   "scripts": { "typecheck": "tsc --noEmit", "test": "bun test" },
-  "dependencies": { "@acme/core-shared": "workspace:*", "zod": "catalog:" }
+  "dependencies": { "@acme/shell": "workspace:*", "zod": "catalog:" }
 }
 ```
 
@@ -467,7 +467,7 @@ A finding cites the ID, the file and the line. It does not paraphrase the rule. 
 | `ARCH-01` | Organize by capability, not by technical role: one vertical per capability, with the **same key** in every unit that serves it (`core/<c>`, the store folder, `modules/<c>`, `features/<c>`). | critical | review |
 | `ARCH-02` | A feature belongs to exactly one capability, the one whose contract or rules change, and gets **no unit of its own**: it adds files, exports and entry points inside that vertical. | critical | review |
 | `ARCH-03` | A capability is a business noun with its own data, rules and vocabulary (§ 2, four questions); never a screen, a table, an entity or a technical concern. A new capability is the person's decision. | high | review |
-| `ARCH-04` | The domain depends on nothing technical: `core/<c>` imports only the shared kernel, generic packages and its schema library; no ORM, driver, SDK, framework, infra or app. | critical | lint (§ 13) |
+| `ARCH-04` | The domain depends on nothing technical: `core/<c>` imports only the shell, generic packages and its schema library; no ORM, driver, SDK, framework, infra or app. | critical | lint (§ 13) |
 | `ARCH-05` | Ports belong to the domain: a gateway is an interface declared in `core/<c>`, infra implements it, and only a composition root wires one to the other. | critical | review |
 | `ARCH-06` | A capability never writes another capability's data; it calls the owner's use-case. | critical | review |
 | `ARCH-07` | A capability reads another only through a public surface: a port it declares and the composition root fills (preferred), or a type or use-case the owner exports. A direct read of the owner's tables is a recorded tradeoff or a finding. | high | review |
@@ -476,7 +476,7 @@ A finding cites the ID, the file and the line. It does not paraphrase the rule. 
 | `ARCH-10` | The contract belongs to the domain: written by hand in `core/<c>`, never derived from a table; a drift test in infra proves the storage still matches it. | critical | review |
 | `ARCH-11` | Only an app reads the environment; a package receives configuration as a parameter. | high | review |
 | `ARCH-12` | The browser gets types, not server runtime: a client app imports nothing from infra, only `import type` from the API, and from `core` types or the values of an isomorphic contract entry (its imports reach only the schema library). A full-stack client's server-only files (`src/server/`, `*.server.ts`, a server function) are server-side and outside this rule. | critical | lint (§ 13) |
-| `ARCH-13` | The shared kernel (`core/shared`) holds values and types several capabilities share (ids, money, `Result`), never a use-case or a rule that belongs to one capability; a value enters it at its third consumer (`MONO-12`). | high | review |
+| `ARCH-13` | The shell (`packages/shell`) holds values and types several capabilities share (ids, money, `Result`), never a use-case or a rule that belongs to one capability; a value enters it at its third consumer (`MONO-12`). | high | review |
 
 ### App scale (`ARCH-APP-*`)
 
@@ -514,7 +514,7 @@ A finding cites the ID, the file and the line. It does not paraphrase the rule. 
 | Capability per screen | `core/dashboard`, `features/home` with rules inside | `ARCH-03` | the rules go to the capability that owns the data; the screen composes |
 | Folder per feature | `features/cancel-contract/`, `features/st-67/` | `ARCH-02` | move the files into the capability's vertical, named after what they do |
 | Horizontal packages | `packages/services`, `packages/repositories`, `packages/types` holding domain | `ARCH-01` | one capability package per capability; types go with the capability |
-| Dumping-ground kernel | `core/shared` or `packages/common` with use-cases of one capability | `ARCH-13` | move each piece back to its capability; keep only shared values |
+| Dumping-ground shell | `shell` or `packages/common` with use-cases of one capability | `ARCH-13` | move each piece back to its capability; keep only shared values |
 | Domain with a database | `drizzle-orm` imported in `core/<c>` "to save a mapper" | `ARCH-04` | a gateway in core, a store in infra |
 | Contract from the table | `createSelectSchema(contracts)` exported as the API contract | `ARCH-10` | hand-written Zod in core; a drift test in infra |
 | Route with a query | `db.select()` inside a server's `features/<c>/` | `ARCH-APP-03` | a use-case behind a gateway; the feature's module calls it |
@@ -680,5 +680,5 @@ Which tree governs which scale, the whole tree of one capability, and where the 
 - [Presentation Domain Data Layering](https://martinfowler.com/bliki/PresentationDomainDataLayering.html)
 - [Feature-Sliced Design](https://feature-sliced.design/docs/get-started/overview)
 - ARCHITECTURE.md
-- MONOREPO.md
+- STRUCTURE.md
 - tanstack-start/layers.md

@@ -5,8 +5,8 @@ Status: draft · Applies to: ...
 <!-- This project's map: where it applies the foundations listed under "Decisions in force". The foundations are defined in docs/foundations/, never here. Not a file listing. -->
 
 Which doc governs which decision: [docs/index.md](docs/index.md). Apps,
-packages and folders: [docs/MONOREPO.md](docs/MONOREPO.md); capabilities:
-[docs/capabilities/index.md](docs/capabilities/index.md).
+packages and folders: [docs/STRUCTURE.md](docs/STRUCTURE.md); capabilities:
+[docs/capabilities/README.md](docs/capabilities/README.md).
 
 ## Layers
 
@@ -32,7 +32,7 @@ Defined in [Feature Architecture](docs/foundations/feature-architecture.md) § 1
 | `ARCH-10` | Where the contract comes from; the drift test | review |
 | `ARCH-11` | Who reads the environment | review |
 | `ARCH-12` | What a client app imports from the server side | lint |
-| `ARCH-13` | What the shared kernel holds | review |
+| `ARCH-13` | What the shell holds | review |
 | `ARCH-APP-01` | What an app holds; where business rules live | review |
 | `ARCH-APP-02` | How code is grouped inside an app | review |
 | `ARCH-APP-03` | What a server feature folder holds and imports | lint |
