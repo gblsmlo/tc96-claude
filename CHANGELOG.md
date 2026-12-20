@@ -6,6 +6,8 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.23.1] - 2026-12-20
+
 ### Added
 
 - Plugin 0.23.0: `fullstack-solo` follows BDD: stage 2 writes each spec's
@@ -359,6 +361,13 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Plugin 0.23.1: a feature file is frozen at `Gate: pass`, not at the
+  contract commit (`PLAN-10`, `delivery-plan` 1.2.0). A plan gate round
+  rewords an example to meet `BDD-04` to `BDD-07` with no question to the
+  person when it still checks the same thing; `fullstack-solo` follows it, and
+  `build-judge` 1.2.0 flags a feature file changed after the test-first
+  commit. Found by the dry run of `fullstack-solo` on `solo-complete-task`,
+  where a past-tense fix asked by the gate went back to the person.
 - `stack/typescript/cucumber.md` 1.0.1: `cucumber.mjs` reads
   `docs/specs/**/[!_]*.feature`, since `**/*.feature` ran `_template.feature`
   as one undefined example and failed every run.
