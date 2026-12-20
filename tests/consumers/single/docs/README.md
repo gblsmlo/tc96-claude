@@ -111,6 +111,7 @@ place its text is written.
 | [foundations/data-flow-bff.md](foundations/data-flow-bff.md) | the client's own server as the only door | `DF-BFF-*` |
 | [foundations/schema-first.md](foundations/schema-first.md) | kinds of schema, one source, everything derived | `SCH-*` |
 | [foundations/testing.md](foundations/testing.md) | levels, choosing one, doubles, scope | `TEST-*` |
+| [foundations/tooling.md](foundations/tooling.md) | lint, format and type check at edit, git hooks and CI; coding agents | `TOOL-*` |
 | [foundations/accessibility.md](foundations/accessibility.md) | the WCAG 2.2 AA target | `A11Y-*` |
 | [foundations/performance.md](foundations/performance.md) | Core Web Vitals, latency percentiles, budgets | `PERF-*` |
 | [foundations/writing.md](foundations/writing.md) | frontmatter, stable IDs, self-contained sections, descriptions, errors | `WRITE-*` |

@@ -7,6 +7,7 @@ foundations/data-flow-monorepo.md
 foundations/data-flow-bff.md
 foundations/schema-first.md
 foundations/testing.md
+foundations/tooling.md
 foundations/accessibility.md
 foundations/performance.md
 foundations/writing.md

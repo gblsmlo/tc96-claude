@@ -8,6 +8,14 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Plugin 0.11.0: the foundation Tooling (`TOOL-*`, 11 rules): one formatter
+  per repository, the same scripts locally and in CI, checks that never write,
+  silencing a rule only with a reason, a pinned toolchain, git hooks as a
+  shortcut and never bypassed, what each git hook runs (pre-commit on staged
+  files, commit-msg, pre-push, post hooks that only print) and how coding
+  agents meet the checks. Projected into every new project; the plan of the
+  stage is `docs/reviews/2026-12-20-tooling.md`.
+
 - Plugin 0.10.0: the skills `react` (purity, hooks, Effects, state, refs,
   patterns, custom hooks, Suspense, Server Components, the entry point; 67
   rules), `react-performance` (measurement, memoization, the compiler,
