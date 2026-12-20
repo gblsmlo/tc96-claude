@@ -95,7 +95,7 @@ Each rule: the kind (a project **decision**, or a **trap** that fails silently, 
 - **`ELYSIA-TYPE-01`** decision. `SCH-03` in Elysia: the type of a validated payload derives from its schema (`typeof S.static`), never a hand-written type.
 - **`ELYSIA-TYPE-02`** trap. Validate an upload with `fileType()`. Why: other validators trust the `content-type` the client declares.
 - **`ELYSIA-TYPE-03`** trap. Declare `headers` schema names in lowercase. Why: Elysia lowercases headers, so a capitalized name never matches.
-- **`ELYSIA-TYPE-04`** decision. A number in a `body` is never coerced: only `params`, `query`, `headers` and `cookie` convert text to numbers, and JSON already carries numbers.
+- **`ELYSIA-TYPE-04`** decision. Never rely on coercion for a number in a `body`: only `params`, `query`, `headers` and `cookie` convert text to numbers, and JSON already carries numbers.
 - **`ELYSIA-TYPE-05`** trap. A `guard` schema that must add to the route's declares `schema: 'standalone'`. Why: the default `override` replaces the guard's schema with the route's.
 - **`ELYSIA-TYPE-06`** trap. A route that answers more than one status declares `response` as a map by status. Why: otherwise the error reaches Eden as `unknown`.
 - **`ELYSIA-TYPE-07`** trap. A schema library without Standard JSON Schema (Zod 3, Valibot, Effect) needs `mapJsonSchema` on the OpenAPI plugin; with Zod 4, never `mapJsonSchema: { zod: z.toJSONSchema }` without `io: 'input'`. Why: otherwise its schemas are missing from the spec, or describe the output.

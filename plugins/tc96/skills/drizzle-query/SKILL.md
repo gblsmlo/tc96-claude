@@ -31,7 +31,7 @@ Get Drizzle reads and single writes right on PostgreSQL, in one of two modes. Th
 
 ## Steps
 
-1. **Project and line.** Read `package.json` for `drizzle-orm` and its version, and the schema module the queries import. A project file with `defines:` for `DRZ-QUERY` wins over this skill; say so under `Open`.
+1. **Project and line.** Read `package.json` for `drizzle-orm` and its version, and the schema module the queries import. A project file with `defines:` for `DRZ-QUERY` (`grep -rlE "^defines:.*DRZ-QUERY" docs`) wins over this skill; say so under `Open`.
 2. **Scope.** write: the function and its callers. review: the files named, else the diff (`git diff --name-only <base>...HEAD`), else the package; keep the files that import `drizzle-orm`. review keeps `git status --short` for step 5.
 3. **Apply the rules below.** write: open the section of [examples](references/examples.md) for the query (list, relational read, raw `sql`, clear, guarded write, upsert, batch) and follow its shape, with the signature of `DRZ-CORE-03`; a departure goes under `Open`. review compares against the same section and scans for candidates; a hit is confirmed only by its rule line and reason:
    `grep -nE "sql\.raw|[^.]sql[^a-z]|\.(update|delete)\(|\.values\(|onConflict" <files>`
@@ -50,7 +50,7 @@ Get Drizzle reads and single writes right on PostgreSQL, in one of two modes. Th
 
 Each rule: the kind (a project **decision**, or a **trap** that fails silently or only with real data or load), the rule, and why. `DRZ-CORE-03` (the data-access signature) and `DRZ-TX-*` are cited, not owned.
 
-- **`DRZ-QUERY-02`** trap. Compose a filter with `eq`, `and`, `or` and `not` from `drizzle-orm`, never by string concatenation inside `sql`. Why: a concatenated value is SQL injection; the query still runs.
+- **`DRZ-QUERY-02`** trap. Compose a filter with `eq`, `and`, `or` and `not` from `drizzle-orm`, never by string concatenation or `sql.raw` of a caller value; a value interpolated in a `sql` template is a bound parameter and is safe. Why: a concatenated value is SQL injection; the query still runs.
 - **`DRZ-QUERY-04`** trap. An `update` or `delete` without `where` must have the missing filter confirmed as intentional. Why: it touches every row and succeeds.
 - **`DRZ-QUERY-05`** trap. Clear a field with an explicit `null`. Why: `set` ignores `undefined`, and the update reports success.
 - **`DRZ-QUERY-06`** trap. Write an upsert with `onConflictDoNothing` or `onConflictDoUpdate`, never a `select` followed by a conditional write. Why: two queries race under concurrent requests.

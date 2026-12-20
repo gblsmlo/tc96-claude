@@ -68,6 +68,14 @@
     "should_trigger": false
   },
   {
+    "query": "the signup body schema is Zod 4, make the password-confirm rule report on the confirm field",
+    "should_trigger": false
+  },
+  {
+    "query": "the users query keeps refetching on window focus, tune the TanStack Query staleTime",
+    "should_trigger": false
+  },
+  {
     "query": "configure the Dockerfile to run the bun server as a non-root user",
     "should_trigger": false
   }

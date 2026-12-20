@@ -1,11 +1,7 @@
 ---
 name: drizzle-schema
-description: Declares or changes a Drizzle ORM PostgreSQL schema (tables, columns, indexes, enums, relations), wires the client and makes a reviewed drizzle-kit migration. Not for reads and single writes (drizzle-query), transactions (drizzle-transaction), Zod from a table (drizzle-zod) or reviews (no skill).
-tags:
-  - skill
-  - drizzle
-  - database
-  - postgresql
+description: 'Declares or changes a Drizzle ORM (PostgreSQL) schema (tables, columns, indexes, enums, foreign keys, relations), wires the config and the client, and makes a reviewed drizzle-kit migration, against the DRZ-CORE, DRZ-SCHEMA, DRZ-REL and DRZ-MIG rules. Use whenever a change, bug or question is about the shape of the database, even if Drizzle is not named: a new table or column, a migration with DROP COLUMN after a rename, an enum value that breaks the cast, a relation that returns null, a join that scans the child table, "column already exists" after a push, a client built per request, or "set up Drizzle". Not for reads and single writes (drizzle-query), transactions (drizzle-transaction), Zod from a table (drizzle-zod) or a verdict on a schema (no skill).'
+version: 1.0.0
 rules:
   - DRZ-CORE@^2
   - DRZ-SCHEMA@^2
@@ -50,7 +46,7 @@ Ask once.
 
 ## Steps
 
-1. **Read the project.** Open only `DRZ-CORE-01` (no `node_modules`) and Drizzle § 3 (1.x). Collect:
+1. **Read the project.** Open `DRZ-CORE-01` only when `node_modules` is missing, and Drizzle § 3 only on 1.x. Collect:
 
    | Fact | How |
    | --- | --- |

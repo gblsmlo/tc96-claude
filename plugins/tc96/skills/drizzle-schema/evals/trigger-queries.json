@@ -7,6 +7,8 @@
   {"query": "our project is on drizzle-orm 1.0.0-rc, add a many-to-many between posts and tags with defineRelations", "should_trigger": true},
   {"query": "replace serial ids with identity columns across the schema", "should_trigger": true},
   {"query": "index the foreign key columns that the feed query joins on", "should_trigger": true},
+  {"query": "migrate fails with 'column already exists', we ran drizzle-kit push on staging before generating", "should_trigger": true},
+  {"query": "we create the drizzle client inside each request handler and Postgres runs out of connections", "should_trigger": true},
   {"query": "the orders list runs one query per row, fix the N+1 in listOrders", "should_trigger": false},
   {"query": "write an upsert for the settings table with onConflictDoUpdate and a guarded update", "should_trigger": false},
   {"query": "generate the request body schema from the posts table with createInsertSchema", "should_trigger": false},

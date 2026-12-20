@@ -57,7 +57,7 @@ Each rule: the kind (a project **decision**, or a **trap** that fails silently o
 - **`DRZ-ZOD-03`** decision. `SCH-06` and `SCH-07` with drizzle-zod: narrow a request schema to the fields the caller may set (`.pick()`, or `.omit()` of server-owned columns), and `.omit()` from a response schema the columns the caller must not see; never the table's whole schema at the boundary.
 - **`DRZ-ZOD-04`** decision. `SCH-08` with drizzle-zod: coerce a value the transport carries as a string through `createSchemaFactory({ coerce })`, never by hand before or after parsing.
 - **`DRZ-ZOD-05`** trap. A refinement that replaces a nullable or optional column with a plain Zod schema restates `.nullable()`, `.optional()` or `.nullish()`; prefer the callback form, which keeps them. Why: a replacement drops them without an error.
-- **`DRZ-ZOD-06`** trap. A PATCH body derived from `createUpdateSchema` rejects the empty object before it reaches `set()`. Why: `{}` parses.
+- **`DRZ-ZOD-06`** trap. Reject the empty object in a PATCH body derived from `createUpdateSchema` before it reaches `set()`. Why: `{}` parses, and `set({})` throws.
 - **`DRZ-ZOD-07`** trap. Give a `json` or `jsonb` column typed with `$type<T>()` a Zod schema for `T` through the refinement argument wherever it is written. Why: the generated schema accepts any JSON.
 
 Unknown keys of a body are refused (`SCH-06`, `ZOD-SCHEMA-01`) with `z.strictObject(Schema.pick({ ... }).shape)`: a generated object strips them. Parse with `safeParse` (`ZOD-PARSE-01`).
@@ -65,7 +65,7 @@ Unknown keys of a body are refused (`SCH-06`, `ZOD-SCHEMA-01`) with `z.strictObj
 ## Report
 
 ```text
-drizzle-zod <write|review>: <scope>: <n> files; drizzle-zod <version> (drizzle-orm <version>, zod <version>)
+drizzle-zod <write|review>: <scope>: <n> files; <drizzle-zod version, or drizzle-orm/zod on 1.x> (drizzle-orm <version>, zod <version>)
 Changed: <file:line> — <what> (<ID>)                     # write
 Findings: <file:line> — <ID> — `<line>` — <what breaks>  # review, SCH-* by severity first
 Pass: <file>                                             # review

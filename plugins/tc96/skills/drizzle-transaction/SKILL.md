@@ -22,6 +22,7 @@ Keep a write that depends on an earlier read correct under concurrency, in one o
 | Case | Do |
 | --- | --- |
 | Not PostgreSQL | Say the rules cover PostgreSQL only; stop. |
+| Project on 0.x or 1.x | Write that line's API (`DRZ-CORE-01`, [Drizzle](../../docs/stack/typescript/drizzle.md) § 3); the examples show 0.x. |
 | A single query with no earlier read (filter, upsert, batch) | `drizzle-query`; stop. |
 | A new table, column or index (the idempotency table, a `version` column) | `drizzle-schema`; ask before adding it. |
 | Drizzle missing, or another line needed | Ask before installing. |
