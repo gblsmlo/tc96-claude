@@ -1,0 +1,58 @@
+[
+  {
+    "query": "cucumber says the step 'When Ana completes \"Report\"' is undefined but I wrote it in test/steps/tasks.steps.ts",
+    "should_trigger": true
+  },
+  {
+    "query": "the second scenario of complete-task.feature fails only when the first one runs before it",
+    "should_trigger": true
+  },
+  {
+    "query": "my step imports bun:sqlite and cucumber-js fails with ERR_UNSUPPORTED_ESM_URL_SCHEME",
+    "should_trigger": true
+  },
+  {
+    "query": "bun run bdd --parallel 4 crashes with supportCodeLibraryBuilder.default.reset is undefined",
+    "should_trigger": true
+  },
+  {
+    "query": "CI checks for missing steps with --dry-run and it passed, but the real run has undefined steps",
+    "should_trigger": true
+  },
+  {
+    "query": "write the step definitions for the @AC-1 and @AC-2 examples of docs/specs/invoices/approve-invoice.feature",
+    "should_trigger": true
+  },
+  {
+    "query": "set up a typed World and a Before hook that clears the in-memory store for our feature files",
+    "should_trigger": true
+  },
+  {
+    "query": "review the steps in test/steps before I merge",
+    "should_trigger": true
+  },
+  {
+    "query": "this.tasks is null inside my Given step",
+    "should_trigger": true
+  },
+  {
+    "query": "rewrite this example so its Then checks what the user sees instead of the database row",
+    "should_trigger": false
+  },
+  {
+    "query": "should the rule 'a refund over the limit is refused' be proven at unit or integration level?",
+    "should_trigger": false
+  },
+  {
+    "query": "orders.test.ts passes alone but fails in the full bun test run",
+    "should_trigger": false
+  },
+  {
+    "query": "write a Playwright test for the checkout journey",
+    "should_trigger": false
+  },
+  {
+    "query": "plan this request: add an approve button to the invoice screen",
+    "should_trigger": false
+  }
+]

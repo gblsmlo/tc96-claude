@@ -47,7 +47,7 @@ def split_list(cell):
 def check_spec(spec):
     lines = spec.read_text().splitlines()
     ids = []
-    rows = section_rows(lines, "Acceptance criteria")
+    rows = section_rows(lines, "Rules") or section_rows(lines, "Acceptance criteria")
     if not rows:
         fail(spec, 1, "PLAN-01", "no acceptance criteria row")
     for n, c in rows:
@@ -55,7 +55,7 @@ def check_spec(spec):
         if len(c) < 4 or c[3].strip("`—- ") == "" or c[2].strip("—- ") == "":
             fail(spec, n, "PLAN-01", f"criterion {ident or '?'} has no level or no test file")
         ids.append(f"{spec.stem}:{ident}")
-    for n, c in section_rows(lines, "Open questions"):
+    for n, c in section_rows(lines, "Questions") + section_rows(lines, "Open questions"):
         if any(x.strip("—- ") for x in c):
             fail(spec, n, "PLAN-03", f"open question left in the spec: {c[0][:60]}")
     return ids

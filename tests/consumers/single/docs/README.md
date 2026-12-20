@@ -159,7 +159,8 @@ docs/
 ├── OPERATIONS.md          # environments, config, deploy, rollback, flags, budgets
 ├── REQUIREMENTS.md        # versions of the runtime, tools and libraries; compiler options
 ├── specs/
-│   └── _template.md       # one spec per feature: <feature>.md
+│   ├── _template.md       # one spec per feature: <feature>.md
+│   └── _template.feature  # its examples, beside it: <feature>.feature
 ├── decisions/
 │   ├── README.md          # list of decision records
 │   └── _template.md       # one record: NNNN-short-title.md
@@ -175,7 +176,7 @@ docs/
 
 ### Monorepo, feature-based
 
-Everything in the single app but `BACKEND.md` and `docs/specs/_template.md`, with
+Everything in the single app but `BACKEND.md` and the two `docs/specs/_template.*`, with
 its own `AGENTS.md` and `ARCHITECTURE.md`, plus:
 
 ```
@@ -186,6 +187,7 @@ docs/
 ├── specs/
 │   └── <c>/               # one folder per capability
 │       ├── _template.md
+│       ├── _template.feature
 │       └── <slug>/        # one epic
 └── capabilities/
     ├── README.md          # catalog and edges between capabilities
