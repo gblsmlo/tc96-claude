@@ -125,6 +125,7 @@ This file is the foundation for documentation itself (`DOC-*`).
 |---|---|---|---|
 | [stack/lint-enforcement.md](stack/lint-enforcement.md) | `bun lint`, Biome, Sheriff | the import checks of Feature Architecture § 13 | none |
 | [stack/test-scope.md](stack/test-scope.md) | Bun, Vitest, Biome | scoped local test runs | `TEST-SCOPE-*` |
+| [stack/typescript/lefthook.md](stack/typescript/lefthook.md) | Lefthook | git hooks on a Bun project: pre-commit, commit-msg, pre-push, post-merge, and what skips them; its rules are `TOOL-*` | none |
 | [stack/typescript/bun.md](stack/typescript/bun.md) | Bun, `bun test` | runtime, packages, build and deploy, and the setup of `bun test`; its test rules are in the skill `bun-test` | `BUN-*` |
 | [stack/react/react-feature-folder.md](stack/react/react-feature-folder.md) | React | a client capability folder: barrel, aliases, the route composes | `REACT-ARCH-*` |
 | [stack/typescript/tanstack-router.md](stack/typescript/tanstack-router.md) | TanStack Router | routes, navigation, query params as state, loaders; its rules are in the skill `tanstack-router` | none |

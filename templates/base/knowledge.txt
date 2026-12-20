@@ -15,5 +15,6 @@ foundations/glossary.md
 stack/lint-enforcement.md
 stack/test-scope.md
 stack/typescript/bun.md
+stack/typescript/lefthook.md
 stack/react/react-feature-folder.md
 stack/typescript/tanstack-router.md

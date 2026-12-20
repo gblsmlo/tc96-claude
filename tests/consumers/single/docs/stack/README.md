@@ -21,6 +21,7 @@ comes in.
 | [lint-enforcement.md](lint-enforcement.md) | bun lint, Biome, Sheriff | boundaries of [feature-architecture.md § 13](../foundations/feature-architecture.md#13-enforcement) | 1.0.0 |
 | [test-scope.md](test-scope.md) | Bun, Vitest, Biome | scoped local runs, `TEST-08` | 1.0.0 |
 | [typescript/bun.md](typescript/bun.md) | Bun, `bun test` | runtime, packages, build and deploy, `BUN-*`; the setup of unit and integration tests, whose rules are in the skill `bun-test` | 2.0.0 |
+| [typescript/lefthook.md](typescript/lefthook.md) | Lefthook | git hooks: what each one runs, what skips them, `TOOL-*` | 1.0.0 |
 | [react/react-feature-folder.md](react/react-feature-folder.md) | React | a client capability folder, `REACT-ARCH-*` | 1.0.1 |
 | [typescript/tanstack-router.md](typescript/tanstack-router.md) | TanStack Router | routes, navigation, query params as state (`STORAGE.md`), loaders; its rules are in the skill `tanstack-router` | 2.0.0 |
 

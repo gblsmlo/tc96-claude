@@ -8,6 +8,13 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Plugin 0.12.0: the stack guide Lefthook (`stack/typescript/lefthook.md`):
+  definition, responsibility, version line (2.3.3), setup on a Bun project
+  (`lefthook.yml` with pre-commit, commit-msg, pre-push and post-merge, the
+  commit message script, CI, worktrees), what skips the hooks, and where its
+  rules are (`TOOL-*`). Checked on Lefthook 2.3.3 and Bun 1.5.0. Projected
+  into every new project.
+
 - Plugin 0.11.0: the foundation Tooling (`TOOL-*`, 11 rules): one formatter
   per repository, the same scripts locally and in CI, checks that never write,
   silencing a rule only with a reason, a pinned toolchain, git hooks as a
