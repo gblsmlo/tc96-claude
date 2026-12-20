@@ -19,6 +19,7 @@ docs/decisions/README.md
 docs/decisions/_template.md
 docs/foundations/README.md
 docs/foundations/accessibility.md
+docs/foundations/bdd.md
 docs/foundations/data-flow-bff.md
 docs/foundations/data-flow-monorepo.md
 docs/foundations/data-flow.md
@@ -38,6 +39,7 @@ docs/stack/lint-enforcement.md
 docs/stack/react/react-feature-folder.md
 docs/stack/test-scope.md
 docs/stack/typescript/bun.md
+docs/stack/typescript/cucumber.md
 docs/stack/typescript/es-toolkit.md
 docs/stack/typescript/lefthook.md
 docs/stack/typescript/tanstack-router.md

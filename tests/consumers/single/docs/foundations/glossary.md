@@ -1,7 +1,7 @@
 ---
 title: Glossary
 kind: foundation
-version: 1.0.0
+version: 1.1.0
 description: "The words the foundations and maps use, each with the foundation section that defines it."
 origin: tc96-claude
 local-changes: []
@@ -52,6 +52,16 @@ a project's business terms under "Domain language".
 |---|---|---|
 | Contract, transport, table, form, function input, external | the six kinds of schema, first match wins | [schema-first.md § 2](schema-first.md#2-the-kinds-of-schema) |
 | Drift | a contract and a table that no longer agree | [schema-first.md § 8](schema-first.md#8-drift-between-the-contract-and-the-table) |
+
+## Behaviour-Driven Development
+
+| Term | Means | Defined in |
+|---|---|---|
+| Story | who wants a feature, what they want and why; opens a spec and its feature file | [bdd.md § 3](bdd.md#3-rules-bdd-), `BDD-01` |
+| Rule | one acceptance criterion `AC-n`, a sentence that can be false | [bdd.md § 3](bdd.md#3-rules-bdd-), `BDD-02` |
+| Example | one concrete case of a rule, in Given/When/Then steps, tagged `@AC-n`; "scenario" in the tools | [bdd.md § 3](bdd.md#3-rules-bdd-), `BDD-03` |
+| Feature file | the `.feature` beside a spec that holds its story, rules and examples; its `Feature:` keyword names a feature in the sense above | [bdd.md § 3](bdd.md#3-rules-bdd-), `BDD-10` |
+| Step definition | the code a step's text is matched to; it drives the level that proves the rule | [bdd.md § 3](bdd.md#3-rules-bdd-), `BDD-08` |
 
 ## Domain language
 

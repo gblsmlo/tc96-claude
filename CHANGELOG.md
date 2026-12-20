@@ -8,6 +8,19 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Plugin 0.19.0: the foundation Behaviour-Driven Development (`BDD-*`):
+  the three practices, the example-map cards and where each goes in a spec,
+  the story that opens a spec and its feature file, one `Rule:` per `AC-n`,
+  one `@AC-n` tag per example, declarative steps, `Then` on observable
+  output, and the level a step definition reaches (`TEST-01`). The stack
+  guide cucumber-js: definition, responsibility, version line under Bun
+  (`--parallel` fails, `--shard` works, `--dry-run` exits 0 on undefined
+  steps), setup with `bun --bun cucumber-js`, and the commands for one spec,
+  one criterion and a dry run; its rules go to the skill `cucumber`.
+  Glossary 1.1.0 adds story, rule, example, feature file and step
+  definition. Both docs are projected into every new project. The plan is in
+  `docs/reviews/2026-12-20-bdd-cucumber.md`.
+
 - Plugin 0.18.0: the `project-audit` skill audits an existing monorepo,
   read-only, against six adoption levels ordered from the least to the most
   impact: installed, current docs, tooling, stack, architecture, enforced.
