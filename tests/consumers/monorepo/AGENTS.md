@@ -3,14 +3,19 @@
 <!-- One line: what this repo is. No folder map: agents read the repo themselves. -->
 
 ## Commands
-- Install: `...`
-- Dev: `...`
-- Test all: `...` · One file: `...`
-- Typecheck / lint: `...`
+- Install: `bun install`
+- Dev: `bun run ...`
+- Test all: `bun test` · One package: `bun test <package path>`
+- Typecheck / lint: `bun run ...`
 
 ## Conventions
 <!-- Only decisions the code does not show. -->
-- Use X for Y, not Z (why, in a few words).
+- TypeScript monorepo; Bun is the package manager and runner: install,
+  scripts, tests. No npm, yarn or pnpm.
+- Use the scripts in `package.json`. If a script you need does not exist,
+  stop and say so.
+- `bun install` keeps its cache: never clear it, use `--force` or reinstall
+  from scratch without being asked.
 
 ## Gotchas
 <!-- Misleading code: old patterns not to copy, folders that look unused but are not. -->
