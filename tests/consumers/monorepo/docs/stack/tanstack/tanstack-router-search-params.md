@@ -1,6 +1,11 @@
 ---
 title: TanStack Router - Search Params
+kind: guide
 description: "Covers: `validateSearch` · adapters (Zod, Valibot, ArkType, Effect/Schema) · `useSearch` · `getRouteApi().useSearch` · updating through `<Link search>` and `navigate({ search })` · inheritance between routes · `search.middlewares` (`retainSearchParams`, `stripSearchParams`) · `parseSearchWith` / `stringifySearchWith`."
+version: 1.0.0
+origin: tc96-claude
+local-changes: []
+defines: TSR-SEARCH
 docs:
   - https://tanstack.com/router/latest/docs/framework/react/guide/search-params
 tags:
@@ -8,10 +13,6 @@ tags:
   - search-params
   - agent-context
 verified-at: 2026-08-14
-version: 1.0.0
-origin: tc96 plugin 0.9.0, docs/tanstack/tanstack-router-search-params.md
-local-changes: none
-defines: TSR-SEARCH
 ---
 
 # Search Params

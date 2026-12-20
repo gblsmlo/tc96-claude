@@ -48,4 +48,4 @@ their versions: `foundations/README.md`.
 
 ## Precedence, adding a doc, changing a foundation
 
-[foundations/documentation.md](foundations/documentation.md), §§ 3–5.
+[README.md](README.md), §§ 3–5.

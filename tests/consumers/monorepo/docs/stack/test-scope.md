@@ -1,5 +1,11 @@
 ---
+title: Test scope
+kind: guide
 description: "Scoped local test runs for a Bun monorepo: one command runs one source folder through a curated map, the full suite stays in CI."
+version: 1.0.0
+origin: tc96-claude
+local-changes: []
+defines: TEST-SCOPE
 tags:
   - testing
   - bun
@@ -7,10 +13,6 @@ tags:
 docs:
   - Bazel test targets, Nx and Turborepo project targets
   - Humble and Farley, Continuous Delivery (commit stage)
-version: 1.0.0
-origin: tc96 plugin 0.9.0, docs/testing/test-scope.md
-local-changes: none
-defines: TEST-SCOPE
 ---
 
 # Guided reference
@@ -27,7 +29,8 @@ Read § 2 and § 5 to decide whether a repository should run tests by scope and 
 
 ### For a coding agent
 
-Load § 2, § 3 and § 6 always. Load § 5.2 when watch mode does not rerun, § 5.3 when a scope run is broader or slower than expected, and § 4 when you have to report or compare indicators.
+Load § 2, § 3 and § 6 always. Load § 5.2 when watch mode does not rerun, § 5.3 when a scope run is broader or slower than expected, and § 4 when you have to report or compare indicators. § 7 is the contract a scoped-test skill implements.
+
 ### Conventions and vocabulary
 
 | Term | Meaning |

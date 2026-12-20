@@ -43,6 +43,39 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Plugin 0.4.0: `plugins/tc96/docs/` takes the layout of a project's `docs/`.
+  Foundations move to `foundations/` (`feature-architecture*.md`,
+  `data-flow*.md`, `schema-first.md`; the Data Flow and Schema First
+  changelogs become the "History" of each doc's "Versions" section), and
+  tool guides to `stack/<tool>/`
+  (`testing/test-scope.md` is `stack/test-scope.md`). Links in the docs, the
+  `zod-*` and `drizzle-schema` skills and the `block-remote-db` hook follow.
+- Plugin 0.4.0: Feature Architecture has one origin,
+  `plugins/tc96/docs/foundations/feature-architecture.md` (`ARCH`,
+  `ARCH-APP`), with its example, mental model, `stack/lint-enforcement.md` and
+  `stack/react/react-feature-folder.md`. `bin/new-project.sh` projects them
+  into a new project from `templates/base/knowledge.txt`; the template copies
+  are removed and the project file is `docs/foundations/feature-architecture.md`.
+- Plugin 0.4.0: every foundation and stack guide has one origin in
+  `plugins/tc96/docs/`. Data Flow (with its monorepo and BFF notes), Schema
+  First, Testing, Accessibility, Performance, Glossary, `stack/test-scope.md`,
+  `stack/bun/bun-tests*.md` and `stack/tanstack/tanstack-router-search-params.md`
+  moved or merged there; Writing moved from `docs/foundations/`. Documentation
+  is now `plugins/tc96/docs/README.md` (1.1.0), the index of a project's
+  `docs/`, and replaces `templates/base/docs/README.md`. `templates/base/knowledge.txt`
+  lists 24 files; `templates/base/docs/foundations/` and `stack/` keep only
+  their `README.md`. The files' own "History" sections replace the
+  per-discipline changelogs.
+- `bin/validate.sh` fails on a rule ID defined in two files (with an explicit
+  allow-list of known duplicates in the Bun, Elysia and React summary guides),
+  on a template that defines rules or holds a foundation or stack guide, on a
+  `knowledge.txt` path that does not exist or a foundation that is not listed,
+  and on a link in `plugins/tc96/docs/` that is broken or leaves that folder.
+  `tests/smoke.sh` compares each projected file with its origin (`KNOW-12`).
+- Knowledge Layers 1.1.1: KNOW-12 is enforced by `bin/validate.sh`.
+- Knowledge Layers 1.1.0: layers renamed Foundation, Stack guide and Map;
+  `KNOW-02` rewritten; new `KNOW-12` (one tracked position) and `KNOW-13`
+  (one layout). The README and `AGENTS.md` "Doc layers" sections are removed.
 - `templates/single/AGENTS.md` and `templates/monorepo/AGENTS.md` state which
   source wins when two disagree.
 - Templates link only to files inside the project: every link to the tc96
@@ -56,6 +89,12 @@ follows [Semantic Versioning](https://semver.org/).
   `templates/base/docs/foundations/architecture-mental-model.md` are renamed
   `feature-architecture-mental-model.md`, with a `title`, a new description
   and every link updated.
+
+### Removed
+
+- Plugin 0.4.0: `plugins/tc96/docs/boards/` (1 file) and
+  `plugins/tc96/docs/design-docs/` (2 files, defining `DD-CORE`). No skill,
+  agent or hook cited `DD-CORE-*`.
 
 ## [0.2.0] - 2026-12-19
 

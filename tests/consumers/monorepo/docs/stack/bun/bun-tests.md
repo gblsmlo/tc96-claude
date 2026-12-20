@@ -1,5 +1,6 @@
 ---
 titulo: Bun - Tests
+kind: guide
 description: "Entry point and router for bun test: what to load, the mental model, the decision trees and the BUN-TEST rules."
 tags:
   - bun
@@ -32,8 +33,8 @@ docs:
   - https://bun.com/blog/bun-v1.3.6
   - https://github.com/oven-sh/bun/issues/1825
 version: 1.0.0
-origin: tc96 plugin 0.9.0, docs/bun/bun-tests.md
-local-changes: none
+origin: tc96-claude
+local-changes: []
 defines: BUN-TEST
 ---
 

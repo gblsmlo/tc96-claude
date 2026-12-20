@@ -1,13 +1,15 @@
 ---
 title: Lint enforcement
+kind: guide
+description: "The tools that check the boundaries of Feature Architecture § 13: bun lint zones (default), bun test over the imports, Biome overrides, Sheriff, and the rules of a React client."
 version: 1.0.0
-origin: tc96 plugin 0.9.0, docs/architecture/feature-architecture.md § 13
-local-changes: none
-description: "The tools that check the boundaries of foundations/architecture.md § 13: bun lint zones (default), bun test over the imports, Biome overrides, Sheriff, and the rules of a React client."
+origin: tc96-claude
+local-changes: []
+rules: [ARCH, ARCH-APP, REACT-ARCH]
 ---
 # Lint enforcement
 
-The boundaries this checks and what a lint rule cannot express: [Architecture § 13](../foundations/architecture.md#13-enforcement).
+The boundaries this checks and what a lint rule cannot express: [Feature Architecture § 13](../foundations/feature-architecture.md#13-enforcement).
 
 The default toolchain is Bun's own: `bun lint` for the per-path import rules, `bun test` for what a lint rule cannot express, `bun check` for the types. Biome and Sheriff are alternatives for a repository that already uses them. Whatever the tool, the thing to check is that it runs in the CI gate and fails on a planted case (`MONO-11`).
 
@@ -40,7 +42,7 @@ One `bunfig.toml` at the root. `bunfig.toml` has no per-path overrides, so each 
 
 `import/no-relative-packages` enforces the workspace half of `ARCH-08` (no relative path across workspaces); `import/no-cycle` replaces Biome's `noImportCycles`. Extend each `from` list with the SDKs and drivers the repository uses (`./node_modules/postgres`, `./node_modules/elysia`). Run `bun lint` without `--fix` to verify.
 
-**Verified** with Bun **1.5.0** on a fixture shaped like § 7: with the clean files, no error; with one planted import per zone (`drizzle-orm` in `core`, infra in a server feature, infra in a client, a client importing a client, `http/` importing a feature, a helper importing a capability), each zone reports its own message.
+**Verified** with Bun **1.5.0** on a fixture shaped like Feature Architecture § 7: with the clean files, no error; with one planted import per zone (`drizzle-orm` in `core`, infra in a server feature, infra in a client, a client importing a client, `http/` importing a feature, a helper importing a capability), each zone reports its own message.
 
 Two limits seen in the same run:
 
@@ -154,7 +156,7 @@ One `biome.json` at the root, one override per workspace type. Only the **first*
 
 Replace `@acme/` with the repository's scope and extend the technical list with the SDKs it uses. Run `bunx biome check .` without `--write` to verify; a command that fixes before it reports proves nothing.
 
-**Verified** against Biome **2.5.14** on a fixture monorepo shaped like § 7: the schema is accepted, and each override fires on its planted case (`drizzle-orm` in `core`, infra in a module, infra in a client, a client importing a client, a helper importing a capability, `http/` importing a module at one and two levels up) while the clean files of § 9 pass. A relative pattern such as `../modules/**` matches only one level up; `**/modules/**` matches every level.
+**Verified** against Biome **2.5.14** on a fixture monorepo shaped like Feature Architecture § 7: the schema is accepted, and each override fires on its planted case (`drizzle-orm` in `core`, infra in a module, infra in a client, a client importing a client, a helper importing a capability, `http/` importing a module at one and two levels up) while the clean files of Feature Architecture § 9 pass. A relative pattern such as `../modules/**` matches only one level up; `**/modules/**` matches every level.
 
 ### Complement: Bun tests over the imports
 
@@ -196,7 +198,7 @@ for (const rule of rules) {
 
 Replace `@acme/` with the repository's scope and extend each `banned` list with the SDKs it uses, as in the Biome config. The regex reads import text, not the TypeScript graph: an `import type` of a banned package is flagged too, so a rule that must allow type-only imports checks `match[0].includes('import type')` before pushing.
 
-**Verified** with Bun **1.5.0** on a fixture shaped like § 7: the clean files pass (5 tests), and one planted violation per rule (`drizzle-orm` in `core`, infra in a server feature, infra in a client, a client importing a client, `http/` importing a feature) turns all 5 red.
+**Verified** with Bun **1.5.0** on a fixture shaped like Feature Architecture § 7: the clean files pass (5 tests), and one planted violation per rule (`drizzle-orm` in `core`, infra in a server feature, infra in a client, a client importing a client, `http/` importing a feature) turns all 5 red.
 
 ### Alternative: Sheriff inside one app
 
@@ -242,4 +244,4 @@ The rules of [React feature folder](react/react-feature-folder.md) that a path c
 ] }]
 ```
 
-**Verified** with `bun lint` on Bun 1.5.0, on a client shaped like § 8.2: the clean tree reported nothing; four planted cases were each reported with their message: a deep import into a sibling feature (`REACT-ARCH-05`), a generic component importing a feature (`REACT-ARCH-06`), a feature importing a route (`REACT-ARCH-07`), and a feature importing its own barrel (`import/no-cycle`, `REACT-ARCH-04`). With Biome, the same patterns go in `noRestrictedImports` overrides per folder and the cycle in `noImportCycles`, as in the monorepo example above.
+**Verified** with `bun lint` on Bun 1.5.0, on a client shaped like Feature Architecture § 8.2: the clean tree reported nothing; four planted cases were each reported with their message: a deep import into a sibling feature (`REACT-ARCH-05`), a generic component importing a feature (`REACT-ARCH-06`), a feature importing a route (`REACT-ARCH-07`), and a feature importing its own barrel (`import/no-cycle`, `REACT-ARCH-04`). With Biome, the same patterns go in `noRestrictedImports` overrides per folder and the cycle in `noImportCycles`, as in the monorepo example above.

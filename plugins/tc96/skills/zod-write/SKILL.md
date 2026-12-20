@@ -23,7 +23,7 @@ rules:
 
 Zod schemas sit on trust boundaries: request bodies, query strings, env vars, webhooks. A schema that looks right but coerces `"false"` to `true`, keeps an unknown key, or throws instead of returning issues is worse than no schema, because the code behind it now trusts bad data. This skill is about getting those boundary details right in Zod 4 and proving them with tests.
 
-The full rules live in the plugin's Zod guides (`../../docs/zod/`). Each rule has an ID like `ZOD-SCHEMA-03`, a Bad and a Good example, and verified output for zod 4.6.7. You don't need to read the guides for every task — the pitfalls below cover most of the work. Open a guide section when the task touches a topic not covered here, or when you are unsure; cite the rule IDs you applied in your answer so the reviewer can check them.
+The full rules live in the plugin's Zod guides (`../../docs/stack/zod/`). Each rule has an ID like `ZOD-SCHEMA-03`, a Bad and a Good example, and verified output for zod 4.6.7. You don't need to read the guides for every task — the pitfalls below cover most of the work. Open a guide section when the task touches a topic not covered here, or when you are unsure; cite the rule IDs you applied in your answer so the reviewer can check them.
 
 ## Workflow
 
@@ -57,19 +57,19 @@ The full rules live in the plugin's Zod guides (`../../docs/zod/`). Each rule ha
 
 | Topic | Guide |
 | --- | --- |
-| parse, async, inferred types, parse boundary | `../../docs/zod/zod-parse.md` |
-| unknown keys, unions, coercion, recursion, optional/default, records, JSON text | `../../docs/zod/zod-schema.md` |
-| refine, superRefine, transform, pipe, abort | `../../docs/zod/zod-refine.md` |
-| messages, formatting, issue codes, locales | `../../docs/zod/zod-error.md` (§ Issue codes for the code list) |
-| logging failures | `../../docs/zod/zod-observe.md` |
-| branded ids, codecs, staged text parsing, JSON Schema | `../../docs/zod/zod-pattern.md` |
-| performance, `zod/mini`, `z.compile` | `../../docs/zod/zod-perf.md` |
-| where schemas live, evolving shared schemas | `../../docs/zod/zod-arch.md` |
-| Zod 3 vs 4 differences | `../../docs/zod/zod-migrate.md` |
+| parse, async, inferred types, parse boundary | `../../docs/stack/zod/zod-parse.md` |
+| unknown keys, unions, coercion, recursion, optional/default, records, JSON text | `../../docs/stack/zod/zod-schema.md` |
+| refine, superRefine, transform, pipe, abort | `../../docs/stack/zod/zod-refine.md` |
+| messages, formatting, issue codes, locales | `../../docs/stack/zod/zod-error.md` (§ Issue codes for the code list) |
+| logging failures | `../../docs/stack/zod/zod-observe.md` |
+| branded ids, codecs, staged text parsing, JSON Schema | `../../docs/stack/zod/zod-pattern.md` |
+| performance, `zod/mini`, `z.compile` | `../../docs/stack/zod/zod-perf.md` |
+| where schemas live, evolving shared schemas | `../../docs/stack/zod/zod-arch.md` |
+| Zod 3 vs 4 differences | `../../docs/stack/zod/zod-migrate.md` |
 
 Each guide starts with a contents list; jump to the one rule section you need instead of reading the whole file.
 
-Not this skill: Zod 3 → 4 upgrades (`zod-migrate`), schemas generated from a Drizzle table (`docs/drizzle/drizzle-zod.md`). If zod is missing or the task needs another version, ask before installing.
+Not this skill: Zod 3 → 4 upgrades (`zod-migrate`), schemas generated from a Drizzle table (`docs/stack/drizzle/drizzle-zod.md`). If zod is missing or the task needs another version, ask before installing.
 
 ## Report
 

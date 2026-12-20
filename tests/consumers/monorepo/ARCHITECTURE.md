@@ -16,7 +16,7 @@ packages and folders: [docs/MONOREPO.md](docs/MONOREPO.md); capabilities:
 
 <!-- Routes each ID to its definition; the rule text is in Feature Architecture § 11. Verification "lint" is the import check of § 13; its rows go to "Enforcement" below. -->
 
-Defined in [Feature Architecture](docs/foundations/architecture.md) § 11.
+Defined in [Feature Architecture](docs/foundations/feature-architecture.md) § 11.
 
 | ID | Subject | Verification |
 |---|---|---|
@@ -58,7 +58,7 @@ Defined in [Feature Architecture](docs/foundations/architecture.md) § 11.
 
 | Decision | Doc |
 |---|---|
-| Capabilities, layers, boundaries, scales | [Feature Architecture](docs/foundations/architecture.md) |
+| Capabilities, layers, boundaries, scales | [Feature Architecture](docs/foundations/feature-architecture.md) |
 | Data flow: layers, contract, reconcile | [Data Flow](docs/foundations/data-flow.md) |
 | Schemas: one source, everything derived | [Schema First](docs/foundations/schema-first.md) |
 | Monorepo: contract package, API route, refusal map | [Data Flow, monorepo](docs/foundations/data-flow-monorepo.md) |
@@ -66,5 +66,5 @@ Defined in [Feature Architecture](docs/foundations/architecture.md) § 11.
 | Test levels | [Testing](docs/foundations/testing.md); this project's: [docs/TESTING.md](docs/TESTING.md) |
 | Accessibility target | [Accessibility](docs/foundations/accessibility.md) |
 | Performance indicators | [Performance](docs/foundations/performance.md) |
-| How docs are written and changed | [Documentation](docs/foundations/documentation.md) |
+| How docs are written and changed | [Documentation](docs/README.md) |
 | Decisions taken since | [docs/decisions/](docs/decisions/README.md) |

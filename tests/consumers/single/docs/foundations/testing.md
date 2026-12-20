@@ -1,16 +1,17 @@
 ---
 title: Testing
+kind: foundation
 version: 1.0.0
-origin: tc96 templates, written for the foundations
-local-changes: none
 description: "What each test level proves, how to pick the lowest level that proves a rule, doubles, flaky tests, scoped local runs and the full suite in CI: the TEST-* rules, tool-agnostic."
+origin: tc96-claude
+local-changes: []
 defines: TEST
 ---
 # Testing
 
-Where each level lives in this project, its commands and its registries:
-[`../TESTING.md`](../TESTING.md). How a tool writes and runs them:
-[`../stack/`](../stack/README.md).
+Where each level lives in a project, its commands and its registries:
+`TESTING.md`. How a tool writes and runs them:
+`stack/`.
 
 ## 1. Levels
 

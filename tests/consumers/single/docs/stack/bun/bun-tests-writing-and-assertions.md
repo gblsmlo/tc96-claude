@@ -1,5 +1,6 @@
 ---
 titulo: Bun - Tests - Writing and Assertions
+kind: guide
 description: "The body of a bun test file: test and describe, modifiers, each, the matcher catalog, expect.extend and snapshots."
 tags:
   - bun
@@ -16,8 +17,8 @@ docs:
   - https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html
   - https://ar5iv.labs.arxiv.org/html/2112.04919
 version: 1.0.0
-origin: tc96 plugin 0.9.0, docs/bun/bun-tests-writing-and-assertions.md
-local-changes: none
+origin: tc96-claude
+local-changes: []
 defines: BUN-TEST
 ---
 

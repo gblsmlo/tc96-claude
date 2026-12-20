@@ -21,10 +21,10 @@ Change a PostgreSQL schema with Drizzle ORM (0.x, 1.x) through a reviewed `drizz
 
 | File | Holds | Read at |
 | --- | --- | --- |
-| [Drizzle guides](../../docs/drizzle/README.md) | § 2: ID to guide | step 2 |
-| [Core](../../docs/drizzle/drizzle-core.md), [schema](../../docs/drizzle/drizzle-schema.md), [relations](../../docs/drizzle/drizzle-relations.md) | `DRZ-CORE`, `DRZ-SCHEMA`, `DRZ-REL` | step 1 (`DRZ-CORE-01` only); steps 2, 3 |
-| [Drizzle migrations](../../docs/drizzle/drizzle-migrations.md) | `DRZ-MIG` | steps 4, 5 |
-| [Drizzle ORM](../../docs/drizzle/drizzle-orm.md) | § 0 (1.x); § 8 (test database) | steps 1, 5 |
+| [Drizzle guides](../../docs/stack/drizzle/README.md) | § 2: ID to guide | step 2 |
+| [Core](../../docs/stack/drizzle/drizzle-core.md), [schema](../../docs/stack/drizzle/drizzle-schema.md), [relations](../../docs/stack/drizzle/drizzle-relations.md) | `DRZ-CORE`, `DRZ-SCHEMA`, `DRZ-REL` | step 1 (`DRZ-CORE-01` only); steps 2, 3 |
+| [Drizzle migrations](../../docs/stack/drizzle/drizzle-migrations.md) | `DRZ-MIG` | steps 4, 5 |
+| [Drizzle ORM](../../docs/stack/drizzle/drizzle-orm.md) | § 0 (1.x); § 8 (test database) | steps 1, 5 |
 
 ## When this skill stops or hands over
 

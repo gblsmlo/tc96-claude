@@ -59,6 +59,6 @@ Status: draft · Applies to: ...
 |---|---|
 | Layers, contract, reconcile | [Data Flow](foundations/data-flow.md#2-layers-and-the-trust-boundary) |
 | Server functions, queries, mutations, server or client | [Data Flow, BFF](foundations/data-flow-bff.md) |
-| Client app tree | [Feature Architecture § 8.2](foundations/architecture.md#82-client-app-appsweb-appsadmin) |
+| Client app tree | [Feature Architecture § 8.2](foundations/feature-architecture.md#82-client-app-appsweb-appsadmin) |
 | Feature folder: barrel, aliases, the route composes | [React feature folder](stack/react/react-feature-folder.md) |
 | Query params | [TanStack Router, search params](stack/tanstack/tanstack-router-search-params.md) |

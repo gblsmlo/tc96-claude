@@ -1,6 +1,10 @@
 ---
 title: Feature Architecture Mental Model
-description: "The node and edge map of Feature Architecture: the nodes of a capability's vertical, the edges allowed between them, the public surface of each unit and the paths a request takes. Read it to draw a request on the model before a build and to check the diff against it after; the rules each edge enforces are in Feature Architecture (architecture.md)."
+description: "The node and edge map of Feature Architecture: the nodes of a capability's vertical, the edges allowed between them, the public surface of each unit and the paths a request takes. Read it to draw a request on the model before a build and to check the diff against it after; the rules each edge enforces are in Feature Architecture."
+kind: foundation
+version: 1.0.0
+origin: tc96-claude
+local-changes: []
 docs:
   - https://turborepo.dev/docs/core-concepts/package-types
   - https://turborepo.dev/docs/crafting-your-repository/structuring-a-repository
@@ -8,9 +12,6 @@ docs:
   - https://nx.dev/blog/mastering-the-project-boundaries-in-nx
   - https://jimmybogard.com/vertical-slice-architecture/
   - https://jmgarridopaz.github.io/content/hexagonalarchitecture
-version: 1.0.0
-origin: tc96 plugin 0.3.0, docs/architecture/feature-architecture-mental-model.md
-local-changes: none
 ---
 
 # Feature Architecture Mental Model
@@ -19,7 +20,7 @@ The internal representation the `architect` builds of a solution before anyone w
 
 The model is the target. A repository that differs from it is not wrong to follow: the difference is a finding with a staged change.
 
-The concepts behind it (capability, feature, vertical, layers, boundaries) and the `ARCH-*` rules that each edge below enforces are in [Feature Architecture](architecture.md). This file is the drawing tool; that one is the rulebook.
+The concepts behind it (capability, feature, vertical, layers, boundaries) and the `ARCH-*` rules that each edge below enforces are in [Feature Architecture](feature-architecture.md). This file is the drawing tool; that one is the rulebook.
 
 ## 1. The picture
 

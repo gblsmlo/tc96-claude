@@ -1,5 +1,6 @@
 ---
 title: Data Flow — BFF
+kind: foundation
 version: 1.0.0
 aliases:
   - Data flow BFF
@@ -7,15 +8,15 @@ tags:
   - data-flow
   - backend-for-frontend
   - tanstack
-description: "The data flow of README.md when the client app's own server is the browser's only door to the API: TanStack Start server functions, TanStack Query and Zod, the encoding of each outcome, what runs on the server, the client or both, the read and write flows in code, and the DF-BFF-* rules."
+description: "The data flow of data-flow.md when the client app's own server is the browser's only door to the API: TanStack Start server functions, TanStack Query and Zod, the encoding of each outcome, what runs on the server, the client or both, the read and write flows in code, and the DF-BFF-* rules."
+origin: tc96-claude
+local-changes: []
+defines: DF-BFF
 docs:
   - https://tanstack.com/start/latest/docs/framework/react/guide/server-functions
   - https://tanstack.com/query/latest/docs/reference/QueryClient
   - https://tanstack.com/query/latest/docs/framework/react/reference/useMutation
   - https://samnewman.io/patterns/architectural/bff/
-origin: tc96 plugin 0.9.0, docs/data-flow/bff.md
-local-changes: none
-defines: DF-BFF
 ---
 
 # Data Flow — BFF

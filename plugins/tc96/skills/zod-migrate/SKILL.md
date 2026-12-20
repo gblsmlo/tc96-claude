@@ -21,9 +21,9 @@ Move a file or package from Zod 3 to Zod 4, rule by rule: no Zod 3 form left, ty
 
 | File | Holds | Read at |
 | --- | --- | --- |
-| [Zod migrate](../../docs/zod/zod-migrate.md) | `ZOD-MIGRATE-01` to `-06`; § Which Zod an import path selects | steps 2, 4, 5 |
-| [Zod error](../../docs/zod/zod-error.md), [Zod schema](../../docs/zod/zod-schema.md), [Zod guides](../../docs/zod/README.md) | `ZOD-ERROR-04`; `ZOD-SCHEMA-05`, `-06`; any other ID | steps 4, 5 |
-| [Schema First](../../docs/schema-first/README.md) | § 9 (`SCH-10`) | hand-over row |
+| [Zod migrate](../../docs/stack/zod/zod-migrate.md) | `ZOD-MIGRATE-01` to `-06`; § Which Zod an import path selects | steps 2, 4, 5 |
+| [Zod error](../../docs/stack/zod/zod-error.md), [Zod schema](../../docs/stack/zod/zod-schema.md), [Zod guides](../../docs/stack/zod/README.md) | `ZOD-ERROR-04`; `ZOD-SCHEMA-05`, `-06`; any other ID | steps 4, 5 |
+| [Schema First](../../docs/foundations/schema-first.md) | § 9 (`SCH-10`) | hand-over row |
 
 ## When this skill stops or hands over
 

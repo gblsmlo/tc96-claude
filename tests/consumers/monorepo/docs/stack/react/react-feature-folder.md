@@ -1,6 +1,11 @@
 ---
 title: React feature folder
 description: "Inside a React client's capability folder: the barrel as the public surface, imports inside and between features, path aliases, the route that only composes, slot inversion, the Next.js barrel, and the REACT-ARCH rules."
+kind: guide
+version: 1.0.0
+origin: tc96-claude
+local-changes: []
+defines: REACT-ARCH
 aliases:
   - REACT-ARCH
   - Feature-Based Architecture
@@ -8,10 +13,6 @@ tags:
   - frontend
   - react
   - architecture
-version: 1.0.0
-origin: tc96 plugin 0.9.0, docs/react/react-feature-folder.md
-local-changes: none
-defines: REACT-ARCH
 ---
 # React feature folder
 
@@ -37,9 +38,9 @@ Everything else has its own single source:
 
 | Question | Owner |
 | --- | --- |
-| why code is cut by capability, the app tree, which folders a client has, what a feature folder holds | [Feature Architecture](../../foundations/architecture.md) §§ 3, 8.2 and 17 |
-| how the boundaries are checked (`bun lint` zones, Biome, Sheriff) | [Feature Architecture](../../foundations/architecture.md) § 13, "Inside a React client" |
-| when not to adopt the structure, and how to migrate to it | [Feature Architecture](../../foundations/architecture.md) §§ 13 and 14 |
+| why code is cut by capability, the app tree, which folders a client has, what a feature folder holds | [Feature Architecture](../../foundations/feature-architecture.md) §§ 3, 8.2 and 17 |
+| how the boundaries are checked (`bun lint` zones, Biome, Sheriff) | [Lint enforcement](../lint-enforcement.md), "Inside a React client" |
+| when not to adopt the structure, and how to migrate to it | [Feature Architecture](../../foundations/feature-architecture.md) §§ 13 and 14 |
 | why these decisions were taken, and where they depart from the source article | Arquitetura por capacidade: decisões e divergências |
 | the files inside a feature (the contract, queries, forms) | the skills `tanstack-query`, `react-form` |
 
@@ -227,7 +228,7 @@ Folder-level antipatterns (a folder per feature, empty subfolders, a capability 
 
 ## References
 
-- [Feature Architecture](../../foundations/architecture.md): the structure this note works inside.
+- [Feature Architecture](../../foundations/feature-architecture.md): the structure this note works inside.
 - Arquitetura por capacidade: decisões e divergências: the reasons and the source article.
 - Architecture in React: the decision axes of a React architecture.
 - React - Patterns: what goes inside a component.

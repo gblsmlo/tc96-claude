@@ -32,7 +32,7 @@ When two sources disagree, the higher one wins:
 1. The person, in the chat.
 2. Hooks and permissions.
 3. This project's foundation (`docs/foundations/`), on what it defines, local changes included.
-4. This project's stack guides (`docs/stack/`), maps, capability docs and specs: the more specific wins (`docs/foundations/documentation.md` § 3).
+4. This project's stack guides (`docs/stack/`), maps, capability docs and specs: the more specific wins (`docs/README.md` § 3).
 5. A skill or agent procedure, and the tc96 plugin's tool guides and skill rule catalogs.
 6. Reference material and the plugin's own copy of a foundation.
 

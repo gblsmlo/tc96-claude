@@ -1,5 +1,6 @@
 ---
 title: Data Flow — Monorepo
+kind: foundation
 version: 1.0.0
 aliases:
   - Data flow monorepo
@@ -7,18 +8,18 @@ tags:
   - data-flow
   - monorepo
   - contract
-description: "The data flow of README.md when the contract lives in a capability package and the service is an API app of the same monorepo: the contract in packages/core/<c>, the use-case, the atomic version check, the idempotency store, the API route and its refusal map, the client without a BFF, and the DF-MONO-* rules."
+description: "The data flow of data-flow.md when the contract lives in a capability package and the service is an API app of the same monorepo: the contract in packages/core/<c>, the use-case, the atomic version check, the idempotency store, the API route and its refusal map, the client without a BFF, and the DF-MONO-* rules."
+origin: tc96-claude
+local-changes: []
+defines: DF-MONO
 docs:
   - https://www.rfc-editor.org/rfc/rfc9457
   - https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/
-origin: tc96 plugin 0.9.0, docs/data-flow/monorepo.md
-local-changes: none
-defines: DF-MONO
 ---
 
 # Data Flow — Monorepo
 
-Extends [Data Flow](data-flow.md), which names the roles and decides behavior. This note fixes where the contract and the service live when both are in the monorepo: the contract in `packages/core/<c>`, the rules behind its ports, the store in `packages/infra/database`, and the API app that serves them. Where each unit lives is [Feature Architecture](architecture.md)'s (`ARCH-*`); this note decides what flows through them. The client side is [bff.md](data-flow-bff.md) with a BFF, § 7 here without one. The examples use a capability `invoices`.
+Extends [Data Flow](data-flow.md), which names the roles and decides behavior. This note fixes where the contract and the service live when both are in the monorepo: the contract in `packages/core/<c>`, the rules behind its ports, the store in `packages/infra/database`, and the API app that serves them. Where each unit lives is [Feature Architecture](feature-architecture.md)'s (`ARCH-*`); this note decides what flows through them. The client side is [bff.md](data-flow-bff.md) with a BFF, § 7 here without one. The examples use a capability `invoices`.
 
 ## Contents
 

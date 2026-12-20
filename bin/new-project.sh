@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-TEMPLATES="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/templates"
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+TEMPLATES="$REPO_DIR/templates"
+PLUGIN_DOCS="$REPO_DIR/plugins/tc96/docs"
 CAPABILITY_INDEX="docs/capabilities/index.md"
 
 TARGET="$PWD"
@@ -16,7 +18,8 @@ usage() {
   cat <<EOF
 Usage: bin/new-project.sh [--monorepo] [--capability=a,b] [--target <dir>] [--force] [--dry-run]
 
-Copies the project templates into the current directory (or --target).
+Copies the project templates into the current directory (or --target), then
+the plugin docs listed in templates/base/knowledge.txt into its docs/.
 Existing files are kept unless --force.
 
   (no flag)         single app: templates/base plus templates/single
@@ -91,7 +94,16 @@ copy_layer() {
   local rel
   while IFS= read -r rel; do
     write_file "$TARGET/$rel" <"$TEMPLATES/$1/$rel"
-  done < <(cd "$TEMPLATES/$1" && find . -type f -not -name '.DS_Store' | sed 's|^\./||' | sort)
+  done < <(cd "$TEMPLATES/$1" && find . -type f -not -name '.DS_Store' -not -name 'knowledge.txt' | sed 's|^\./||' | sort)
+}
+
+copy_knowledge() {
+  local rel
+  while IFS= read -r rel; do
+    [ -n "$rel" ] || continue
+    [ -f "$PLUGIN_DOCS/$rel" ] || fail "knowledge.txt lists $rel, not found in $PLUGIN_DOCS"
+    write_file "$TARGET/docs/$rel" <"$PLUGIN_DOCS/$rel"
+  done <"$TEMPLATES/base/knowledge.txt"
 }
 
 copy_capability() {
@@ -132,6 +144,7 @@ if [ -z "$KEYS" ] || [ "$MONOREPO" -eq 1 ]; then
   else
     copy_layer single
   fi
+  copy_knowledge
 fi
 for key in $KEYS; do
   copy_capability "$key"

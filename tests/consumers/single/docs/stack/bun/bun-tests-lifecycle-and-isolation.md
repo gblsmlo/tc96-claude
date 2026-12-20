@@ -1,5 +1,6 @@
 ---
 titulo: Bun - Tests - Lifecycle and Isolation
+kind: guide
 description: bun test hooks, scope and order, isolation, parallel runs, concurrency, shard and what the preload shares.
 tags:
   - bun
@@ -13,8 +14,8 @@ docs:
   - https://bun.com/docs/test
   - https://bun.com/blog/bun-v1.4
 version: 1.0.0
-origin: tc96 plugin 0.9.0, docs/bun/bun-tests-lifecycle-and-isolation.md
-local-changes: none
+origin: tc96-claude
+local-changes: []
 defines: BUN-TEST
 ---
 

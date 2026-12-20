@@ -1,5 +1,6 @@
 ---
 titulo: Bun - Tests - DOM and Components
+kind: guide
 description: "bun test for components: happy-dom by preload, Testing Library, async waits, stubs and what Vite resolves that bun test does not."
 tags:
   - bun
@@ -18,8 +19,8 @@ docs:
   - https://github.com/testing-library/eslint-plugin-testing-library/blob/e31fe036fda16fdc5b218d13c38bce2745d33525/docs/rules/prefer-find-by.md
   - https://www.martinfowler.com/articles/nonDeterminism.html
 version: 1.0.0
-origin: tc96 plugin 0.9.0, docs/bun/bun-tests-dom-and-components.md
-local-changes: none
+origin: tc96-claude
+local-changes: []
 defines: BUN-TEST
 ---
 

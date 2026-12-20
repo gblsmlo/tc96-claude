@@ -1,5 +1,6 @@
 ---
 titulo: Bun - Tests - Mocks and Time
+kind: guide
 description: bun test mocks, spies, mock.module, the three cleanups, dependency injection and clock control.
 tags:
   - bun
@@ -16,8 +17,8 @@ docs:
   - https://bun.com/blog/bun-v1.4
   - https://bun.com/blog/bun-v1.3.6
 version: 1.0.0
-origin: tc96 plugin 0.9.0, docs/bun/bun-tests-mocks-and-time.md
-local-changes: none
+origin: tc96-claude
+local-changes: []
 defines: BUN-TEST
 ---
 

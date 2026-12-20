@@ -1,33 +1,34 @@
 ---
 title: Glossary
+kind: foundation
 version: 1.0.0
-origin: tc96 templates, gathered from the foundations
-local-changes: none
 description: "The words the foundations and maps use, each with the foundation section that defines it."
+origin: tc96-claude
+local-changes: []
 ---
 # Glossary
 
 One line per term; the definition that counts is in the section linked. Add
-this project's business terms under "Domain language".
+a project's business terms under "Domain language".
 
 ## Architecture
 
 | Term | Means | Defined in |
 |---|---|---|
-| Capability | a permanent area of what the business does, independent of how; it never closes | [architecture.md § 2](architecture.md#2-capability-and-feature) |
-| Feature | a shippable change in what one capability does for someone, with a "done when"; it has no unit of its own | [architecture.md § 2](architecture.md#2-capability-and-feature) |
-| Domain | the capability's rules written as code | [architecture.md § 2](architecture.md#2-capability-and-feature) |
-| Vertical | every unit that serves one capability, one per layer, sharing its key | [architecture.md § 3](architecture.md#3-verticality) |
-| Unit | one workspace or folder of a vertical, in one layer | [architecture.md § 3](architecture.md#3-verticality) |
-| Layer | entry, domain, infra or generic; imports point one way | [architecture.md § 4](architecture.md#4-layers) |
-| Boundary | where a unit stops: capability, layer, app, process or door | [architecture.md § 5](architecture.md#5-boundaries) |
-| Door | a unit's public surface: its `exports` field or `index.ts` | [architecture.md § 5](architecture.md#5-boundaries) |
-| Port | what a consumer capability declares it needs from another; the composition root fills it | [architecture.md § 10](architecture.md#10-one-capability-reaching-another) |
-| Edge, reach | one capability depending on another through its door or a port | [architecture.md § 10](architecture.md#10-one-capability-reaching-another) |
-| Shared kernel | values several capabilities share, moved there at the third consumer | [architecture.md § 7](architecture.md#workspace-types) |
-| Store | the unit that holds tables, migrations and one store per capability | [architecture.md § 7](architecture.md#workspace-types) |
-| Provider | the unit that wraps an external SDK and translates its errors | [architecture.md § 7](architecture.md#workspace-types) |
-| Scale | monorepo (`apps/`, `packages/`) or app (inside one app); the same pattern at each | [architecture.md § 6](architecture.md#6-two-scales-one-pattern) |
+| Capability | a permanent area of what the business does, independent of how; it never closes | [feature-architecture.md § 2](feature-architecture.md#2-capability-and-feature) |
+| Feature | a shippable change in what one capability does for someone, with a "done when"; it has no unit of its own | [feature-architecture.md § 2](feature-architecture.md#2-capability-and-feature) |
+| Domain | the capability's rules written as code | [feature-architecture.md § 2](feature-architecture.md#2-capability-and-feature) |
+| Vertical | every unit that serves one capability, one per layer, sharing its key | [feature-architecture.md § 3](feature-architecture.md#3-verticality) |
+| Unit | one workspace or folder of a vertical, in one layer | [feature-architecture.md § 3](feature-architecture.md#3-verticality) |
+| Layer | entry, domain, infra or generic; imports point one way | [feature-architecture.md § 4](feature-architecture.md#4-layers) |
+| Boundary | where a unit stops: capability, layer, app, process or door | [feature-architecture.md § 5](feature-architecture.md#5-boundaries) |
+| Door | a unit's public surface: its `exports` field or `index.ts` | [feature-architecture.md § 5](feature-architecture.md#5-boundaries) |
+| Port | what a consumer capability declares it needs from another; the composition root fills it | [feature-architecture.md § 10](feature-architecture.md#10-one-capability-reaching-another) |
+| Edge, reach | one capability depending on another through its door or a port | [feature-architecture.md § 10](feature-architecture.md#10-one-capability-reaching-another) |
+| Shared kernel | values several capabilities share, moved there at the third consumer | [feature-architecture.md § 7](feature-architecture.md#workspace-types) |
+| Store | the unit that holds tables, migrations and one store per capability | [feature-architecture.md § 7](feature-architecture.md#workspace-types) |
+| Provider | the unit that wraps an external SDK and translates its errors | [feature-architecture.md § 7](feature-architecture.md#workspace-types) |
+| Scale | monorepo (`apps/`, `packages/`) or app (inside one app); the same pattern at each | [feature-architecture.md § 6](feature-architecture.md#6-two-scales-one-pattern) |
 
 ## Data flow
 
@@ -54,7 +55,7 @@ this project's business terms under "Domain language".
 
 ## Domain language
 
-<!-- This project's business terms: one row each, as the business says them. A term with two meanings gets two rows and a note on which capability uses which. -->
+<!-- The project's business terms: one row each, as the business says them. A term with two meanings gets two rows and a note on which capability uses which. -->
 
 | Term | Means | Capability |
 |---|---|---|

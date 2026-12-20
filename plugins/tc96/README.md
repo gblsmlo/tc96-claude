@@ -10,7 +10,7 @@ project that uses the tc96 harness.
 | `commands/`  | Slash commands, one `<name>.md` each                     |
 | `hooks/`     | `hooks.json` and the scripts it calls                    |
 | `.mcp.json`  | MCP servers the plugin starts                            |
-| `docs/`      | Reference material the skills link to                    |
+| `docs/`      | The origin of every foundation and stack guide (`KNOW-12`) |
 | `evals/`     | Cases for `claude plugin eval`                           |
 
 ## Install

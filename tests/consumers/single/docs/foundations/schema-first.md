@@ -1,5 +1,6 @@
 ---
 title: Schema First
+kind: foundation
 version: 1.0.2
 aliases:
   - Schema-first
@@ -9,8 +10,8 @@ tags:
   - schema
   - contract
 description: "Which schemas a capability has, where each lives, which one is the source and how the others derive from it, what an input and an output may hold, how a value travels, how a schema in use changes and how each one is proved: the normative SCH-* rules, tool-agnostic."
-origin: tc96 plugin 0.9.0, docs/schema-first/README.md
-local-changes: none
+origin: tc96-claude
+local-changes: []
 defines: SCH
 ---
 
@@ -49,7 +50,7 @@ It names kinds and roles, not library calls. The API of each tool is fixed by th
 | Question | Owner |
 |---|---|
 | the outcome of a call, the refusals, the idempotency key, the version, the three validations, the status of each outcome (`DF-*`, `DF-MONO-*`, `DF-BFF-*`) | [Data Flow](data-flow.md) |
-| the path of each package and folder, who imports whom (`ARCH-*`) | [Feature Architecture](architecture.md) |
+| the path of each package and folder, who imports whom (`ARCH-*`) | [Feature Architecture](feature-architecture.md) |
 | the method, the status code and the error body of a route (`HTTP-*`) | the skill `http-contract` |
 | a form's fields, messages and steps | the skills `react-form`, `react-hook-form`, `tanstack-form` |
 
@@ -82,7 +83,7 @@ Ask in order; the first yes wins (`SCH-01`).
 | 5 | a BFF server function's input (`{ id, body, idempotencyKey }`) | function input | `functions/<c>.functions.ts` | an object of contract values | `zod-write` |
 | 6 | env vars, an external provider's answer, a webhook from outside | external | the app's env file, the provider's adapter | nothing: the outside world is the source | `zod-write` |
 
-The paths of each row are [Feature Architecture](architecture.md)'s (the units of [Feature Architecture Mental Model](feature-architecture-mental-model.md) § 2). A client of an API we do not own has no contract: what it parses is row 6.
+The paths of each row are [Feature Architecture](feature-architecture.md)'s (the units of [Feature Architecture Mental Model](feature-architecture-mental-model.md) § 2). A client of an API we do not own has no contract: what it parses is row 6.
 
 ---
 
@@ -168,7 +169,7 @@ The browser, the BFF and the API all load the contract, so its entry reaches **o
 - the schema library's own import (`zod`, or the entry the project pins);
 - the shared kernel's contract, or another capability's contract entry.
 
-Never the ORM, the table's generator, an app, persistence, the env, an SDK, the route framework's schema builder, or a helper that reaches one of them, not even as a type-only import. Where the entry lives and how it is exported is [Feature Architecture](architecture.md)'s (`ARCH-12`); in a monorepo it is `packages/core/<c>/src/<c>.contract.ts`, exported as `./contract` ([monorepo.md](data-flow-monorepo.md) § 1).
+Never the ORM, the table's generator, an app, persistence, the env, an SDK, the route framework's schema builder, or a helper that reaches one of them, not even as a type-only import. Where the entry lives and how it is exported is [Feature Architecture](feature-architecture.md)'s (`ARCH-12`); in a monorepo it is `packages/core/<c>/src/<c>.contract.ts`, exported as `./contract` ([monorepo.md](data-flow-monorepo.md) § 1).
 
 Values several capabilities share (the problem shape, `version`, `idempotencyKey`) live once in the shared kernel's contract. A shape the project already declares is reused, never declared a second time (`SCH-04`).
 
@@ -275,7 +276,52 @@ A finding cites the ID, the file and the line. It does not paraphrase the rule.
 
 ## 14. Versions
 
-The version is in the frontmatter of this note and follows semantic versioning, as [Data Flow](data-flow.md) § 15 does: a new or stricter rule is minor, a rule removed or its meaning changed is major (a new meaning gets a new ID), wording is patch. The [CHANGELOG](CHANGELOG.md) says what a project must change. A project names the version it follows in its `ARCHITECTURE.md`.
+The version is in the frontmatter of this note and follows semantic versioning, as [Data Flow](data-flow.md) § 15 does: a new or stricter rule is minor, a rule removed or its meaning changed is major (a new meaning gets a new ID), wording is patch. The history below says what a project must change. A project names the version it follows in its `ARCHITECTURE.md`.
+
+### History
+
+Each entry says what changed and what a project must change to follow it.
+
+#### 1.0.2 — 2026-12-19
+
+The skills `schema-write` and `schema-review` are removed. § 13 "Skill contract" is removed (Foundations is now § 13, Versions § 14). The "Written by" column of § 2 is now "Tool rules": the tool guide and skill that apply to each kind.
+
+##### What a project must change
+
+Nothing in its rules. Replace any mention of `schema-write` or `schema-review` with this note and the tool guides of § 2. Update the line in `ARCHITECTURE.md` to "Schemas: tc96 Schema First 1.0.2".
+
+#### 1.0.1 — 2026-12-19
+
+Wording only. The tool notes that encode `SCH-*` are now the Zod guides (`ZOD-*`) and the Drizzle guides; the text points to them and lists the IDs each encodes. The antipattern fixes name `DRZ-ZOD-01` and `DRZ-ZOD-03`.
+
+##### What a project must change
+
+Nothing. Update the line in `ARCHITECTURE.md` to "Schemas: tc96 Schema First 1.0.1".
+
+#### 1.0.0 — 2026-12-18
+
+First version as a discipline of the plugin. It gathers the schema rules that were stated in several places.
+
+##### Where each rule lived before
+
+| Rule now | Was stated in |
+|---|---|
+| `SCH-01` (kinds and places) | the skill `contract`, `references/placement.md` § 3; [Feature Architecture Mental Model](feature-architecture-mental-model.md) § 2; the generic layout of `zod`'s `ZOD-ARCH-01` notes |
+| `SCH-03` (types derived) | `BFF-07` (kept, as the client's case); `ELYSIA-TYPE-01`; `ZOD-ARCH-01`; `contract`'s `references/shape.md` § 5 |
+| `SCH-04` (one source) | `ZOD-ARCH-01`; `DRZ-ZOD-01`; `contract`'s `references/placement.md` § 3 |
+| `SCH-05` (contract entry) | `DF-MONO-01`; `contract`'s `references/placement.md` § 2 |
+| `SCH-06`, `SCH-07` (allow-lists) | `DRZ-ZOD-03`; `contract`'s `references/shape.md` §§ 2-3 |
+| `SCH-08` (value and transport) | `DRZ-ZOD-04`; `contract`'s `references/placement.md` § 3 row 2 and `shape.md` § 2 |
+| `SCH-09` (drift test) | [Feature Architecture Mental Model](feature-architecture-mental-model.md) "Contract drift"; `contract`'s `references/proofs.md` |
+| `SCH-10` (add, never narrow) | `contract`'s `references/shape.md` § 6 |
+
+The skill `contract` is now `schema-write`; `schema-review` is new.
+
+##### What a project must change
+
+1. Add the line "Schemas: tc96 Schema First 1.0.0" to `ARCHITECTURE.md`.
+2. Findings and plans cite `SCH-05` for `DF-MONO-01`; the old ID stays valid with the same meaning.
+3. A project doc that restates where a schema lives or how it derives replaces the text with a link to this note §§ 2-4.
 
 ---
 

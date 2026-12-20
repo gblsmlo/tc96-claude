@@ -45,7 +45,7 @@ def main():
                 "hookEventName": "PreToolUse",
                 "permissionDecision": "deny",
                 "permissionDecisionReason": f"Blocked: the database URL points at `{host}`, which is not a local host. "
-                "Rule DRZ-MIG-08 (plugins/tc96/docs/drizzle/drizzle-migrations.md). "
+                "Rule DRZ-MIG-08 (plugins/tc96/docs/stack/drizzle/drizzle-migrations.md). "
                 "Fix: use a local database (localhost, a compose service), or hand the command "
                 "back to the person to run against the remote one.",
             }}))

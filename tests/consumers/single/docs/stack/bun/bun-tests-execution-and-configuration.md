@@ -1,5 +1,6 @@
 ---
 titulo: Bun - Tests - Execution and Configuration
+kind: guide
 description: How the bun test runner finds files, filters what runs and reads bunfig.toml, plus the environment it imposes.
 tags:
   - bun
@@ -14,8 +15,8 @@ docs:
   - https://bun.com/docs/test/writing-tests
   - https://bun.com/blog/bun-v1.4
 version: 1.0.0
-origin: tc96 plugin 0.9.0, docs/bun/bun-tests-execution-and-configuration.md
-local-changes: none
+origin: tc96-claude
+local-changes: []
 defines: BUN-TEST
 ---
 

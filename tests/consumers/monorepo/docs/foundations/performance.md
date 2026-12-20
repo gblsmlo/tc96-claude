@@ -1,15 +1,16 @@
 ---
 title: Performance
+kind: foundation
 version: 1.0.0
-origin: tc96 templates, written for the foundations
-local-changes: none
 description: "What performance is measured by (Core Web Vitals for pages, latency percentiles for services), budgets, where they are measured, and the PERF-* rules."
+origin: tc96-claude
+local-changes: []
 defines: PERF
 ---
 # Performance
 
-This project's budgets and their current values: [`../OPERATIONS.md`](../OPERATIONS.md),
-"Performance budgets". Its grade: [`../QUALITY_SCORE.md`](../QUALITY_SCORE.md).
+A project's budgets and their current values: `OPERATIONS.md`,
+"Performance budgets". Its grade: `QUALITY_SCORE.md`.
 
 ## 1. What is measured
 

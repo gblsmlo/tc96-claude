@@ -4,7 +4,7 @@ Status: planned · Domain: ... · PR: —
 
 ## Sentence
 
-<!-- Who can do what, and how we know it is done. What makes it a feature: docs/foundations/architecture.md § 2, "Is it a feature?". -->
+<!-- Who can do what, and how we know it is done. What makes it a feature: docs/foundations/feature-architecture.md § 2, "Is it a feature?". -->
 
 ## Acceptance criteria
 

@@ -1,10 +1,10 @@
 ---
 title: Writing
 kind: foundation
-description: "How every doc, skill, agent, hook message and tool description of this project is written so Claude finds it by search and reads it without the rest: frontmatter, stable IDs, self-contained sections, one term per concept, sizes, descriptions and error messages. Read before writing any of them."
+description: "How every doc, skill, agent, hook message and tool description of this repository is written so Claude finds it by search and reads it without the rest: frontmatter, stable IDs, self-contained sections, one term per concept, sizes, descriptions and error messages. Read before writing any of them."
 version: 1.0.0
-origin: tc96-claude docs/foundations/writing.md 1.0.0
-local-changes: none
+origin: tc96-claude
+local-changes: []
 defines: WRITE
 aliases:
   - style guide
@@ -19,6 +19,7 @@ aliases:
 2. Frontmatter of a doc
 3. Shapes of a description and of an error
 4. Sources
+5. History
 
 ## 1. Rules (`WRITE-*`)
 
@@ -30,7 +31,7 @@ aliases:
   never renumbered or reused; a removed rule keeps its line as "Removed in
   x.y.z".
 - **`WRITE-04`** Normative words (must, never, always, only) appear only where
-  a rule is defined (a foundation, a tool guide or a skill's rules catalog), on
+  a rule is defined (a foundation, a stack guide or a skill's rules catalog), on
   a line with an ID. Everything else describes and cites.
 - **`WRITE-05`** One term per concept, fixed in the [glossary](glossary.md). A synonym goes in
   `aliases`, never loose in the text.
@@ -50,9 +51,8 @@ aliases:
   failed, the rule ID, the doc that defines it, and how to fix it.
 - **`WRITE-11`** A claim taken from outside this repository links its source. A
   conclusion drawn from it is labeled "Inference:" with what supports it.
-- **`WRITE-12`** One language per corpus. This project's docs are in one
-  language, English by default; changing it is a decision record
-  ([`documentation.md`](documentation.md) § 5).
+- **`WRITE-12`** One language per corpus, English by default. Changing it is a
+  decision record ([`README.md`](../README.md) § 5).
 
 ## 2. Frontmatter of a doc
 
@@ -62,8 +62,8 @@ title: Data Flow
 kind: foundation        # foundation | map | guide | capability | spec | decision
 description: "What it covers and when to read it, in one or two sentences."
 version: 1.1.0          # foundations and guides
-origin: tc96-claude docs/foundations/writing.md 1.0.0   # where the copy came from
-local-changes: []       # decisions that changed this copy
+origin: tc96-claude     # where this doc came from
+local-changes: []       # decisions that changed this doc
 applies-to: all         # maps and specs: which apps or packages
 defines: DF             # prefixes this doc defines
 rules: [ARCH]           # prefixes it cites
@@ -98,3 +98,16 @@ correct call>.
   descriptions written for a new teammate, actionable errors.
 - [Contextual Retrieval](https://www.anthropic.com/news/contextual-retrieval):
   a chunk without its context is not found; the reason for `WRITE-01`.
+
+## 5. History
+
+Each entry says what changed and what a project must change to follow it.
+
+### 1.0.0
+
+First version: how docs, skill and agent descriptions and error messages are written so they are found by search and read on their own.
+
+#### What a project must change
+
+1. Give each doc the frontmatter of § 2.
+2. Nothing in code.

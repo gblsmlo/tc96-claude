@@ -14,7 +14,7 @@ Capabilities and the edges between them:
 | App | Kind | Entry kinds (HTTP, jobs, webhooks, screens) | Serves whom | Capabilities it serves | AGENTS.md |
 |---|---|---|---|---|---|
 
-Inside a server app: [Feature Architecture § 8.1](foundations/architecture.md#81-server-app-appsapi-appsworker);
+Inside a server app: [Feature Architecture § 8.1](foundations/feature-architecture.md#81-server-app-appsapi-appsworker);
 the route and its refusal map: [Data Flow, monorepo § 5](foundations/data-flow-monorepo.md#5-the-api-route-and-its-refusal-map).
 Inside a client app: [FRONTEND.md](FRONTEND.md).
 
@@ -39,11 +39,11 @@ Inside a client app: [FRONTEND.md](FRONTEND.md).
 
 | Scale | Governing tree | Here |
 |---|---|---|
-| `apps/` and `packages/` | [§ 7, "The tree"](foundations/architecture.md#the-tree) | as the governing tree |
-| `packages/core/<c>` | [§ 7, "A capability package"](foundations/architecture.md#a-capability-package) | as the governing tree |
-| server app `src/` | [§ 8.1](foundations/architecture.md#81-server-app-appsapi-appsworker) | capability folder `features/<c>/`; slice files `<c>.routes.ts` and `<c>.refusals.ts`, with the contract in `packages/core/<c>` |
-| client app `src/` | [§ 8.2](foundations/architecture.md#82-client-app-appsweb-appsadmin) | data folder `features/<c>/lib/`; router files in `src/pages/` (`src/routes/` with TanStack Router); schemas: the contract from `core`, and a form's own schema; state: the layout's store |
-| the rest | [§ 17](foundations/architecture.md#17-the-documented-folder-trees) | ... |
+| `apps/` and `packages/` | [§ 7, "The tree"](foundations/feature-architecture.md#the-tree) | as the governing tree |
+| `packages/core/<c>` | [§ 7, "A capability package"](foundations/feature-architecture.md#a-capability-package) | as the governing tree |
+| server app `src/` | [§ 8.1](foundations/feature-architecture.md#81-server-app-appsapi-appsworker) | capability folder `features/<c>/`; slice files `<c>.routes.ts` and `<c>.refusals.ts`, with the contract in `packages/core/<c>` |
+| client app `src/` | [§ 8.2](foundations/feature-architecture.md#82-client-app-appsweb-appsadmin) | data folder `features/<c>/lib/`; router files in `src/pages/` (`src/routes/` with TanStack Router); schemas: the contract from `core`, and a form's own schema; state: the layout's store |
+| the rest | [§ 17](foundations/feature-architecture-example.md#17-the-documented-folder-trees) | ... |
 
 ## Decisions in force
 

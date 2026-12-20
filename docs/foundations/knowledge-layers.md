@@ -2,7 +2,7 @@
 title: Knowledge Layers
 kind: foundation
 description: "Which layer of the harness holds what (docs, AGENTS.md, skills, agents, tools, hooks, references), where a normative rule is defined, which layer wins a conflict and how docs are found. Read before writing or changing a doc, skill, agent, hook or MCP tool."
-version: 1.0.0
+version: 1.1.1
 origin: tc96-claude
 local-changes: []
 defines: KNOW
@@ -39,14 +39,18 @@ order for everything else.
 
 | Layer | Its job | Defines rules | Lives in |
 | --- | --- | --- | --- |
-| Knowledge | What the project decided and why | Yes: foundations, for the disciplines the project owns | `docs/` of the project; `docs/foundations/` of this repository for the harness |
+| Foundation | The rules and reasons of one discipline | Yes | origin: `plugins/tc96/docs/foundations/`; projection: a project's `docs/foundations/` |
+| Stack guide | How one tool applies the disciplines | Yes, for that tool's prefixes | origin: `plugins/tc96/docs/stack/<tool>/`; projection: a project's `docs/stack/<tool>/` |
+| Map | Where one project applies a rule | No | a project's `ARCHITECTURE.md` and `docs/*.md`; here, `templates/` |
 | Index | Where each thing is, and the precedence | No | `AGENTS.md` (`CLAUDE.md` only imports it) |
-| Tool guide | The rules of one tool | Yes, for that tool's prefixes | `plugins/tc96/docs/<tool>/`; a project's `docs/stack/<tool>/` |
 | Skill | How to do one task | Only in its rules catalog (`references/rules.md`), see `KNOW-01` | `plugins/tc96/skills/` |
 | Agent | Who does a task and what it returns | No: cites rule IDs | `plugins/tc96/agents/`, `home/agents/` |
 | Tool (MCP) | A contract between the agent and a system | No | `plugins/tc96/.mcp.json` and its servers |
 | Hook | Makes a rule happen every time | No: enforces a rule ID | `plugins/tc96/hooks/` |
 | Reference | External material (a library, a spec) | No | the plugin's reference folders |
+
+This document is the one exception to the table: it is about this repository's
+own folders, so it lives in `docs/foundations/` and has no projection.
 
 ## 3. Rules (`KNOW-*`)
 
@@ -54,24 +58,23 @@ order for everything else.
   (`PREFIX-NN`), in one of three homes. Each home declares the prefixes it
   defines in its frontmatter as `defines:`.
   - A foundation: a discipline the project owns (`ARCH`, `DF`, `SCH`, `DOC`).
-  - A tool guide: the rules of one tool (`REACT-BP`, `TSR-NAV`), in the plugin's
-    `docs/<tool>/` or a project's `docs/stack/<tool>/`.
+  - A stack guide: the rules of one tool (`REACT-BP`, `TSR-NAV`), in the
+    plugin's `docs/stack/<tool>/` or a project's `docs/stack/<tool>/`.
   - A skill's rules catalog, `references/rules.md`: only a rule that this skill
-    alone applies and no tool guide covers (`CI`).
+    alone applies and no stack guide covers (`CI`).
 
   Every other file cites the ID. An index such as `id-map.md` routes an ID to
   its definition and never copies the rule text.
-- **`KNOW-02`** Inside a project, the project's own foundation is the source of
-  a rule. The plugin's copy of a foundation is read only when the project has
-  none. A project's own guide in `docs/stack/` wins over the plugin's tool guide
-  for the same prefix.
+- **`KNOW-02`** Inside a project, the project's projection is the source of a
+  rule. A skill reads `docs/<path>` in the project and reads the same path
+  under the plugin's `docs/` only when the project has no such file.
 - **`KNOW-03`** A skill or agent lists the prefixes it cites in its frontmatter
   as `rules:`, each with a major version range (`ARCH@^1`). Its first step reads
   those docs from the project. `defines:` is only for the catalog case of
   `KNOW-01`.
 - **`KNOW-04`** When the project's foundation has another major version, or its
   `local-changes` touches a rule the skill applies, the skill follows the
-  project and reports the divergence. It never applies its own copy silently.
+  project and reports the divergence. It never applies the plugin's origin silently.
 - **`KNOW-05`** A conflict is removed, not arbitrated: the change that makes two
   layers disagree also fixes the one that loses under § 4, in the same commit.
 - **`KNOW-06`** What must happen every time is a hook or a permission, not an
@@ -85,10 +88,18 @@ order for everything else.
   `service_resource_action`; answers concisely by default; and its errors say
   how to fix the call.
 - **`KNOW-10`** Reference material, the external material in the reference
-  folders and not the tool guides, is never normative. A rule taken from it is
-  written into a foundation or a tool guide, with the reference as its source.
+  folders and not the stack guides, is never normative. A rule taken from it is
+  written into a foundation or a stack guide, with the reference as its source.
 - **`KNOW-11`** `bin/validate.sh` fails when a skill, agent or hook cites a rule
   ID that none of the homes of `KNOW-01` defines. Status: enforced by `bin/validate.sh`.
+- **`KNOW-12`** A doc has one tracked position in this repository: its origin
+  under `plugins/tc96/docs/`. A project's `docs/foundations/` and `docs/stack/`
+  are projections, written by `bin/new-project.sh` from the paths listed in
+  `templates/base/knowledge.txt`, byte-identical to the origin on the day they
+  are written. `templates/` holds maps only. Status: enforced by `bin/validate.sh`.
+- **`KNOW-13`** The plugin's `docs/` and a project's `docs/` share one layout,
+  so a relative link and a file name are the same in both. An origin links only
+  to files under `plugins/tc96/docs/` or to public pages.
 
 ## 4. Precedence
 
@@ -98,10 +109,10 @@ When two sources still disagree, the higher one wins:
 2. Hooks and permissions: they are mechanical, Claude does not choose.
 3. The project's foundation, on what it defines, local changes included.
 4. The project's stack guides, maps, capability docs and specs: the more
-   specific wins (`DOC-*` § 3 of the project's `documentation.md`).
-5. A skill or agent procedure, the plugin's tool guides and skill rule
+   specific wins (`DOC-*` § 3 of the project's `docs/README.md`).
+5. A skill or agent procedure, the plugin's stack guides and skill rule
    catalogs.
-6. Reference material and the plugin's copy of a foundation.
+6. Reference material and the plugin's origin of a foundation.
 
 The project's `AGENTS.md` states this order; it is the only place outside this
 foundation that repeats it.
@@ -118,7 +129,7 @@ foundation that repeats it.
   about 2 MB. Inference: about 110 k, 100 k and 500 k tokens, at 4 characters
   per token. No single read needs all of it, so search is enough.
 - Therefore docs are written to be found by search: the rules in
-  [writing.md](writing.md) (stable IDs, self-contained sections, one term per
+  [writing.md](../../plugins/tc96/docs/foundations/writing.md) (stable IDs, self-contained sections, one term per
   concept, frontmatter `description`).
 - If a corpus ever outgrows context and gets an index, chunks carry their own
   context: Anthropic's contextual retrieval prepends 50–100 tokens of
@@ -131,9 +142,9 @@ foundation that repeats it.
 Found on 2026-12-19 in the tc96 plugin source; each is fixed by the change that
 applies this foundation to the plugin.
 
-- The `feature-architecture` skill names the plugin's copy of Feature
+- The `feature-architecture` skill names the plugin's origin of Feature
   Architecture its "single source of truth" (`docs:` frontmatter), while each
-  project now owns a copy that may change. Breaks `KNOW-02` and `KNOW-03`.
+  project owns a projection that may change. Breaks `KNOW-02` and `KNOW-03`.
 - The plugin's reference folder is in Portuguese while docs and skills are in
   English. Breaks `WRITE-12`.
 - The plugin defines some rules twice (summary docs repeat their leaves, two

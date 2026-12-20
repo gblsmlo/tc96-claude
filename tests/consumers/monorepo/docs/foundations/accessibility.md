@@ -1,16 +1,17 @@
 ---
 title: Accessibility
+kind: foundation
 version: 1.0.0
-origin: tc96 templates, written for the foundations
-local-changes: none
 description: "The accessibility target (WCAG 2.2 AA), what is checked automatically and what by hand, and the A11Y-* rules."
+origin: tc96-claude
+local-changes: []
 defines: A11Y
 ---
 # Accessibility
 
-Where this project checks it and its exceptions: [`../TESTING.md`](../TESTING.md),
-"Accessibility evaluations", and [`../STORYBOOK.md`](../STORYBOOK.md),
-"Accessibility exceptions". Its grade: [`../QUALITY_SCORE.md`](../QUALITY_SCORE.md).
+Where a project checks it and its exceptions: `TESTING.md`,
+"Accessibility evaluations", and `STORYBOOK.md`,
+"Accessibility exceptions". Its grade: `QUALITY_SCORE.md`.
 
 ## 1. Target
 

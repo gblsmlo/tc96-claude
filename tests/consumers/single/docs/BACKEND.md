@@ -13,7 +13,7 @@ Status: draft · Applies to: ...
 
 ## Layers
 
-<!-- Where each role lives in this app. Roles: foundations/data-flow.md § 2; folder tree of a server app: foundations/architecture.md § 8.1. -->
+<!-- Where each role lives in this app. Roles: foundations/data-flow.md § 2; folder tree of a server app: foundations/feature-architecture.md § 8.1. -->
 
 | Role | Lives in |
 |---|---|
@@ -43,4 +43,4 @@ Status: draft · Applies to: ...
 |---|---|
 | Layers, contract, refusals, idempotency, version | [Data Flow](foundations/data-flow.md) |
 | Where each schema lives and what derives from it | [Schema First](foundations/schema-first.md) |
-| Server app tree | [Feature Architecture § 8.1](foundations/architecture.md#81-server-app-appsapi-appsworker) |
+| Server app tree | [Feature Architecture § 8.1](foundations/feature-architecture.md#81-server-app-appsapi-appsworker) |

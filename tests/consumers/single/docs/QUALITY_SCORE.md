@@ -23,13 +23,13 @@ Status: draft · Applies to: ...
 | Dimension | Evidence | Source |
 |---|---|---|
 | Tests | ... | [TESTING.md](TESTING.md) |
-| Boundaries | ... | [Feature Architecture § 13](foundations/architecture.md#13-enforcement) |
+| Boundaries | ... | [Feature Architecture § 13](foundations/feature-architecture.md#13-enforcement) |
 | Code health | ... | ... |
 | Security | ... | [SECURITY.md](SECURITY.md) |
 | Reliability | ... | [RELIABILITY.md](RELIABILITY.md) |
 | Performance | ... | [foundations/performance.md](foundations/performance.md) |
 | Accessibility | ... | [foundations/accessibility.md](foundations/accessibility.md) |
-| Documentation | ... | [foundations/documentation.md](foundations/documentation.md) |
+| Documentation | ... | [README.md](README.md) |
 | Delivery | ... | [OPERATIONS.md](OPERATIONS.md) |
 
 ## Registries

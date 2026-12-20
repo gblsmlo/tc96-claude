@@ -63,12 +63,28 @@ check_plugin() {
   fi
 }
 
+# $1: installed project; $2: its name.
+check_projection() {
+  local rel bad=0
+  while IFS= read -r rel; do
+    [ -n "$rel" ] || continue
+    if ! cmp -s "$PLUGIN_DIR/docs/$rel" "$1/docs/$rel"; then
+      report fail "$2: docs/$rel differs from plugins/tc96/docs/$rel"
+      bad=1
+      FAILED=1
+    fi
+  done <"$REPO_DIR/templates/base/knowledge.txt"
+  [ "$bad" -eq 0 ] && report ok "$2: knowledge.txt files match plugins/tc96/docs/"
+  return 0
+}
+
 # $1: consumer name; the rest: bin/new-project.sh options.
 check_consumer() {
   local name="$1" dir="$WORK/$1" expected="$CONSUMERS/$1"
   shift
   mkdir -p "$dir"
   "$NEW_PROJECT" --target "$dir" "$@" >/dev/null
+  check_projection "$dir" "$name"
   if [ "$UPDATE" -eq 1 ]; then
     rm -rf "$expected"
     mkdir -p "$CONSUMERS"

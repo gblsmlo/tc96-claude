@@ -35,7 +35,7 @@ tc96-claude/
 │       ├── commands/             # slash commands, one <name>.md each
 │       ├── hooks/                # hooks.json + the scripts it calls
 │       ├── .mcp.json             # MCP servers the plugin starts
-│       ├── docs/                 # reference material the skills link to
+│       ├── docs/                 # the origin of every foundation and stack guide (KNOW-12)
 │       ├── evals/                # cases for claude plugin eval
 │       └── README.md
 ├── home/                         # linked into ~/.claude
@@ -47,10 +47,10 @@ tc96-claude/
 │   └── <hostname>.settings.json
 ├── templates/                    # files a new project starts with
 │   ├── base/                     # every project: CLAUDE.md, .claude/settings.json, docs/
+│   │   ├── knowledge.txt         # plugin docs every new project receives, one path per line
 │   │   └── docs/
-│   │       ├── README.md         # index of the docs/ template structure
-│   │       ├── foundations/      # the disciplines, copied into each project
-│   │       ├── stack/            # how each tool applies them
+│   │       ├── foundations/      # README.md only: the foundations in force; the files are projected
+│   │       ├── stack/            # README.md only: the tools in use; the guides are projected
 │   │       └── decisions/        # decision records
 │   ├── single/                   # added on top of base for a single app: AGENTS.md,
 │   │                             #   ARCHITECTURE.md, BACKEND.md, specs/
@@ -61,7 +61,7 @@ tc96-claude/
 │   ├── install.sh                # links home/, writes settings, installs plugin
 │   ├── new-project.sh            # copies templates/ into a project
 │   ├── doctor.sh                 # checks this machine against the repo
-│   ├── validate.sh               # the gate: JSON, skills, agents, links, rule IDs, shell, manifests
+│   ├── validate.sh               # the gate: JSON, skills, agents, links, rule IDs, templates, docs manifest, shell, manifests
 │   └── lib.sh                    # shared by install.sh and doctor.sh
 ├── tests/
 │   ├── smoke.sh                  # installs each consumer project and checks it
@@ -69,7 +69,7 @@ tc96-claude/
 │       ├── single/               # what new-project.sh must produce for a single app
 │       └── monorepo/             # ... for --monorepo --capability=billing
 ├── docs/
-│   ├── foundations/              # rules the harness itself follows: KNOW-*, WRITE-*
+│   ├── foundations/              # the rules of this repository's own layout: KNOW-*
 │   └── reviews/                  # reviews pending or done, one file each
 ├── .github/workflows/validate.yml
 ├── AGENTS.md                     # rules for agents working in this repo
@@ -99,37 +99,10 @@ tc96-claude/
 | Install or check logic                        | `bin/`                              |
 | What a consumer project must end up with      | `tests/consumers/` (via `--update`) |
 | Rule on how the harness writes or layers knowledge | `docs/foundations/`          |
-| Discipline, or tool guide, that the plugin and projects share | `plugins/tc96/docs/`, then its copy in `templates/base/docs/` |
-| Discipline that only projects have            | `templates/base/docs/foundations/`  |
+| A discipline: its rules and reasons           | `plugins/tc96/docs/foundations/`    |
+| How one tool applies the disciplines          | `plugins/tc96/docs/stack/<tool>/`   |
+| Which docs every new project receives         | `templates/base/knowledge.txt`      |
 | A project's own choices (capabilities, apps, names) | `templates/single/`, `monorepo/`, `capability/` |
-
-### Doc layers
-
-Each doc is written in one place, its origin; every other place cites it or
-holds a copy of it. Each layer gets what its reader uses, and nothing it
-repeats.
-
-| Layer | Folder | Read by | Holds |
-| --- | --- | --- | --- |
-| Harness | `docs/foundations/` | whoever changes this repository | how the harness layers and writes knowledge (`KNOW-*`, `WRITE-*`) |
-| Discipline origin | `plugins/tc96/docs/<discipline>/` (architecture, data-flow, schema-first) | skills and agents, on any machine | the rules of a discipline and their reasons |
-| Tool guide origin | `plugins/tc96/docs/<tool>/` (react, tanstack, zod, drizzle, elysia, bun, testing) | skills and agents | how one tool applies the disciplines |
-| Project foundation | `templates/base/docs/foundations/` | the project, once created | a copy of each discipline origin, plus the disciplines only projects have (testing, accessibility, performance, documentation) |
-| Project stack | `templates/base/docs/stack/` | the project | a copy of the tool guides the project uses |
-| Structure template | `templates/single/`, `monorepo/`, `capability/` | the project | the project's own choices, and an index of the rule IDs that points to its foundations |
-
-Barriers between the layers:
-
-- A discipline is written at its origin. Its copy in `templates/` changes in
-  the same commit, and differs from the origin only by links and frontmatter
-  (`KNOW-05`).
-- A structure template cites rule IDs and section numbers; the rule text stays
-  in the foundation (`KNOW-01`, `KNOW-07`).
-- A procedure (order of decisions, self-check, finding format) belongs to a
-  skill or agent, which cites the IDs it applies.
-- A check a machine runs (lint, typecheck, `bin/validate.sh`) holds the
-  enforcement; the tool guide says how to set it up (`KNOW-06`).
-- Inside a created project, its copy wins over the plugin's (`KNOW-02`).
 
 ## Rules
 
@@ -146,16 +119,19 @@ Barriers between the layers:
 
 Path: `docs/foundations/`
 
-- A normative rule is defined once, in a foundation, a tool guide or a skill's
+- A normative rule is defined once, in a foundation, a stack guide or a skill's
   rules catalog, each declaring its prefixes in `defines:`. Skills, agents and
   hooks cite the ID and never restate the rule
   ([`KNOW-01`](docs/foundations/knowledge-layers.md)).
-- Inside a project, the project's foundation wins over the plugin's copy; a
+- A doc has one tracked position, its origin under `plugins/tc96/docs/`; a
+  project's `docs/foundations/` and `docs/stack/` are projections of it
+  (`KNOW-12`, `KNOW-13`).
+- Inside a project, the project's projection wins over the plugin's origin; a
   skill that finds a different major version follows the project and reports
   it (`KNOW-02` to `KNOW-04`).
 - What must happen every time is a hook, not an instruction (`KNOW-06`).
 - Docs, descriptions and error messages follow
-  [Writing](docs/foundations/writing.md) (`WRITE-*`).
+  [Writing](plugins/tc96/docs/foundations/writing.md) (`WRITE-*`).
 
 ### Plugin
 
@@ -234,16 +210,20 @@ Path: `templates/`
   `single/` and one in `monorepo/`, and none in `base/`. `monorepo/` also holds what only a
   monorepo has. `capability/` is one capability, with `__c__` in paths and
   `{{c}}` in text replaced by its key.
-- `base/docs/README.md` lists every file of `base/`, `single/` and
-  `monorepo/`; a file
-  added or removed there changes the index in the same commit.
+- `plugins/tc96/docs/README.md` (projected to `docs/README.md`) names every
+  file of `base/`, `single/` and `monorepo/` in its layout trees; a file added
+  or removed there changes the index in the same commit.
 - A consumer project is self-contained: a template links only to files the
-  project will have, or to public pages. The disciplines a project follows
-  are copied into `base/docs/foundations/`, and the guides of each tool into
-  `base/docs/stack/`, each with `version`, `origin` and `local-changes` in its
-  frontmatter. From then on the project owns its copy and changes it through
-  a decision record. `bin/validate.sh` fails on a relative link, in a
-  template or a consumer, whose file does not exist.
+  project will have, or to public pages. The foundations and stack guides a
+  project follows are projected from `plugins/tc96/docs/` into its
+  `docs/foundations/` and `docs/stack/` by `bin/new-project.sh`, from the
+  paths in `base/knowledge.txt`; each carries `version`, `origin` and
+  `local-changes` in its frontmatter. `base/docs/foundations/` and
+  `base/docs/stack/` hold only their `README.md`, a map of what is in force.
+  From then on the project owns its
+  projection and changes it through a decision record. `bin/validate.sh`
+  fails on a relative link, in a template or a consumer, whose file does not
+  exist.
 
 ### Scripts
 
@@ -324,13 +304,13 @@ One more capability later:
 
 Existing files are kept unless `--force`; `--dry-run` previews and
 `--target <dir>` picks another folder. Then fill in `AGENTS.md` and the docs,
-following `docs/README.md`.
+following `docs/README.md` (from `plugins/tc96/docs/README.md`).
 
 ## Changing the harness
 
 | Task                                      | Command                           | Expected time    |
 | ----------------------------------------- | --------------------------------- | ---------------- |
-| Validate JSON, skills, links, rule IDs, shell, manifests | `bin/validate.sh`                 | under 30 s       |
+| Validate JSON, skills, links, rule IDs, one definer per ID, templates, the docs manifest, shell, manifests | `bin/validate.sh`                 | under 30 s       |
 | Preview the install                       | `bin/install.sh --dry-run`        | under 5 s        |
 | Install on this machine                   | `bin/install.sh`                  | under 30 s       |
 | Check this machine                        | `bin/doctor.sh`                   | under 10 s       |

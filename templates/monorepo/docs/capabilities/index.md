@@ -12,5 +12,5 @@
 | Consumer | Owner | Through (port or door) | What | Consumers of the owner |
 |---|---|---|---|---|
 
-Definitions: [Feature Architecture § 2](../foundations/architecture.md#2-capability-and-feature),
-[§ 10](../foundations/architecture.md#10-one-capability-reaching-another).
+Definitions: [Feature Architecture § 2](../foundations/feature-architecture.md#2-capability-and-feature),
+[§ 10](../foundations/feature-architecture.md#10-one-capability-reaching-another).
