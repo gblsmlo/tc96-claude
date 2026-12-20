@@ -8,6 +8,17 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Plugin 0.15.0: the stack guides es-toolkit (`ESTK-*`), ts-pattern (`TSP-*`)
+  and type-fest (`TFEST-*`): definition, responsibility, version line,
+  setup from the Bun catalog, and their rules, each checked on es-toolkit
+  1.54.0, ts-pattern 5.9.2, type-fest 6.0.3, TypeScript 7.1.2 and Bun 1.5.0.
+  Projected into every new project. New projects also get
+  `docs/REQUIREMENTS.md` (versions of the runtime, tools and libraries, and
+  the compiler options, `exactOptionalPropertyTypes` included), pointed to by
+  `AGENTS.md`. Data Flow 1.1.1: `DF-09` is verified by `match().exhaustive()`
+  (`TSP-01`) or an exhaustive switch. Bun guide 2.0.2: the tsconfig of its
+  setup sets `exactOptionalPropertyTypes`.
+
 - Plugin 0.14.0: the skill `git-ship` (commits as Conventional Commits and
   opens the PR, `--for agent|human`; `CC-*` and `GH-*` rules, three hooks). A
   release tag is `vX.Y.Z`, with no prefix (`GH-11`).

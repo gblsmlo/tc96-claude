@@ -1,7 +1,7 @@
 ---
 title: Data Flow
 kind: foundation
-version: 1.1.0
+version: 1.1.1
 aliases:
   - Fluxo de dados
   - Data flow foundations
@@ -370,7 +370,7 @@ A finding cites the ID, the file and the line. It does not paraphrase the rule.
 | `DF-06` | Every write **MUST** carry an idempotency key created once per intent, before the first attempt; every attempt of that intent carries the same key. | critical | test |
 | `DF-07` | The service **MUST** apply a key once: the key and the write are stored in one transaction, and a repeat gets the stored answer. | critical | integration test (same key twice, one effect) |
 | `DF-08` | Every call **MUST** end in one of three classes: value, declared refusal, failure. No other shape crosses the boundary. | critical | typecheck |
-| `DF-09` | The refusals of a command are a closed list declared in its contract, and the screen **MUST** have one reaction for each. | high | typecheck (exhaustive switch), review |
+| `DF-09` | The refusals of a command are a closed list declared in its contract, and the screen **MUST** have one reaction for each. | high | typecheck (`match().exhaustive()`, `TSP-01`, or an exhaustive switch), review |
 | `DF-10` | Every optimistic state **MUST** end replaced by the server's or rolled back; it is never left pending. | critical | test (each outcome) |
 | `DF-11` | An answer whose version is older than the one shown **MUST** be discarded. | high | unit test |
 | `DF-12` | Only `unavailable` is retried, at one layer, with the same key. A refusal is never retried. | high | review, test |
@@ -488,6 +488,14 @@ A project names the version it follows in its `ARCHITECTURE.md` and updates it w
 ### History
 
 Each entry says what changed and what a project must change to follow it.
+
+#### 1.1.1 — 2026-12-20
+
+The verification of `DF-09` names `match().exhaustive()` of the ts-pattern guide (`TSP-01`) beside the exhaustive switch. No rule changed meaning.
+
+##### What a project must change
+
+Nothing. A project that uses ts-pattern updates the line in `ARCHITECTURE.md` to "Data flow: tc96 Data Flow 1.1.1".
 
 #### 1.1.0 — 2026-12-18
 

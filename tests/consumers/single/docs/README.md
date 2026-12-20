@@ -129,6 +129,9 @@ This file is the foundation for documentation itself (`DOC-*`).
 | [stack/typescript/bun.md](stack/typescript/bun.md) | Bun, `bun test` | runtime, packages, build and deploy, and the setup of `bun test`; its test rules are in the skill `bun-test` | `BUN-*` |
 | [stack/react/react-feature-folder.md](stack/react/react-feature-folder.md) | React | a client capability folder: barrel, aliases, the route composes | `REACT-ARCH-*` |
 | [stack/typescript/tanstack-router.md](stack/typescript/tanstack-router.md) | TanStack Router | routes, navigation, query params as state, loaders; its rules are in the skill `tanstack-router` | none |
+| [stack/typescript/es-toolkit.md](stack/typescript/es-toolkit.md) | es-toolkit | generic helpers instead of lodash; moving off lodash | `ESTK-*` |
+| [stack/typescript/ts-pattern.md](stack/typescript/ts-pattern.md) | ts-pattern | consuming a closed union (a Result, refusals) with `match().exhaustive()` | `TSP-*` |
+| [stack/typescript/type-fest.md](stack/typescript/type-fest.md) | type-fest | utility types and the compiler options they need | `TFEST-*` |
 
 ## 7. Layout
 
@@ -152,6 +155,7 @@ docs/
 ├── SECURITY.md            # topics in use; registries
 ├── RELIABILITY.md         # practices in use; registries
 ├── OPERATIONS.md          # environments, config, deploy, rollback, flags, budgets
+├── REQUIREMENTS.md        # versions of the runtime, tools and libraries; compiler options
 ├── specs/
 │   └── _template.md       # one spec per feature: <feature>.md
 ├── decisions/
