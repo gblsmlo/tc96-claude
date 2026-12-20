@@ -1,0 +1,3 @@
+# Eval fixtures import zod, installed only in the sandbox they are copied into.
+[test]
+pathIgnorePatterns = ["plugins/tc96/bench-evals/*/files/**", "plugins/tc96/bench-trigger/*/files/**"]
