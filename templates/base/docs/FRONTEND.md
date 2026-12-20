@@ -61,4 +61,4 @@ Status: draft · Applies to: ...
 | Server functions, queries, mutations, server or client | [Data Flow, BFF](foundations/data-flow-bff.md) |
 | Client app tree | [Feature Architecture § 8.2](foundations/feature-architecture.md#82-client-app-appsweb-appsadmin) |
 | Feature folder: barrel, aliases, the route composes | [React feature folder](stack/react/react-feature-folder.md) |
-| Query params | [TanStack Router, search params](stack/tanstack/tanstack-router-search-params.md) |
+| Query params | [TanStack Router](stack/typescript/tanstack-router.md), the skill `tanstack-router` (`TSR-SEARCH-*`) |

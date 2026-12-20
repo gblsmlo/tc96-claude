@@ -1,0 +1,20 @@
+[
+  { "query": "add a useQuery for the orders list with a status filter and pagination", "should_trigger": true },
+  { "query": "after saving a todo the list on the dashboard still shows the old title", "should_trigger": true },
+  { "query": "when I open product 2 it shows product 1's details for a second, fix the hook", "should_trigger": true },
+  { "query": "every time I switch back to the tab the whole app refetches, make it stop", "should_trigger": true },
+  { "query": "write an optimistic toggle for the like button with rollback on error", "should_trigger": true },
+  { "query": "our queryFn uses fetch and a 500 ends up rendered as data", "should_trigger": true },
+  { "query": "the spinner never goes away on the search results when the input is empty", "should_trigger": true },
+  { "query": "infinite scroll loads the same page twice when I scroll fast", "should_trigger": true },
+  { "query": "set up QueryClient and HydrationBoundary for SSR in our Vite app", "should_trigger": true },
+  { "query": "the Next button skips page 3 when clicked twice quickly", "should_trigger": true },
+  { "query": "move the user profile fetch from useEffect into react-query", "should_trigger": true },
+  { "query": "after deploying SSR a customer saw another customer's cart", "should_trigger": true },
+  { "query": "review the react-query hooks in this PR", "should_trigger": false },
+  { "query": "add a /settings/billing route with a loader", "should_trigger": false },
+  { "query": "keep the selected tab in the URL so it survives refresh", "should_trigger": false },
+  { "query": "write the zod schema for the order response", "should_trigger": false },
+  { "query": "Eden types the error of api.orders.get as unknown", "should_trigger": false },
+  { "query": "add a drizzle query that lists orders by customer", "should_trigger": false }
+]

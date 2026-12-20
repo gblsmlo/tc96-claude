@@ -22,7 +22,7 @@ comes in.
 | [test-scope.md](test-scope.md) | Bun, Vitest, Biome | scoped local runs, `TEST-08` | 1.0.0 |
 | [typescript/bun.md](typescript/bun.md) | Bun, `bun test` | runtime, packages, build and deploy, `BUN-*`; the setup of unit and integration tests, whose rules are in the skill `bun-test` | 2.0.0 |
 | [react/react-feature-folder.md](react/react-feature-folder.md) | React | a client capability folder, `REACT-ARCH-*` | 1.0.0 |
-| [tanstack/tanstack-router-search-params.md](tanstack/tanstack-router-search-params.md) | TanStack Router | query params as state, `STORAGE.md` | 1.0.0 |
+| [typescript/tanstack-router.md](typescript/tanstack-router.md) | TanStack Router | routes, navigation, query params as state (`STORAGE.md`), loaders; its rules are in the skill `tanstack-router` | 2.0.0 |
 
 Each guide's frontmatter carries `origin` and `local-changes`, as the
 foundations do ([README.md § 5](../README.md#5-changing-a-foundation)).

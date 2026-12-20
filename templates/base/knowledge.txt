@@ -15,4 +15,4 @@ stack/lint-enforcement.md
 stack/test-scope.md
 stack/typescript/bun.md
 stack/react/react-feature-folder.md
-stack/tanstack/tanstack-router-search-params.md
+stack/typescript/tanstack-router.md

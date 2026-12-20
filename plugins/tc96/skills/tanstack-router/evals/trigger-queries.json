@@ -1,0 +1,20 @@
+[
+  { "query": "add a /posts/$postId route with a loader and a not-found screen", "should_trigger": true },
+  { "query": "the settings/profile page renders the layout but the child content never shows", "should_trigger": true },
+  { "query": "keep the table filter and sort in the URL so they survive refresh and back", "should_trigger": true },
+  { "query": "protect everything under /admin so logged-out users go to /login and come back after", "should_trigger": true },
+  { "query": "redirect({ to: '/login' }) in beforeLoad does nothing", "should_trigger": true },
+  { "query": "?page=banana crashes the products list", "should_trigger": true },
+  { "query": "after login the redirect param can send people to any external site", "should_trigger": true },
+  { "query": "the list is stale after a mutation even though react-query shows fresh data in devtools", "should_trigger": true },
+  { "query": "split the dashboard route so its components load lazily", "should_trigger": true },
+  { "query": "our features folder layout does not match the router file convention, how do we map routes", "should_trigger": true },
+  { "query": "after logout the protected page stays on screen until refresh", "should_trigger": true },
+  { "query": "replace the button with onClick navigate by a proper link to the order page", "should_trigger": true },
+  { "query": "audit our routes for open redirects and missing guards", "should_trigger": false },
+  { "query": "add a mutation that creates a comment and refreshes the list", "should_trigger": false },
+  { "query": "add a GET /posts/:id route to the Elysia API", "should_trigger": false },
+  { "query": "write the zod schema for the search filters", "should_trigger": false },
+  { "query": "set up react-router v7 data routers", "should_trigger": false },
+  { "query": "configure bun test with happy-dom", "should_trigger": false }
+]

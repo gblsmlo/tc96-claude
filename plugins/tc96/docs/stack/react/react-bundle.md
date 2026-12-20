@@ -314,7 +314,7 @@ When a principle here collides with a TanStack rule, the TanStack rule wins.
 
 | Principle here | TanStack rule | Resolution |
 | --- | --- | --- |
-| `REACT-BUNDLE-01`, `REACT-BUNDLE-03`: do not await at the root | `TSR-LOAD-01`: data for the first render comes from the `loader` | Critical data stays in the `loader`. Secondary data is not awaited there: it starts without `await` and is read in its own boundary. |
+| `REACT-BUNDLE-01`, `REACT-BUNDLE-03`: do not await at the root | `REACT-EFFECT-06` in `tanstack-router`: data for the first render comes from the `loader` | Critical data stays in the `loader`. Secondary data is not awaited there: it starts without `await` and is read in its own boundary. |
 | `REACT-BUNDLE-04`: split heavy code | `TSR-SPLIT-01`, `TSR-SPLIT-02`, `TSR-SPLIT-06`: the `loader` stays in the critical file, `.lazy.tsx` holds only components, the `loader` is never isolated | Route code is split by `autoCodeSplitting` or `.lazy.tsx`. `lazy` by hand is for components inside a route. |
 | `REACT-BUNDLE-08`: preload on intent | `TSR-NAV-07`: no `preload="render"` in unbounded lists | Links use the router's preload; the hand-written handler is for non-link triggers. |
 | `REACT-BUNDLE-02`: boundary per slow source | `TSQ-SSR-02`: independent suspense queries run serially in one component | Sibling components or `useSuspenseQueries`, as `tanstack-query` says. |

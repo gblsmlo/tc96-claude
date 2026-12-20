@@ -8,6 +8,14 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Plugin 0.9.0: the skills `tanstack-query` (`TSQ-*`, 47 rules) and
+  `tanstack-router` (`TSR-*`, 75 rules), which write and fix, each with its
+  rules in its body, its trigger queries and its `references/examples.md`
+  (one invoices app, checked with `tsr generate`, `tsc --noEmit`,
+  `vite build` and `bun test`); and `tanstack-review`, which
+  reviews or debugs Query and Router code read-only, with probes and a
+  symptom-to-cause table, citing the rules of the other two.
+
 - Plugin 0.8.1: `elysia/references/examples.md` (an app and its Eden
   client) and `bun-test/references/examples.md`, checked with
   `tsc --noEmit` and `bun test`; both skills open the matching section
@@ -69,6 +77,17 @@ follows [Semantic Versioning](https://semver.org/).
   messages).
 
 ### Changed
+
+- Plugin 0.9.0, breaking: the 16 files of `docs/stack/tanstack/` become two
+  guides, `docs/stack/typescript/tanstack-query.md` and
+  `tanstack-router.md` (2.0.0), with definition, responsibility, version
+  line, setup and where the API and the rules are. The rules move into the
+  skills `tanstack-query` and `tanstack-router`; 8 `TSQ-*` and 27 `TSR-*`
+  rules are removed (aliases, mistakes that fail loudly, rules folded into
+  others), each listed in its guide's § 7. Projects get `tanstack-router.md`
+  in place of `tanstack-router-search-params.md`; `STORAGE.md`,
+  `FRONTEND.md` and the stack index point to it. `react-bundle.md` cites
+  `REACT-EFFECT-06` in place of the removed `TSR-LOAD-01`.
 
 - Plugin 0.8.1: the `mono-write` examples follow `DF-MONO-*` and
   `ELYSIA-*`: `@elysia/eden`, a client call that encodes each answer by

@@ -10,7 +10,7 @@ Status: draft · Applies to: ...
 
 | Type | Here | Source |
 |---|---|---|
-| URL: path and query params | ... | [TanStack Router, search params](stack/tanstack/tanstack-router-search-params.md) |
+| URL: path and query params | ... | [TanStack Router](stack/typescript/tanstack-router.md), the skill `tanstack-router` (`TSR-SEARCH-*`) |
 | Memory | ... | ... |
 | Local storage | ... | ... |
 | Session storage | ... | ... |

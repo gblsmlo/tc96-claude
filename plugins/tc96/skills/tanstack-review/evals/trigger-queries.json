@@ -1,0 +1,18 @@
+[
+  { "query": "review the react-query hooks and mutations in this PR", "should_trigger": true },
+  { "query": "audit our TanStack Router routes for guards, search params and loaders", "should_trigger": true },
+  { "query": "why does the orders list not update after I save an order? don't change anything yet", "should_trigger": true },
+  { "query": "check this branch's data fetching for waterfalls and cache key mistakes", "should_trigger": true },
+  { "query": "is our post-login redirect safe? look at the router code", "should_trigger": true },
+  { "query": "find out why the whole app refetches on every window focus", "should_trigger": true },
+  { "query": "the filter resets when users press back, figure out where the state lives", "should_trigger": true },
+  { "query": "review src/routes and src/features/*/queries before release", "should_trigger": true },
+  { "query": "one tester saw another tester's profile after SSR, investigate the query client", "should_trigger": true },
+  { "query": "does this PR follow our TSQ and TSR rules?", "should_trigger": true },
+  { "query": "add an optimistic update to the like button", "should_trigger": false },
+  { "query": "create a /reports/$reportId route with a loader", "should_trigger": false },
+  { "query": "review the Elysia routes for missing auth", "should_trigger": false },
+  { "query": "review these zod schemas", "should_trigger": false },
+  { "query": "audit the monorepo boundaries between apps and packages", "should_trigger": false },
+  { "query": "explain what staleTime means", "should_trigger": false }
+]
