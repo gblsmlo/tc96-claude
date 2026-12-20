@@ -1,6 +1,6 @@
 ---
 name: drizzle-schema
-description: Declares or changes a Drizzle ORM PostgreSQL schema (tables, columns, indexes, enums, relations), wires the client and makes a reviewed drizzle-kit migration. Not for reads, writes, Zod or reviews (no skill).
+description: Declares or changes a Drizzle ORM PostgreSQL schema (tables, columns, indexes, enums, relations), wires the client and makes a reviewed drizzle-kit migration. Not for reads and single writes (drizzle-query), transactions (drizzle-transaction), Zod from a table (drizzle-zod) or reviews (no skill).
 tags:
   - skill
   - drizzle
@@ -22,13 +22,15 @@ Change a PostgreSQL schema with Drizzle ORM (0.x, 1.x) through a reviewed `drizz
 | File | Holds | Read at |
 | --- | --- | --- |
 | [Drizzle](../../docs/stack/typescript/drizzle.md) | § 3 (1.x); § 4 (official docs); § 6 `DRZ-CORE`, `DRZ-SCHEMA`, `DRZ-REL`; § 7 `DRZ-MIG` | step 1 (§ 3, `DRZ-CORE-01`); steps 2 to 5 |
+| [Examples](references/examples.md) | the code each rule asks for: columns, tables, relations, config, client, `Db`, PGlite test, enum value removed, scripts | steps 3 to 5, the section the change touches |
 
 ## When this skill stops or hands over
 
 | Case | Do |
 | --- | --- |
 | A question only | Answer from the rule section. |
-| A read, a write, Zod from a table, a verdict | No skill: Drizzle §§ 8, 9. |
+| A read or single write; a transaction; Zod from a table | `drizzle-query`; `drizzle-transaction`; `drizzle-zod`. |
+| A verdict on the schema | No skill. |
 | Drizzle missing or another version | The first yes below. |
 | The project is on 1.x | Write the 1.x forms (Drizzle § 3, the official docs); the rules are written for 0.x. |
 | Not PostgreSQL | Say the rules cover PostgreSQL only; stop. |
@@ -67,7 +69,7 @@ Ask once.
    | `casing` | `DRZ-SCHEMA-07` |
    | An index or unique on a non-key column | `DRZ-SCHEMA-08` |
 
-3. **Write** the schema, then relations. No client, config or scripts: add them after the install yes (ask driver and line): `DRZ-CORE-04`, the relations passed to the client, `dialect: 'postgresql'`, scripts `db:generate`, `db:migrate`.
+3. **Write** the schema, then relations, in the shape of the matching section of Examples; a departure the rules or the project require goes under `Open`. No client, config or scripts: add them after the install yes (ask driver and line): `DRZ-CORE-04`, the relations passed to the client, `dialect: 'postgresql'`, scripts `db:generate`, `db:migrate`.
 
 4. **Generate the migration.** `generate` needs no database.
 

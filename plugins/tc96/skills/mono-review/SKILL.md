@@ -28,6 +28,7 @@ The rules live in the project's `docs/`; the plugin's copy under `${CLAUDE_SKILL
 | [Mental model](../../docs/foundations/feature-architecture-mental-model.md) | § 3 the edges, § 4 the public surface | steps 4, 5 |
 | [Data Flow, monorepo](../../docs/foundations/data-flow-monorepo.md) | § 8 the `DF-MONO-*` rows | step 5 |
 | [Schema First](../../docs/foundations/schema-first.md) | § 11 `SCH-05`, `SCH-09` | step 5 |
+| [Examples](../mono-write/references/examples.md) | the code of each node of one feature, the shape a fix names | steps 5 and 6 |
 
 ## When this skill stops or hands over
 
@@ -83,7 +84,7 @@ The rules live in the project's `docs/`; the plugin's copy under `${CLAUDE_SKILL
 
    | Check | How | Passes when |
    | --- | --- | --- |
-   | Findings | each has `file:line`, the line quoted, an ID, its row read, a fix that names the target unit | none without them |
+   | Findings | each has `file:line`, the line quoted, an ID, its row read, a fix that names the target unit in the shape of its section of the examples | none without them |
    | Coverage | every workspace or file of step 2 is in `Findings` or `Pass` | none missing |
    | Read-only | `git status --short` at step 1 and now | the same |
 

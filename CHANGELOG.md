@@ -8,6 +8,23 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Plugin 0.7.0: `zod/references/examples.md` and
+  `drizzle-schema/references/examples.md`: the canonical code of each skill,
+  one section per boundary or schema change, each naming the rules it
+  applies, checked with `tsc --noEmit`, `drizzle-kit generate` and
+  `bun test`. Both skills open the matching section before writing; `zod`
+  2.1.0 compares against it in review mode.
+
+- Plugin 0.7.0: the skills `drizzle-query` (`DRZ-QUERY-*`),
+  `drizzle-transaction` (`DRZ-TX-*`) and `drizzle-zod` (`DRZ-ZOD-*`), each in
+  two modes, write and review, with its rules in its body, its canonical code
+  in `references/examples.md` and its trigger queries.
+- Plugin 0.7.0: `mono-write/references/examples.md`: one feature through one
+  capability vertical, a section per node of the placement table, checked in
+  a bun workspace with `tsc --noEmit`, `drizzle-kit generate` and `bun test`.
+  `mono-write` writes each node in its shape; `mono-review` names it in a
+  finding's fix.
+
 - Plugin 0.5.0: `mono-write` writes one feature inside its capability's
   vertical of a monorepo, and `mono-review` reviews a diff, a capability or
   the whole monorepo against `ARCH`, `ARCH-APP` and `DF-MONO`, read-only.
@@ -48,6 +65,13 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Plugin 0.7.0: `ZOD-SCHEMA-03` writes the staged number as
+  `z.coerce.number<string>()`; the bare form does not type-check as a
+  `.pipe()` target on zod 4.6.7.
+- Plugin 0.7.0: the Drizzle guide 2.1.0 no longer holds `DRZ-QUERY-*`,
+  `DRZ-TX-*` and `DRZ-ZOD-*`; § 8 names the skill of each. `drizzle-schema`,
+  `zod`, the Zod guide, the React guides and Schema First 1.0.4 point to the
+  new skills.
 - Plugin 0.6.0: Drizzle and Zod become one stack guide each,
   `docs/stack/typescript/drizzle.md` (2.0.0) and
   `docs/stack/typescript/zod.md` (3.0.0): definition, responsibility, version

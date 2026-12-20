@@ -1,7 +1,7 @@
 ---
 name: zod
-description: 'Writes, fixes, tests or reviews Zod 4 schemas for request bodies, query strings, env vars, webhooks and forms, against the ZOD-* rules it holds and the SCH-* rules. Use whenever a change, bug or review is about validating or parsing outside input, even if Zod is not named: a flag read wrong ("false" counts as true), blank text turned into 0, unknown fields accepted, a cross-field error on the wrong field, validation that throws instead of returning issues, a ZodError, raw input in logs, tests for rejected input, or "review these schemas". Not for Zod 3 to 4 upgrades (zod-migrate) or schemas generated from a Drizzle table (DRZ-ZOD-*).'
-version: 2.0.0
+description: 'Writes, fixes, tests or reviews Zod 4 schemas for request bodies, query strings, env vars, webhooks and forms, against the ZOD-* rules it holds and the SCH-* rules. Use whenever a change, bug or review is about validating or parsing outside input, even if Zod is not named: a flag read wrong ("false" counts as true), blank text turned into 0, unknown fields accepted, a cross-field error on the wrong field, validation that throws instead of returning issues, a ZodError, raw input in logs, tests for rejected input, or "review these schemas". Not for Zod 3 to 4 upgrades (zod-migrate) or schemas generated from a Drizzle table (drizzle-zod).'
+version: 2.1.0
 defines: [ZOD-ARCH, ZOD-PARSE, ZOD-SCHEMA, ZOD-REFINE, ZOD-ERROR, ZOD-OBSERVE, ZOD-PERF, ZOD-PATTERN]
 rules:
   - SCH@^1
@@ -9,7 +9,7 @@ rules:
 
 # zod
 
-Get Zod right on trust boundaries, in one of two modes. The rules are below; the API comes from [zod.dev](https://zod.dev).
+Get Zod right on trust boundaries, in one of two modes. The rules are below, the code that applies them is in [examples](references/examples.md); the API comes from [zod.dev](https://zod.dev).
 
 | Asked to | Mode | Changes files |
 | --- | --- | --- |
@@ -21,7 +21,7 @@ Get Zod right on trust boundaries, in one of two modes. The rules are below; the
 | Case | Do |
 | --- | --- |
 | A file on `"zod/v3"` or a 3.x install | write: keep its Zod 3 API; review: judge `SCH-*` only. An upgrade is `zod-migrate`. |
-| A schema from `createInsertSchema`, `createSelectSchema`, `createUpdateSchema` | Out of scope: `DRZ-ZOD-*` ([Drizzle](../../docs/stack/typescript/drizzle.md) § 9). Hand-written schemas beside it stay in. |
+| A schema from `createInsertSchema`, `createSelectSchema`, `createUpdateSchema` | Out of scope: `drizzle-zod`. Hand-written schemas beside it stay in. |
 | zod missing, or another version needed | Ask before installing. |
 | A shared schema would reject data it accepted | Ask first: list its consumers (`ZOD-ARCH-02`, `SCH-10`). |
 | No file in scope imports zod | Say so; stop. |
@@ -30,7 +30,7 @@ Get Zod right on trust boundaries, in one of two modes. The rules are below; the
 
 1. **API per file.** The import decides ([Zod](../../docs/stack/typescript/zod.md) § 3); a bare `"zod"` takes the installed major: `node -p "require('zod/package.json').version"`, else the lockfile. A project file with `defines:` for a `ZOD-*` prefix (`grep -rlE "^defines:.*ZOD-" docs`) wins over this skill; say so under `Open`.
 2. **Scope.** write: the schema and its callers. review: the files named, else the diff (`git diff --name-only <base>...HEAD`), else the package; keep the files that import zod and their tests. review keeps `git status --short` for step 5.
-3. **Apply the rules below.** review also scans for candidates; a hit is confirmed only by its rule line and reason:
+3. **Apply the rules below.** write: open the section of [examples](references/examples.md) for the boundary (body, env, async check, webhook, tests) and follow its shape; a departure the rules or the project require goes under `Open`. review compares against the same section, and also scans for candidates; a hit is confirmed only by its rule line and reason:
    `grep -nE "reportInput|iss\.input|z\.coerce\.(boolean|number)|z\.json\(|z\.record\(|\.default\(|z\.toJSONSchema\(|throw |\.parse\(" <files>`
 4. **Tests.** Each rule a schema states has an accepted case, checked on the parsed output, and a refused case, asserted on `code` and `path` (`SCH-11`, `ZOD-ERROR-04`). write adds the missing ones; review reports them.
 5. **Prove it.**
@@ -58,7 +58,7 @@ Each rule: the kind (a project **decision**, or a **trap** that fails silently o
 ### Shape (`ZOD-SCHEMA-*`, `ZOD-REFINE-*`, `ZOD-PATTERN-*`)
 
 - **`ZOD-SCHEMA-01`** decision. Pick each object's unknown-key policy: an input refuses them with `z.strictObject` (`SCH-06`); `z.looseObject` only for a payload stored or forwarded whole; `z.object` (strip) only for data you consume. Why: strip drops a `paid: true` without an error.
-- **`ZOD-SCHEMA-03`** trap. On text from env vars, query strings or forms, never `z.coerce.boolean()` or a bare `z.coerce.number()`: `z.stringbool()` for flags; for numbers and dates check the text first, in `.pipe()` stages (`z.string().trim().min(1).pipe(z.coerce.number())`). Why: `"false"` becomes `true`, blank becomes `0`.
+- **`ZOD-SCHEMA-03`** trap. On text from env vars, query strings or forms, never `z.coerce.boolean()` or a bare `z.coerce.number()`: `z.stringbool()` for flags; for numbers and dates check the text first, in `.pipe()` stages (`z.string().trim().min(1).pipe(z.coerce.number<string>())`). Why: `"false"` becomes `true`, blank becomes `0`.
 - **`ZOD-SCHEMA-05`** trap. Pick `.optional()`, `.nullable()`, `.nullish()`, `.default()`, `.prefault()` or `.catch()` by the inputs accepted and the value yielded: `.default(v)` takes an output value that is not parsed, `.prefault(v)` an input value that is. Why: a wrong pick compiles and yields other data.
 - **`ZOD-SCHEMA-06`** trap. A `z.record` with enum or literal keys is exhaustive; `z.partialRecord()` when only some keys come. Why: partial objects fail only when real data arrives.
 - **`ZOD-SCHEMA-07`** trap. `JSON.parse` text before validating it with a real schema; `z.json()` never parses a string. Why: a JSON string passes `z.json()` unchanged.

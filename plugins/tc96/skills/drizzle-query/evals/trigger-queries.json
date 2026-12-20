@@ -1,0 +1,20 @@
+[
+  {"query": "add a listInvoices function that filters by tenant and optionally by status and customer", "should_trigger": true},
+  {"query": "my update with db.update(users).set({ nickname: undefined }) says success but the nickname stays", "should_trigger": true},
+  {"query": "the orders page runs one query per row, load the lines with the orders in one query", "should_trigger": true},
+  {"query": "insert the imported rows with db.insert(items).values(rows), it throws when the file is empty", "should_trigger": true},
+  {"query": "write an upsert for the settings table with onConflictDoUpdate", "should_trigger": true},
+  {"query": "mark the invoice as paid only if it is still issued, and tell the caller when nothing matched", "should_trigger": true},
+  {"query": "review this PR: it touches src/db/queries.ts, is any query wrong?", "should_trigger": true},
+  {"query": "search customers by name with a LIKE using sql`...` in drizzle", "should_trigger": true},
+  {"query": "delete the draft invoice by id and test it on PGlite", "should_trigger": true},
+  {"query": "paginate the audit log with a keyset cursor using the query builder", "should_trigger": true},
+  {"query": "add a nullable archived_at column to projects and generate the migration", "should_trigger": false},
+  {"query": "wrap the transfer in a transaction so the debit and credit cannot half-apply", "should_trigger": false},
+  {"query": "two requests read the stock and both decrement it, stop the race with for update", "should_trigger": false},
+  {"query": "generate the request body schema from the posts table with createInsertSchema", "should_trigger": false},
+  {"query": "validate the signup body with a Zod schema and return the issues by field", "should_trigger": false},
+  {"query": "declare the one-to-many relation between users and posts", "should_trigger": false},
+  {"query": "upgrade drizzle-orm from 0.45 to 1.0 and migrate the relations", "should_trigger": false},
+  {"query": "write a SQL query in Prisma to list the invoices of a tenant", "should_trigger": false}
+]

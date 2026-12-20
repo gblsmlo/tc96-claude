@@ -1,0 +1,20 @@
+[
+  {"query": "the customer got charged twice when they double-clicked pay, make the payment handler safe", "should_trigger": true},
+  {"query": "stock went negative when two orders came in at the same time, fix decrementStock", "should_trigger": true},
+  {"query": "wrap the transfer in a transaction so the debit and credit cannot half-apply", "should_trigger": true},
+  {"query": "we read the balance, check it in code and then update it; lost update under load, how do we fix it with drizzle", "should_trigger": true},
+  {"query": "use SELECT FOR UPDATE in drizzle to lock the invoice row before changing the amount", "should_trigger": true},
+  {"query": "a retried webhook runs the payment twice, store the idempotency key in the same transaction", "should_trigger": true},
+  {"query": "inside db.transaction I call my data-access function with db, is that a problem?", "should_trigger": true},
+  {"query": "mark the order shipped only if it is still paid, otherwise return a conflict", "should_trigger": true},
+  {"query": "review these transactions for race conditions and a rollback that never happens", "should_trigger": true},
+  {"query": "add a version column to documents and make the update fail when someone else saved first", "should_trigger": true},
+  {"query": "add a nullable archived_at timestamp column to the projects table and generate the migration", "should_trigger": false},
+  {"query": "write an upsert for the settings table with onConflictDoUpdate", "should_trigger": false},
+  {"query": "the orders list runs one query per row, fix the N+1 in listOrders", "should_trigger": false},
+  {"query": "paginate the audit log with a keyset cursor using the query builder", "should_trigger": false},
+  {"query": "generate the request body schema from the posts table with createInsertSchema", "should_trigger": false},
+  {"query": "validate the signup form body with zod and return the issues", "should_trigger": false},
+  {"query": "set up Drizzle with PostgreSQL in this new project: config, schema folder and the db client", "should_trigger": false},
+  {"query": "insert a batch of tags from a list and skip the ones that already exist", "should_trigger": false}
+]

@@ -28,6 +28,7 @@ The rules live in the project's `docs/`; the plugin's copy under `${CLAUDE_SKILL
 | [Mental model](../../docs/foundations/feature-architecture-mental-model.md) | § 2 the file of each node, § 3 the edges | steps 3, 5 |
 | [Data Flow, monorepo](../../docs/foundations/data-flow-monorepo.md) | the contract, use-case, store, route and refusal map; `DF-MONO-*` | step 4 |
 | [Schema First](../../docs/foundations/schema-first.md) | § 11, the `SCH-*` rows | step 4 |
+| [Examples](references/examples.md) | the code of each node of one feature, each section naming its rules | step 4, the section of each node written |
 
 ## When this skill stops or hands over
 
@@ -52,7 +53,7 @@ The rules live in the project's `docs/`; the plugin's copy under `${CLAUDE_SKILL
    | --- | --- | --- | --- |
 
    Below it: each edge the feature adds (from, to, through which door); each export added, public or private and why; each fact needed from another capability and how it arrives (port first, then the owner's door, never its data: § 10).
-4. **Write inside out**, the contract first (`SCH-02`): contract → refusals → rules and their test → gateway → use-case and its test with an in-memory gateway → table and migration → store, with the drift test when the table changes (`SCH-09`) → route and refusal map with their test → wiring in `app.ts` → client call. Follow the placement table and the style of the neighbor files. A file name repeats the key (`contracts.rules.ts`); a subfolder opens with its first file; no folder is named after the feature, a ticket or a screen (`ARCH-02`).
+4. **Write inside out**, the contract first (`SCH-02`): contract → refusals → rules and their test → gateway → use-case and its test with an in-memory gateway → table and migration → store, with the drift test when the table changes (`SCH-09`) → route and refusal map with their test → wiring in `app.ts` → client call. Write each node in the shape of its section of the examples; a departure the project's docs require goes under `Open`. Follow the placement table and the style of the neighbor files. A file name repeats the key (`contracts.rules.ts`); a subfolder opens with its first file; no folder is named after the feature, a ticket or a screen (`ARCH-02`).
 5. **Check direction and doors.** Each hit is read before it counts:
 
    ```sh

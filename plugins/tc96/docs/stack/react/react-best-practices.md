@@ -367,7 +367,7 @@ app.get('/me', async ({ headers }) => { currentUser = await auth(headers); retur
 app.get('/me', async ({ headers }) => render(await auth(headers)))
 ```
 
-> **Bridge:** `elysia-build` (state per request, `derive`/context, module-level setup); `DRZ-QUERY-*` (no skill) for per-item database reads, which are one query, not a loop.
+> **Bridge:** `elysia-build` (state per request, `derive`/context, module-level setup); `DRZ-QUERY-*` (`drizzle-query`) for per-item database reads, which are one query, not a loop.
 
 ---
 
@@ -477,7 +477,7 @@ const rows = orders.map((o) => ({ ...o, user: byId.get(o.userId) }))
 
 Sorting: a sort that mutates props or state is wrong whatever the path (`REACT-PURE-03`); use `toSorted`. That is correctness, not this gate.
 
-> **Bridge:** `DRZ-QUERY-*` (no skill) — sort, filter and join in the database before reaching for a `Map` in JavaScript; `bun-runtime` — the runtime these snippets run on.
+> **Bridge:** `DRZ-QUERY-*` (`drizzle-query`) — sort, filter and join in the database before reaching for a `Map` in JavaScript; `bun-runtime` — the runtime these snippets run on.
 
 ---
 

@@ -1,11 +1,11 @@
 ---
 title: Drizzle
 kind: guide
-description: "What Drizzle ORM is, what it owns in a project, where to look up its API (official docs) and the DRZ-* rules: the project's decisions and the traps the docs do not prevent. Read before writing a table, a migration, a query, a transaction or a schema generated from a table."
-version: 2.0.0
+description: "What Drizzle ORM is, what it owns in a project, where to look up its API (official docs), the DRZ-CORE, DRZ-SCHEMA, DRZ-REL and DRZ-MIG rules, and which skill holds DRZ-QUERY, DRZ-TX and DRZ-ZOD. Read before writing a table, a migration, a query, a transaction or a schema generated from a table."
+version: 2.1.0
 origin: tc96-claude
 local-changes: []
-defines: [DRZ-CORE, DRZ-SCHEMA, DRZ-REL, DRZ-MIG, DRZ-QUERY, DRZ-TX, DRZ-ZOD]
+defines: [DRZ-CORE, DRZ-SCHEMA, DRZ-REL, DRZ-MIG]
 rules: [SCH]
 aliases:
   - drizzle-orm
@@ -26,10 +26,9 @@ mcp: none
 5. What this guide keeps
 6. Rules: setup (`DRZ-CORE-*`, `DRZ-SCHEMA-*`, `DRZ-REL-*`)
 7. Rules: migrations (`DRZ-MIG-*`)
-8. Rules: reads and writes (`DRZ-QUERY-*`, `DRZ-TX-*`)
-9. Rules: schemas from tables (`DRZ-ZOD-*`)
-10. Removed rules
-11. Sources
+8. Where the other rules are
+9. Removed rules
+10. Sources
 
 ## 1. Definition
 
@@ -89,7 +88,7 @@ ways. Each rule below carries its kind in brackets.
 
 Correct use of the library, which the docs already teach and
 whose mistakes fail loudly (a compile error, a query that throws at once), is
-left to them. The rules removed on that ground are listed in § 10.
+left to them. The rules removed on that ground are listed in § 9.
 
 ## 6. Rules: setup (`DRZ-CORE-*`, `DRZ-SCHEMA-*`, `DRZ-REL-*`)
 
@@ -151,54 +150,17 @@ left to them. The rules removed on that ground are listed in § 10.
   not local (applying migrations, `push`, a seed, `psql`) is never run by the
   agent; the person runs it. Enforced by `hooks/block-remote-db.py`.
 
-## 8. Rules: reads and writes (`DRZ-QUERY-*`, `DRZ-TX-*`)
+## 8. Where the other rules are
 
-- **`DRZ-QUERY-02`** [trap] Compose a filter with `eq`, `and`, `or` and `not`
-  from `drizzle-orm`, never by string concatenation inside `sql`. Why: a
-  concatenated value is SQL injection; the query still runs.
-- **`DRZ-QUERY-04`** [trap] An `update` or `delete` without `where` must have
-  the missing filter confirmed as intentional. Why: it touches every row and
-  succeeds.
-- **`DRZ-QUERY-05`** [trap] Clear a field with an explicit `null`. Why: `set`
-  ignores `undefined`, and the update reports success.
-- **`DRZ-QUERY-06`** [trap] Write an upsert with `onConflictDoNothing` or
-  `onConflictDoUpdate`, never a `select` followed by a conditional write. Why:
-  two queries race under concurrent requests.
-- **`DRZ-QUERY-07`** [trap] Guard the empty case of a batch `insert` built from
-  a list. Why: `values([])` throws, and only the empty input reaches it.
-- **`DRZ-TX-03`** [trap] Use `tx` for every operation inside a transaction,
-  never the outer `db`. Why: `db` runs outside it with no visible error.
-- **`DRZ-TX-05`** [trap] A write that depends on a value read earlier (balance,
-  stock, status) carries the condition in its own `where` and checks
-  `returning()`, or locks the row with `for('update')` first; never a read, a
-  check in code and an unguarded write. Why: under `read committed` another
-  connection changes the row in between, and PGlite in tests cannot show it.
+- `DRZ-QUERY-*` (reads and single writes): the skill `drizzle-query`.
+- `DRZ-TX-*` (transactions and writes that depend on a value read earlier):
+  the skill `drizzle-transaction`.
+- `DRZ-ZOD-*` (schemas generated from tables): the skill `drizzle-zod`.
 
-## 9. Rules: schemas from tables (`DRZ-ZOD-*`)
+Each skill holds its rules in its `SKILL.md` body and its canonical code in
+`references/examples.md` (`KNOW-01`, `KNOW-14`).
 
-- **`DRZ-ZOD-01`** [decision] `SCH-04` with drizzle-zod: take the schema of a
-  table row from `createInsertSchema`, `createSelectSchema` or
-  `createUpdateSchema`, never from a hand-written Zod schema, wherever the
-  table can be imported. A contract entry that cannot import the table
-  (`SCH-05`) is the exception, with the drift test of `SCH-09`.
-- **`DRZ-ZOD-03`** [decision] `SCH-06` and `SCH-07` with drizzle-zod: narrow a
-  request schema to the fields the caller may set (`.pick()`, or `.omit()` of
-  server-owned columns), and `.omit()` from a response schema the columns the
-  caller must not see; never the table's whole schema at the boundary.
-- **`DRZ-ZOD-04`** [decision] `SCH-08` with drizzle-zod: coerce a value the
-  transport carries as a string through `createSchemaFactory({ coerce })`,
-  never by hand before or after parsing.
-- **`DRZ-ZOD-05`** [trap] A refinement that replaces a nullable or optional
-  column with a plain Zod schema restates `.nullable()`, `.optional()` or
-  `.nullish()`; prefer the callback form, which keeps them. Why: a replacement
-  drops them without an error.
-- **`DRZ-ZOD-06`** [trap] A PATCH body derived from `createUpdateSchema`
-  rejects the empty object before it reaches `set()`. Why: `{}` parses.
-- **`DRZ-ZOD-07`** [trap] Give a `json` or `jsonb` column typed with
-  `$type<T>()` a Zod schema for `T` through the refinement argument wherever
-  it is written. Why: the generated schema accepts any JSON.
-
-## 10. Removed rules
+## 9. Removed rules
 
 Removed in 2.0.0 because the library's own docs teach them and their mistakes
 fail loudly (§ 5); the docs answer each one.
@@ -227,7 +189,7 @@ Removed in 1.0.0:
 
 - `DRZ-SCHEMA-01` An alias of `DRZ-CORE-02`.
 
-## 11. Sources
+## 10. Sources
 
 - [Drizzle ORM docs](https://orm.drizzle.team/docs/overview)
 - [Upgrade to v1](https://orm.drizzle.team/docs/upgrade-v1)

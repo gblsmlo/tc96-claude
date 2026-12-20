@@ -1,0 +1,20 @@
+[
+  {"query": "build the POST /invoices body from the invoices table with createInsertSchema, the caller must not set status or tenantId", "should_trigger": true},
+  {"query": "the response schema returns passwordHash because it comes from createSelectSchema(users), fix it", "should_trigger": true},
+  {"query": "after I refined the note column with z.string().max(500) the API stopped accepting null", "should_trigger": true},
+  {"query": "PATCH /projects/:id with an empty body reaches db.update().set({}) and throws, derive the body from createUpdateSchema", "should_trigger": true},
+  {"query": "the jsonb settings column is typed with $type<Settings>() but the generated schema accepts anything", "should_trigger": true},
+  {"query": "coerce the createdAt and amount query string filters with createSchemaFactory", "should_trigger": true},
+  {"query": "write the drift test between the hand-written invoice contract and the invoices table", "should_trigger": true},
+  {"query": "review the drizzle-zod schemas in src/db for server-owned fields at the boundary", "should_trigger": true},
+  {"query": "we are on drizzle-orm 1.0, move our createInsertSchema imports to drizzle-orm/zod", "should_trigger": true},
+  {"query": "add tests asserting code and path for the schemas generated from the orders table", "should_trigger": true},
+  {"query": "write a Zod schema for the Stripe webhook payload and parse it with safeParse", "should_trigger": false},
+  {"query": "validate env vars with Zod and fail at boot when PORT is blank", "should_trigger": false},
+  {"query": "add a nullable archived_at column to projects and generate the migration", "should_trigger": false},
+  {"query": "declare a one-to-many relation between users and posts", "should_trigger": false},
+  {"query": "the orders list runs one query per row, fix the N+1 in listOrders", "should_trigger": false},
+  {"query": "wrap the transfer in a transaction so debit and credit cannot half-apply", "should_trigger": false},
+  {"query": "upgrade our Zod 3 schemas to Zod 4", "should_trigger": false},
+  {"query": "write the invoice contract in packages/core, it cannot import the table, with zod only", "should_trigger": false}
+]

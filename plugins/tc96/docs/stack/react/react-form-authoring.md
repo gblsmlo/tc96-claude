@@ -37,7 +37,7 @@ Native form: [React - Forms and Actions](react-forms-and-actions.md) (`REACT-FOR
 
 - **Triage first** (§ 2). Rules in §§ 3 to 7 hold for both paths; the mechanics of each path stay in its own note.
 - **Cite, do not copy.** `REACT-ASYNC-09`, `RHF-ERR-*`, `RHF-STATE-02` and `RHF-BRIDGE-*` are cited where they apply (§ 5, § 7). Never cite an alias from [React.js](react-js.md) § 6.2.
-- **Not here:** remote data (`tanstack-query`), a schema shared with the API (`elysia-schema`; a table's generated schemas: `DRZ-ZOD-*`, no skill), writing generic Hooks, render cost, a verdict on a diff.
+- **Not here:** remote data (`tanstack-query`), a schema shared with the API (`elysia-schema`; a table's generated schemas: `DRZ-ZOD-*`, `drizzle-zod`), writing generic Hooks, render cost, a verdict on a diff.
 
 ---
 
