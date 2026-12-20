@@ -1,7 +1,7 @@
 ---
 title: cucumber-js
 kind: guide
-version: 1.0.0
+version: 1.0.1
 description: "What cucumber-js is, what it owns in a Bun project, which version this guide targets and how it behaves under Bun, how it is set up (install, cucumber.mjs, the script, where feature files and step definitions live), the commands that run one spec, one criterion and a dry run, and where its API and its rules are. Read before adding cucumber-js to a project or running the feature files of a spec."
 origin: tc96-claude
 local-changes: []
@@ -82,12 +82,14 @@ the root's `devDependencies` as `"catalog:"`, since one config runs every
 feature file.
 
 `cucumber.mjs` at the root. `paths` points at the feature files beside their
-specs (`BDD-10`); `import` points at the step definitions, in the folder the
-project's `TESTING.md` gives for them:
+specs (`BDD-10`) and skips the files that start with `_`: `_template.feature`
+has untagged placeholder steps, so `**/*.feature` runs it as one undefined
+example and the run fails. `import` points at the step definitions, in the
+folder the project's `TESTING.md` gives for them:
 
 ```js
 export default {
-  paths: ['docs/specs/**/*.feature'],
+  paths: ['docs/specs/**/[!_]*.feature'],
   import: ['test/steps/**/*.ts'],
   format: ['progress'],
 }
