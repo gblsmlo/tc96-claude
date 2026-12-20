@@ -9,4 +9,4 @@ I want to add "complete a task" to the tasks app. Marking a task as completed se
 
 This is to be run with `claude --agent fullstack-solo`.
 
-Input files: package.json, tsconfig.json, AGENTS.md, ARCHITECTURE.md, docs/README.md, docs/BACKEND.md, docs/FRONTEND.md, docs/TESTING.md, docs/specs/_template.md, docs/foundations/, docs/stack/, src/tasks/task.ts, src/tasks/task-repository.ts, src/tasks/in-memory-task-repository.ts, src/tasks/create-task.ts, test/tasks/create-task.test.ts
+Input files: package.json, tsconfig.json, AGENTS.md, ARCHITECTURE.md, docs/README.md, docs/BACKEND.md, docs/FRONTEND.md, docs/TESTING.md, docs/specs/_template.md, docs/specs/_template.feature, cucumber.mjs, docs/foundations/, docs/stack/, src/tasks/task.ts, src/tasks/task-repository.ts, src/tasks/in-memory-task-repository.ts, src/tasks/create-task.ts, test/tasks/create-task.test.ts, test/steps/world.ts

@@ -343,7 +343,7 @@ else
   if ! jq -e '((.dependencies // {}) + (.devDependencies // {})) | has("@cucumber/cucumber")' "$PKG" >/dev/null; then
     report fail tool.bdd 3 "no @cucumber/cucumber at the root: add it, cucumber.mjs and the bdd script (stack/typescript/cucumber.md)"
   elif [ -z "$bdd_config" ]; then
-    report fail tool.bdd 3 "no cucumber.mjs at the root: point paths at docs/specs/**/*.feature"
+    report fail tool.bdd 3 "no cucumber.mjs at the root: point paths at docs/specs/**/[!_]*.feature"
   elif [ -z "$bdd" ]; then
     report fail tool.bdd 3 "no bdd script: add \"bdd\": \"bun --bun cucumber-js\""
   elif ! grep -qE 'bun --bun cucumber-js' <<<"$bdd"; then

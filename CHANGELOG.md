@@ -8,6 +8,15 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Plugin 0.23.0: `fullstack-solo` follows BDD: stage 2 writes each spec's
+  feature file and names it at stop 1, stage 2b commits the step definitions
+  `proof-author` writes, stage 4 runs the examples by `@spec-<stem>`, the Tests
+  layer loads `cucumber`, and a feature file is never changed after the
+  contract commit without the person (`PLAN-10`). The `solo-complete-task`
+  eval scaffold now has cucumber-js, `cucumber.mjs`, the story spec template,
+  `_template.feature`, a World and the BDD docs; new graders check the feature
+  file and that its examples ran red before the build.
+
 - Plugin 0.22.0: `proof-author` 1.1.0 writes the step definitions that run
   a spec's examples (loading `cucumber`), never edits the feature file, checks
   that no step is undefined (`CUKE-03`) and runs the examples red by
@@ -350,6 +359,9 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- `stack/typescript/cucumber.md` 1.0.1: `cucumber.mjs` reads
+  `docs/specs/**/[!_]*.feature`, since `**/*.feature` ran `_template.feature`
+  as one undefined example and failed every run.
 - `bun test` at the repository root no longer runs the eval fixtures under
   `plugins/tc96/bench-evals/*/files/` and `plugins/tc96/bench-trigger/*/files/`,
   which import `zod` and run only in their sandbox: a root `bunfig.toml`

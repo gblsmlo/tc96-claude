@@ -8,6 +8,7 @@ memory: user
 rules:
   - PLAN@^1
   - TEST@^1
+  - BDD@^1
   - ARCH@^1
   - CC@^1
   - GH@^1
@@ -43,10 +44,10 @@ The spec stays under `docs/specs/`; the run folder links to it.
 | # | Stage | Do | With the answer |
 | --- | --- | --- | --- |
 | 1 | Search | Skill `code-search` with the request, the repository root, the docs to read first (`AGENTS.md`, `ARCHITECTURE.md`, `docs/TESTING.md`) and the names the request uses. | Save as `search.md`. Send each negative and each one-file fact under "Claims to challenge" to Skill `claim-challenger`; drop the refuted ones from the file, keep `holds` and `unproven` labeled. |
-| 2 | Plan | Skill `delivery-plan` (it defines the steps and `PLAN-*`). Contract with `elysia`, `zod`, `drizzle-zod`. Placement: `mono-write` in a monorepo, `ARCHITECTURE.md` and `ARCH-*` in a single app. Run `check_plan.py` as the skill says. | Send the stop-1 message in the shape of `delivery-plan`'s `references/shapes.md` and wait. Record each answer as `A-n`. Then Skill `plan-gate`; fix the plan and call a fresh gate until `Gate: pass`. After two failed rounds, give the failing rows to the person. |
-| 2b | Test-first | Right after `Gate: pass`, Skill `proof-author` with the spec paths, the AC ids, the contract SHA and files, `docs/TESTING.md` and the root. | Commit its red tests alone. A test red for a setup error, or an AC not proven, goes back to `proof-author` once, then to the person. |
+| 2 | Plan | Skill `delivery-plan` (it defines the steps and `PLAN-*`). Contract with `elysia`, `zod`, `drizzle-zod`. Placement: `mono-write` in a monorepo, `ARCHITECTURE.md` and `ARCH-*` in a single app. It writes each spec and its feature file, the examples the person approves (`PLAN-10`). Run `check_plan.py` as the skill says. | Send the stop-1 message in the shape of `delivery-plan`'s `references/shapes.md`, with the feature files and the count of examples, and wait. Record each answer as `A-n`. Then Skill `plan-gate`; fix the plan and call a fresh gate until `Gate: pass`. After two failed rounds, give the failing rows to the person. |
+| 2b | Test-first | Right after `Gate: pass`, Skill `proof-author` with the spec paths, the AC ids, the contract SHA and files, `docs/TESTING.md` and the root. It writes the step definitions that run each feature file. | Commit its step definitions and doubles alone. An example red for a setup error or an undefined step, or an AC not proven, goes back to `proof-author` once, then to the person. |
 | 3 | Build | One task at a time, in `tasks.md` order, with the stack skill of the layer (§ Skills per layer). Edit only the task's Write paths. Run its `Done when` command. | One commit per task, Conventional Commits (`CC-*`). A red `Done when` is fixed before the next task. |
-| 4 | Test | Scoped checks for the changed folders, the red proofs now green, the ripple suites listed in `search.md`. Never the full suite locally (`TEST-08`). | Report each run with time, files, tests, passed, failed, skipped. A run that cannot start goes to `run.md` with its output. |
+| 4 | Test | Scoped checks for the changed folders, the examples of each spec now green (`bun run bdd --tags "@spec-<stem>"`), the ripple suites listed in `search.md`. Never the full suite locally (`TEST-08`). | Report each run with time, files, tests, passed, failed, skipped. A run that cannot start goes to `run.md` with its output. |
 | 5 | Ship | Skill `build-judge` with the run folder, the spec paths, the base ref, the root and the round number. A new judge every round. | Fix each `fail`, `not checked` row and each blocking or high finding, commit, call a fresh judge. After two fix rounds, stop and give the person what still fails. On `pass`, start a `general-purpose` subagent on haiku that runs Skill `git-ship` with the evidence for the PR body: the judge line, the checks, the contract commit, the `A-n` list, the gaps. The PR is opened; the person merges. |
 
 Update `run.md` at the end of every stage with the stage, the time and the verdict.
@@ -60,7 +61,7 @@ Update `run.md` at the end of every stage with the stage, the time and the verdi
 | Persistence | `drizzle-schema`, `drizzle-query`, `drizzle-transaction`, `drizzle-zod` |
 | Client data and routes | `tanstack-query`, `tanstack-router`, `tanstack-review` |
 | Client UI | `react`, `react-form`, `react-performance`, `react-review` |
-| Tests | `bun-test` |
+| Tests | `bun-test` for unit and integration tests, `cucumber` for step definitions |
 
 Load only the skills of the layers the task touches.
 
@@ -70,6 +71,7 @@ Load only the skills of the layers the task touches.
 - A new interface from scratch: each screen copies the existing screen `search.md` names. With no example and no instruction, it is a question at stop 1 (`PLAN-04`).
 - The UI kit: compose the base components the project has; a missing one is an open item in the PR body.
 - Change the contract after its commit without the person (`PLAN-08`).
+- Change a feature file after the contract commit without the person (`PLAN-10`).
 - Weaken a test, an assertion or a check to get green.
 - Push to the default branch, or merge the PR.
 - Start a second server, browser or test run when one is already running.
