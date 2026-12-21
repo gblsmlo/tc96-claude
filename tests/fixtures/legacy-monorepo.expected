@@ -23,5 +23,5 @@ fail    enforce.table       L6  no ARCHITECTURE.md: run bin/new-project.sh --mon
 judge   enforce.planted     L6  plant a wrong import on a branch; CI must fail
 
 Level: L0 (Harness)
-Checks: pass 7, fail 12, decide 1, judge 3, skip 0
+Checks: pass 8, fail 12, decide 1, judge 2, skip 0
 Next: install.agents (fail) — AGENTS.md lacks the sections Boundaries, Which source wins, References: merge the template's sections by hand
