@@ -41,8 +41,8 @@ Status: draft · Applies to: ...
 
 | Examples | Runner | Steps | State and hooks | Run one spec | Run one criterion |
 |---|---|---|---|---|---|
-| `docs/specs/**/*.feature`, `not @ui` | cucumber-js | ... | ... | `bun run bdd --tags "@spec-<name>"` | `bun run bdd --tags "@spec-<name> and @AC-<n>"` |
-| `docs/specs/**/*.feature`, `@ui` | playwright-bdd | ... | ... | `bunx bddgen --tags "@ui and @spec-<name>" && bunx playwright test` | `bunx bddgen --tags "@ui and @spec-<name> and @AC-<n>" && bunx playwright test` |
+| `docs/specs/**/*.feature`, `not @ui` | cucumber-js, skill `cucumber` | ... | ... | `bun run bdd --tags "@spec-<name>"` | `bun run bdd --tags "@spec-<name> and @AC-<n>"` |
+| `docs/specs/**/*.feature`, `@ui` (journeys through the browser) | playwright-bdd, skill `playwright-bdd` | ... | ... | `bunx bddgen --tags "@ui and @spec-<name>" && bunx playwright test` | `bunx bddgen --tags "@ui and @spec-<name> and @AC-<n>" && bunx playwright test` |
 
 ### Journeys
 

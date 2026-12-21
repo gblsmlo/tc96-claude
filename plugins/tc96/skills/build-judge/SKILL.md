@@ -1,13 +1,14 @@
 ---
 name: build-judge
 description: 'Judges a finished build of one delivery in a fresh, read-only context: a verdict per row of criteria.md with file:line or command evidence, a placement check of the diff against the Write paths of tasks.md, and code-rule findings from the review skill of each touched layer, then one judge line. Gathers its own evidence, never fixes and never suggests a fix. Use when the build of a run folder is committed and needs a reader who did not write it, e.g. "judge this build", "does the build meet its criteria", "run the build judge, round 2". Not for judging the plan (plan-gate), disproving one claim (claim-challenger) or a standalone code review with no run folder (mono-review, react-review, tanstack-review).'
-version: 1.2.0
+version: 1.3.0
 rules:
   - PLAN@^1
   - ARCH@^1
   - TEST@^1
   - BDD@^1
   - CUKE@^1
+  - PWBDD@^1
 tags:
   - skill
   - verification
@@ -31,6 +32,8 @@ allowed-tools:
   - "Bash(ls *)"
   - "Bash(bun test*)"
   - "Bash(bun run bdd*)"
+  - "Bash(bunx bddgen*)"
+  - "Bash(bunx playwright test*)"
   - "Bash(bun run typecheck*)"
   - "Bash(bun run lint*)"
 ---
@@ -58,9 +61,9 @@ Five parts: the run folder (`docs/runs/<slug>/`, with `criteria.md`, `tasks.md`,
 
    A row has one verdict. A row passes on its own evidence; the quality of the other rows does not count (`TEST-02`).
 
-   A row whose Source is `<spec-stem>:AC-n` passes only when `bun run bdd --tags "@spec-<spec-stem> and @AC-n"` runs at least one scenario and every scenario passes; no scenario selected, or a step undefined, pending or skipped, is `fail`. Before the rows, `bun run bdd --dry-run --format message | grep -c '"status":"UNDEFINED"'` (`CUKE-03`): a count above 0 is a `blocking` finding.
+   A row whose Source is `<spec-stem>:AC-n` passes only when `bun run bdd --tags "@spec-<spec-stem> and @AC-n"` runs at least one scenario and every scenario passes; no scenario selected, or a step undefined, pending or skipped, is `fail`. Before the rows, `bun run bdd --dry-run --format message | grep -c '"status":"UNDEFINED"'` (`CUKE-03`): a count above 0 is a `blocking` finding. An AC whose examples carry `@ui` is run with `bunx bddgen --tags "@ui and @spec-<spec-stem> and @AC-n" && bunx playwright test --workers 2` instead, by the same test; `bddgen` ending above 0 is a `blocking` finding (`PWBDD-04`).
 3. **Judge placement.** `git diff --name-only <base>...HEAD` against the tree in `tasks.md` and the union of its Write paths. A changed file outside every path is a finding, with the file and the nearest task. Files under `docs/runs/<slug>/` are exempt. A task whose Write path has no change is listed too.
-4. **Judge the examples.** The test-first commit is the first after the contract (SHA in the first line of `tasks.md`) that touches the step definitions: `git log --reverse --format=%h <contract sha>..HEAD -- <steps folder>`, the folder `cucumber.mjs` imports. `git diff --stat <test-first sha>..HEAD -- '*.feature'`: a feature file changed after it is a `high` finding (`PLAN-10`), with the file and the commit. No test-first commit: a `high` finding.
+4. **Judge the examples.** The test-first commit is the first after the contract (SHA in the first line of `tasks.md`) that touches the step definitions: `git log --reverse --format=%h <contract sha>..HEAD -- <steps folders>`, the folder `cucumber.mjs` imports and the UI steps of `playwright.config.ts`. `git diff --stat <test-first sha>..HEAD -- '*.feature'`: a feature file changed after it is a `high` finding (`PLAN-10`), with the file and the commit. No test-first commit: a `high` finding.
 5. **Judge the screens.** Each screen in the diff follows the existing screen `tasks.md` names (`PLAN-04`). A screen with no named example, a layout designed from scratch, or any Storybook file (`*.stories.*`, `.storybook/`) is a finding.
 6. **Judge the code rules.** Sort the changed files by layer and load, with the Skill tool, the review skill of each layer touched, only for that layer's files:
 
@@ -73,6 +76,7 @@ Five parts: the run folder (`docs/runs/<slug>/`, with `criteria.md`, `tasks.md`,
    | Zod schemas | `zod` |
    | Drizzle reads and writes, schema, transactions | `drizzle-query`, `drizzle-schema`, `drizzle-transaction` |
    | step definitions, World, hooks, `cucumber.mjs` | `cucumber` |
+   | UI steps, fixtures, `playwright.config.ts` | `playwright-bdd` |
 
    Single app with no monorepo: placement of code follows the project's `ARCHITECTURE.md` and the `ARCH-*` rows. Each finding keeps what the review skill returns: file:line, the quoted line, the rule ID. The review skill's severity `critical` is reported as `blocking`; `high`, `medium`, `low` stay. A layer with no changed file is not loaded and is not listed.
 7. **Run the checks.** The scoped commands named in `Done when` and the project's typecheck and lint, to observe. A failing check is evidence for the row that names it, and a finding when no row does.
