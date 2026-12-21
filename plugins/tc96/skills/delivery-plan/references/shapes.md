@@ -51,9 +51,14 @@ Contract: <sha>
 | ID | Row | Source | How checked |
 |---|---|---|---|
 | C-1 | <sentence that can be false> | <spec-stem>:AC-1 | <command, or file and what to read> |
+
+## Not applicable
+
+- `DF-01`, `DF-02` — <why the tasks do not touch them, with the source>
 ```
 
 Source holds one of: `<spec-stem>:AC-n`, `D-n`, `A-n`, a project-doc rule ID, or `placement`.
+A rule family cited anywhere in `criteria.md` or `tasks.md` is settled whole: each of its IDs is a row's Source or is listed under Not applicable.
 How checked, for a `<spec-stem>:AC-n` row: `bun run bdd --tags "@spec-<spec-stem> and @AC-n"` passes.
 
 ## Stop 1 message

@@ -161,11 +161,52 @@ def check_tasks(tasks_md, tasks, ac_ids):
                 fail(tasks_md, tasks[b]["line"], "PLAN-05", f"tasks {a} and {b} share {shared[0]} with no Waits for between them")
 
 
-def check_criteria(criteria_md, ac_ids):
-    text = "\n".join(l for l in criteria_md.read_text().splitlines() if l.lstrip().startswith("|"))
+RULE_ID = re.compile(r"\b([A-Z]+(?:-[A-Z]+)*)-(\d+)\b")
+RULE_DEF = re.compile(r"^\s*(?:[-*]\s+\*\*`|\|\s*`)([A-Z]+(?:-[A-Z]+)*-\d+)`")
+
+
+def project_rules(root):
+    """Rule IDs the project's docs define, by family: a bold bullet or the first cell of a table row."""
+    rules = {}
+    docs = root / "docs"
+    if not docs.is_dir():
+        return rules
+    for doc in sorted(docs.rglob("*.md")):
+        if {"runs", "specs"} & set(doc.relative_to(docs).parts[:1]):
+            continue
+        for line in doc.read_text().splitlines():
+            m = RULE_DEF.match(line)
+            if m:
+                rules.setdefault(m.group(1).rsplit("-", 1)[0], set()).add(m.group(1))
+    return rules
+
+
+def check_criteria(criteria_md, ac_ids, tasks_md):
+    lines = criteria_md.read_text().splitlines()
+    text = "\n".join(l for l in lines if l.lstrip().startswith("|"))
     for ac in ac_ids:
         if ac not in text:
             fail(criteria_md, 1, "PLAN-02", f"no criteria row for {ac}")
+    sources = {cells(l)[2] for l in lines if l.lstrip().startswith("|") and not is_separator(l) and len(cells(l)) > 2}
+    covered = {m.group(0) for s in sources for m in RULE_ID.finditer(s)}
+    covered |= {m.group(0) for l in section_lines(lines, "Not applicable") for m in RULE_ID.finditer(l)}
+    cited = covered | {m.group(0) for m in RULE_ID.finditer(tasks_md.read_text())} if tasks_md.is_file() else covered
+    defined = project_rules(criteria_md.resolve().parents[3])
+    for family in sorted({rid.rsplit("-", 1)[0] for rid in cited} & set(defined)):
+        missing = sorted(defined[family] - covered, key=lambda r: int(r.rsplit("-", 1)[1]))
+        if missing:
+            fail(criteria_md, 1, "PLAN-02", f"{family}-* is cited; no row and no Not applicable line for {', '.join(missing)}")
+
+
+def section_lines(lines, heading):
+    out, inside = [], False
+    for line in lines:
+        if line.startswith("## "):
+            inside = line[3:].strip().lower() == heading.lower()
+            continue
+        if inside:
+            out.append(line)
+    return out
 
 
 def main(argv):
@@ -187,7 +228,7 @@ def main(argv):
     if tasks_md.is_file():
         check_tasks(tasks_md, parse_tasks(tasks_md), ac_ids)
     if criteria_md.is_file():
-        check_criteria(criteria_md, ac_ids)
+        check_criteria(criteria_md, ac_ids, tasks_md)
     print("\n".join(failures))
     return 1 if failures else 0
 
