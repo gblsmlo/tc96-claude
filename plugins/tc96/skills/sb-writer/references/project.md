@@ -60,6 +60,7 @@ Read each once and write it down.
 | Vitest addon | `@storybook/addon-vitest` in `addons` | No story runs as a test: write the files, run nothing, list every `play` under "Not verified by the tests". Note 3. |
 | Theme projects | the Vitest config: each project whose plugins include `storybookTest` | One project with the theme as a toolbar global: only the default theme is tested; say which. |
 | Accessibility level | `parameters.a11y.test` in `preview.*` | Not `'error'`, or `@storybook/addon-a11y` missing: a green run does not cover accessibility. Note 4. |
+| Accessibility tags | `parameters.a11y.options.runOnly` in `preview.*` | Missing, or without `wcag22aa`: axe skips the WCAG 2.2 rules, `target-size` among them (`A11Y-10`). Note 4. |
 | Pseudo-states addon | `storybook-addon-pseudo-states` in `addons` | Hover, focus and active looks are not delivered. Note 5. |
 | Sidebar order | `storySorts` in `main.*`, or `parameters.options.storySort` in `preview.*` | Anything but the five groups in order: note 6. |
 | Preview tags | `tags` in `preview.*` | They remove `dev`: note 7. |
@@ -119,8 +120,9 @@ order, with its text.
    csf.md § Migrating to CSF 4, and the files left pending migration.
 3. Vitest addon missing: no story test ran;
    `npx storybook add @storybook/addon-vitest`.
-4. Accessibility not an error: `parameters: { a11y: { test: 'error' } }`
-   in the preview.
+4. Accessibility not an error, or without the WCAG 2.2 tags (`A11Y-10`,
+   `A11Y-16`), in the preview:
+   `parameters: { a11y: { test: 'error', options: { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] } } }`.
 5. Pseudo-states addon missing:
    `npx storybook add storybook-addon-pseudo-states@<storybook version>`,
    the same version as `storybook`
