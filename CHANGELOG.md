@@ -6,6 +6,18 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Plugin 0.25.0: `fullstack-solo` logs every deviation of a run (failed gate
+  or judge round, red check, person correction, plan change, gap, retry, rule
+  conflict) as a row of `docs/runs/<slug>/deviations.md` when it happens, with
+  its cause, how it was resolved and the lesson it fed, so runs can be
+  analysed together; a `rule-conflict` also goes to the PR's Open items.
+  `MEMORY.md` lessons name the deviation they came from, and a lesson a rule
+  now covers or made wrong is edited or deleted. The `solo-complete-task`
+  eval expects the file. `docs/reviews/2026-12-20-bdd-cucumber.md` is marked
+  applied, with the PR of each step.
+
 ## [0.24.0] - 2026-12-20
 
 ### Changed
