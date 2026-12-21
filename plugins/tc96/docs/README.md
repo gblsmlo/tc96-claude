@@ -133,7 +133,8 @@ This file is the foundation for documentation itself (`DOC-*`).
 | [stack/typescript/es-toolkit.md](stack/typescript/es-toolkit.md) | es-toolkit | generic helpers instead of lodash; moving off lodash | `ESTK-*` |
 | [stack/typescript/ts-pattern.md](stack/typescript/ts-pattern.md) | ts-pattern | consuming a closed union (a Result, refusals) with `match().exhaustive()` | `TSP-*` |
 | [stack/typescript/type-fest.md](stack/typescript/type-fest.md) | type-fest | utility types and the compiler options they need | `TFEST-*` |
-| [stack/typescript/cucumber.md](stack/typescript/cucumber.md) | cucumber-js | running the feature files of a spec under Bun; its rules are in the skill `cucumber` | none |
+| [stack/typescript/cucumber.md](stack/typescript/cucumber.md) | cucumber-js | running the feature files of a spec under Bun, except the `@ui` examples; its rules are in the skill `cucumber` | none |
+| [stack/typescript/playwright-bdd.md](stack/typescript/playwright-bdd.md) | playwright-bdd, Playwright Test | running the `@ui` examples of a spec through the browser, under Node; its rules are in the skill `playwright-bdd` | none |
 
 ## 7. Layout
 

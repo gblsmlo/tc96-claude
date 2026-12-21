@@ -8,6 +8,15 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Plugin 0.26.0: the skill `playwright-bdd` (`PWBDD-*`) and the stack guide
+  `stack/typescript/playwright-bdd.md` run the examples tagged `@ui` through
+  the browser with playwright-bdd 10 and Playwright Test, under Node with Bun
+  as the package manager; cucumber-js keeps every other example
+  (`tags: 'not @ui'`). `cucumber` 1.1.0 and `cucumber.md` 1.1.0 hand `@ui`
+  over. New projects receive the guide, and `TESTING.md` lists both runners.
+  What a project must change: tag its journeys `@ui`, add `tags: 'not @ui'`
+  to `cucumber.mjs`, and set up playwright-bdd as the guide's § 4 says.
+
 - Plugin 0.25.0: `fullstack-solo` logs every deviation of a run (failed gate
   or judge round, red check, person correction, plan change, gap, retry, rule
   conflict) as a row of `docs/runs/<slug>/deviations.md` when it happens, with

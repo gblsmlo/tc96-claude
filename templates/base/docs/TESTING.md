@@ -37,11 +37,12 @@ Status: draft · Applies to: ...
 
 ### Feature files and step definitions
 
-<!-- The examples of each spec (foundations/bdd.md) and the code that runs them (stack/typescript/cucumber.md). "Steps": the folder cucumber.mjs imports. A step reaches the level its rule needs (BDD-08), so its row above still applies. -->
+<!-- The examples of each spec (foundations/bdd.md) and the code that runs them: cucumber-js for the examples without @ui (stack/typescript/cucumber.md), playwright-bdd for the @ui ones (stack/typescript/playwright-bdd.md). "Steps": the folder cucumber.mjs imports, or the steps of playwright.config.ts. A step reaches the level its rule needs (BDD-08), so its row above still applies. -->
 
-| Feature files | Steps | World and hooks | Run one spec | Run one criterion |
-|---|---|---|---|---|
-| `docs/specs/**/*.feature` | ... | ... | `bun run bdd --tags "@spec-<name>"` | `bun run bdd --tags "@spec-<name> and @AC-<n>"` |
+| Examples | Runner | Steps | State and hooks | Run one spec | Run one criterion |
+|---|---|---|---|---|---|
+| `docs/specs/**/*.feature`, `not @ui` | cucumber-js | ... | ... | `bun run bdd --tags "@spec-<name>"` | `bun run bdd --tags "@spec-<name> and @AC-<n>"` |
+| `docs/specs/**/*.feature`, `@ui` | playwright-bdd | ... | ... | `bunx bddgen --tags "@ui and @spec-<name>" && bunx playwright test` | `bunx bddgen --tags "@ui and @spec-<name> and @AC-<n>" && bunx playwright test` |
 
 ### Journeys
 

@@ -27,14 +27,14 @@ comes in.
 | [typescript/es-toolkit.md](typescript/es-toolkit.md) | es-toolkit | generic helpers instead of lodash, `ESTK-*` | 1.0.0 |
 | [typescript/ts-pattern.md](typescript/ts-pattern.md) | ts-pattern | a Result and its refusals with `match().exhaustive()`, `TSP-*` | 1.0.0 |
 | [typescript/type-fest.md](typescript/type-fest.md) | type-fest | utility types and their compiler options, `TFEST-*` | 1.0.0 |
-| [typescript/cucumber.md](typescript/cucumber.md) | cucumber-js | the feature files of a spec run under Bun, `BDD-*`; its rules are in the skill `cucumber` | 1.0.1 |
+| [typescript/cucumber.md](typescript/cucumber.md) | cucumber-js | the feature files of a spec run under Bun, `BDD-*`; its rules are in the skill `cucumber` | 1.1.0 |
+| [typescript/playwright-bdd.md](typescript/playwright-bdd.md) | playwright-bdd, Playwright Test | the `@ui` examples of a spec run through the browser under Node, `BDD-08`; its rules are in the skill `playwright-bdd` | 1.0.0 |
 
 Each guide's frontmatter carries `origin` and `local-changes`, as the
 foundations do ([README.md § 5](../README.md#5-changing-a-foundation)).
 
 ## Not included
 
-No guide was copied for end-to-end tests (Playwright) or Storybook: the tc96
-plugin documents them as skills, not as guides. `TESTING.md` and
-`STORYBOOK.md` hold this project's decisions for them; add a guide here when
-one is written.
+No guide was copied for Storybook: the tc96 plugin documents it as a skill,
+not as a guide. `STORYBOOK.md` holds this project's decisions for it; add a
+guide here when one is written.
