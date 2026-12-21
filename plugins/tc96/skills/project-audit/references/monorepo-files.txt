@@ -20,6 +20,7 @@ docs/decisions/_template.md
 docs/foundations/README.md
 docs/foundations/accessibility.md
 docs/foundations/bdd.md
+docs/foundations/ci.md
 docs/foundations/data-flow-bff.md
 docs/foundations/data-flow-monorepo.md
 docs/foundations/data-flow.md
