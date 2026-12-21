@@ -2,7 +2,7 @@
 title: Proposal — BDD with Cucumber in the delivery flow
 kind: review
 description: "Plan to adopt Behaviour-Driven Development with Cucumber in the tc96 harness: how Discovery, Formulation and Automation map onto the stages of fullstack-solo, the story template that replaces the spec's Sentence, the feature file shape with one @AC-n tag per criterion, the result of the cucumber-js spike under Bun, the docs, skill and stage changes to write, the order of the work and the owner's decisions. Read before adding Gherkin, cucumber-js or step definitions to the plugin or the templates."
-status: accepted
+status: applied
 rules: [KNOW, WRITE, PLAN, TEST]
 ---
 
@@ -217,17 +217,19 @@ ID without restating them (`KNOW-01`).
 
 ## 8. Order of the work
 
+Applied on 2026-12-20: every step is on `main`, released as `v0.24.0`.
+
 | Step | Work | Waits for | Note |
 | --- | --- | --- | --- |
-| 0 | Spike | — | Done (§ 6): cucumber-js runs under Bun, without `--parallel`. |
-| 1 | `bdd.md` and `cucumber.md` | 0 | Every later file cites these two. |
-| 2 | Skill `cucumber`, with its evals | 1 | Runs in parallel with step 3: separate folders. |
-| 3 | Templates, docs index, `knowledge.txt`, rebuilt consumers and audit fixtures | 1 | Runs in parallel with step 2: separate folders. |
-| 4 | `delivery-plan` (step 3, `PLAN-10`, shapes, `check_plan.py`) and its `plan-gate` row | 2, 3 | Ship together: the gate rows live in `delivery-plan`. |
-| 5 | `proof-author`, `build-judge`, `code-search`, `project-audit` | 2, 3 | |
-| 6 | `fullstack-solo` and the `solo-complete-task` eval | 4, 5 | |
-| 7 | `bin/validate.sh`, then one dry run of `fullstack-solo` on `solo-complete-task` | 6 | Reported with lead time, judge rounds and plan growth. |
-| 8 | Release | 7 | Version, `CHANGELOG.md`, `git-ship`. |
+| 0 | Spike | — | Done (§ 6): cucumber-js runs under Bun, without `--parallel`. #7. |
+| 1 | `bdd.md` and `cucumber.md` | 0 | Every later file cites these two. Done in #8. |
+| 2 | Skill `cucumber`, with its evals | 1 | Runs in parallel with step 3: separate folders. Done in #9. |
+| 3 | Templates, docs index, `knowledge.txt`, rebuilt consumers and audit fixtures | 1 | Runs in parallel with step 2: separate folders. Done in #9. |
+| 4 | `delivery-plan` (step 3, `PLAN-10`, shapes, `check_plan.py`) and its `plan-gate` row | 2, 3 | Ship together: the gate rows live in `delivery-plan`. Done in #10. |
+| 5 | `proof-author`, `build-judge`, `code-search`, `project-audit` | 2, 3 | Done in #11. |
+| 6 | `fullstack-solo` and the `solo-complete-task` eval | 4, 5 | Done in #13; it also fixed `cucumber.mjs` to skip `_template.feature`. |
+| 7 | `bin/validate.sh`, then one dry run of `fullstack-solo` on `solo-complete-task` | 6 | Reported with lead time, judge rounds and plan growth. Done in #14: 16 min 48 s of agent time over 3 sessions, plan gate 5 rounds, build judge 1 round, criteria 13 → 26 rows, tasks 2 → 2. It found two faults: the feature file froze before the gate could ask a reword (fixed in #14, `PLAN-10`) and G12 found rule rows one round at a time (fixed in #15). |
+| 8 | Release | 7 | Version, `CHANGELOG.md`, `git-ship`. Released as `v0.23.1` (#14), then `v0.24.0` (#15). |
 
 ## 9. Decisions for the owner
 

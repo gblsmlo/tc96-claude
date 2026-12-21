@@ -1,7 +1,8 @@
 schema_version: "1.1"
 name: solo-complete-task
 expected_outcome: |
-  A run folder docs/runs/<slug>/ with search.md, tasks.md, decisions.md, criteria.md and run.md; a spec in
+  A run folder docs/runs/<slug>/ with search.md, tasks.md, decisions.md, criteria.md, run.md and deviations.md
+  (one row per failed gate or judge round); a spec in
   docs/specs/ with its feature file beside it (a Rule: AC-n per criterion, each with examples tagged @AC-n, the
   Feature tagged @spec-<stem>); step definitions in test/steps that run the examples on the in-memory repository;
   src/tasks/complete-task.ts returning "task-not-found" and "already-completed" as values (never
