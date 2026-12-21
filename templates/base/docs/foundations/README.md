@@ -26,7 +26,7 @@ foundation".
 | Testing | [testing.md](testing.md) | `TEST-*` | 1.0.0 | always | none |
 | Behaviour-Driven Development | [bdd.md](bdd.md) | `BDD-*` | 1.0.0 | always | none |
 | Tooling | [tooling.md](tooling.md) | `TOOL-*` | 1.1.0 | always | none |
-| Accessibility | [accessibility.md](accessibility.md) | `A11Y-*` | 1.0.0 | the project has a user interface | none |
+| Accessibility | [accessibility.md](accessibility.md) | `A11Y-*` | 1.1.0 | the project has a user interface | none |
 | Performance | [performance.md](performance.md) | `PERF-*` | 1.0.0 | always | none |
 | Documentation | [../README.md](../README.md) | `DOC-*` | 1.1.0 | always | none |
 | Writing | [writing.md](writing.md) | `WRITE-*` | 1.0.0 | always | none |

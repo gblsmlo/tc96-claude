@@ -8,6 +8,17 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Plugin 0.26.0: Accessibility 1.1.0 adds `A11Y-10` to `A11Y-16` (the WCAG
+  2.2 rule set, rendered checks in a real browser, target size, keyboard
+  paths as tests, reflow at 320 px, page rules on a page, a violation fails
+  the build), the usability a build can prove and the checks by layer. Two
+  stack guides, projected to every new project: `stack/typescript/storybook.md`
+  (what Storybook owns in UI work, addon-a11y with `wcag22aa` and
+  addon-vitest, usability tools) and `stack/a11y-checks.md` (without
+  Storybook: bun lint with its 36 jsx-a11y rules, axe in the Playwright
+  end-to-end tests, Lighthouse CI as an option). `sb-writer` reports a
+  preview without `wcag22aa`. Plan and spike in
+  `docs/reviews/2026-12-21-storybook-a11y-usability.md`.
 - Plugin 0.25.0: `fullstack-solo` logs every deviation of a run (failed gate
   or judge round, red check, person correction, plan change, gap, retry, rule
   conflict) as a row of `docs/runs/<slug>/deviations.md` when it happens, with

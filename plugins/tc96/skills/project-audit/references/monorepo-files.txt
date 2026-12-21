@@ -35,6 +35,7 @@ docs/foundations/writing.md
 docs/index.md
 docs/runs/README.md
 docs/stack/README.md
+docs/stack/a11y-checks.md
 docs/stack/lint-enforcement.md
 docs/stack/react/react-feature-folder.md
 docs/stack/test-scope.md
@@ -42,6 +43,7 @@ docs/stack/typescript/bun.md
 docs/stack/typescript/cucumber.md
 docs/stack/typescript/es-toolkit.md
 docs/stack/typescript/lefthook.md
+docs/stack/typescript/storybook.md
 docs/stack/typescript/tanstack-router.md
 docs/stack/typescript/ts-pattern.md
 docs/stack/typescript/type-fest.md
