@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# The reference lists are compared sorted; en_US.UTF-8 ignores case and dots
+# while CI sorts in C, so a list written on a laptop failed in CI.
+export LC_ALL=C
+
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SKILL_DIR="$REPO_DIR/plugins/tc96/skills/project-audit"
 AUDIT="$SKILL_DIR/scripts/audit.sh"

@@ -6,6 +6,12 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Plugin 0.27.1: `tests/audit.sh` sorts in the C locale, so the
+  `project-audit` template list it writes on a laptop matches the one CI
+  compares; the list is rewritten in that order.
+
 ### Added
 
 - Plugin 0.27.0: foundation Continuous Integration (`CI-01` to `CI-18`,
