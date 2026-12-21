@@ -6,6 +6,19 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.24.0] - 2026-12-20
+
+### Changed
+
+- Plugin 0.24.0: `delivery-plan` 1.3.0 settles the rule IDs of `criteria.md`
+  by family: for each foundation or project doc whose rules the tasks touch,
+  every ID is a row or a line under a new "Not applicable" section, with the
+  reason. `check_plan.py` reads the IDs each family defines in the project's
+  `docs/` and prints a `PLAN-02` line with the missing ones, so `plan-gate`
+  G12 no longer finds them one or two per round (3 extra rounds in the
+  `fullstack-solo` dry run). G12 keeps the judgment: which families the tasks
+  touch, and whether each Not applicable reason holds.
+
 ## [0.23.1] - 2026-12-20
 
 ### Added
