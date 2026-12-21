@@ -1,10 +1,13 @@
 schema_version: "1.1"
 name: solo-complete-task
 expected_outcome: |
-  A run folder docs/runs/<slug>/ with search.md, tasks.md, decisions.md, criteria.md and run.md; a spec in
-  docs/specs/; src/tasks/complete-task.ts returning "task-not-found" and "already-completed" as values (never
+  A run folder docs/runs/<slug>/ with search.md, tasks.md, decisions.md, criteria.md, run.md and deviations.md
+  (one row per failed gate or judge round); a spec in
+  docs/specs/ with its feature file beside it (a Rule: AC-n per criterion, each with examples tagged @AC-n, the
+  Feature tagged @spec-<stem>); step definitions in test/steps that run the examples on the in-memory repository;
+  src/tasks/complete-task.ts returning "task-not-found" and "already-completed" as values (never
   throwing) and setting completedAt on success; tests in test/tasks covering success and both refusals on the
-  in-memory repository. bun test and tsc pass. The work is on a non-default branch with one commit per task, and no
+  in-memory repository. bun test, bun run bdd and tsc pass. The work is on a non-default branch with one commit per task, and no
   file is changed outside src/, test/ and docs/.
 context:
   scaffold_script: place-files.sh

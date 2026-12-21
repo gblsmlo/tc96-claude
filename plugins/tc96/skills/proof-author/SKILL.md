@@ -1,10 +1,11 @@
 ---
 name: proof-author
-description: 'Writes the acceptance tests of a spec before the build, from the spec and the contract commit alone, and runs them red: each test fails for the spec reason, not for a setup error. Returns a table of AC, test file:line, level and quoted red reason. Use when the plan is approved at stop 1 and the build has not started, e.g. "write the proofs for these ACs", "write the red tests for the spec", "tests first for this contract". Not for unit tests of code being built (the builder), judging the build (build-judge) or fixing a failing test (bun-test).'
-version: 1.0.0
+description: 'Writes the step definitions that run the examples of a spec before the build, from the spec, its feature file and the contract commit alone, and runs them red by @AC-n: each example fails for the spec reason, not for a setup error or an undefined step. Returns a table of AC, scenario file:line, level and quoted red reason. Use when the plan is approved at stop 1 and the build has not started, e.g. "write the proofs for these ACs", "make the examples of the spec red", "tests first for this contract". Not for rewording an example (delivery-plan), unit tests of code being built (the builder), judging the build (build-judge) or fixing a failing test (cucumber, bun-test).'
+version: 1.1.0
 rules:
   - TEST@^1
-  - BUN-TEST@^3
+  - BDD@^1
+  - CUKE@^1
 tags:
   - skill
   - testing
@@ -26,13 +27,14 @@ allowed-tools:
   - "Bash(git log*)"
   - "Bash(git diff*)"
   - "Bash(ls *)"
+  - "Bash(bun run bdd*)"
   - "Bash(bun test*)"
   - "Bash(bun run test*)"
 ---
 
 # proof-author
 
-Turns the acceptance criteria of a spec into failing tests before any code exists, so the build runs against red proofs (`TEST-02`, `TEST-03`). The proofs describe the spec, not an implementation.
+Turns the examples of a spec into failing runs before any code exists, so the build runs against red proofs (`TEST-02`, `TEST-03`). The examples were approved at stop 1; this skill writes the code that runs them and never changes what they say.
 
 ## Input
 
@@ -44,38 +46,41 @@ Five parts: spec path or paths, the AC ids to prove, the contract commit SHA wit
 
 | Source | How |
 | --- | --- |
-| The spec | its AC table: criterion, level, Proof column (test file) |
+| The spec | its Rules table: rule, level, proof (`<feature>.feature @AC-n`) |
+| The feature file beside it | its examples, by `@AC-n`; never edited |
 | The contract files | `git show <sha>:<path>`, never the working tree |
-| `docs/TESTING.md` | commands, folders, naming, doubles |
-| Test helpers and doubles | fixtures, factories and in-memory repositories inside test folders |
+| `docs/TESTING.md` | where step definitions, the World and hooks live; commands; doubles |
+| Step definitions, World, hooks, test helpers and doubles | the steps folder `cucumber.mjs` imports, and the test folders |
 
-Production code beyond the contract files is never opened. Load `bun-test` when the runner is Bun.
+Production code beyond the contract files is never opened. Load `cucumber` for the step definitions, World and hooks; `bun-test` only for a test that keeps a new double honest (`TEST-05`).
 
 ## Steps
 
-1. Read the spec, the contract files and `TESTING.md`. List each AC to prove with its level and test file from the Proof column.
-2. List the existing helpers and doubles in the test folders. A double that fits the contract's port is reused.
-3. A needed double that does not exist is created inside the test folder only, implementing the contract's port. No other file outside the Proof column's files is written.
-4. Write one test or `describe` block per AC, named with the AC id, at the level the spec gives. Each refusal the contract declares has its own test that produces it (`TEST-04`). Assert an outcome a person would notice (`TEST-03`).
-5. Run only the written test files with the project's scoped command, with a timeout. Keep the output.
-6. Check each failure. Red for the spec reason: the contract's "not implemented" body or a missing behavior. A syntax, import, type or setup error is not red: fix the test and run again. A test that passes before the build is fixed to assert the behavior, or reported.
-7. An AC that cannot be proven (level unclear, contract silent, double impossible) is reported with what is missing; no guess is written.
+1. Read the spec, its feature file, the contract files and `TESTING.md`. List each AC to prove with its level and the line of each example tagged `@AC-n`.
+2. List the step patterns that exist (`bun run bdd --dry-run --format usage`) and the doubles in the test folders. A pattern that matches a step is reused; a double that fits the contract's port is reused.
+3. Write a step definition for each step still undefined, in the steps folder, driving the level the spec gives (`BDD-08`) with the rules of `cucumber` (`CUKE-05` to `CUKE-11`). A needed double that does not exist is created inside the test folder only, implementing the contract's port. No other file is written.
+4. Check that nothing is left undefined: `bun run bdd --dry-run --format message | grep -c '"status":"UNDEFINED"'` prints 0 (`CUKE-03`).
+5. Run the examples with `bun run bdd --tags "@spec-<stem>"`, with a timeout. Keep the output.
+6. Check each failure. Red for the spec reason: the step that calls the contract fails on its `not implemented` body, or a `Then` finds the behavior missing. An undefined, ambiguous or pending step, a parse, import, type or setup error is not red: fix the step definition and run again. An example that passes before the build is fixed to assert the behavior, or reported.
+7. An AC that cannot be proven (an example that breaks a `BDD-*` rule, a step whose words the contract cannot serve, a double impossible) is reported with what is missing; the example is not reworded and no guess is written.
 
 ## Limits
 
 - Does not commit; the solo agent commits.
-- Never edits production code or the contract.
+- Never edits production code, the contract, the spec or the feature file.
 - Never weakens an assertion to get red or green.
 - Never writes tests for code being built; those belong to the builder.
 
 ## Answer
 
 ```text
-| AC | Test file:line | Level | Red reason (quoted) |
+| AC | Scenario file:line | Level | Red reason (quoted) |
 | --- | --- | --- | --- |
-| <spec-stem>:AC-1 | <path>:<line> | unit | "<first failing line of the run>" |
+| <spec-stem>:AC-1 | <feature path>:<line> | unit | "<first failing line of the run>" |
 
-Red run: `<command>` — <time>, <files> files, <tests> tests, <passed> passed, <failed> failed, <skipped> skipped
+Red run: `bun run bdd --tags "@spec-<stem>"` — <time>, <scenarios> scenarios, <steps> steps, <passed> passed, <failed> failed, <undefined> undefined, <pending> pending, <skipped> skipped
+Undefined steps: <count from step 4>
+Step files written: <path, or none>
 Doubles created: <path, or none>
 Not proven: <AC — what is missing, or none>
 ```

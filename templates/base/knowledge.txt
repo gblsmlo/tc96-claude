@@ -7,6 +7,7 @@ foundations/data-flow-monorepo.md
 foundations/data-flow-bff.md
 foundations/schema-first.md
 foundations/testing.md
+foundations/bdd.md
 foundations/tooling.md
 foundations/accessibility.md
 foundations/performance.md
@@ -21,3 +22,4 @@ stack/typescript/tanstack-router.md
 stack/typescript/es-toolkit.md
 stack/typescript/ts-pattern.md
 stack/typescript/type-fest.md
+stack/typescript/cucumber.md

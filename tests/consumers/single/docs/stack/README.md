@@ -27,6 +27,7 @@ comes in.
 | [typescript/es-toolkit.md](typescript/es-toolkit.md) | es-toolkit | generic helpers instead of lodash, `ESTK-*` | 1.0.0 |
 | [typescript/ts-pattern.md](typescript/ts-pattern.md) | ts-pattern | a Result and its refusals with `match().exhaustive()`, `TSP-*` | 1.0.0 |
 | [typescript/type-fest.md](typescript/type-fest.md) | type-fest | utility types and their compiler options, `TFEST-*` | 1.0.0 |
+| [typescript/cucumber.md](typescript/cucumber.md) | cucumber-js | the feature files of a spec run under Bun, `BDD-*`; its rules are in the skill `cucumber` | 1.0.1 |
 
 Each guide's frontmatter carries `origin` and `local-changes`, as the
 foundations do ([README.md § 5](../README.md#5-changing-a-foundation)).

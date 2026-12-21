@@ -47,7 +47,7 @@ def split_list(cell):
 def check_spec(spec):
     lines = spec.read_text().splitlines()
     ids = []
-    rows = section_rows(lines, "Acceptance criteria")
+    rows = section_rows(lines, "Rules") or section_rows(lines, "Acceptance criteria")
     if not rows:
         fail(spec, 1, "PLAN-01", "no acceptance criteria row")
     for n, c in rows:
@@ -55,10 +55,53 @@ def check_spec(spec):
         if len(c) < 4 or c[3].strip("`—- ") == "" or c[2].strip("—- ") == "":
             fail(spec, n, "PLAN-01", f"criterion {ident or '?'} has no level or no test file")
         ids.append(f"{spec.stem}:{ident}")
-    for n, c in section_rows(lines, "Open questions"):
+    for n, c in section_rows(lines, "Questions") + section_rows(lines, "Open questions"):
         if any(x.strip("—- ") for x in c):
             fail(spec, n, "PLAN-03", f"open question left in the spec: {c[0][:60]}")
+    check_feature(spec, [c[0] for _, c in rows if c and c[0]])
     return ids
+
+
+def check_feature(spec, criteria):
+    feature = spec.with_suffix(".feature")
+    if not feature.is_file():
+        fail(spec, 1, "BDD-10", f"no feature file beside the spec: {feature.name}")
+        return
+    lines = feature.read_text().splitlines()
+    text = "\n".join(lines)
+    if not re.search(rf"^[ \t]*(?:@\S+[ \t]+)*@spec-{re.escape(spec.stem)}(?:[ \t]+@\S+)*[ \t]*\n\s*Feature:", text, re.M):
+        fail(feature, 1, "BDD-03", f"Feature: is not tagged @spec-{spec.stem}")
+    for words in ("As a", "I want", "So that"):
+        if not re.search(rf"^\s*{words}\b", text, re.M):
+            fail(feature, 1, "BDD-01", f"the story has no '{words}' line")
+    rules, examples, current, pending_tags, rule_tags = {}, {}, None, [], []
+    for n, line in enumerate(lines, 1):
+        s = line.strip()
+        if s.startswith("@"):
+            pending_tags += s.split()
+            continue
+        m = re.match(r"Rule:\s*(AC-\d+)\b", s)
+        if m:
+            current = m.group(1)
+            rules[current] = n
+            rule_tags = pending_tags
+        elif re.match(r"(Example|Scenario|Scenario Outline|Scenario Template):", s):
+            for tag in set(pending_tags + rule_tags):
+                if re.fullmatch(r"@AC-\d+", tag):
+                    examples.setdefault(tag[1:], []).append((n, current))
+        if s and not s.startswith("#"):
+            pending_tags = []
+    for ac in criteria:
+        if ac not in rules:
+            fail(feature, 1, "BDD-02", f"{ac} has no 'Rule: {ac}'")
+        if ac not in examples:
+            fail(feature, rules.get(ac, 1), "BDD-03", f"{ac} has no example tagged @{ac}")
+    for ac, found in examples.items():
+        for n, rule in found:
+            if ac not in criteria:
+                fail(feature, n, "BDD-03", f"@{ac} is not a criterion of {spec.name}")
+            elif rule != ac:
+                fail(feature, n, "BDD-03", f"@{ac} sits under Rule: {rule or 'none'}")
 
 
 def parse_tasks(tasks_md):
@@ -118,11 +161,52 @@ def check_tasks(tasks_md, tasks, ac_ids):
                 fail(tasks_md, tasks[b]["line"], "PLAN-05", f"tasks {a} and {b} share {shared[0]} with no Waits for between them")
 
 
-def check_criteria(criteria_md, ac_ids):
-    text = "\n".join(l for l in criteria_md.read_text().splitlines() if l.lstrip().startswith("|"))
+RULE_ID = re.compile(r"\b([A-Z]+(?:-[A-Z]+)*)-(\d+)\b")
+RULE_DEF = re.compile(r"^\s*(?:[-*]\s+\*\*`|\|\s*`)([A-Z]+(?:-[A-Z]+)*-\d+)`")
+
+
+def project_rules(root):
+    """Rule IDs the project's docs define, by family: a bold bullet or the first cell of a table row."""
+    rules = {}
+    docs = root / "docs"
+    if not docs.is_dir():
+        return rules
+    for doc in sorted(docs.rglob("*.md")):
+        if {"runs", "specs"} & set(doc.relative_to(docs).parts[:1]):
+            continue
+        for line in doc.read_text().splitlines():
+            m = RULE_DEF.match(line)
+            if m:
+                rules.setdefault(m.group(1).rsplit("-", 1)[0], set()).add(m.group(1))
+    return rules
+
+
+def check_criteria(criteria_md, ac_ids, tasks_md):
+    lines = criteria_md.read_text().splitlines()
+    text = "\n".join(l for l in lines if l.lstrip().startswith("|"))
     for ac in ac_ids:
         if ac not in text:
             fail(criteria_md, 1, "PLAN-02", f"no criteria row for {ac}")
+    sources = {cells(l)[2] for l in lines if l.lstrip().startswith("|") and not is_separator(l) and len(cells(l)) > 2}
+    covered = {m.group(0) for s in sources for m in RULE_ID.finditer(s)}
+    covered |= {m.group(0) for l in section_lines(lines, "Not applicable") for m in RULE_ID.finditer(l)}
+    cited = covered | {m.group(0) for m in RULE_ID.finditer(tasks_md.read_text())} if tasks_md.is_file() else covered
+    defined = project_rules(criteria_md.resolve().parents[3])
+    for family in sorted({rid.rsplit("-", 1)[0] for rid in cited} & set(defined)):
+        missing = sorted(defined[family] - covered, key=lambda r: int(r.rsplit("-", 1)[1]))
+        if missing:
+            fail(criteria_md, 1, "PLAN-02", f"{family}-* is cited; no row and no Not applicable line for {', '.join(missing)}")
+
+
+def section_lines(lines, heading):
+    out, inside = [], False
+    for line in lines:
+        if line.startswith("## "):
+            inside = line[3:].strip().lower() == heading.lower()
+            continue
+        if inside:
+            out.append(line)
+    return out
 
 
 def main(argv):
@@ -144,7 +228,7 @@ def main(argv):
     if tasks_md.is_file():
         check_tasks(tasks_md, parse_tasks(tasks_md), ac_ids)
     if criteria_md.is_file():
-        check_criteria(criteria_md, ac_ids)
+        check_criteria(criteria_md, ac_ids, tasks_md)
     print("\n".join(failures))
     return 1 if failures else 0
 

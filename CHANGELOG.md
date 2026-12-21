@@ -8,10 +8,92 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
-- Plugin 0.19.0: a `judge` line of `project-audit` passes once a decision
-  record carries `Audit: <key>`, as a `decide` line does: the record holds
-  the review's verdict, so the level it settled stays reached on the next
-  run.
+- Plugin 0.25.0: `fullstack-solo` logs every deviation of a run (failed gate
+  or judge round, red check, person correction, plan change, gap, retry, rule
+  conflict) as a row of `docs/runs/<slug>/deviations.md` when it happens, with
+  its cause, how it was resolved and the lesson it fed, so runs can be
+  analysed together; a `rule-conflict` also goes to the PR's Open items.
+  `MEMORY.md` lessons name the deviation they came from, and a lesson a rule
+  now covers or made wrong is edited or deleted. The `solo-complete-task`
+  eval expects the file. `docs/reviews/2026-12-20-bdd-cucumber.md` is marked
+  applied, with the PR of each step.
+
+## [0.24.0] - 2026-12-20
+
+### Changed
+
+- Plugin 0.24.0: `delivery-plan` 1.3.0 settles the rule IDs of `criteria.md`
+  by family: for each foundation or project doc whose rules the tasks touch,
+  every ID is a row or a line under a new "Not applicable" section, with the
+  reason. `check_plan.py` reads the IDs each family defines in the project's
+  `docs/` and prints a `PLAN-02` line with the missing ones, so `plan-gate`
+  G12 no longer finds them one or two per round (3 extra rounds in the
+  `fullstack-solo` dry run). G12 keeps the judgment: which families the tasks
+  touch, and whether each Not applicable reason holds.
+
+## [0.23.1] - 2026-12-20
+
+### Added
+
+- Plugin 0.23.0: `fullstack-solo` follows BDD: stage 2 writes each spec's
+  feature file and names it at stop 1, stage 2b commits the step definitions
+  `proof-author` writes, stage 4 runs the examples by `@spec-<stem>`, the Tests
+  layer loads `cucumber`, and a feature file is never changed after the
+  contract commit without the person (`PLAN-10`). The `solo-complete-task`
+  eval scaffold now has cucumber-js, `cucumber.mjs`, the story spec template,
+  `_template.feature`, a World and the BDD docs; new graders check the feature
+  file and that its examples ran red before the build.
+
+- Plugin 0.22.0: `proof-author` 1.1.0 writes the step definitions that run
+  a spec's examples (loading `cucumber`), never edits the feature file, checks
+  that no step is undefined (`CUKE-03`) and runs the examples red by
+  `@spec-<stem>`, reporting scenario `file:line` per `AC-n`. `build-judge`
+  1.1.0 passes an `AC-n` row only when its `@AC-n` scenarios run and pass,
+  reports undefined steps as blocking and a feature file changed after the
+  contract commit as high (`PLAN-10`), and reviews step definitions with
+  `cucumber`. `code-search` 1.1.0 lists the step patterns that exist. The
+  `project-audit` script checks `tool.bdd` at L3: `@cucumber/cucumber` at the
+  root, a cucumber config, a `bdd` script with `bun --bun cucumber-js`, and no
+  `--parallel` in it or in CI.
+
+- Plugin 0.21.0: `delivery-plan` 1.1.0 writes the feature file beside each
+  spec in its step 3 (story, one `Rule:` per `AC-n`, examples tagged
+  `@AC-n`, existing step patterns reused) and gains `PLAN-10`: the examples
+  are written before the contract commit and named at stop 1, whose message
+  gains an `Examples:` line. `check_plan.py` checks the feature file beside
+  each spec: present (`BDD-10`), `@spec-<stem>` on the Feature, the story
+  lines, a `Rule:` and a tagged example per criterion, no tag for a
+  criterion the spec lacks and no example under the wrong rule (`BDD-01` to
+  `BDD-03`); a tag on a `Rule:` counts for its examples. `criteria.md` checks
+  an `AC-n` row with `bun run bdd --tags`. `plan-gate` 1.1.0 judges the new
+  row G13: the feature file parses in a dry run and its examples follow
+  `BDD-04` to `BDD-07` and `BDD-09`. Undefined steps are expected at the
+  plan gate, since step definitions come with `proof-author`.
+
+- Plugin 0.20.0: the `cucumber` skill writes, fixes and reviews the step
+  definitions, World, hooks and `cucumber.mjs` that run feature files under
+  Bun, against its `CUKE-*` rules: `bun --bun cucumber-js`, no `--parallel`
+  and `--shard` in CI, undefined steps counted in the message output, strict
+  on, `function` steps, state on the World, one pattern per wording, thin
+  steps, hooks that reset outside state, red proofs from the contract. New
+  projects get a spec template that opens with a Story and lists Rules and
+  Questions (`BDD-*`), a `_template.feature` beside it, and a `TESTING.md`
+  table for feature files and step definitions. `check_plan.py` reads the
+  new headings and the old ones. The spike folder `spikes/cucumber-bun/` is
+  removed, as the plan decided.
+
+- Plugin 0.19.0: the foundation Behaviour-Driven Development (`BDD-*`):
+  the three practices, the example-map cards and where each goes in a spec,
+  the story that opens a spec and its feature file, one `Rule:` per `AC-n`,
+  one `@AC-n` tag per example, declarative steps, `Then` on observable
+  output, and the level a step definition reaches (`TEST-01`). The stack
+  guide cucumber-js: definition, responsibility, version line under Bun
+  (`--parallel` fails, `--shard` works, `--dry-run` exits 0 on undefined
+  steps), setup with `bun --bun cucumber-js`, and the commands for one spec,
+  one criterion and a dry run; its rules go to the skill `cucumber`.
+  Glossary 1.1.0 adds story, rule, example, feature file and step
+  definition. Both docs are projected into every new project. The plan is in
+  `docs/reviews/2026-12-20-bdd-cucumber.md`.
 
 - Plugin 0.18.0: the `project-audit` skill audits an existing monorepo,
   read-only, against six adoption levels ordered from the least to the most
@@ -301,6 +383,25 @@ follows [Semantic Versioning](https://semver.org/).
 - Plugin 0.4.0: `plugins/tc96/docs/boards/` (1 file) and
   `plugins/tc96/docs/design-docs/` (2 files, defining `DD-CORE`). No skill,
   agent or hook cited `DD-CORE-*`.
+
+### Fixed
+
+- Plugin 0.23.1: a feature file is frozen at `Gate: pass`, not at the
+  contract commit (`PLAN-10`, `delivery-plan` 1.2.0). A plan gate round
+  rewords an example to meet `BDD-04` to `BDD-07` with no question to the
+  person when it still checks the same thing; `fullstack-solo` follows it, and
+  `build-judge` 1.2.0 flags a feature file changed after the test-first
+  commit. Found by the dry run of `fullstack-solo` on `solo-complete-task`,
+  where a past-tense fix asked by the gate went back to the person.
+- `stack/typescript/cucumber.md` 1.0.1: `cucumber.mjs` reads
+  `docs/specs/**/[!_]*.feature`, since `**/*.feature` ran `_template.feature`
+  as one undefined example and failed every run.
+- `bun test` at the repository root no longer runs the eval fixtures under
+  `plugins/tc96/bench-evals/*/files/` and `plugins/tc96/bench-trigger/*/files/`,
+  which import `zod` and run only in their sandbox: a root `bunfig.toml`
+  ignores them, and the root `test` script passes with no test file left.
+  The Stop hook `bun-verify.sh` stops blocking every session here with
+  `TEST-08`.
 
 ## [0.2.0] - 2026-12-19
 

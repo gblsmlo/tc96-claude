@@ -111,6 +111,7 @@ place its text is written.
 | [foundations/data-flow-bff.md](foundations/data-flow-bff.md) | the client's own server as the only door | `DF-BFF-*` |
 | [foundations/schema-first.md](foundations/schema-first.md) | kinds of schema, one source, everything derived | `SCH-*` |
 | [foundations/testing.md](foundations/testing.md) | levels, choosing one, doubles, scope | `TEST-*` |
+| [foundations/bdd.md](foundations/bdd.md) | story, rules and examples of a spec; the feature file; the level a step reaches | `BDD-*` |
 | [foundations/tooling.md](foundations/tooling.md) | lint, format and type check at edit, git hooks and CI; coding agents | `TOOL-*` |
 | [foundations/accessibility.md](foundations/accessibility.md) | the WCAG 2.2 AA target | `A11Y-*` |
 | [foundations/performance.md](foundations/performance.md) | Core Web Vitals, latency percentiles, budgets | `PERF-*` |
@@ -132,6 +133,7 @@ This file is the foundation for documentation itself (`DOC-*`).
 | [stack/typescript/es-toolkit.md](stack/typescript/es-toolkit.md) | es-toolkit | generic helpers instead of lodash; moving off lodash | `ESTK-*` |
 | [stack/typescript/ts-pattern.md](stack/typescript/ts-pattern.md) | ts-pattern | consuming a closed union (a Result, refusals) with `match().exhaustive()` | `TSP-*` |
 | [stack/typescript/type-fest.md](stack/typescript/type-fest.md) | type-fest | utility types and the compiler options they need | `TFEST-*` |
+| [stack/typescript/cucumber.md](stack/typescript/cucumber.md) | cucumber-js | running the feature files of a spec under Bun; its rules are in the skill `cucumber` | none |
 
 ## 7. Layout
 
@@ -157,7 +159,8 @@ docs/
 ├── OPERATIONS.md          # environments, config, deploy, rollback, flags, budgets
 ├── REQUIREMENTS.md        # versions of the runtime, tools and libraries; compiler options
 ├── specs/
-│   └── _template.md       # one spec per feature: <feature>.md
+│   ├── _template.md       # one spec per feature: <feature>.md
+│   └── _template.feature  # its examples, beside it: <feature>.feature
 ├── decisions/
 │   ├── README.md          # list of decision records
 │   └── _template.md       # one record: NNNN-short-title.md
@@ -173,7 +176,7 @@ docs/
 
 ### Monorepo, feature-based
 
-Everything in the single app but `BACKEND.md` and `docs/specs/_template.md`, with
+Everything in the single app but `BACKEND.md` and the two `docs/specs/_template.*`, with
 its own `AGENTS.md` and `ARCHITECTURE.md`, plus:
 
 ```
@@ -184,6 +187,7 @@ docs/
 ├── specs/
 │   └── <c>/               # one folder per capability
 │       ├── _template.md
+│       ├── _template.feature
 │       └── <slug>/        # one epic
 └── capabilities/
     ├── README.md          # catalog and edges between capabilities

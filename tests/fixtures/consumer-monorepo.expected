@@ -4,7 +4,7 @@ pass    install.claude      L1  CLAUDE.md imports AGENTS.md
 pass    install.settings    L1  .claude/settings.json holds every deny of the template
 pass    install.docs        L1  every file a new monorepo gets exists
 pass    install.size        L1  AGENTS.md and CLAUDE.md under 200 lines
-pass    docs.version        L2  23 projections at their origin's version
+pass    docs.version        L2  25 projections at their origin's version
 pass    docs.drift          L2  every edited projection lists its local-changes
 fail    tool.bun            L3  no package.json: not a workspace root
 skip    tool.scripts        L3  no package.json
@@ -12,6 +12,7 @@ skip    tool.formatter      L3  no package.json
 skip    tool.linter         L3  no package.json
 skip    tool.githooks       L3  no package.json
 skip    tool.ci             L3  no package.json
+skip    tool.bdd            L3  no package.json
 skip    tool.deps           L3  no package.json
 skip    stack.requirements  L4  no package.json
 skip    stack.review        L4  no package.json
@@ -22,5 +23,5 @@ fail    enforce.table       L6  ARCHITECTURE.md, Enforcement, has no real row: l
 skip    enforce.planted     L6  no package.json
 
 Level: L2 (Current)
-Checks: pass 8, fail 2, decide 0, judge 0, skip 12
+Checks: pass 8, fail 2, decide 0, judge 0, skip 13
 Next: tool.bun (fail) — no package.json: not a workspace root
