@@ -9,6 +9,7 @@ foundations/schema-first.md
 foundations/testing.md
 foundations/bdd.md
 foundations/tooling.md
+foundations/ci.md
 foundations/accessibility.md
 foundations/performance.md
 foundations/writing.md

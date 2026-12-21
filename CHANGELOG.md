@@ -8,6 +8,16 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Plugin 0.27.0: foundation Continuous Integration (`CI-01` to `CI-18`,
+  `foundations/ci.md`): the four pillars Plan, Build, Test and Publish, one
+  gate check as the only required check, the scope per event, a tree proven
+  once, build once and publish what was proven, pinning, least privilege,
+  short failures, how a delivery split into many pull requests avoids paying
+  twice for one proof, and what a local run of the pipeline proves. New
+  projects receive it (`knowledge.txt`); the glossary adds its terms.
+  `KNOW-14` (Knowledge Layers 1.4.0) accepts `stack/<platform>/<tool>.md`
+  for a tool with no language. First step of
+  `docs/reviews/2026-12-21-ci-github.md`.
 - Plugin 0.26.0: Accessibility 1.1.0 adds `A11Y-10` to `A11Y-16` (the WCAG
   2.2 rule set, rendered checks in a real browser, target size, keyboard
   paths as tests, reflow at 320 px, page rules on a page, a violation fails
