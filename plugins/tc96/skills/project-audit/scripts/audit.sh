@@ -16,7 +16,8 @@ Usage: audit.sh [--target <dir>]
 
 Checks a monorepo against the adoption levels L1 to L6 and changes nothing.
 Statuses: pass, fail, decide (the person decides, then a decision record with
-"Audit: <key>" makes it pass), judge (a review skill settles it), skip.
+"Audit: <key>" makes it pass), judge (a review skill settles it, then a
+decision record with "Audit: <key>" makes it pass), skip.
 EOF
 }
 
@@ -64,6 +65,15 @@ decide() {
     report pass "$1" "$2" "$3; kept by a decision record"
   else
     report decide "$1" "$2" "$3"
+  fi
+}
+
+# $1 key, $2 level, $3 message: judge, or pass when a review record settles it.
+judge() {
+  if decided "$1"; then
+    report pass "$1" "$2" "settled by a review record"
+  else
+    report judge "$1" "$2" "$3"
   fi
 }
 
@@ -422,7 +432,7 @@ if [ -f "$PKG" ]; then
   has '^drizzle-orm$' && skills="$skills drizzle-query drizzle-schema"
   has '^elysia$' && skills="$skills elysia"
   if [ -n "$skills" ]; then
-    report judge stack.review 4 "run in review mode:$skills"
+    judge stack.review 4 "run in review mode:$skills"
   else
     report skip stack.review 4 "no library with a review skill"
   fi
@@ -475,7 +485,7 @@ else
 fi
 
 if [ -f "$PKG" ]; then
-  report judge arch.review 5 "run mono-review on the whole repository"
+  judge arch.review 5 "run mono-review on the whole repository"
 else
   report skip arch.review 5 "no package.json"
 fi
@@ -494,7 +504,7 @@ else
   fi
 fi
 if [ -f "$PKG" ]; then
-  report judge enforce.planted 6 "plant a wrong import on a branch; CI must fail"
+  judge enforce.planted 6 "plant a wrong import on a branch; CI must fail"
 else
   report skip enforce.planted 6 "no package.json"
 fi
