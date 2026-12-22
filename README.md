@@ -74,7 +74,9 @@ tc96-claude/
 ├── docs/
 │   ├── foundations/              # the rules of this repository's own layout: KNOW-*
 │   └── reviews/                  # reviews pending or done, one file each
-├── .github/workflows/validate.yml
+├── .github/
+│   ├── ci/plan.json              # which jobs a change runs (tc96-ci-kit planner)
+│   └── workflows/ci.yml          # plan, validate, workflows, ci-ok
 ├── AGENTS.md                     # rules for agents working in this repo
 ├── CLAUDE.md                     # only "@AGENTS.md"
 ├── CHANGELOG.md
