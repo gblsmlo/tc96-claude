@@ -29,7 +29,6 @@ comes in.
 | [typescript/type-fest.md](typescript/type-fest.md) | type-fest | utility types and their compiler options, `TFEST-*` | 1.0.0 |
 | [typescript/cucumber.md](typescript/cucumber.md) | cucumber-js | the feature files of a spec run under Bun, `BDD-*`; its rules are in the skill `cucumber` | 1.1.0 |
 | [typescript/playwright-bdd.md](typescript/playwright-bdd.md) | playwright-bdd, Playwright Test | the `@ui` examples of a spec run through the browser under Node, `BDD-08`; its rules are in the skill `playwright-bdd` | 1.0.0 |
-| [typescript/cucumber.md](typescript/cucumber.md) | cucumber-js | the feature files of a spec run under Bun, `BDD-*`; its rules are in the skill `cucumber` | 1.0.1 |
 | [typescript/storybook.md](typescript/storybook.md) | Storybook | what it owns in UI work, the accessibility check with the WCAG 2.2 tags, `A11Y-*`; its story rules are in the skill `sb-writer` | 1.0.0 |
 | [a11y-checks.md](a11y-checks.md) | bun lint, Playwright with axe, Lighthouse CI | accessibility checks without Storybook, `A11Y-*` | 1.0.0 |
 
@@ -38,11 +37,7 @@ foundations do ([README.md § 5](../README.md#5-changing-a-foundation)).
 
 ## Not included
 
-No guide was copied for Storybook: the tc96 plugin documents it as a skill,
-not as a guide. `STORYBOOK.md` holds this project's decisions for it; add a
-guide here when one is written.
-No guide was copied for writing end-to-end tests (Playwright) or stories: the
-tc96 plugin documents them as skills, not as guides. `TESTING.md` and
-`STORYBOOK.md` hold this project's decisions for them. Delete
-`typescript/storybook.md` when the project has no Storybook, and
+No guide was copied for writing stories: the tc96 plugin documents it as a
+skill, not as a guide. `STORYBOOK.md` holds this project's decisions for it.
+Delete `typescript/storybook.md` when the project has no Storybook, and
 `a11y-checks.md` when it has no user interface.

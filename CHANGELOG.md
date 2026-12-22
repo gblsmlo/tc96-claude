@@ -14,6 +14,19 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Plugin 0.29.0: the skill `playwright-bdd` (`PWBDD-*`) and the stack guide
+  `stack/typescript/playwright-bdd.md` run the examples tagged `@ui` through
+  the browser with playwright-bdd 10 and Playwright Test, under Node with Bun
+  as the package manager; cucumber-js keeps every other example
+  (`tags: 'not @ui'`). `cucumber` 1.1.0 and `cucumber.md` 1.1.0 hand `@ui`
+  over. New projects receive the guide, and `TESTING.md` lists both runners.
+  `fullstack-solo` loads `playwright-bdd` for `@ui` examples and runs them at
+  stage 4; `proof-author` 1.2.0, `build-judge` 1.3.0 and `code-search` 1.2.0
+  write, judge and list `@ui` steps; the `AGENTS.md` templates point to
+  `TESTING.md`, which names both runners and their skills.
+  What a project must change: tag its journeys `@ui`, add `tags: 'not @ui'`
+  to `cucumber.mjs`, and set up playwright-bdd as the guide's § 4 says.
+
 - Plugin 0.28.0: user rules (`home/AGENTS.md`, "Code comments") add five
   rules: a rule the code must keep is a test, never commented-out code, a
   suppression names its rule and reason, comments of touched lines change in

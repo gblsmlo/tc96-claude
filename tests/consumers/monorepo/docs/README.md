@@ -136,7 +136,6 @@ This file is the foundation for documentation itself (`DOC-*`).
 | [stack/typescript/type-fest.md](stack/typescript/type-fest.md) | type-fest | utility types and the compiler options they need | `TFEST-*` |
 | [stack/typescript/cucumber.md](stack/typescript/cucumber.md) | cucumber-js | running the feature files of a spec under Bun, except the `@ui` examples; its rules are in the skill `cucumber` | none |
 | [stack/typescript/playwright-bdd.md](stack/typescript/playwright-bdd.md) | playwright-bdd, Playwright Test | running the `@ui` examples of a spec through the browser, under Node; its rules are in the skill `playwright-bdd` | none |
-| [stack/typescript/cucumber.md](stack/typescript/cucumber.md) | cucumber-js | running the feature files of a spec under Bun; its rules are in the skill `cucumber` | none |
 | [stack/typescript/storybook.md](stack/typescript/storybook.md) | Storybook, addon-a11y, addon-vitest | what Storybook owns in UI work; the accessibility check as a failing test with the WCAG 2.2 tags; usability tools; its story rules are in the skill `sb-writer` | none |
 | [stack/a11y-checks.md](stack/a11y-checks.md) | bun lint, Playwright with axe, Lighthouse CI | accessibility checks of a project without Storybook: jsx-a11y rules, axe in the end-to-end tests, Lighthouse CI assertions | none |
 
