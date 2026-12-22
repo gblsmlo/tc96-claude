@@ -1,10 +1,11 @@
 ---
 name: code-search
 description: 'Reads a repository for one delivery request and returns facts only, each with a source (file:line, or a command and its output): the project shape, the capability the request lands in, what exists per asked behavior, names the code already fixes differently, the code and suites that read what the work changes, the commands that prove each kind of work, the step patterns the feature files already use, the existing screen and base components a new screen follows, and the hooks that run on edit or commit. A negative carries its search command and is flagged for claim-challenger. Use when a delivery starts and the plan needs the current code, e.g. "what exists for this request", "where does this land", "which screen should this copy", "what runs the tests here". Not for judging code quality (mono-review, react-review, tanstack-review), planning (delivery-plan) or disproving a claim (claim-challenger).'
-version: 1.1.0
+version: 1.2.0
 rules:
   - TEST@^1
   - CUKE@^1
+  - PWBDD@^1
 context: fork
 agent: Explore
 model: haiku
@@ -57,7 +58,7 @@ Four parts: the request in the person's words; the repository root; the docs to 
 5. **Deviations.** For each name or value the request fixes, search what the code already uses for it. A difference is a row.
 6. **Ripple.** For each store, schema, access policy or auth setting the work changes, grep its readers; list the code and the test suites outside the area that read it.
 7. **Proof environment.** For each kind of proof (examples of a feature file, unit, integration with database, API, browser journey, background work), take the command from `docs/TESTING.md` or `package.json` and say whether the tool it needs is installed or its config exists.
-8. **Step vocabulary.** Read the `import` globs of `cucumber.mjs` and list every step pattern there with its file and line: `rg -n "^\s*(Given|When|Then)\(" <steps folder>`. The plan reuses them (`CUKE-07`). No `cucumber.mjs`: write `none` and the command.
+8. **Step vocabulary.** Read the `import` globs of `cucumber.mjs` and list every step pattern there with its file and line: `rg -n "^\s*(Given|When|Then)\(" <steps folder>`. The plan reuses them (`CUKE-07`). No `cucumber.mjs`: write `none` and the command. With a `playwright.config.ts` that calls `defineBddConfig`, list the UI step patterns of its `steps` globs the same way (`PWBDD-08`).
 9. **Interface.** For each screen the request needs, find the existing screen, form or list closest to it and the base components it composes. None found: write it as a question for the person. Never propose a layout.
 10. **Run conditions.** Read `.claude/settings.json` and `lefthook.yml` for test or format hooks on edit or commit; `git branch --show-current` against the default branch.
 11. **Claims.** Collect every negative and every single-file fact.

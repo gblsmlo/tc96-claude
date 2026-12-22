@@ -1,0 +1,54 @@
+[
+  {
+    "query": "bddgen fails with 'Missing step definitions' for 'When Ana completes \"Report\"' in the @ui example of complete-task.feature",
+    "should_trigger": true
+  },
+  {
+    "query": "the @ui example of checkout.feature runs in cucumber-js too and fails there with undefined steps",
+    "should_trigger": true
+  },
+  {
+    "query": "my journey step passes alone but fails when playwright runs with 2 workers",
+    "should_trigger": true
+  },
+  {
+    "query": "bunx --bun playwright test says Error: No tests found for the generated feature files",
+    "should_trigger": true
+  },
+  {
+    "query": "write the browser steps for the @AC-3 journey of docs/specs/invoices/approve-invoice.feature",
+    "should_trigger": true
+  },
+  {
+    "query": "set up playwright-bdd in this Bun project beside our cucumber.mjs",
+    "should_trigger": true
+  },
+  {
+    "query": "the Then step reads textContent and is flaky only in CI",
+    "should_trigger": true
+  },
+  {
+    "query": "review the UI steps in test/ui/steps before I merge",
+    "should_trigger": true
+  },
+  {
+    "query": "cucumber says the step 'Given the task \"Report\" is open' is undefined in test/steps/tasks.steps.ts",
+    "should_trigger": false
+  },
+  {
+    "query": "rewrite this example so it does not mention the Save button",
+    "should_trigger": false
+  },
+  {
+    "query": "should the rule 'a refund over the limit is refused' be a journey or a unit test?",
+    "should_trigger": false
+  },
+  {
+    "query": "orders.test.ts passes alone but fails in the full bun test run",
+    "should_trigger": false
+  },
+  {
+    "query": "write a Storybook story for the invoice table",
+    "should_trigger": false
+  }
+]

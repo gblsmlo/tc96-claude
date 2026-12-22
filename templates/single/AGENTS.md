@@ -23,6 +23,7 @@
 ## Testing
 - What must pass before a task is done; the scoped command per level.
 - Level and writing rules: `docs/TESTING.md`.
+- Feature files run on two runners, split by the `@ui` tag: `docs/TESTING.md`.
 
 ## Boundaries
 - Always: the versions and compiler options of `docs/REQUIREMENTS.md`; changing one is a decision record.

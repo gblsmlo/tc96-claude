@@ -44,6 +44,7 @@ docs/stack/typescript/bun.md
 docs/stack/typescript/cucumber.md
 docs/stack/typescript/es-toolkit.md
 docs/stack/typescript/lefthook.md
+docs/stack/typescript/playwright-bdd.md
 docs/stack/typescript/storybook.md
 docs/stack/typescript/tanstack-router.md
 docs/stack/typescript/ts-pattern.md

@@ -1,7 +1,7 @@
 ---
 name: cucumber
 description: 'Writes, fixes or reviews the step definitions, World, hooks and cucumber.mjs that run the feature files of a spec with cucumber-js under Bun, against the CUKE-* rules it holds and the BDD-* rules. Use whenever a change, bug or review is about a feature file or a step, even if Cucumber is not named: a step reported undefined or ambiguous, a scenario that passes alone and fails after another, a step that cannot import a Bun API, a --parallel run that crashes, a dry run that passes with missing steps, a red proof for an @AC-n tag, or "review these steps". Not for how an example is worded (BDD-*), which level a step should reach (TEST-01), or tests written as code with bun test (bun-test).'
-version: 1.0.0
+version: 1.1.0
 defines: [CUKE]
 rules:
   - BDD@^1
@@ -29,11 +29,12 @@ How an example is worded is [Behaviour-Driven Development](../../docs/foundation
 | Which level a step should reach, or what to double | `BDD-08`, `TEST-01`, `TEST-05`; this skill writes the step once the level is chosen. |
 | A step fails because the code under test is wrong | write: report it with the failing assertion; never weaken the step to pass. |
 | `@cucumber/cucumber` is not installed | Ask before installing. |
+| An example tagged `@ui`, its steps or `playwright.config.ts` | The skill `playwright-bdd` (`PWBDD-03`). |
 | The project runs feature files with another runner | Out of scope; say so and stop. |
 
 ## Steps
 
-1. **Setup.** Read `@cucumber/cucumber`'s version, `cucumber.mjs` (`paths`, `import`), the `bdd` script and the project's `TESTING.md` (where step definitions live). A project file with `defines:` for `CUKE` (`grep -rlE "^defines:.*CUKE" docs`) wins over this skill; say so under `Open`.
+1. **Setup.** Read `@cucumber/cucumber`'s version, `cucumber.mjs` (`paths`, `import`, `tags`), the `bdd` script and the project's `TESTING.md` (where step definitions live). A project file with `defines:` for `CUKE` (`grep -rlE "^defines:.*CUKE" docs`) wins over this skill; say so under `Open`.
 2. **Scope.** write: the feature files named, else the spec's (`@spec-<name>`), their step definitions, the World and the hooks. review: the files named, else the diff (`git diff --name-only <base>...HEAD`) filtered to `*.feature`, the step folders and `cucumber.mjs`. review keeps `git status --short` for step 5.
 3. **Vocabulary.** List the step patterns that exist and where each is used: `bun run bdd --dry-run --format usage`. write reuses a pattern before it adds one (`CUKE-07`).
 4. **Apply the rules below.** review also scans for candidates; a hit is confirmed only by its rule line and reason:
