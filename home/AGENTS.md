@@ -47,6 +47,15 @@ commands are settings and hooks, not lines here.
   with no issue) or a comment on a simple snippet: a self-explaining line, a
   prop or type field.
 - Prefer renaming or extracting over explaining.
+- A rule the code must keep is a test, not a comment: a test fails when the
+  rule breaks, a comment does not.
+- Never commented-out code: delete it, git keeps it.
+- A lint or type suppression names the rule and gives its reason on the same
+  line (`@ts-expect-error` over `@ts-ignore`).
+- When you change code, update or delete the comments of the lines you
+  touched, in the same edit. A wrong comment misleads more than a missing one.
+- When a comment and the code disagree, the code is the fact: fix the comment
+  if it is in scope, otherwise report it under "Open items".
 
 ## Before delivering
 

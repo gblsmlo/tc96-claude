@@ -14,6 +14,11 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Plugin 0.28.0: user rules (`home/AGENTS.md`, "Code comments") add five
+  rules: a rule the code must keep is a test, never commented-out code, a
+  suppression names its rule and reason, comments of touched lines change in
+  the same edit, and the code wins when a comment disagrees with it.
+
 - Plugin 0.27.0: foundation Continuous Integration (`CI-01` to `CI-18`,
   `foundations/ci.md`): the four pillars Plan, Build, Test and Publish, one
   gate check as the only required check, the scope per event, a tree proven
