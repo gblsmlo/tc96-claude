@@ -8,6 +8,10 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Plugin 0.29.1: the `validate` job of CI runs on `ubuntu-26.04`, as the
+  former workflow did; on `ubuntu-24.04` `shellcheck` failed `bin/validate.sh`
+  with `SC2015` notes on the `[ … ] && [ … ] || …` guards of the hooks and of
+  the `project-audit` script.
 - Plugin 0.27.1: `tests/audit.sh` sorts in the C locale, so the
   `project-audit` template list it writes on a laptop matches the one CI
   compares; the list is rewritten in that order.
