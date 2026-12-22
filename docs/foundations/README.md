@@ -6,4 +6,4 @@ follows, including how docs are written (`WRITE-*`), are under
 
 | Foundation | Rules | Version | Covers |
 | --- | --- | --- | --- |
-| [Knowledge Layers](knowledge-layers.md) | `KNOW-*` | 1.1.1 | Which layer holds what, where a rule is defined, precedence, how docs are found |
+| [Knowledge Layers](knowledge-layers.md) | `KNOW-*` | 1.4.0 | Which layer holds what, where a rule is defined, precedence, how docs are found |

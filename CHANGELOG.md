@@ -6,21 +6,35 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Plugin 0.27.1: `tests/audit.sh` sorts in the C locale, so the
+  `project-audit` template list it writes on a laptop matches the one CI
+  compares; the list is rewritten in that order.
+
 ### Added
 
-- Plugin 0.26.0: the skill `playwright-bdd` (`PWBDD-*`) and the stack guide
-  `stack/typescript/playwright-bdd.md` run the examples tagged `@ui` through
-  the browser with playwright-bdd 10 and Playwright Test, under Node with Bun
-  as the package manager; cucumber-js keeps every other example
-  (`tags: 'not @ui'`). `cucumber` 1.1.0 and `cucumber.md` 1.1.0 hand `@ui`
-  over. New projects receive the guide, and `TESTING.md` lists both runners.
-  `fullstack-solo` loads `playwright-bdd` for `@ui` examples and runs them at
-  stage 4; `proof-author` 1.2.0, `build-judge` 1.3.0 and `code-search` 1.2.0
-  write, judge and list `@ui` steps; the `AGENTS.md` templates point to
-  `TESTING.md`, which names both runners and their skills.
-  What a project must change: tag its journeys `@ui`, add `tags: 'not @ui'`
-  to `cucumber.mjs`, and set up playwright-bdd as the guide's § 4 says.
-
+- Plugin 0.27.0: foundation Continuous Integration (`CI-01` to `CI-18`,
+  `foundations/ci.md`): the four pillars Plan, Build, Test and Publish, one
+  gate check as the only required check, the scope per event, a tree proven
+  once, build once and publish what was proven, pinning, least privilege,
+  short failures, how a delivery split into many pull requests avoids paying
+  twice for one proof, and what a local run of the pipeline proves. New
+  projects receive it (`knowledge.txt`); the glossary adds its terms.
+  `KNOW-14` (Knowledge Layers 1.4.0) accepts `stack/<platform>/<tool>.md`
+  for a tool with no language. First step of
+  `docs/reviews/2026-12-21-ci-github.md`.
+- Plugin 0.26.0: Accessibility 1.1.0 adds `A11Y-10` to `A11Y-16` (the WCAG
+  2.2 rule set, rendered checks in a real browser, target size, keyboard
+  paths as tests, reflow at 320 px, page rules on a page, a violation fails
+  the build), the usability a build can prove and the checks by layer. Two
+  stack guides, projected to every new project: `stack/typescript/storybook.md`
+  (what Storybook owns in UI work, addon-a11y with `wcag22aa` and
+  addon-vitest, usability tools) and `stack/a11y-checks.md` (without
+  Storybook: bun lint with its 36 jsx-a11y rules, axe in the Playwright
+  end-to-end tests, Lighthouse CI as an option). `sb-writer` reports a
+  preview without `wcag22aa`. Plan and spike in
+  `docs/reviews/2026-12-21-storybook-a11y-usability.md`.
 - Plugin 0.25.0: `fullstack-solo` logs every deviation of a run (failed gate
   or judge round, red check, person correction, plan change, gap, retry, rule
   conflict) as a row of `docs/runs/<slug>/deviations.md` when it happens, with

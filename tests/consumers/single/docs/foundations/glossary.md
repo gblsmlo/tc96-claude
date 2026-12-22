@@ -1,7 +1,7 @@
 ---
 title: Glossary
 kind: foundation
-version: 1.1.0
+version: 1.2.0
 description: "The words the foundations and maps use, each with the foundation section that defines it."
 origin: tc96-claude
 local-changes: []
@@ -62,6 +62,17 @@ a project's business terms under "Domain language".
 | Example | one concrete case of a rule, in Given/When/Then steps, tagged `@AC-n`; "scenario" in the tools | [bdd.md § 3](bdd.md#3-rules-bdd-), `BDD-03` |
 | Feature file | the `.feature` beside a spec that holds its story, rules and examples; its `Feature:` keyword names a feature in the sense above | [bdd.md § 3](bdd.md#3-rules-bdd-), `BDD-10` |
 | Step definition | the code a step's text is matched to; it drives the level that proves the rule | [bdd.md § 3](bdd.md#3-rules-bdd-), `BDD-08` |
+
+## Continuous Integration
+
+| Term | Means | Defined in |
+|---|---|---|
+| Pipeline | the jobs one change triggers in CI, in four pillars | [ci.md § 1](ci.md#1-the-four-pillars) |
+| Pillar | Plan, Build, Test or Publish: one question each, run in that order | [ci.md § 1](ci.md#1-the-four-pillars) |
+| Gate check | the last job of Test, fed by every other job; the only required check | [ci.md § 2](ci.md#2-rules-ci-), `CI-01` |
+| Plan job | the first job: the jobs to run, the test scope and the matrices of one change | [ci.md § 2](ci.md#2-rules-ci-), `CI-02` |
+| Affected scope | the changed workspaces, their dependents and the workspaces that read the changed files | [ci.md § 2](ci.md#2-rules-ci-), `CI-03` |
+| Proven tree | content that already has a green gate check at full scope; not tested again | [ci.md § 2](ci.md#2-rules-ci-), `CI-05` |
 
 ## Domain language
 

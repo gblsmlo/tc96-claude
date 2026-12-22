@@ -2,7 +2,7 @@
 title: Knowledge Layers
 kind: foundation
 description: "Which layer of the harness holds what (docs, AGENTS.md, skills, agents, tools, hooks, references), where a normative rule is defined, which layer wins a conflict and how docs are found. Read before writing or changing a doc, skill, agent, hook or MCP tool."
-version: 1.3.0
+version: 1.4.0
 origin: tc96-claude
 local-changes: []
 defines: KNOW
@@ -40,7 +40,7 @@ order for everything else.
 | Layer | Its job | Defines rules | Lives in |
 | --- | --- | --- | --- |
 | Foundation | The rules and reasons of one discipline | Yes | origin: `plugins/tc96/docs/foundations/`; projection: a project's `docs/foundations/` |
-| Stack guide | What one tool is, what it owns, how it is set up and where its API is looked up | Only for a tool no skill applies (`KNOW-14`) | origin: `plugins/tc96/docs/stack/<language>/<tool>.md` (`KNOW-14`), or `plugins/tc96/docs/stack/<tool>/` for a tool not yet in that shape; projection: the same path under a project's `docs/stack/` |
+| Stack guide | What one tool is, what it owns, how it is set up and where its API is looked up | Only for a tool no skill applies (`KNOW-14`) | origin: `plugins/tc96/docs/stack/<language>/<tool>.md`, or `stack/<platform>/<tool>.md` for a tool with no language (`KNOW-14`), or `plugins/tc96/docs/stack/<tool>/` for a tool not yet in that shape; projection: the same path under a project's `docs/stack/` |
 | Map | Where one project applies a rule | No | a project's `ARCHITECTURE.md` and `docs/*.md`; here, `templates/` |
 | Index | Where each thing is, and the precedence | No | `AGENTS.md` (`CLAUDE.md` only imports it) |
 | Skill | How to do one task, and the rules of the tool it applies | Yes, in its `SKILL.md` body, for the prefixes it owns (`KNOW-01`) | `plugins/tc96/skills/` |
@@ -104,6 +104,8 @@ own folders, so it lives in `docs/foundations/` and has no projection.
   so a relative link and a file name are the same in both. An origin links only
   to files under `plugins/tc96/docs/` or to public pages.
 - **`KNOW-14`** A stack guide is one file per tool, `docs/stack/<language>/<tool>.md`,
+  or `docs/stack/<platform>/<tool>.md` for a tool that belongs to a platform and
+  not to a language (`stack/github/actions.md`),
   with: definition, responsibility (what the tool owns and what it does not),
   version line, setup, where to look up the API (official docs, the tool's
   MCP server), and where its rules are. Its rules live in the skill

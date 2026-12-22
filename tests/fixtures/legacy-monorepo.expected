@@ -3,6 +3,7 @@ fail    install.agents      L1  AGENTS.md lacks the sections Boundaries, Which s
 fail    install.claude      L1  CLAUDE.md does not start with @AGENTS.md: move its rules into AGENTS.md
 fail    install.settings    L1  no .claude/settings.json: run bin/new-project.sh --monorepo
 fail    install.docs        L1  45 template files missing, first .claude/settings.json: run bin/new-project.sh --monorepo
+fail    install.docs        L1  47 template files missing, first .claude/settings.json: run bin/new-project.sh --monorepo
 pass    install.size        L1  AGENTS.md and CLAUDE.md under 200 lines
 fail    docs.version        L2  the project's own file sits where a projection goes: docs/README.md; move its content into the projection's sections, or rename it
 pass    docs.drift          L2  every edited projection lists its local-changes

@@ -113,7 +113,8 @@ place its text is written.
 | [foundations/testing.md](foundations/testing.md) | levels, choosing one, doubles, scope | `TEST-*` |
 | [foundations/bdd.md](foundations/bdd.md) | story, rules and examples of a spec; the feature file; the level a step reaches | `BDD-*` |
 | [foundations/tooling.md](foundations/tooling.md) | lint, format and type check at edit, git hooks and CI; coding agents | `TOOL-*` |
-| [foundations/accessibility.md](foundations/accessibility.md) | the WCAG 2.2 AA target | `A11Y-*` |
+| [foundations/ci.md](foundations/ci.md) | the pipeline: Plan, Build, Test, Publish; the gate check; scope per event; a delivery in CI | `CI-*` |
+| [foundations/accessibility.md](foundations/accessibility.md) | the WCAG 2.2 AA target, the usability a build can prove, checks by layer | `A11Y-*` |
 | [foundations/performance.md](foundations/performance.md) | Core Web Vitals, latency percentiles, budgets | `PERF-*` |
 | [foundations/writing.md](foundations/writing.md) | frontmatter, stable IDs, self-contained sections, descriptions, errors | `WRITE-*` |
 | [foundations/glossary.md](foundations/glossary.md) | the words the docs use | none |
@@ -135,6 +136,9 @@ This file is the foundation for documentation itself (`DOC-*`).
 | [stack/typescript/type-fest.md](stack/typescript/type-fest.md) | type-fest | utility types and the compiler options they need | `TFEST-*` |
 | [stack/typescript/cucumber.md](stack/typescript/cucumber.md) | cucumber-js | running the feature files of a spec under Bun, except the `@ui` examples; its rules are in the skill `cucumber` | none |
 | [stack/typescript/playwright-bdd.md](stack/typescript/playwright-bdd.md) | playwright-bdd, Playwright Test | running the `@ui` examples of a spec through the browser, under Node; its rules are in the skill `playwright-bdd` | none |
+| [stack/typescript/cucumber.md](stack/typescript/cucumber.md) | cucumber-js | running the feature files of a spec under Bun; its rules are in the skill `cucumber` | none |
+| [stack/typescript/storybook.md](stack/typescript/storybook.md) | Storybook, addon-a11y, addon-vitest | what Storybook owns in UI work; the accessibility check as a failing test with the WCAG 2.2 tags; usability tools; its story rules are in the skill `sb-writer` | none |
+| [stack/a11y-checks.md](stack/a11y-checks.md) | bun lint, Playwright with axe, Lighthouse CI | accessibility checks of a project without Storybook: jsx-a11y rules, axe in the end-to-end tests, Lighthouse CI assertions | none |
 
 ## 7. Layout
 
