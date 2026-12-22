@@ -1,0 +1,8 @@
+{
+  "jobs": {
+    "validate": ["**"],
+    "workflows": [".github/**"]
+  },
+  "unlabeled": ["validate", "workflows"],
+  "documents": ["docs/reviews/"]
+}
