@@ -1,19 +1,22 @@
 ---
 name: browser-inspector
 description: 'Drives the running local app in a headless Chrome and returns what happened as facts, each with the command that showed it: console errors at their source line, requests with status and body, page content, values logged at a line without editing the code, a screenshot, a performance trace or an accessibility audit. Changes nothing in the repository and never names a cause. Use when someone needs to see what a page does before deciding anything: "what shows in the console on /orders", "open the app and click Save, what request goes out", "does the page load without errors", "take a screenshot of the settings page", "how long does this page take to load". Not for why it happens or for finding bugs (bug-hunter), a browser test that stays in the project (playwright-bdd), Storybook stories (sb-writer), or a site that is not the project''s.'
-version: 1.0.0
+version: 1.1.0
 defines: [BROWSE]
+rules:
+  - EVID@^1
 context: fork
 agent: Explore
 model: sonnet
 effort: medium
-argument-hint: "<url> | <path to follow, step by step> | <what to watch> | <repository root> | <test user, if the page needs one>"
-when_to_use: Runs in a fresh context that has not seen the conversation; the arguments carry the URL, the path to follow, what to watch, the repository root and the test user when the page needs one.
+argument-hint: "<url> | <path to follow, step by step> | <what to watch> | <repository root> | <test user, if the page needs one> | <evidence id and label, when the caller keeps evidence>"
+when_to_use: Runs in a fresh context that has not seen the conversation; the arguments carry the URL, the path to follow, what to watch, the repository root, the test user when the page needs one, and the evidence id when the caller keeps evidence.
 allowed-tools:
   - "Read"
   - "Grep"
   - "Glob"
   - "Bash(bash ${CLAUDE_SKILL_DIR}/scripts/browser.sh *)"
+  - "Bash(bash ${CLAUDE_SKILL_DIR}/../claim-challenger/scripts/evidence.sh *)"
   - "Bash(git -C * status --short)"
 tags:
   - skill
@@ -35,6 +38,7 @@ $ARGUMENTS
 | Path to follow | Load the page only. |
 | What to watch | Console and network. |
 | Repository root | The current folder. |
+| Evidence id and label | Nothing is kept: the report is the answer. |
 | Test user | A page behind a login is reported as not reached. Never look for a password in the project. |
 
 A cause suggested in the arguments is not evidence: ignore it and say so under `Open`.
@@ -54,7 +58,14 @@ It opens local addresses only, uses a temporary profile, masks secrets, and keep
 1. **Before.** Keep `git -C <root> status --short`. Run `up <url>`. Down: stop, and give the project's dev command under `Open`; this skill starts no server.
 2. **Start.** `start`. Refused because a browser is running (`BROWSE-07`): wait a minute, try twice more, then stop and report it.
 3. **Follow the path.** `new_page <url>`, then `take_snapshot` for the element uids. One action per command. After each action read what changed: the page, the new console messages, the new requests.
-4. **Look closer at what failed or was asked.** The stack of an error, the request and response of a call, a logpoint on a line of the source to see a value. A screenshot only when the question is about how it looks.
+4. **Look closer at what failed or was asked.** The stack of an error, the request and response of a call, a logpoint on a line of the source to see a value. A screenshot only when the question is about how it looks, or when evidence is kept.
+
+   With an evidence id, keep the output that shows each fact, when it is seen (`EVID-02`), and one screenshot of the symptom:
+
+   ```sh
+   bash ${CLAUDE_SKILL_DIR}/scripts/browser.sh list_console_messages 2 2>&1 | bash ${CLAUDE_SKILL_DIR}/../claim-challenger/scripts/evidence.sh save <id> <label> '<path followed, and the command>'
+   bash ${CLAUDE_SKILL_DIR}/../claim-challenger/scripts/evidence.sh add <id> <label> after.png '<path followed>'
+   ```
 5. **Repeat once** from a fresh load, to say in how many of two runs each fact was seen. Skip it for a path that writes data, and say so.
 6. **After.** `stop`, then compare `git -C <root> status --short` with step 1.
 
@@ -85,6 +96,7 @@ Not seen:  <what was asked for and did not happen>
 Not reached: <step> — <why>
 Written:   <records the path created or changed, or none>
 Captures:  <file, or none>
+Evidence:  <id>: <files kept>                            # only with an evidence id
 Open:      <missing input, blocked address, ignored argument>
 Browser:   <stopped | still running: why>; repository <unchanged | changed: files>
 ```

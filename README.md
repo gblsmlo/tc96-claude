@@ -66,6 +66,7 @@ tc96-claude/
 ├── tests/
 │   ├── smoke.sh                  # installs each consumer project and checks it
 │   ├── hooks.sh                  # proves the file and scope type-check layers of the hooks (TOOL-12)
+│   ├── evidence.sh               # proves the evidence script of the claim-challenger skill
 │   ├── browser.sh                # proves the browser script of the browser-inspector skill
 │   ├── render-probe.sh           # proves the render probe of the react-perf-hunter skill
 │   ├── audit.sh                  # runs the project-audit skill on known trees and compares its report
@@ -281,6 +282,9 @@ Path: `tests/`
   and CI steps are not under test here.
   `bin/validate.sh` runs it; without a Bun that has `bun check`, it skips and
   says so.
+- `tests/evidence.sh` proves `scripts/evidence.sh` of the skill
+  `claim-challenger`: masking, labels, and that only captures of the browser
+  are copied. `bin/validate.sh` runs it.
 - `tests/browser.sh` proves `scripts/browser.sh` of the skill
   `browser-inspector` on a local page with planted secrets: masking, the
   address limit, the source line of an error, and that nothing is left
@@ -354,6 +358,7 @@ following `docs/README.md` (from `plugins/tc96/docs/README.md`).
 | Check this machine                        | `bin/doctor.sh`                   | under 10 s       |
 | Check consumers and that the plugin loads | `tests/smoke.sh --plugin`         | under 15 s       |
 | Prove the type-check layers of the hooks  | `tests/hooks.sh`                  | under 10 s       |
+| Prove the evidence script                 | `tests/evidence.sh`               | under 5 s        |
 | Prove the browser script (needs Chrome)   | `tests/browser.sh`                | under 20 s       |
 | Prove the render probe (needs Chrome)     | `tests/render-probe.sh`           | under 20 s       |
 | Rebuild the committed consumers           | `tests/smoke.sh --update`         | under 5 s        |

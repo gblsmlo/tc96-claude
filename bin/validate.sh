@@ -221,6 +221,10 @@ check_hooks() {
   "$REPO_DIR/tests/hooks.sh" || fail "type-check layers of the hooks (tests/hooks.sh)"
 }
 
+check_evidence() {
+  "$REPO_DIR/tests/evidence.sh" || fail "evidence script of claim-challenger (tests/evidence.sh)"
+}
+
 check_browser() {
   "$REPO_DIR/tests/browser.sh" || fail "browser wrapper of browser-inspector (tests/browser.sh)"
 }
@@ -258,6 +262,7 @@ check_templates_index
 check_consumers
 check_audit
 check_hooks
+check_evidence
 check_browser
 check_render_probe
 check_links

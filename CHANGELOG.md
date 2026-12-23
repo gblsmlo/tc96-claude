@@ -24,6 +24,17 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Plugin 0.35.0: the foundation Evidence (`EVID-01` to `EVID-07`): a cause is
+  shown by a proof and a counterproof made the same way, the outputs are kept
+  outside the repository, and only a judge who did not make the claim says
+  "proven". `claim-challenger` 1.1.0 is that judge: it takes the kind `cause`
+  with an evidence folder, compares the two sides, repeats the observation, in
+  the browser too, and looks for a rival cause. Its `scripts/evidence.sh` keeps
+  the outputs with secrets masked; `tests/evidence.sh` proves it.
+  `bug-hunter` 1.1.0 and `react-perf-hunter` 1.1.0 keep evidence and call the
+  judge for every cause (`HUNT-08`, `REACT-SLOW-08`); `HUNT-03` is replaced by
+  `EVID-01` and `EVID-05`. `browser-inspector` 1.1.0 keeps its outputs when the
+  caller gives an evidence id. New projects receive the foundation.
 - Plugin 0.34.0: the skill `react-perf-hunter` (`REACT-SLOW-01` to
   `REACT-SLOW-07`) finds why a React screen is slow by measuring it running.
   Its probe stands where React DevTools does and prints, for one interaction,

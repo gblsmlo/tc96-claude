@@ -24,6 +24,7 @@ take_snapshot take_screenshot list_console_messages get_console_message list_net
 get_network_request get_css_styles evaluate_script set_logpoints mock_network remove_network_mock \
 performance_start_trace performance_stop_trace performance_analyze_insight lighthouse_audit "
 
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 STATE="${TMPDIR:-/tmp}/tc96-browser-$(id -u)"
 CAPTURES="$STATE/captures"
 CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/tc96/chrome-devtools-mcp-$VERSION"
@@ -67,30 +68,7 @@ check_url() {
       "use the local app, or, when the person named this address, start with --allow <origin>."
 }
 
-mask() {
-  python3 -I -c '
-import re, sys
-limit, full = int(sys.argv[1]), sys.argv[2]
-text = sys.stdin.buffer.read().decode("utf-8", "replace")
-name = (r"(?:[\w-]*(?:token|secret|passw(?:or)?d|pwd|api[-_]?key|access[-_]?key|private[-_]?key|credential|jwt"
-        r"|signature|session[-_]?id)[\w-]*|auth|authorization|sid|sig|session|cookie|set-cookie)")
-rules = [
-    (r"(?im)^(\W*(?:proxy-)?(?:authorization|cookie|set-cookie|x-api-key)\s*:\s*)(?!<redacted>).+$", r"\1<masked>"),
-    (r"(?i)((?:^|[?&;\s\"\x27])(?:%s|code)=)[^&\s\"\x27#)]+" % name, r"\1<masked>"),
-    (r"(?i)(\\?\"%s\\?\"\s*:\s*\\?\")[^\"\\]+" % name, r"\1<masked>"),
-    (r"(?i)\b(bearer\s+)[\w.~+/=-]{6,}", r"\1<masked>"),
-    (r"\beyJ[\w-]+\.[\w-]+\.[\w-]*", "<masked>"),
-]
-text = re.sub(r"(?m)^## (?:Third-party developer|WebMCP) tools\nNo .* available\.\n?", "", text)
-for pattern, replacement in rules:
-    text = re.sub(pattern, replacement, text)
-if len(text) > limit:
-    with open(full, "w", encoding="utf-8") as out:
-        out.write(text)
-    text = "%s\n[...] cut at %d of %d characters; all of it: %s\n" % (text[:limit], limit, len(text), full)
-sys.stdout.write(text)
-' "$MAX_CHARS" "$CAPTURES/last-output.txt"
-}
+mask() { python3 -I "$HERE/mask.py" "$MAX_CHARS" "$CAPTURES/last-output.txt"; }
 
 install_cli() {
   [ -f "$CLI" ] && return 0

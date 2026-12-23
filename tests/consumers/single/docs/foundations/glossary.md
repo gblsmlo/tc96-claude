@@ -1,7 +1,7 @@
 ---
 title: Glossary
 kind: foundation
-version: 1.2.0
+version: 1.3.0
 description: "The words the foundations and maps use, each with the foundation section that defines it."
 origin: tc96-claude
 local-changes: []
@@ -73,6 +73,14 @@ a project's business terms under "Domain language".
 | Plan job | the first job: the jobs to run, the test scope and the matrices of one change | [ci.md § 2](ci.md#2-rules-ci-), `CI-02` |
 | Affected scope | the changed workspaces, their dependents and the workspaces that read the changed files | [ci.md § 2](ci.md#2-rules-ci-), `CI-03` |
 | Proven tree | content that already has a green gate check at full scope; not tested again | [ci.md § 2](ci.md#2-rules-ci-), `CI-05` |
+
+## Evidence
+
+| Term | Means | Defined in |
+|---|---|---|
+| Proof | the symptom, seen with the claimed cause in place | [evidence.md § 1](evidence.md#1-proof-and-counterproof) |
+| Counterproof | the same observation with only the cause removed, and the symptom is gone | [evidence.md § 1](evidence.md#1-proof-and-counterproof) |
+| Judge | a reader who did not make the claim and tries to disprove it | [evidence.md § 1](evidence.md#1-proof-and-counterproof) |
 
 ## Domain language
 

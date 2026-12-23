@@ -116,6 +116,7 @@ place its text is written.
 | [foundations/ci.md](foundations/ci.md) | the pipeline: Plan, Build, Test, Publish; the gate check; scope per event; a delivery in CI | `CI-*` |
 | [foundations/accessibility.md](foundations/accessibility.md) | the WCAG 2.2 AA target, the usability a build can prove, checks by layer | `A11Y-*` |
 | [foundations/performance.md](foundations/performance.md) | Core Web Vitals, latency percentiles, budgets | `PERF-*` |
+| [foundations/evidence.md](foundations/evidence.md) | proof and counterproof of a cause, what is kept, the independent judge | `EVID-*` |
 | [foundations/writing.md](foundations/writing.md) | frontmatter, stable IDs, self-contained sections, descriptions, errors | `WRITE-*` |
 | [foundations/glossary.md](foundations/glossary.md) | the words the docs use | none |
 
