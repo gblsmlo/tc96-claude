@@ -1,0 +1,17 @@
+[
+  { "query": "typing in the product search lags, find out why", "should_trigger": true },
+  { "query": "clicking a row freezes the orders screen for a second, what is going on?", "should_trigger": true },
+  { "query": "the dashboard gets slower the longer it stays open", "should_trigger": true },
+  { "query": "find performance bugs in the catalog page", "should_trigger": true },
+  { "query": "what is re-rendering when I open this menu? the app is on localhost:5173", "should_trigger": true },
+  { "query": "a tela de pedidos está lenta, descobre o motivo", "should_trigger": true },
+  { "query": "acha os bugs de performance desse componente React", "should_trigger": true },
+  { "query": "is it React or the API that makes this page slow?", "should_trigger": true },
+  { "query": "lazy load the chart panel when the user hovers the tab", "should_trigger": false },
+  { "query": "virtualize the audit log table", "should_trigger": false },
+  { "query": "review this PR's components", "should_trigger": false },
+  { "query": "the orders query takes 3 seconds in Postgres", "should_trigger": false },
+  { "query": "the total on the orders page is wrong", "should_trigger": false },
+  { "query": "what is the LCP of localhost:3000?", "should_trigger": false },
+  { "query": "write a benchmark for the data grid", "should_trigger": false }
+]

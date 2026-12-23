@@ -67,6 +67,7 @@ tc96-claude/
 │   ├── smoke.sh                  # installs each consumer project and checks it
 │   ├── hooks.sh                  # proves the file and scope type-check layers of the hooks (TOOL-12)
 │   ├── browser.sh                # proves the browser script of the browser-inspector skill
+│   ├── render-probe.sh           # proves the render probe of the react-perf-hunter skill
 │   ├── audit.sh                  # runs the project-audit skill on known trees and compares its report
 │   ├── fixtures/                 # legacy-monorepo and the expected reports of the audit
 │   └── consumers/
@@ -286,6 +287,10 @@ Path: `tests/`
   running. `bin/validate.sh` runs it; without Chrome it skips and says so.
   The first run downloads the pinned `chrome-devtools-mcp` into
   `~/.cache/tc96`.
+- `tests/render-probe.sh` proves the render probe of the skill
+  `react-perf-hunter` on a small React page with planted defects, in a
+  development and a production build. `bin/validate.sh` runs it; without
+  Chrome, or when React cannot be installed, it skips and says so.
 
 ## New machine
 
@@ -350,6 +355,7 @@ following `docs/README.md` (from `plugins/tc96/docs/README.md`).
 | Check consumers and that the plugin loads | `tests/smoke.sh --plugin`         | under 15 s       |
 | Prove the type-check layers of the hooks  | `tests/hooks.sh`                  | under 10 s       |
 | Prove the browser script (needs Chrome)   | `tests/browser.sh`                | under 20 s       |
+| Prove the render probe (needs Chrome)     | `tests/render-probe.sh`           | under 20 s       |
 | Rebuild the committed consumers           | `tests/smoke.sh --update`         | under 5 s        |
 | Check the project audit on known trees    | `tests/audit.sh`                  | under 5 s        |
 | Run skill evals                           | `claude plugin eval plugins/tc96` | depends on cases |

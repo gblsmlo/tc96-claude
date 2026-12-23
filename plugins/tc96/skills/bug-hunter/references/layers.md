@@ -43,7 +43,7 @@ at the end.
 | right after a reload, wrong before it | the client's cache and state |
 | wrong for one person or record only | that record, compared with one that works |
 | wrong on one machine or in CI only | versions, environment variables, time zone, order of tests |
-| slow | a measurement of each crossing, before any reading of code |
+| slow | a measurement of each crossing, before any reading of code; a React screen goes to `react-perf-hunter` |
 | a red test | the test alone, then the suite: red only in the suite is shared state |
 
 The line that throws is where the bad value was used, rarely where it was
@@ -55,7 +55,7 @@ made. Guarding that line hides the bug.
 | --- | --- |
 | components, hooks, forms | `react-review`, debug |
 | remote data, cache, routes, search params | `tanstack-review`, debug |
-| slow render | `react-performance` |
+| slow render | `react-perf-hunter` |
 | large bundle | `react-performance` |
 | HTTP route, hooks, Eden call | `elysia`, review |
 | schema, parsing, environment variables | `zod`, review |

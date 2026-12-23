@@ -24,6 +24,16 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Plugin 0.34.0: the skill `react-perf-hunter` (`REACT-SLOW-01` to
+  `REACT-SLOW-07`) finds why a React screen is slow by measuring it running.
+  Its probe stands where React DevTools does and prints, for one interaction,
+  what each component rendered and why, the avoidable renders, the time of the
+  interaction, the long tasks, and listeners and timers that only grow. It
+  looks for unknown performance bugs in one screen too, and hands a fix to
+  `react-performance` with the measurement as its baseline.
+  `tests/render-probe.sh` proves the probe, and `bin/validate.sh` runs it.
+  `react-performance` 1.0.1, `react-review` and `bug-hunter` hand slow screens
+  over to it.
 - Plugin 0.33.0: two skills. `browser-inspector` (`BROWSE-01` to `BROWSE-07`)
   drives the running local app in a headless Chrome, through the
   `chrome-devtools` CLI pinned to 1.17.0, and returns facts: console errors at

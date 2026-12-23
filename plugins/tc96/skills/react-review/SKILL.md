@@ -1,6 +1,6 @@
 ---
 name: react-review
-description: 'Reviews, audits or debugs existing React 19 code, read-only, against the REACT-* and RHF-BRIDGE rules of the skills react, react-performance and react-form: a diff, a pull request, a feature or the whole client, or one symptom traced to its cause. Returns findings with file:line, the quoted line and the rule ID, ordered by severity, and changes nothing. Use when someone asks to review, audit or check components, hooks, Effects, forms or render performance, or asks why a React screen misbehaves: "this component renders twice", "the list shows the wrong row after deleting", "the form loses what I typed", "infinite render loop", "the page is slow when typing", "review this PR''s components". Not for writing or fixing the code (react, react-performance, react-form), queries and routes (tanstack-review), a symptom whose layer is unknown (bug-hunter) or folder placement (REACT-ARCH-*).'
+description: 'Reviews, audits or debugs existing React 19 code, read-only, against the REACT-* and RHF-BRIDGE rules of the skills react, react-performance and react-form: a diff, a pull request, a feature or the whole client, or one symptom traced to its cause. Returns findings with file:line, the quoted line and the rule ID, ordered by severity, and changes nothing. Use when someone asks to review, audit or check components, hooks, Effects, forms or render performance, or asks why a React screen misbehaves: "this component renders twice", "the list shows the wrong row after deleting", "the form loses what I typed", "infinite render loop", "review this PR''s components". Not for writing or fixing the code (react, react-performance, react-form), queries and routes (tanstack-review), a slow screen that can be run and measured (react-perf-hunter), a symptom whose layer is unknown (bug-hunter) or folder placement (REACT-ARCH-*).'
 version: 1.0.1
 rules:
   - REACT-PURE@^1
@@ -53,7 +53,7 @@ skill that owns it, and this skill reads the line there (`KNOW-01`).
 | Fix the findings | After the report: the skill that owns the ID (`react`, `react-performance`, `react-form`). |
 | Query keys, mutations, loaders, search params | The skill `tanstack-review`; a copy of their data in `useState` (`REACT-PAT-03`) or a `fetch` in an Effect (`REACT-EFFECT-06`) stays here. |
 | Which folder a file belongs in, imports between features | `REACT-ARCH-*` in [React feature folder](../../docs/stack/react/react-feature-folder.md); name it under `Open`. |
-| A slowness claim with no measurement | Not a finding (`REACT-PERF-01`); list it under `Open` with what would measure it. |
+| A slowness claim with no measurement | Not a finding (`REACT-PERF-01`). The skill `react-perf-hunter` measures it when the app runs; else list it under `Open`. |
 | A symptom whose cause may be outside the client, or that must be reproduced or fixed | The skill `bug-hunter`. What the page does at run time: `browser-inspector`. |
 | No git | Scope: the files named; the read-only check: `Not run`. |
 
