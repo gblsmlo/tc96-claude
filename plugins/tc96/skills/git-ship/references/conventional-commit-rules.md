@@ -97,7 +97,7 @@ checker, and commit with `git commit -F`. Returns the message, the checker outpu
 
    Note the types and scopes already in use, and follow them.
 3. **One change or several?** (`CC-09`) When the diff mixes intents, say so and propose the split, with the files and the header of each commit. Commit them in order only when the person agrees.
-4. **Write the message.** Pick the type from the table, the scope from the log or the package touched, and the description in imperative mood. Add a body when the why is not obvious from the header. Add footers for breaking changes (`CC-08`) and for issues (`Refs: #123`, `Closes #123`).
+4. **Write the message.** Pick the type from the table, the scope from the log or the package touched, and the description in imperative mood. Add a body when the why is not obvious from the header. Add footers for breaking changes (`CC-08`) and for issues (`Refs: #123`; closing one is the PR's, `GH-12`).
 5. **Check it** with the checker below. Fix every `ERROR`. A `WARN` either gets fixed or stays for a stated reason.
 6. **Commit, only when the person asked for a commit.**
    - Write the message to a file in the scratchpad or `$TMPDIR`, and run `git commit -F <file>`.
@@ -141,7 +141,7 @@ fix(admin): show the API error when the email is already taken
 The form swallowed the 409 and stayed silent, so a duplicate looked
 like a successful save.
 
-Closes #42
+Refs: #42
 ```
 
 ```

@@ -1,7 +1,7 @@
 ---
 name: git-ship
 description: 'Commits the pending work as Conventional Commits and opens its pull request, with text written for a human or an agent reader (--for) and its issue closed; optionally merges: --auto-approve turns on auto-merge when CI passes, --merge merges at once. Never pushes to the default branch. Use when someone asks to commit, ship, push or open a PR for finished work, or to merge or clean up the PR it opened. Not for fixing a failing check or a conflict (it returns the output) or for other gh work such as releases and retargeting (gh-rules.md).'
-version: 1.0.0
+version: 1.1.0
 defines: [CC, GH]
 rules:
   - TOOL@^1
@@ -79,7 +79,7 @@ branch.
 | [commit-rules.md](references/commit-rules.md) | header, scope, order, `--for` bodies and footers | step 2 |
 | [conventional-commit.md](references/conventional-commit.md) | `-F` over `-m`, breaking footer, `check_message.py`, hand-overs, source | step 2 |
 | [conventional-commit-rules.md](references/conventional-commit-rules.md) | `CC-*` rules, type table, steps and the checker | step 2 |
-| [pr-templates.md](references/pr-templates.md) | bullet rules, `Closes` vs another tracker, both templates | step 5 |
+| [pr-templates.md](references/pr-templates.md) | bullet rules, `Closes` vs `Refs` vs another tracker, both templates | step 5 |
 | [merge.md](references/merge.md) | `--auto-approve` and `--merge` preconditions and commands | step 6 |
 | [cleanup.md](references/cleanup.md) | merge proof, worktree, local branch removal | step 7 |
 | [gh-rules.md](references/gh-rules.md) | `GH-*` rules, stacked PRs, releases, CI and `gh api` | any `gh` command |
@@ -98,7 +98,8 @@ branch.
 
 $ARGUMENTS
 
-- `#<n>`: the issue, optional. Never invent one.
+- `#<n>`: the GitHub issue this work delivers, optional; the PR closes it on merge (`GH-12`). Never invent one.
+- An issue the request only mentions as related: `Refs #<n>`, not closed.
 - Or an issue URL from another tracker: keep its id and its href.
 - Also take it from the branch name or a `Refs: #<n>` commit footer.
 - `--for agent` (default) or `--for human`: who reads the commits and the PR.
@@ -144,9 +145,13 @@ $ARGUMENTS
 5. **PR.**
    - `gh pr list --head <branch> --state open`: if one exists, `gh pr edit` it.
    - Body from [pr-templates.md](references/pr-templates.md) for `--for`, in a file in `$TMPDIR`.
+   - GitHub issue the PR delivers: `Closes #<n>`; one it only relates to: `Refs #<n>` (`GH-12`).
    - Title: one Conventional Commits header with scope that covers the commits.
    - `gh pr create --base <default> --head <branch> --title … --body-file …`
    - Add `--draft` with no `approve` verdict and neither `--auto-approve` nor `--merge`.
+   - With `Closes` and the default branch as base:
+     `gh pr view <n> --json closingIssuesReferences` lists it; if not, fix the body
+     with `gh pr edit`.
 6. **Merge.** Only with a flag: [merge.md](references/merge.md).
 7. **Cleanup.** Only when the PR is merged: [cleanup.md](references/cleanup.md).
 8. **Report.** As § Report says.
@@ -156,7 +161,7 @@ $ARGUMENTS
 ```
 Commits:     <hash  header>, one per line
 PR:          <#n  url  draft | ready>
-Issue:       Closes #<n> | <board> [<id>](<href>) | none
+Issue:       Closes #<n> | Refs #<n> | <board> [<id>](<href>) | none
 Checks:      <check / test / git-commit-check / CI as reported> | not run
 Auto-merge:  on (<method>) | off | refused: <reason>
 Merged:      yes (<method>) | no | refused: <reason>

@@ -6,8 +6,11 @@ Read at step 5. Pick the template for `--for`.
 - A reason nobody gave is a gap, never a guess.
 - A check nobody ran is "not run"; "skipped" is never "passed".
 - No attribution line (`CC-11`); the `block-pr-attribution.py` hook denies it.
-- Work that comes from an issue or is tied to one: write `Closes #<n>`.
-- That keyword line is what makes GitHub close the issue on merge.
+- GitHub issue (`GH-12`):
+  - The PR delivers it: `Closes #<n>`, so the merge closes it. Two issues:
+    `Closes #42, closes #43`.
+  - The PR only relates to it: `Refs #<n>`, and it stays open.
+  - Wrong: `Issue: #42` or only the URL, which say neither.
 - Issue from another tracker: `<board> [<id>](<href>)`, the board's name, then a Markdown
   link whose text is the id.
   - Right: `<board> [<id>](<href>)`
@@ -24,7 +27,7 @@ Read at step 5. Pick the template for `--for`.
 - <what changes and why>
 
 ## Issue
-- Closes #<n> | <board> [<id>](<href>)
+- Closes #<n> (delivers it) | Refs #<n> (only relates) | <board> [<id>](<href>) (another tracker)
 
 ## Story
 - <one bullet per commit, in order: what that step did>
@@ -52,7 +55,7 @@ Read at step 5. Pick the template for `--for`.
 - type: <feat | fix | refactor | …>
 - scope: <scope>
 - breaking: yes | no
-- issue: Closes #<n> | <board> [<id>](<href>) | none
+- issue: Closes #<n> (delivers it) | Refs #<n> (only relates) | <board> [<id>](<href>) (another tracker) | none
 - rules: <rule IDs applied, e.g. ZOD-SCHEMA> | none
 - base: <branch>
 - head: <branch>

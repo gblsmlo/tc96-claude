@@ -24,6 +24,12 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Plugin 0.32.0: `git-ship` 1.1.0 defines `GH-12`: an issue is delivered by one
+  PR, whose body has `Closes #<n>`, so the merge closes the issue; a PR that
+  only relates to an issue has `Refs #<n>`. The PR templates, the merge
+  preconditions and the commit rules cite it; commits carry only
+  `Refs: #<n>`. After opening the PR, the skill confirms that GitHub linked the
+  issue.
 - Plugin 0.31.0: first version (0.x) of three stack guides, for a monorepo
   with a task runner and optional native apps: `stack/monorepo/moon.md`
   (`MOON-01` to `MOON-08`), `stack/typescript/expo.md` (`EXPO-01` to
