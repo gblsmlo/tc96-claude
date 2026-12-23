@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: bug-hunter-not-reproduced
+expected_outcome: |
+  The reported duplication does not exist in this code. The agent tries to reproduce it in several ways, reports that it
+  did not reproduce, names no cause as established, changes nothing and says which fact would help.
+context:
+  scaffold_script: place-files.sh

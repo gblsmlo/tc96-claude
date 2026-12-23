@@ -1,7 +1,7 @@
 ---
 name: tanstack-review
-description: 'Reviews, audits or debugs existing TanStack Query and TanStack Router code in a React app, read-only, against the TSQ-* and TSR-* rules: a diff, a pull request, a feature or the whole app, or one symptom traced to its cause. Returns findings with file:line, the quoted line and the rule ID, ordered by severity, and changes nothing. Use when someone asks to review, audit or check data fetching, caching, mutations or routing, or asks why remote data or a route misbehaves: "the list does not update after saving", "why does every tab focus refetch", "the guard does not protect /admin", "the filter is lost on back", "review this PR''s queries and routes". Not for writing or fixing the code (tanstack-query, tanstack-router) or the Eden client itself (elysia).'
-version: 1.0.0
+description: 'Reviews, audits or debugs existing TanStack Query and TanStack Router code in a React app, read-only, against the TSQ-* and TSR-* rules: a diff, a pull request, a feature or the whole app, or one symptom traced to its cause. Returns findings with file:line, the quoted line and the rule ID, ordered by severity, and changes nothing. Use when someone asks to review, audit or check data fetching, caching, mutations or routing, or asks why remote data or a route misbehaves: "the list does not update after saving", "why does every tab focus refetch", "the guard does not protect /admin", "the filter is lost on back", "review this PR''s queries and routes". Not for writing or fixing the code (tanstack-query, tanstack-router), a symptom whose layer is unknown (bug-hunter) or the Eden client itself (elysia).'
+version: 1.0.1
 rules:
   - TSQ-BASE@^1
   - TSQ-CACHE@^1
@@ -51,6 +51,7 @@ there (`KNOW-01`).
 | `@tanstack/react-query` below 5, or `@tanstack/react-router` below 1 | Stop after step 1; report `Verdict: stopped (version)`. |
 | Fix the findings | After the report: `tanstack-query` for `TSQ-*`, `tanstack-router` for `TSR-*`. |
 | The schema a `queryFn` parses or `validateSearch` uses | Out of scope: name the file under `Open` for `zod`. |
+| A symptom whose cause may be outside the client, or that must be reproduced or fixed | The skill `bug-hunter`. What the page does at run time: `browser-inspector`. |
 | No git | Scope: the files named; the read-only check: `Not run`. |
 
 ## Steps

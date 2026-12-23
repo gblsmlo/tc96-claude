@@ -221,6 +221,10 @@ check_hooks() {
   "$REPO_DIR/tests/hooks.sh" || fail "type-check layers of the hooks (tests/hooks.sh)"
 }
 
+check_browser() {
+  "$REPO_DIR/tests/browser.sh" || fail "browser wrapper of browser-inspector (tests/browser.sh)"
+}
+
 check_shell() {
   if command -v shellcheck >/dev/null 2>&1; then
     shellcheck -x "$REPO_DIR"/bin/*.sh "$REPO_DIR"/tests/*.sh "$REPO_DIR"/plugins/tc96/hooks/*.sh "$REPO_DIR"/plugins/tc96/skills/*/scripts/*.sh || fail "shellcheck"
@@ -250,6 +254,7 @@ check_templates_index
 check_consumers
 check_audit
 check_hooks
+check_browser
 check_links
 check_rule_ids
 check_one_definer

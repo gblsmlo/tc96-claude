@@ -66,6 +66,7 @@ tc96-claude/
 ├── tests/
 │   ├── smoke.sh                  # installs each consumer project and checks it
 │   ├── hooks.sh                  # proves the file and scope type-check layers of the hooks (TOOL-12)
+│   ├── browser.sh                # proves the browser script of the browser-inspector skill
 │   ├── audit.sh                  # runs the project-audit skill on known trees and compares its report
 │   ├── fixtures/                 # legacy-monorepo and the expected reports of the audit
 │   └── consumers/
@@ -279,6 +280,12 @@ Path: `tests/`
   and CI steps are not under test here.
   `bin/validate.sh` runs it; without a Bun that has `bun check`, it skips and
   says so.
+- `tests/browser.sh` proves `scripts/browser.sh` of the skill
+  `browser-inspector` on a local page with planted secrets: masking, the
+  address limit, the source line of an error, and that nothing is left
+  running. `bin/validate.sh` runs it; without Chrome it skips and says so.
+  The first run downloads the pinned `chrome-devtools-mcp` into
+  `~/.cache/tc96`.
 
 ## New machine
 
@@ -336,12 +343,13 @@ following `docs/README.md` (from `plugins/tc96/docs/README.md`).
 
 | Task                                      | Command                           | Expected time    |
 | ----------------------------------------- | --------------------------------- | ---------------- |
-| Validate JSON, skills, links, rule IDs, one definer per ID, templates, the docs manifest, shell, manifests | `bin/validate.sh`                 | under 30 s       |
+| Validate JSON, skills, links, rule IDs, one definer per ID, templates, the docs manifest, shell, manifests | `bin/validate.sh`                 | under 60 s       |
 | Preview the install                       | `bin/install.sh --dry-run`        | under 5 s        |
 | Install on this machine                   | `bin/install.sh`                  | under 30 s       |
 | Check this machine                        | `bin/doctor.sh`                   | under 10 s       |
 | Check consumers and that the plugin loads | `tests/smoke.sh --plugin`         | under 15 s       |
 | Prove the type-check layers of the hooks  | `tests/hooks.sh`                  | under 10 s       |
+| Prove the browser script (needs Chrome)   | `tests/browser.sh`                | under 20 s       |
 | Rebuild the committed consumers           | `tests/smoke.sh --update`         | under 5 s        |
 | Check the project audit on known trees    | `tests/audit.sh`                  | under 5 s        |
 | Run skill evals                           | `claude plugin eval plugins/tc96` | depends on cases |

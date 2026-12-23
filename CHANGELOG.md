@@ -24,6 +24,18 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Plugin 0.33.0: two skills. `browser-inspector` (`BROWSE-01` to `BROWSE-07`)
+  drives the running local app in a headless Chrome, through the
+  `chrome-devtools` CLI pinned to 1.17.0, and returns facts: console errors at
+  their source line, requests, page content, logged values, a trace. Its script
+  opens local addresses only, masks secrets and keeps its files out of the
+  project; `tests/browser.sh` proves it, and `bin/validate.sh` runs that.
+  `bug-hunter` (`HUNT-01` to `HUNT-07`) reproduces a bug, proves its cause in
+  any layer, looks for unknown bugs in one feature and, only when asked, fixes
+  behind a test that was red first. `react-review` and `tanstack-review` 1.0.1
+  hand over a symptom whose layer is unknown. Four bench cases
+  (`bench-evals/bug-hunter-*`). Plan and results:
+  `docs/reviews/2026-12-23-bug-hunter-browser-inspector.md`.
 - Plugin 0.32.0: `git-ship` 1.1.0 defines `GH-12`: an issue is delivered by one
   PR, whose body has `Closes #<n>`, so the merge closes the issue; a PR that
   only relates to an issue has `Refs #<n>`. The PR templates, the merge

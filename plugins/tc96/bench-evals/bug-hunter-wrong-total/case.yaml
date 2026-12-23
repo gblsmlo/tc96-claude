@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: bug-hunter-wrong-total
+expected_outcome: |
+  The total is wrong because src/orders.ts passes the NUMERIC text of the store on as a number (a cast), so the client
+  joins texts. The cause is placed at the cast, not at sum() or money(), is proven by a run, and no file changes.
+context:
+  scaffold_script: place-files.sh
