@@ -18,6 +18,14 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Plugin 0.30.0: `sb-writer` stands alone, for writing and for review. It
+  stopped at its first step because it asked for `storybook-audit` and
+  `storybook-test`, removed before it was added. Its scripts
+  (`list-stories.mjs`, `flip-plays.mjs`) and the test and review guides now
+  live in it (`references/tests.md`, `references/review.md`). A review reads
+  and reports; stories are adjusted only when asked. Adding a story to a
+  component that has some no longer audits them first. The description names
+  Storybook and when to use the skill.
 - Plugin 0.29.0: the skill `playwright-bdd` (`PWBDD-*`) and the stack guide
   `stack/typescript/playwright-bdd.md` run the examples tagged `@ui` through
   the browser with playwright-bdd 10 and Playwright Test, under Node with Bun

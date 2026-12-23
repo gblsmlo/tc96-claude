@@ -154,7 +154,7 @@ export const Destructive: Story = { args: { variant: 'destructive' } }
 ## Migrating to CSF 4
 
 A change of its own, because it rewrites every story file of a
-configuration. Run only when the person says so (`storybook-audit` § 8).
+configuration. Run only when the person says so (review.md § 8).
 
 1. **By hand, `main` and `preview`.** The codemod converts story files
    only.

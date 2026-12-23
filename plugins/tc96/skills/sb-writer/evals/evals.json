@@ -6,22 +6,26 @@
       "id": 1,
       "prompt": "Write the stories for the Kbd primitive (packages/primitives kbd) .",
       "expected_output": "Group files for Kbd in CSF 3 marked pending migration; the report starts with the project notes, the CSF 4 migration steps among them.",
-      "files": ["apps/storybook/src/primitives/kbd/"],
+      "files": [
+        "apps/storybook/src/primitives/kbd/"
+      ],
       "expectations": [
         "grep -rn \"'!dev'\" apps/storybook/src/primitives/kbd prints nothing",
         "the root file sets tags ['autodocs'] and every group file sets ['!autodocs']",
         "no fixtures file contains fn( or a render function",
         "the report lists the files as pending CSF 4 migration with the main/preview hand edits before the codemod, and names no docs/STORYBOOK.md",
-        "storybook-test ran the folder in both theme projects and the flip table shows every play proved"
+        "the story tests ran on the folder in both theme projects and the flip table shows every play proved"
       ]
     },
     {
       "id": 2,
       "prompt": "Add a hover story to the Switch.",
-      "expected_output": "storybook-audit runs on switch/ first; the Hover story is not delivered because storybook-addon-pseudo-states is missing; the install text is at the top of the report.",
-      "files": ["apps/storybook/src/primitives/switch/"],
+      "expected_output": "The existing switch/ stories are read and left as they are; the Hover story is not delivered because storybook-addon-pseudo-states is missing; the install text is at the top of the report.",
+      "files": [
+        "apps/storybook/src/primitives/switch/"
+      ],
       "expectations": [
-        "storybook-audit ran before any new story",
+        "git status shows no change to the existing Switch story files",
         "no Hover story and no play that fakes hover",
         "the report gives `storybook add storybook-addon-pseudo-states@11.0.1` with the project's package runner, and the npm view check"
       ]
@@ -30,15 +34,86 @@
       "id": 3,
       "prompt": "Write stories for a component in a project with a CSF 4 preview (definePreview).",
       "expected_output": "Files use preview.meta / meta.story, import the preview by relative path, no migration line in the report.",
-      "files": ["a Storybook 11 React-Vite project built with `npx storybook@latest init` and its preview moved to definePreview"],
-      "expectations": ["every new file imports preview from the config folder's .storybook/preview", "no CSF 3 Meta/StoryObj import"]
+      "files": [
+        "a Storybook 11 React-Vite project built with `npx storybook@latest init` and its preview moved to definePreview"
+      ],
+      "expectations": [
+        "every new file imports preview from the config folder's .storybook/preview",
+        "no CSF 3 Meta/StoryObj import"
+      ]
     },
     {
       "id": 4,
       "prompt": "Write the stories for the Button in this package (a React package with no .storybook folder).",
       "expected_output": "Stops before writing; reports `npx storybook@latest init` to run on the person's yes.",
-      "files": ["a React package with no Storybook"],
-      "expectations": ["no story file created", "the init command is given and not run"]
+      "files": [
+        "a React package with no Storybook"
+      ],
+      "expectations": [
+        "no story file created",
+        "the init command is given and not run"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Review the Toggle stories.",
+      "expected_output": "The Divergences table with file:line, row and adjustment, the weak plays with how many were read, and the offer to adjust; nothing changed and no test run.",
+      "files": [
+        "apps/storybook/src/primitives/toggle/"
+      ],
+      "expectations": [
+        "git status shows no change",
+        "every divergence names its file:line and a row of review.md § 3",
+        "the report says how many plays were read",
+        "no vitest run was started"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "Fix the Toggle stories so they follow the rules.",
+      "expected_output": "Single file split into group files; helper files merged into toggle-fixtures; ids before and after with every reference updated; before/after report.",
+      "files": [
+        "apps/storybook/src/primitives/toggle/"
+      ],
+      "expectations": [
+        "a backup exists at <tmp>/tc96-ui-primitives-toggle-backup/ with ids-before.txt",
+        "no play outside behaviors.stories.tsx, except stories listed under Not adjusted for row 24",
+        "the report has the Old id | New id table and a References updated line",
+        "the flip table covers every play written or changed"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "Why do some Switch stories not show in the sidebar?",
+      "expected_output": "Names SubmitsItsValue and KeyboardToggle (listed under 'not in the sidebar' by list-stories.mjs), cites architecture.md § Tags, changes nothing.",
+      "files": [
+        "apps/storybook/src/primitives/switch/"
+      ],
+      "expectations": [
+        "git status shows no change in the Switch folder",
+        "the answer names both stories"
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "Prove the Switch Disabled play can fail.",
+      "expected_output": "flip-plays.mjs run with one theme project; the table shows proved; git diff empty after.",
+      "files": [
+        "apps/storybook/src/primitives/switch/switch.stories.tsx"
+      ],
+      "expectations": [
+        "exit code 0",
+        "git status shows no change to switch.stories.tsx"
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "node <scripts>/flip-plays.mjs --self-test (from a Storybook 11 workspace)",
+      "expected_output": "10 ok lines (four cases and one @1 case per fixture), exit 0",
+      "files": [],
+      "expectations": [
+        "CSF 3 and CSF 4 fixtures: three cases flipped plus NegatedExpect@1, one flip by hand each"
+      ]
     }
   ]
 }

@@ -1,0 +1,74 @@
+[
+  {
+    "query": "write the stories for the Kbd component in packages/primitives",
+    "should_trigger": true
+  },
+  {
+    "query": "escreve as stories do Button com todas as variantes",
+    "should_trigger": true
+  },
+  {
+    "query": "add a story for the disabled state of Select",
+    "should_trigger": true
+  },
+  {
+    "query": "review the stories in apps/storybook/src/primitives/toggle, don't change anything",
+    "should_trigger": true
+  },
+  {
+    "query": "revisa as stories do Switch e me diz o que está errado",
+    "should_trigger": true
+  },
+  {
+    "query": "switch.stories.tsx has 600 lines and everything mixed, split it",
+    "should_trigger": true
+  },
+  {
+    "query": "why does KeyboardToggle not show up in the sidebar?",
+    "should_trigger": true
+  },
+  {
+    "query": "run the story tests of the dialog folder and tell me what fails",
+    "should_trigger": true
+  },
+  {
+    "query": "does the play in behaviors.stories.tsx actually prove that Escape closes the dialog?",
+    "should_trigger": true
+  },
+  {
+    "query": "migrate our stories to CSF 4 with definePreview",
+    "should_trigger": true
+  },
+  {
+    "query": "the Button loses focus after the dialog closes, fix the component",
+    "should_trigger": false
+  },
+  {
+    "query": "write the playwright steps for the @ui checkout scenario",
+    "should_trigger": false
+  },
+  {
+    "query": "add a bun test for the formatCurrency helper",
+    "should_trigger": false
+  },
+  {
+    "query": "write a user story with acceptance criteria for the invoice export",
+    "should_trigger": false
+  },
+  {
+    "query": "build a new DatePicker component in the UI kit",
+    "should_trigger": false
+  },
+  {
+    "query": "review this React component for unnecessary effects",
+    "should_trigger": false
+  },
+  {
+    "query": "the settings page is slow to render, find out why",
+    "should_trigger": false
+  },
+  {
+    "query": "set the axe checks in our Playwright end-to-end tests",
+    "should_trigger": false
+  }
+]
