@@ -214,7 +214,10 @@ Path: `templates/`
 
 - `AGENTS.md` is the project's rule file; `CLAUDE.md` only imports it, so
   every agent reads the same rules.
-- `.claude/settings.json` denies reading `.env` files from the start.
+- `.claude/settings.json` denies reading and writing `.env` files from the
+  start, except `.env.example` and `.env.local`. Its patterns name every other
+  first letter because a deny rule has no exception: `!` and `[^x]` do not
+  negate, and matching ignores case, so `A-Z` would block both files again.
 - `base/` holds what every project gets as is. A file that differs by kind
   of project, like `AGENTS.md` and `ARCHITECTURE.md`, has one version in
   `single/` and one in `monorepo/`, and none in `base/`. `monorepo/` also holds what only a

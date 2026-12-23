@@ -1,7 +1,7 @@
 ---
 title: Documentation
 kind: foundation
-version: 1.1.0
+version: 1.1.1
 description: "The index of a project's docs: kinds of doc, the foundations and stack guides, the layout of a single app and of a monorepo, and the DOC-* rules (Status line, precedence, adding a doc, changing a foundation). Read first, to find a doc or to add one."
 origin: tc96-claude
 local-changes: []
@@ -147,7 +147,7 @@ This file is the foundation for documentation itself (`DOC-*`).
 AGENTS.md                  # map: commands, boundaries, pointers into docs/
 CLAUDE.md                  # only "@AGENTS.md"
 ARCHITECTURE.md            # domains, layers, enforcement, the foundations in force
-.claude/settings.json      # denies reading .env files
+.claude/settings.json      # denies .env files, except .env.example and .env.local
 docs/
 ├── README.md              # this index
 ├── index.md               # decision matrix: what you are deciding × architecture → doc
