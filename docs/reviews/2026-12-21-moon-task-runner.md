@@ -2,7 +2,7 @@
 title: Proposal — moon as the task runner of tc96-mono and of the harness monorepo setup
 kind: review
 description: "Trade-offs of adding moonrepo/moon to tc96-mono and to the monorepo setup of the tc96 harness: what moon adds (task cache, remote cache, task inheritance), what it duplicates or does worse than what exists (affected scope of the tc96-ci-kit planner and bun-verify.sh, import-level boundaries of oxlint and package-checks), what it costs each layer of the harness, and the measured spike that decides it. Read before adding a task runner or a build cache to a tc96 monorepo, the monorepo template, bun-verify.sh or tc96-ci-kit."
-status: proposed
+status: superseded in part by 2026-12-23-native-apps.md
 rules: [KNOW, WRITE, TOOL, TEST, TEST-SCOPE]
 ---
 
@@ -20,6 +20,11 @@ rules: [KNOW, WRITE, TOOL, TEST, TEST-SCOPE]
 8. Decisions
 9. Acceptance criteria (the judge's checklist)
 10. Sources
+
+> On 2026-12-23 the owner decided that moon is responsible for the tasks of
+> tc96-mono and enters the monorepo setup. Decisions 1 and 5 of § 8 no longer
+> hold; the costs of §§ 4 and 5 still do. The order of the work is in the
+> [native apps roadmap](2026-12-23-native-apps.md).
 
 ## 1. Goal
 
@@ -146,11 +151,11 @@ toolchains:
 
 | # | Decision | State |
 | --- | --- | --- |
-| 1 | moon in the harness now | Proposed: no. |
+| 1 | moon in the harness now | Replaced on 2026-12-23: yes, after the validation in tc96-mono. |
 | 2 | Spike in tc96-mono, cache only | Proposed: yes, before the CI proposal's K1 to K3 start. |
 | 3 | Thresholds of § 7 | Open: the owner fixes them before the spike. |
 | 4 | Remote cache server (Depot, bazel-remote) | Open: only after the spike, and only once `unstable_remote` is stable. |
-| 5 | moon in the harness if the spike passes | Proposed: an option of `new-project.sh`, not the default. |
+| 5 | moon in the harness if the spike passes | Replaced on 2026-12-23: the option `--moon`, in step F of the [roadmap](2026-12-23-native-apps.md). |
 | 6 | Turborepo measured the same way | Proposed: yes, if the spike shows that only the cache matters. |
 
 ## 9. Acceptance criteria (the judge's checklist)
