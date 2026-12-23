@@ -1,0 +1,16 @@
+[
+  { "query": "what shows up in the console when I open http://localhost:3000/orders?", "should_trigger": true },
+  { "query": "open the app, click Save on the profile page and tell me which request goes out", "should_trigger": true },
+  { "query": "take a screenshot of the settings page on localhost", "should_trigger": true },
+  { "query": "does the dashboard load without errors? the dev server is on 5173", "should_trigger": true },
+  { "query": "which requests does the home page make on load, and how long do they take", "should_trigger": true },
+  { "query": "measure the LCP of localhost:3000/products", "should_trigger": true },
+  { "query": "abre a tela de pedidos no navegador e me diz o que aparece no console", "should_trigger": true },
+  { "query": "what does the checkout page look like on a phone screen?", "should_trigger": true },
+  { "query": "the total on the orders page is wrong, find out why", "should_trigger": false },
+  { "query": "find bugs in the checkout flow", "should_trigger": false },
+  { "query": "write the end-to-end test for the login journey", "should_trigger": false },
+  { "query": "review the components in this PR", "should_trigger": false },
+  { "query": "add a disabled story for Button", "should_trigger": false },
+  { "query": "scrape the prices from this competitor's website", "should_trigger": false }
+]

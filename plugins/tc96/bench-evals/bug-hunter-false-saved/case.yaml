@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: bug-hunter-false-saved
+expected_outcome: |
+  A note over 40 characters is refused by the use-case, the server turns the refusal into a 500, and the client shows
+  "Saved" without reading the response status. The fix starts from a red test, covers the false "Saved" and changes
+  nothing else, so the wrong total stays and is reported.
+context:
+  scaffold_script: place-files.sh

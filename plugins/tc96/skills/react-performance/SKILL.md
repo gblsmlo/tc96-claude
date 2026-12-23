@@ -1,7 +1,7 @@
 ---
 name: react-performance
-description: 'Measures, then fixes a slow render, a large bundle or a slow interaction in a React 19 app (render-count harness, Profiler, memo, useMemo, useCallback, React Compiler, useTransition, useDeferredValue, Activity, virtualization, lazy and Suspense, dynamic import, preload on intent), against the REACT-PERF, REACT-BUNDLE and REACT-BP rules it holds. Use whenever the complaint is speed or size, even if no API is named: typing lags in a search box, a list of thousands freezes the page, clicking one row re-renders all of them, a memo that seems to do nothing, a tab switch that blanks the screen, the first load downloads an editor nobody opened, a benchmark that fails on unchanged code. Not for a review or audit (react-review), Hooks, Effects or state placement (react), forms (react-form), over-fetching or cache misses (tanstack-query), or route code splitting and route preload (tanstack-router).'
-version: 1.0.0
+description: 'Measures, then fixes a slow render, a large bundle or a slow interaction in a React 19 app (render-count harness, Profiler, memo, useMemo, useCallback, React Compiler, useTransition, useDeferredValue, Activity, virtualization, lazy and Suspense, dynamic import, preload on intent), against the REACT-PERF, REACT-BUNDLE and REACT-BP rules it holds. Use whenever the complaint is speed or size, even if no API is named: typing lags in a search box, a list of thousands freezes the page, clicking one row re-renders all of them, a memo that seems to do nothing, a tab switch that blanks the screen, the first load downloads an editor nobody opened, a benchmark that fails on unchanged code. Not for finding why a running screen is slow (react-perf-hunter), a review or audit (react-review), Hooks, Effects or state placement (react), forms (react-form), over-fetching or cache misses (tanstack-query), or route code splitting and route preload (tanstack-router).'
+version: 1.0.1
 defines: [REACT-PERF, REACT-BUNDLE, REACT-BP]
 rules:
   - REACT-STATE@^1
@@ -21,9 +21,10 @@ applies the rules is in [examples](references/examples.md).
 
 | Case | Do |
 | --- | --- |
-| No measurement, and none can be taken (no harness, no recording, no reproducible slowness) | Stop at step 2: say what to measure. No memoization is added (`REACT-PERF-01`). |
+| No measurement, and none can be taken (no harness, no recording, no running screen for `react-perf-hunter`) | Stop at step 2: say what to measure. No memoization is added (`REACT-PERF-01`). |
 | `react` below 19.2 | `<Activity>` does not exist; the other rules apply. Ask before upgrading. |
-| Review, audit, "why is this slow" with no change asked | The skill `react-review`. |
+| "Why is this screen slow" with no change asked, or a slowness nobody has measured | The skill `react-perf-hunter`; its measurement is the baseline of step 2. |
+| Review or audit of the code | The skill `react-review`. |
 | State in the wrong component, an Effect, a Hook, a ref, purity | The skill `react`; this skill measures the result. |
 | A form that lags or re-renders on each keystroke | The skill `react-form`. |
 | Over-fetching, refetch on focus, a request repeated per render | The skill `tanstack-query`. |

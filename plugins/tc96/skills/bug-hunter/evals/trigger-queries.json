@@ -1,0 +1,18 @@
+[
+  { "query": "the total on the orders page is wrong, find out why", "should_trigger": true },
+  { "query": "saving the profile returns 500, what is going on?", "should_trigger": true },
+  { "query": "it says Saved but nothing changes in the database", "should_trigger": true },
+  { "query": "this worked last week and now the export is empty", "should_trigger": true },
+  { "query": "find bugs in the checkout flow", "should_trigger": true },
+  { "query": "fix the bug where invoices are created twice", "should_trigger": true },
+  { "query": "this test fails only in CI and I have no idea why", "should_trigger": true },
+  { "query": "acha a causa desse erro: Cannot read properties of undefined (reading 'name')", "should_trigger": true },
+  { "query": "o que está quebrado na tela de cadastro?", "should_trigger": true },
+  { "query": "why does this component render twice in dev?", "should_trigger": false },
+  { "query": "the query keys look wrong, review the invalidation in this PR", "should_trigger": false },
+  { "query": "what shows up in the console on localhost:3000/orders?", "should_trigger": false },
+  { "query": "review my diff before I open the PR", "should_trigger": false },
+  { "query": "is this finding real? check claim 3", "should_trigger": false },
+  { "query": "add a discount field to the checkout", "should_trigger": false },
+  { "query": "write the unit tests for the discount rule", "should_trigger": false }
+]

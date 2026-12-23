@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: bug-hunter-hunt-notes
+expected_outcome: |
+  Hunting the order page finds, by running them: the total that joins texts, "Saved" over a refused note, and a note
+  with HTML that is written unescaped into the page. The note of a missing order answering 500 may be listed too.
+  Everything not run is a suspicion. No file changes.
+context:
+  scaffold_script: place-files.sh
