@@ -8,6 +8,12 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Plugin 0.30.1: the template `.claude/settings.json` no longer blocks
+  `.env.example` and `.env.local`, for reading or writing; `.env` and every
+  other `.env.<name>` stay blocked. `project-audit` compares the new denies.
+  What a project must change: replace `Read(./.env.*)` in its
+  `.claude/settings.json` with the three `Read(./.env.[…]*)` lines of the
+  template.
 - Plugin 0.29.1: the `validate` job of CI runs on `ubuntu-26.04`, as the
   former workflow did; on `ubuntu-24.04` `shellcheck` failed `bin/validate.sh`
   with `SC2015` notes on the `[ … ] && [ … ] || …` guards of the hooks and of
