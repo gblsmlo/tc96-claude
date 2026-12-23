@@ -24,6 +24,13 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Plugin 0.31.0: first version (0.x) of three stack guides, for a monorepo
+  with a task runner and optional native apps: `stack/monorepo/moon.md`
+  (`MOON-01` to `MOON-08`), `stack/typescript/expo.md` (`EXPO-01` to
+  `EXPO-08`, `apps/mobile`) and `stack/rust/tauri.md` (`TAURI-01` to
+  `TAURI-07`, `apps/desktop`). No project receives them yet: tc96-mono
+  validates them first, by `docs/reviews/2026-12-23-native-apps.md`, which
+  also replaces two decisions of the moon proposal.
 - Plugin 0.30.0: `sb-writer` stands alone, for writing and for review. It
   stopped at its first step because it asked for `storybook-audit` and
   `storybook-test`, removed before it was added. Its scripts
