@@ -77,18 +77,18 @@ be broken, or a decision of § 2 to change.
 ## 5. Step A: moon
 
 Guide: [moon.md](../../plugins/tc96/docs/stack/monorepo/moon.md). Where:
-tc96-mono, branch `chore/moon`, pull request #211.
+tc96-mono, branch `release-v0.3.0`, pull request #213 (first #211).
 
 | Proof | How |
 |---|---|
-| CI green with moon in place of the planner | the checks of #211 |
+| CI green with moon in place of the planner | the checks of #213 |
 | No false green | the nightly job of `MOON-05`, green for two weeks on `main` |
 | A generated native file does not invalidate the cache | a planted file under `src-tauri/target`, `MOON-07` |
 | Bun version equal in both files | a test, `MOON-04` |
 
 ## 6. Step B: the repository
 
-Where: tc96-mono, branch `feat/native-apps`, on top of `chore/moon`.
+Where: tc96-mono, branch `release-v0.3.0`, pull request #213 (first #212).
 
 | Proof | How |
 |---|---|
@@ -175,10 +175,10 @@ projected into projects that do not receive the guides.
 | Step | State |
 |---|---|
 | Guides, first version | written |
-| A: moon | #211 open, CI green; the cache proof with a planted native file passed; two weeks of nightly pending; no test for `MOON-04` |
-| B: repository | done on `feat/native-apps`; planted import refused, tests of the React workspaces passed |
-| C: mobile | the API and `apps/mobile` done on `feat/native-apps`; every proof of § 7 passed but the last, by hand on a device or an emulator |
-| D: desktop | `apps/desktop` done on `feat/native-apps`; every proof of § 8 passed on Linux with test sites; the real admin in the window, by hand, is left |
+| A: moon | #213 open; the cache proof with a planted native file passed; two weeks of nightly pending; no test for `MOON-04` |
+| B: repository | done on `release-v0.3.0`; planted import refused, tests of the React workspaces passed |
+| C: mobile | the API and `apps/mobile` done on `release-v0.3.0`; every proof of § 7 passed but the last, by hand on a device or an emulator |
+| D: desktop | `apps/desktop` done on `release-v0.3.0`; every proof of § 8 passed on Linux with test sites; the real admin in the window, by hand, is left |
 | E: CI | not started |
 | F: promotion | not started |
 
@@ -186,13 +186,13 @@ projected into projects that do not receive the guides.
 
 - Component tests on the phone: `jest-expo` is a second test runner beside
   `bun test`. The first delivery does without it.
-- Two weeks of green nightly need moon on `main`, and #211 is what puts it
+- Two weeks of green nightly need moon on `main`, and #213 is what puts it
   there. The owner merges it before the proof is complete, or the job runs by
   hand on the branch.
 
 ## 13. Sources
 
 - The three guides, each with its own sources.
-- tc96-mono: pull requests #206 to #211, `docs/product/vision.md`,
+- tc96-mono: pull requests #206 to #213, `docs/product/vision.md`,
   `docs/decisions/`, read on 2026-12-23.
 - The conversation with the owner on 2026-12-23: § 2.
