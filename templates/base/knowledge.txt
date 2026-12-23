@@ -12,6 +12,7 @@ foundations/tooling.md
 foundations/ci.md
 foundations/accessibility.md
 foundations/performance.md
+foundations/evidence.md
 foundations/writing.md
 foundations/glossary.md
 stack/lint-enforcement.md

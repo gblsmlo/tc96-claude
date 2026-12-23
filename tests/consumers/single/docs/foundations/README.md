@@ -29,6 +29,7 @@ foundation".
 | Continuous Integration | [ci.md](ci.md) | `CI-*` | 1.0.0 | always | none |
 | Accessibility | [accessibility.md](accessibility.md) | `A11Y-*` | 1.1.0 | the project has a user interface | none |
 | Performance | [performance.md](performance.md) | `PERF-*` | 1.0.0 | always | none |
+| Evidence | [evidence.md](evidence.md) | `EVID-*` | 1.0.0 | always | none |
 | Documentation | [../README.md](../README.md) | `DOC-*` | 1.1.0 | always | none |
 | Writing | [writing.md](writing.md) | `WRITE-*` | 1.0.0 | always | none |
 

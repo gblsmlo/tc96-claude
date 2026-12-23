@@ -24,6 +24,7 @@ docs/foundations/ci.md
 docs/foundations/data-flow-bff.md
 docs/foundations/data-flow-monorepo.md
 docs/foundations/data-flow.md
+docs/foundations/evidence.md
 docs/foundations/feature-architecture-example.md
 docs/foundations/feature-architecture-mental-model.md
 docs/foundations/feature-architecture.md
