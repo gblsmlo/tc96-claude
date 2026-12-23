@@ -10,7 +10,7 @@ Read at step 2, with [conventional-commit-rules.md](conventional-commit-rules.md
 - A tooling change (a lint rule, a formatter option, a version upgrade) is its own
   commit, apart from feature code (`TOOL-11`).
 - No "wip", "fix" or "address review" commits: fold them into their step.
-- With an issue, footer `Refs: #<n>` on every commit.
+- With an issue, footer `Refs: #<n>` on every commit; a `Closes #<n>` goes in the PR (`GH-12`).
 - Check with `check_message.py`, commit with `git commit -F <file>`.
 - The `git-commit-check` hook denies secrets and bad messages: fix the cause.
 

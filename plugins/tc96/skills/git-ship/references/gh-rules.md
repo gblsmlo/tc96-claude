@@ -27,7 +27,7 @@ changed. It covers only what `git-ship` uses, plus the rules that keep those use
 | --- | --- |
 | A flag this file does not list | Run `gh <command> <subcommand> --help`; never guess one. |
 | The commit message | [conventional-commit-rules.md](conventional-commit-rules.md). |
-| Issues, projects, codespaces, the rest of the `gh` surface | `gh <command> --help`; no rule here covers them. |
+| Issues beyond closing them from a PR (`GH-12`), projects, codespaces, the rest of the `gh` surface | `gh <command> --help`; no rule here covers them. |
 | `gh` fails with `x509: OSStatus -26276`, or says the keyring token is invalid, in a command that is not bare | Rerun it bare (`GH-09`). |
 | A bare `gh` fails with `x509: OSStatus -26276` | Stop; this is not an auth failure, never hand back `gh auth login`. Report: "gh runs inside the Claude Code sandbox: add `gh *` to `sandbox.excludedCommands` in your Claude Code settings." Never edit the settings yourself. |
 | `gh auth status` fails with any other error | Rerun it bare first (`GH-09`); if the bare form still fails, `GH-08`. |
@@ -47,6 +47,7 @@ changed. It covers only what `git-ship` uses, plus the rules that keep those use
 | `GH-09` | **One bare `gh` per command.** The command line is `gh` and its arguments, nothing else: no pipe, no `;` or `&&`, no `cd` or `git -C` before it, no variable prefix (`GH_X=1 gh`), no wrapper (`timeout gh`), no redirect (`2>/dev/null`). A trailing `# comment`, a `|` inside a quoted argument (`--jq '.[] | .name'`) and a `\` line break are fine. For another repository, pass `-R owner/repo`. Filter with `--jq`, `--json` or `--template` (`gh pr list --json number --jq '.[0].number'`). When Claude Code runs Bash in its sandbox on macOS, gh cannot verify GitHub's certificate there, and the person's `gh *` entry in `sandbox.excludedCommands` takes only a bare line out of the sandbox. |
 | `GH-10` | **Never push to the default branch.** A push that names `main` or `master` as its destination, pushes `HEAD` or has no refspec while the current branch is the default one, or uses `--all` or `--mirror` is denied by the `block-push-default.py` hook. Push the feature branch with `git push -u origin <branch>` and open a PR. |
 | `GH-11` | **A release tag is `v<major>.<minor>.<patch>`, with no prefix.** Write `v0.13.0`, never `tc96--v0.13.0` or `<name>-v0.13.0`, in `gh release create`, `gh release view` and any tag the skill creates. The number follows Semantic Versioning. |
+| `GH-12` | **A PR that delivers a GitHub issue closes it on merge.** An issue is delivered by one PR, never split across several. That PR's body always has `Closes #<n>`, one keyword per issue (`Closes #12, closes #15`). A PR that only relates to an issue, without delivering it, has `Refs #<n>`, which leaves it open. GitHub closes the issue when the PR merges into the default branch, and ignores the keyword on any other base. The keyword goes in the PR, not in the commits, and the issue is never closed by hand before the merge. Confirm a `Closes` with `gh pr view <n> --json closingIssuesReferences`. Source: [Linking a pull request to an issue](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue). |
 
 ## Context
 
@@ -69,6 +70,7 @@ gh pr create --base main --head feat/users-delete \
 
 # read
 gh pr view 42 --json number,url,state,isDraft,baseRefName,headRefName,mergeable,reviewDecision
+gh pr view 42 --json closingIssuesReferences --jq '.closingIssuesReferences[].number'   # GH-12
 gh pr diff 42 --name-only
 
 # change

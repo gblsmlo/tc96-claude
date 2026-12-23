@@ -24,6 +24,12 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Plugin 0.31.0: `git-ship` 1.1.0 defines `GH-12`: an issue is delivered by one
+  PR, whose body has `Closes #<n>`, so the merge closes the issue; a PR that
+  only relates to an issue has `Refs #<n>`. The PR templates, the merge
+  preconditions and the commit rules cite it; commits carry only
+  `Refs: #<n>`. After opening the PR, the skill confirms that GitHub linked the
+  issue.
 - Plugin 0.30.0: `sb-writer` stands alone, for writing and for review. It
   stopped at its first step because it asked for `storybook-audit` and
   `storybook-test`, removed before it was added. Its scripts
