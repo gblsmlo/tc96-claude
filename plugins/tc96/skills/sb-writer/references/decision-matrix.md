@@ -78,7 +78,7 @@ Not a second difference:
   value.
 - This table plans new stories. An existing story with a `play` outside
   Behaviors keeps its own group and gives the `play` to a new Behaviors
-  story (`storybook-audit` row 21).
+  story (review.md § 3, row 21).
 - A play that compares values side by side (each size taller than the
   last): one Behaviors story on a fixtures composition; each value keeps
   its own story.

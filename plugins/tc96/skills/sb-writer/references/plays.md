@@ -98,4 +98,4 @@ play fails nothing, so it is found by reading.
 
 Not weak: a state or layout story with no `play`; a `pseudo` story, whose
 look is listed as not verified. A `play` on a story outside Behaviors is
-not weak either: it is a divergence for `storybook-audit`.
+not weak either: it is a divergence (review.md § 3, row 21).

@@ -1,21 +1,17 @@
 ---
-description: "The project facts every storybook skill reads first: paths, setup, notes, gates and the report."
+description: "The project facts read before any story is written, reviewed or run: paths, setup, notes, gates and the report."
 ---
 
 # The project: read it before anything else
 
-Every storybook skill starts here. Do the sections in order and keep the
-answers: the skills and the other references use them by name.
+Every request starts here. Do the sections in order and keep the answers:
+SKILL.md and the other references use them by name.
 
 ## 1. Paths
 
-- The four skills install side by side. From a skill's own folder, the
-  shared references are in `../sb-writer/references/` and the
-  scripts in `../storybook-test/scripts/`. One missing: stop and say the
-  package is incomplete.
-- `<scripts>` is the absolute path of `../storybook-test/scripts`.
-  Commands run from the Storybook workspace (section 3), never from a
-  skill's folder. The scripts need Node 22 or later and read CSF 3 and
+- `<scripts>` is the absolute path of the `scripts/` folder beside
+  SKILL.md. Commands run from the Storybook workspace (section 3), never
+  from the skill's folder. The scripts need Node 22 or later and read CSF 3 and
   CSF 4 with the project's own Storybook parser.
 - `<repository>` is the main checkout's folder name:
   `basename "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")"`.
@@ -32,7 +28,8 @@ answers: the skills and the other references use them by name.
 | --- | --- | --- |
 | asks why, what, where or whether, and reading answers it ("where does this story go?", "why is it not in the sidebar?") | a question | read and list; no file written, no test run |
 | asks to run tests or prove a play, also as a question only a run answers ("why does this story fail?") | a run | the tests and the flip proof; no fix applied, no file left changed |
-| asks to write, audit, adjust, split, fix or migrate | a change | what the skill's steps say |
+| asks to review, audit or check existing stories, and not to fix them | a review | read and list; no file written, no test run |
+| asks to write, adjust, split, fix or migrate | a change | what the steps of SKILL.md or review.md say |
 
 ## 3. The Storybook workspace
 
@@ -44,7 +41,7 @@ find . -name 'main.*' -path '*/.storybook/*' -not -path '*/node_modules/*'
 | --- | --- |
 | one | It is the configuration. The Storybook workspace is the folder that holds `.storybook`. |
 | several | Take the one whose `stories` globs match the component's story files; for a component with none, the one in the component's package. A request that names no component (a migration, a search) uses every one and names each in the report. |
-| none | Storybook is not set up. A question about a component is still answered from its source (`storybook-docs`). Anything else: stop and report `npx storybook@latest init`. Run it only when the person says so, then do section 8. |
+| none | Storybook is not set up. A question about a component is still answered from its source. Anything else: stop and report `npx storybook@latest init`. Run it only when the person says so, then do section 8. |
 
 ## 4. The facts
 
@@ -73,7 +70,7 @@ Read each once and write it down.
 | `definePreview({...})` | CSF 4 | CSF 4 |
 | a plain object or a `Preview`-typed object; or no preview file | CSF 3 | CSF 3. Every file written or changed is listed as pending migration. Note 2. |
 | `definePreview`, while story files are still CSF 3 | CSF 4, half migrated | A new file in CSF 4. A file adjusted or split keeps its format and is listed for the codemod. |
-| any, while the story files are functions with `.args` or `.story` | CSF 2 | Stop and report `npx storybook migrate csf-2-to-3 --glob="<stories glob>"`. Only `storybook-docs` goes on, reading the files as written. |
+| any, while the story files are functions with `.args` or `.story` | CSF 2 | Stop and report `npx storybook migrate csf-2-to-3 --glob="<stories glob>"`. A question is still answered, reading the files as written. |
 
 One file never mixes two formats. The syntax of each is in csf.md.
 
@@ -160,17 +157,20 @@ order, with its text.
 One report per request, in the language of the request. Sections in this
 order; a section with nothing in it is left out.
 
+"Written by" names the kind of request: write, review, adjust or test.
+
 | Section | Holds | Written by |
 | --- | --- | --- |
 | (first lines) | the project notes that apply | all |
-| Result | the command, the folder it ran from, what the filter selected, and the per-theme table of `storybook-test` § 8 | stories, audit, test |
-| Stories written | `File`, `Story`, `Group`, `Request item it answers` | stories |
-| Before and after | story files, stories per group and tests per theme, before and after; `Old id`, `New id`, `Change`, `Row`; references updated (`file:line`); the backup path | audit |
-| Failures | each failing story: kind, output quoted, suggested fix with `file:line`, applied or not | stories, audit, test |
-| Flip proof | the table `flip-plays.mjs` prints | stories, audit, test |
-| Weak plays | each with the assertion that would prove it; how many plays were read | test |
-| Not delivered | request items with no story, and what each needs | stories, audit |
-| Not adjusted | divergences left as found, and why | audit |
-| Not verified by the tests | `storybook-test` § 7 | stories, audit, test |
-| Component suggestions | `Kind (bug, accessibility, API)`, `File:line`, `Suggestion` | stories, audit, test |
+| Result | the command, the folder it ran from, what the filter selected, and the per-theme table of tests.md § 8 | write, adjust, test |
+| Stories written | `File`, `Story`, `Group`, `Request item it answers` | write |
+| Divergences | the table of review.md § 3 | review |
+| Before and after | story files, stories per group and tests per theme, before and after; `Old id`, `New id`, `Change`, `Row`; references updated (`file:line`); the backup path | adjust |
+| Failures | each failing story: kind, output quoted, suggested fix with `file:line`, applied or not | write, adjust, test |
+| Flip proof | the table `flip-plays.mjs` prints | write, adjust, test |
+| Weak plays | each with the assertion that would prove it; how many plays were read | review, test |
+| Not delivered | request items with no story, and what each needs | write, adjust |
+| Not adjusted | divergences left as found, and why | adjust |
+| Not verified by the tests | tests.md § 7 | write, adjust, test |
+| Component suggestions | `Kind (bug, accessibility, API)`, `File:line`, `Suggestion` | all |
 | Project documents that contradict the code | `file:line` and what the code does | all |
