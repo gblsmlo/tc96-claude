@@ -169,7 +169,7 @@ order; a section with nothing in it is left out.
 | Failures | each failing story: kind, output quoted, suggested fix with `file:line`, applied or not | write, adjust, test |
 | Flip proof | the table `flip-plays.mjs` prints | write, adjust, test |
 | Weak plays | each with the assertion that would prove it; how many plays were read | review, test |
-| Not delivered | request items with no story, and what each needs; for a pattern, each refused Layout and the question that refused it | write, adjust |
+| Not delivered | request items with no story, and what each needs; each contract test owed (the prop and what to check); each refused story and the question that refused it | write, adjust |
 | Not adjusted | divergences left as found, and why | adjust |
 | Not verified by the tests | tests.md § 7 | write, adjust, test |
 | Component suggestions | `Kind (bug, accessibility, API)`, `File:line`, `Suggestion` | all |

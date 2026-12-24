@@ -71,7 +71,7 @@ select's trigger) stays closed.
 | --- | --- |
 | Layouts, Variants | one line: when to choose it (`/** For an action that deletes or cannot be undone. */`) |
 | States | one line: what the user can still do in that state |
-| Default, Sizes, Behaviors | none |
+| Default, Sizes, Behaviors, Measures | none |
 
 `parameters.docs.description.story` is only for a story with no export of
 its own to comment. A prop is described in the component's doc comment,

@@ -24,12 +24,24 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
-- Plugin 0.36.0: `sb-writer` defines what a Layout of a pattern is, another way
-  to read or operate the same data, and puts a gate of four questions before
-  each one (`decision-matrix.md` § 7). An optional part turned on or off is a
-  control of `Default`, not a story; the plan and the review show the table of
-  candidates; more than five stop and ask. `review.md` gains rows 30 and 31.
-  Components of other layers keep their rules.
+- User rules (`home/AGENTS.md`, "Evidence before decisions"): a decision rests
+  on a fact, a reference or concrete research, never on a guess; a hypothesis
+  is labeled and decides nothing until confirmed. In doubt Claude asks, or,
+  when autonomous, researches the codebase and external sources; what no
+  source settles stays open and is reported.
+- Plugin 0.36.0: `sb-writer` gives each story group one definition, with its
+  source, and one yes-or-no question (`decision-matrix.md`). A State is one of
+  a closed list taken from WAI-ARIA states and HTML pseudo-classes, on the
+  component's own element. A Layout is another placement of the same items
+  (list, row, grid, columns, table, tree, calendar), read from their boxes; an
+  optional part, an alignment or a number of columns is a control of `Default`.
+  A Variant changes paint only. Behaviors need a user event; checks that only
+  measure go to `measures.stories.tsx`, out of the sidebar. A play proves one
+  flow, never what a contract test or the component under it proves.
+  `review.md` gains rows 30 to 33 and judges every story with its evidence.
+  RecordGroup is an eval case.
+  What a project must change: run a review of its stories; many Layouts and
+  States have no group under the new questions.
 - Plugin 0.35.0: the foundation Evidence (`EVID-01` to `EVID-07`): a cause is
   shown by a proof and a counterproof made the same way, the outputs are kept
   outside the repository, and only a judge who did not make the claim says

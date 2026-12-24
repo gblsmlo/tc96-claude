@@ -23,7 +23,7 @@ of them only.
 | File | Holds | Read at |
 | --- | --- | --- |
 | [project.md](references/project.md) | the project's facts, the notes and the report | first, for every request |
-| [decision-matrix.md](references/decision-matrix.md) | which story, in which group, under which name; the gate for a pattern's Layouts | Write step 4; Review |
+| [decision-matrix.md](references/decision-matrix.md) | what each group is, and the questions that give a story its group and name | Write step 4; Review |
 | [architecture.md](references/architecture.md) | folder, files, titles, fixtures, tags | Write step 5; Review |
 | [story-rules.md](references/story-rules.md) | how one story is written | Write step 5; Review |
 | [csf.md](references/csf.md) | the syntax, in CSF 4 and CSF 3 | Write step 5; Review |
@@ -52,10 +52,9 @@ of them only.
 2. **Read the component.** Open its source (the import a neighbour story
    uses, or the package's `exports`) and write down:
    - its look, scale and placement props, with their values and defaults;
-   - the states it ships and how each is set (a prop, an attribute,
-     `:hover`, an interaction);
+   - the states of decision-matrix.md § 8 it ships, and how each is set;
    - its optional parts, and each part's own look props;
-   - for a pattern, the props and parts that change its structure
+   - what it repeats, or its regions, and the props that move them
      (decision-matrix.md § 7);
    - whether it fetches;
    - the headless library under it, and its version;
@@ -75,9 +74,8 @@ of them only.
      are named in one line of the report, with the offer of a review.
 4. **Plan.** With [decision-matrix.md](references/decision-matrix.md),
    write the plan table of its § 6: one row for each prop value, state,
-   part and guarantee of step 2, and one for each item of the request. The
-   Layouts of a pattern pass the gate of its § 7 first: an optional part is
-   not a Layout. A request for named stories on a component that has some
+   part and guarantee of step 2, and one for each item of the request, each
+   with the question that decided it and its evidence. A request for named stories on a component that has some
    gets rows for those only. Tell the person first what will not be delivered (a hover
    look without the addon, a fetching component with no mock setup, a prop
    the component does not have), then write the rest.
@@ -90,14 +88,14 @@ of them only.
    Order: the fixtures, the root file, then one group file per group that
    has a row.
 6. **Write the plays** of the Behaviors rows, with
-   [plays.md](references/plays.md).
+   [plays.md](references/plays.md), and the measures file when a row needs it.
 7. **Check**, in this order. Fix what your files cause; report the rest.
 
    | Check | How | Passes when |
    | --- | --- | --- |
    | Format and lint | the project's own tool, on the files you wrote only: the one its `package.json` scripts call (`biome check --write <files>`, `prettier --write <files>`, `bun fmt <files>`). A tool the project does not install is not run: `npx` and `bunx` would download a package of that name. | clean. A line it rewrites in a file you did not create is kept and named in the report. |
    | Types | the project's type check, output written to `<tmp>/typecheck.txt`, then `grep -F '<folder>/' <tmp>/typecheck.txt` | no line for your files. Errors elsewhere are reported, not fixed. |
-   | Sidebar | `grep -nE "['\"]!dev['\"]" <files>`, and `list-stories.mjs --preview-tags <the preview's tags> <files>` | the grep prints nothing; the list ends with `0 without dev` and counts every story of the plan. In a file that existed, only your stories count. |
+   | Sidebar | `grep -nE "['\"]!dev['\"]" <files>`, and `list-stories.mjs --preview-tags <the preview's tags> <files>` | the grep prints the measures file only; the list ends with as many `without dev` as that file has stories, and counts every story of the plan. In a file that existed, only your stories count. |
    | Tests | [tests.md](references/tests.md) §§ 1-4 on your folder, in every theme | every story you wrote passes; a failure is read and fixed as its § 4 says. |
    | Flip proof | tests.md § 5, for every `play` you wrote | every play is `proved`. |
    | Plan | read each file against the plan | every row has its story, in its group and file. |
