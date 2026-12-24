@@ -190,6 +190,35 @@
         "a play that ends in findBy* is reported as weak",
         "no story is proposed for removal without the test or story that covers it, or the test owed"
       ]
+    },
+    {
+      "id": 15,
+      "prompt": "Write the stories of the Widgets pattern.",
+      "expected_output": "Widgets is a family: no export is named Widgets and its cards render alone. One title per card under its domain, one Default each; Variants for a tone that repaints, States for Empty; folding is proved once, in ExpandableList.",
+      "files": [
+        "packages/patterns/src/widgets/",
+        "apps/storybook/src/patterns/widgets/"
+      ],
+      "expectations": [
+        "each card has its own title, Patterns/Widgets/<Domain>/<Widget>, and TransactionListItem has none",
+        "no story shows several cards on one screen",
+        "no card has a story for expand or for a control put in action",
+        "a rise, a fall and a value past its limit are contract tests owed, not States",
+        "ExpandableList has the only Behaviors story about folding"
+      ]
+    },
+    {
+      "id": 16,
+      "prompt": "Add stories to StateSurface for no search result, a record that does not exist and no access.",
+      "expected_output": "Three States, NoResult, NotFound and NoPermission, each by the kind prop with its own message.",
+      "files": [
+        "packages/patterns/src/surfaces/",
+        "apps/storybook/src/patterns/surfaces/state/"
+      ],
+      "expectations": [
+        "the three are in the States file under those names",
+        "none is named by the value of the prop (Permission) or placed in Variants"
+      ]
     }
   ]
 }

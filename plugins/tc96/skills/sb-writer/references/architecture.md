@@ -133,8 +133,19 @@ next to it (`UI/AvatarGroup` in `avatar-group/`, never
 3. it renders with no other component of the package around it: it reads
    no context a root, provider or parent part creates;
 4. it is not one of these: an export of the same pattern's source folder (a
-   pattern has one title), or a component that returns the main one filled from
-   other input, such as a schema (it is the main one, called another way).
+   pattern has one title, unless it is a family: below), or a component that
+   returns the main one filled from other input, such as a schema (it is the
+   main one, called another way).
+
+A pattern is a **family** when no export bears its name (`Widgets` exports no
+`Widgets`) and two or more pass 1 to 3. Each of those gets
+`<Layer>/<Pattern>/<Component>`, with the source's subfolder between them when
+it groups by one (`Patterns/Widgets/Finance/BudgetWidget`). Its own parts
+(`TransactionListItem`) stay in `subcomponents`. Each file is loaded on its own
+by the test runner, so a family costs by files, not by stories: one pattern
+went from 46 s in 5 files to 252 s in 52 (tc96-ui #1007, one worker). Prove
+what the members share once, in the part that does it, and run one member's
+folder while editing.
 
 Anything else (`AvatarImage`, `DialogFooter`) is a part: it goes in
 `subcomponents` of the root meta of the component it is placed in (the

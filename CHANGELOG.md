@@ -41,7 +41,10 @@ follows [Semantic Versioning](https://semver.org/).
   `review.md` gains rows 30 to 34 and judges every story with its evidence.
   A new group, Compositions, holds the same shell with another body made of
   the component's own parts, such as a list or metric tiles.
-  RecordGroup is an eval case.
+  The States list takes the outcomes of a request (`Empty`, `NoResult`,
+  `NotFound`, `NoPermission`, `Failed`). A pattern with no component of its
+  own name is a family: each of its components gets its own title.
+  RecordGroup, Widgets and StateSurface are eval cases.
   What a project must change: run a review of its stories; many Layouts and
   States have no group under the new questions.
 - Plugin 0.35.0: the foundation Evidence (`EVID-01` to `EVID-07`): a cause is

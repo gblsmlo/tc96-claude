@@ -244,7 +244,7 @@ A name out of this list is not a State.
 | `Open`, `Closed` (the one `Default` is not) | `defaultOpen` | `:open`, `:popover-open`, `aria-expanded` | display |
 | `Loading` | `loading` | `aria-busy` | process |
 | `Hover`, `FocusVisible`, `Active` | `parameters.pseudo` | the same pseudo-classes | pointer and keyboard |
-| `Empty`, `Failed` | the data the component received | none: custom states (`:state()`) | process |
+| `Empty`, `NoResult`, `NotFound`, `NoPermission`, `Failed` | the data the component received, or the prop that names the outcome (`kind`) | none: custom states (`:state()`) | process |
 
 - **On which element.** The root of the title's component, or the element it
   draws to carry that attribute (the trigger of a disclosure). A part counts
@@ -258,11 +258,17 @@ A name out of this list is not a State.
 - **Declared is not a state.** ARIA separates states from properties, "essential
   to the nature of a given object". `required`, `multiple`, `orientation`,
   `collapsible`, a title, a count and an alignment are properties.
-- **`Empty` and `Failed` have no native name.** They are here because a process
-  puts the component in them while it is on the page. Both hold for a yes: the
-  component has a prop for it (`empty`, `error`) or takes the list that can be
-  empty, and it draws a message of its own for it. A failed save counts as
-  `Failed`.
+- **The outcomes of a request have no native name.** They are here because a
+  process puts the component in them while it is on the page. Both hold for a
+  yes: the component has a prop for it (`empty`, `error`, `kind`) or takes the
+  list that can be empty, and it draws a message of its own for it. `Empty`:
+  there is no record. `NoResult`: there are records and the search matches
+  none. `NotFound`: the address names a record that does not exist.
+  `NoPermission`: this person cannot see it. `Failed`: the load or the save
+  went wrong.
+- **A state shown only inside something closed.** When the thing that opens
+  has no `defaultOpen`, the state needs an event: a Behaviors story when the
+  event is part of what is proved, a contract test when it is only the way in.
 - A state the component does not ship is not delivered: a component
   suggestion.
 
@@ -285,6 +291,13 @@ A name out of this list is not a State.
 | the same lines drawn from a schema | Layout | no story | § 7: the placement `Default` has |
 | a long label cut before its value | Behavior | Measures | 1: no user event |
 | a panel with a background in place of none | Layout | Variant | 4: paint |
+| the properties above the text in place of beside it, by a `layout` prop | Variant | Layout `PropertiesOnTop` | § 7: a region on another side |
+| a wider or a narrower card, by a prop that names no scale | Variant, Size | Measures, when the width matters | 4: only a width |
+| a period toggle, a link or a menu put in `action` | Composition | no story | 6: one part added, the body is the one of `Default` |
+| a list that folds inside each card of a family | a Behavior of each card | one Behaviors story, of the part that folds | § 2, Whose prop |
+| a rise, a fall or a value past its limit, read from the number | State, Variant | contract test | § 8: no list, no prop names it |
+| several cards on one screen | Composition | the block or page that has them | § 4: product content |
+| whole examples a decision record of the project keeps (an ADR) | no story | Compositions, when they are the shell with its own parts | the record, quoted by file and line in the plan |
 
 ## 10. Sources
 
