@@ -277,9 +277,10 @@ Path: `tests/`
   consumer trees with it, so the diff shows what a new project gets.
 - `tests/hooks.sh` builds Bun projects in a temporary folder and proves the
   type-check layers of `TOOL-12`: the file layer of `bun-format.sh`, the scope
-  layer of `bun-verify.sh`, and that `bun check` at the root, the command of
-  the project layer, finds what the scope left out. A project's own pre-push
-  and CI steps are not under test here.
+  layer of `bun-verify.sh`, with and without a `test:changed` script
+  (`TEST-10`), and that `bun check` at the root, the command of the project
+  layer, finds what the scope left out. A project's own `test:changed`,
+  pre-push and CI steps are not under test here.
   `bin/validate.sh` runs it; without a Bun that has `bun check`, it skips and
   says so.
 - `tests/evidence.sh` proves `scripts/evidence.sh` of the skill

@@ -30,7 +30,7 @@ Status: draft · Applies to: ...
 
 ### Where tests live and how they run
 
-<!-- One row per level. Scoped local runs: `TEST-08`; with Bun, stack/test-scope.md. -->
+<!-- One row per level. Scoped local runs: `TEST-08`, by the command of `TEST-10`; with Bun, stack/test-scope.md. -->
 
 | Level | Location | Naming | Scoped command | Expected time | Runs in |
 |---|---|---|---|---|---|
@@ -71,4 +71,4 @@ Status: draft · Applies to: ...
 | Decision | Doc |
 |---|---|
 | Test levels and rules | [foundations/testing.md](foundations/testing.md) |
-| Scoped local runs, the full suite in CI | [foundations/testing.md, `TEST-08`](foundations/testing.md#2-rules-test-); with Bun, [stack/test-scope.md](stack/test-scope.md) |
+| Scoped local runs, by one command, the rest in CI | [foundations/testing.md, `TEST-08` and `TEST-10`](foundations/testing.md#2-rules-test-); with Bun, [stack/test-scope.md](stack/test-scope.md) |
