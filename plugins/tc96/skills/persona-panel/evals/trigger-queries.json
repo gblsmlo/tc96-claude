@@ -4,9 +4,12 @@
   {"query": "how would a patient see being asked to log every meal? I want an opinion that has not seen our research", "should_trigger": true},
   {"query": "what questions am I missing for my interviews with nutritionists?", "should_trigger": true},
   {"query": "o CFN permite gravar a teleconsulta? pergunte ao especialista", "should_trigger": true},
+  {"query": "pergunte às personas do jurídico como chegam os clientes novos no escritório", "should_trigger": true},
+  {"query": "a OAB permite chatbot no WhatsApp do escritório? pergunte ao especialista", "should_trigger": true},
   {"query": "create personas for the physiotherapy market", "should_trigger": true},
   {"query": "is the problem of patients dropping out proven? run the gate", "should_trigger": false},
   {"query": "collect complaints from the reviews of nutrition apps", "should_trigger": false},
   {"query": "monte uma dieta de 1.800 kcal para mim", "should_trigger": false},
+  {"query": "redija a petição inicial deste caso de consignado", "should_trigger": false},
   {"query": "write the personas section of our spec template", "should_trigger": false}
 ]
