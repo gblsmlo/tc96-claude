@@ -8,6 +8,9 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Plugin 0.36.1: the comments of `biome-format.sh` and `storybook-server.sh` no
+  longer name agents that do not exist, and the user rules (`home/AGENTS.md`,
+  "Code comments") forbid naming who uses the code.
 - Plugin 0.30.1: the template `.claude/settings.json` no longer blocks
   `.env.example` and `.env.local`, for reading or writing; `.env` and every
   other `.env.<name>` stay blocked. `project-audit` compares the new denies.
