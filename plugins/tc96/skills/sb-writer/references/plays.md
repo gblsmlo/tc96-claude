@@ -12,12 +12,14 @@ Read it whole before writing or judging the first `play` of a component.
 
 | About | Rule |
 | --- | --- |
-| Scope | One guarantee per story. Split only where an expectation about a different outcome starts; no `step`. Stories that already prove one guarantee each are never merged. |
+| Scope | One flow per story: a user event, what it causes, and the event that undoes it. Two stories with the same args and the same event are one. No `step`. |
+| What it never repeats | What a contract test covers (a role, a name, a part present), and what the component under it already proves (§ What to prove). |
 | What it renders | What `Default`, a layout or a state renders, with the same args. A guarantee that needs more (a select inside a form) renders a fixtures composition that adds only that. |
 | Imports | `expect`, `fn`, `fireEvent`, `waitFor`, `screen` from `storybook/test`; `canvas` and `userEvent` from the play context. |
 | Finding elements | By role and accessible name, then label, then text; a test id last. An element with no role (`kbd`) by its text. Content in a portal (dialog, popover, sheet) through `screen`. |
 | A visible element `getByRole` misses | Query it with `{ hidden: true }`, keep it so, and report an accessibility gap with file and line (an `aria-hidden` or `inert` ancestor, a `presentation` role). Still not found: read the roles and names the error prints. |
 | Acting | Await every `userEvent` and `expect`. Assert where focus is before pressing a key. |
+| Waiting | `findBy*` waits for an element so the play can act on it. It is never the proof: an `expect` says what has to be true of the element. |
 | Callbacks | Each is an `fn()` arg, and every `fn()` the play reaches is asserted. A callback the component does not take is a story-only arg in the meta's `args` (csf.md), never a module-level `fn()`. |
 | Assertions | Each can fail. An attribute only when the component sets it in answer to the play (`aria-selected` after a click) or from another input (`aria-current` from the path). |
 | Never asserted | A class, a color, a shadow, a computed style, a label the story wrote, an attribute that mirrors an arg (`isActive` → `data-active`). |
@@ -48,8 +50,13 @@ Read it whole before writing or judging the first `play` of a component.
 
 ## What to prove, by kind of component
 
-A guarantee counts only where the component's headless part implements it
-(read its source or the library's docs).
+First, who implements it. Read the component's source:
+
+| The component… | Its stories prove |
+| --- | --- |
+| wraps the headless part itself (a `Menu` over the library's menu) | the rows below that the part implements |
+| uses another kit component that has stories (a filter over `Menu`) | the link only: the event reaches the caller with the right values, once per callback. Arrow keys, Escape and focus are the stories of `Menu`. |
+| adds a rule of its own (a group that stays closed while empty) | that rule |
 
 | Component | Guarantees |
 | --- | --- |
@@ -94,8 +101,12 @@ play fails nothing, so it is found by reading.
 | An exact pixel value where a comparison would do | the comparison |
 | A measure read while something moves | wait for the motion, then measure once |
 | A name that promises more than the proof (`…IgnoresClicks` on a natively disabled control) | the name of the proof (`…IsSkippedByTab`) |
+| No user event in a Behaviors story | a contract test when it checks a role, a name or a presence; a measure when it needs the browser |
+| A play that ends in `findBy*` | the `expect` that names the outcome |
+| The same event with the same args as another story | one story |
+| What the kit component under it already proves | removed, with the `file:line` of the story that proves it |
 | A guarantee of § What to prove that the component implements and no play of its stories proves | the missing Behaviors story, named |
 
 Not weak: a state or layout story with no `play`; a `pseudo` story, whose
-look is listed as not verified. A `play` on a story outside Behaviors is
-not weak either: it is a divergence (review.md § 3, row 21).
+look is listed as not verified. A `play` on a story outside Behaviors and
+Measures is not weak either: it is a divergence (review.md § 3, row 21).

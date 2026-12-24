@@ -155,6 +155,15 @@ allowed, since it restores the file.
 
 A story can be `proved` and weak at once: report it in both places.
 
+**A flip proves the assertion, not the guard.** It shows that the last
+`expect` can fail. It does not show that the play fails when the component
+breaks: the library under it may keep the promise alone. When a story is
+about to be kept as the only proof of a rule, or removed because another one
+proves it, break the component's line in a copy of the repository, run the
+stories there and read which ones fail. None fails: the rule has no proof, or
+the line is redundant. Never in the checkout, since the component is not
+changed by this skill.
+
 ## 6. Weak plays
 
 Read every `play` in the selection, all of them, never a sample, against

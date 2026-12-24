@@ -63,34 +63,36 @@ A review ends here: go to § 7. An adjustment goes on with § 4.
 | 5 | A second public component titled under the first | Its own folder and title beside it; every id changes | architecture |
 | 6 | A helper file under another name (`<x>-layouts.tsx`, `<x>-frame.tsx`) | Merged into `<component>-fixtures`. An export nothing imports is dropped; a file another folder imports stays. Both named in the report | architecture |
 | 7 | A fixtures args object with `fn()`, or a `render` function imported from the fixtures | Literal args spread in each meta, callbacks as `fn()` in each meta, `render` inline | architecture |
-| 8 | `!dev` on a meta or a story | Removed | architecture |
+| 8 | `!dev` on a group file or a story; a measures file without its three tags | Removed; set | architecture |
 | 9 | The root file without `autodocs`, a group file without `!autodocs` | Set | architecture |
 | 10 | A project tag `main.*` does not declare | Removed, and named in the report | architecture |
 | 11 | A side-by-side story (`All`, or one named after its group: `Variants`, `Sizes`) without `!test` and `!manifest`, or not first | Renamed `All`, tags added, moved first in its group file; each value it shows gets its own story (row 28) | architecture, decision-matrix § 4 |
-| 12 | A story in the wrong group | Moved and renamed | decision-matrix §§ 1-2 |
-| 13 | A story that differs from `Default` by two things, other than a Layout of a pattern that passes row 30 | Split or moved | decision-matrix § 3 |
+| 12 | A story in the wrong group, by the first question of § 2 that decides. The question and its evidence (`file:line`, or the measured boxes) are written in the row | Moved and renamed; removed when no question says yes | decision-matrix §§ 2, 4, 7, 8 |
+| 13 | A story that differs from `Default` by two things, other than a Layout that passes row 30 | Split or moved | decision-matrix § 3 |
 | 14 | A name after a prop (`DefaultOpen`, `ScrollFadeOff`), the component, a number, `Test`, `Demo`, a purpose | Renamed | decision-matrix § 5 |
 | 15 | A Behaviors name after a prop or a step (`Controlled`, `ClickTest`), or one that promises more than its proof | A sentence that matches the proof | decision-matrix § 5, plays |
-| 16 | A story whose difference is a mark or state only the story draws | Removed; a component suggestion | decision-matrix § 4 |
+| 16 | A story whose difference is drawn by the story, or by another component | Removed; a component suggestion | decision-matrix § 4 |
 | 17 | An arg, parameter or decorator that repeats the preview; a meta arg repeated on a story; an arg equal to the default | Removed | story-rules |
 | 18 | A state or look faked with a class or a style | The real prop or attribute; with none, row 16 | story-rules |
 | 19 | A form control with no label, an error not linked to its field, two instances sharing an `id` | Label, `aria-describedby`, ids | story-rules |
 | 20 | A Layouts, Variants or States story with no description, or one in `parameters.docs.description.story` | A one-line JSDoc above the export | story-rules |
-| 21 | A `play` outside Behaviors | The story loses it. When it proves a guarantee, a Behaviors story with a sentence name renders the same args and takes it | decision-matrix § 1 |
-| 22 | A `play` that proves several guarantees | One Behaviors story per guarantee; steps that prepare one guarantee stay together; `step` dropped | plays |
+| 21 | A `play` outside Behaviors and Measures | The story loses it. When it proves a guarantee, a Behaviors story with a sentence name renders the same args and takes it | decision-matrix § 1 |
+| 22 | A `play` with unrelated events, or two stories with the same args and the same event | One Behaviors story per flow; `step` dropped | plays |
 | 23 | A query by `data-slot`, a class or a test id where a role and a name exist | By role and name | plays |
 | 24 | An assertion on a class, a color, a shadow or a computed style | What a user notices, or removed. For a hover or focus look: row 28 writes the `pseudo` States story and the assertion goes; without the pseudo-states addon its `play` stays as found, under "Not adjusted", while the other rows still apply to the story (file, name, tags) | plays, decision-matrix § 2 |
 | 25 | An attribute assertion that mirrors an arg, other than the mirrors plays.md § The rules of a play allows | Removed. A story left with nothing to prove is removed and its look becomes a States story of the part | plays |
 | 26 | A measure read while something moves | Waited for | plays |
 | 27 | A module-level `fn()` the play asserts | A story-only arg | plays, csf |
-| 28 | A prop value or a state the component ships with no story; for a pattern, a Layout only when it passes the gate | Written with steps 2, 4 and 5 of SKILL.md § Write. A guarantee with no Behaviors story is listed under "Not adjusted", for a write request | decision-matrix § 2 |
+| 28 | A value, a state or a placement that §§ 2, 7 and 8 give a story and that has none | Written with steps 2, 4 and 5 of SKILL.md § Write. A guarantee with no Behaviors story is listed under "Not adjusted", for a write request | decision-matrix § 2 |
 | 29 | An `.mdx` page attached to the component | Kept, and listed in the report | — |
-| 30 | A Layouts story of a pattern that the gate refuses | Moved or removed as the gate says, with the question that refused it. The report names the Behaviors story that still renders that case, or says none does: a removed story takes its accessibility check with it | decision-matrix § 7 |
-| 31 | A `Default` of a pattern that does not show its main content | It takes the content; the story that only added that content goes | decision-matrix § 7 |
+| 30 | A Layouts story that fails a check of the placement test | Removed, with the check that refused it. The report names the story that still renders that case, or says none does: a removed story takes its accessibility check with it | decision-matrix § 7 |
+| 31 | A `Default` that does not show its main content | It takes the content; the story that only added that content goes | decision-matrix § 1 |
+| 32 | A States story whose name is not in the list, or that repeats a state with other content | Renamed to the listed state it is; removed when it is none | decision-matrix § 8 |
+| 33 | A Behaviors story with no user event | A measure moves to the measures file; a role, a name or a presence is removed only once a contract test covers it, and is listed as owed until then | architecture, plays |
 
-- A pattern with a Layouts story gets the table of candidates of
-  decision-matrix.md § 7 beside the divergences, with every Layout it has and
-  every structural prop value it lacks.
+- Every story outside `Default` is judged, not only the suspicious ones:
+  `| Story | Question that decides | Evidence | Group | Keep, move or remove |`,
+  beside the divergences. A row with no evidence is not judged.
 - A divergence from one of the files that is not in this table is
   adjusted the same way, with the file named. Anything the files do not
   decide is reported, not adjusted.
@@ -102,7 +104,7 @@ never changed. In this order, so each step works on files already in place.
 
 1. Files and titles: rows 1, 2, 4, 5.
 2. Fixtures: rows 6, 7.
-3. Groups and names: rows 3, 12-16, 30, 31.
+3. Groups and names: rows 3, 12-16, 30-33.
 4. Plays: rows 21-27.
 5. Args, accessibility, descriptions and tags: rows 8-11, 17-20, 29.
 6. Missing stories: row 28.

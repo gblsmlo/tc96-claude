@@ -27,6 +27,7 @@ sidebar. Which group a story belongs to is decision-matrix.md.
   sizes.stories.tsx         <Layer>/<Component>/Sizes
   states.stories.tsx        <Layer>/<Component>/States
   behaviors.stories.tsx     <Layer>/<Component>/Behaviors
+  measures.stories.tsx      <Layer>/<Component>/Measures  tests only, not in the sidebar
   <component>-fixtures.ts   shared args and compositions (.tsx when it holds JSX)
 ```
 
@@ -99,30 +100,46 @@ callbacks.
 | --- | --- | --- |
 | `autodocs` | the root file, always | the docs page lives here |
 | `!autodocs` | every group file, always | its stories are off the docs page |
-| `!dev` | never, on a meta, a story or the preview | a group file's story without `dev` shows nowhere |
-| `!test`, `!manifest` | a side-by-side `All` story only, which comes first in its file | out of the tests and out of the manifest |
+| `!dev` | the meta of the measures file only; never on a group file, a story or the preview | the story shows nowhere and still runs as a test |
+| `!test`, `!manifest` | a side-by-side `All` story, which comes first in its file | out of the tests and out of the manifest |
+| `!manifest` | the meta of the measures file too | an agent never copies a test as an example |
 | `needs-work` | the meta of a file left with a failing story | named in the report; not a state to merge |
 | any other project tag | only when `main.*` declares it | an undeclared one is removed and reported |
 
-A story that exists only for the tests is a Behaviors story and stays in
-the sidebar.
+## The measures file
+
+`measures.stories.tsx` holds the checks that need a real browser and no user
+event: a long text is cut before the value beside it, a part stays inside its
+box, a size or a position the component sets on purpose. A reader of the
+sidebar learns nothing from them, so its meta sets
+`['!autodocs', '!dev', '!manifest']`.
+
+- One story per thing that breaks alone, with a `play` that measures, named by
+  what holds (`LongLabelIsCutBeforeItsValue`).
+- A check that needs a user event first is a Behaviors story.
+- A role, a name, a part present or absent needs no browser: it is a contract
+  test (decision-matrix.md § 4), never a measure.
 
 ## A second component, or a part
 
 A component exported beside the main one gets its own folder and title
 next to it (`UI/AvatarGroup` in `avatar-group/`, never
-`UI/Avatar/AvatarGroup`) when all three hold, each read in the source:
+`UI/Avatar/AvatarGroup`) when all four hold, each read in the source:
 
 1. the package exports it from a public entry: its own `exports` key, or a
    file a wildcard key maps to that has a named export of it;
 2. it has a props type of its own, named or inline;
 3. it renders with no other component of the package around it: it reads
-   no context a root, provider or parent part creates.
+   no context a root, provider or parent part creates;
+4. it is not one of these: an export of the same pattern's source folder (a
+   pattern has one title), or a component that returns the main one filled from
+   other input, such as a schema (it is the main one, called another way).
 
 Anything else (`AvatarImage`, `DialogFooter`) is a part: it goes in
 `subcomponents` of the root meta of the component it is placed in (the
-`AvatarGroupCount` of a group goes with `AvatarGroup`, not `Avatar`), and its looks and states are stories of
-the root (decision-matrix.md § 2).
+`AvatarGroupCount` of a group goes with `AvatarGroup`, not `Avatar`). Its looks
+are stories of the root; its states only for the roles of decision-matrix.md
+§ 8.
 
 ## Sidebar order
 
@@ -170,4 +187,4 @@ comparator goes in `parameters.options.storySort` of the preview.
   examples of a group are in its entry.
 - An agent reads the first three stories of a file in full and a summary
   of the rest, so `Default` comes first.
-- A group file is never tagged `!manifest`.
+- A group file is never tagged `!manifest`; the measures file always is.
