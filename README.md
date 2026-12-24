@@ -150,8 +150,8 @@ Path: `plugins/tc96/`
 - Paths inside `hooks.json` and `.mcp.json` start with
   `${CLAUDE_PLUGIN_ROOT}`, never an absolute path.
 - The version lives only in `plugin.json` and follows Semantic Versioning.
-  Every change to the plugin bumps it and adds a `CHANGELOG.md` entry in
-  the same commit.
+  Every change to the plugin bumps it in the same commit.
+- `CHANGELOG.md` is never edited by hand: releases will generate it.
 - A release tag is `v<major>.<minor>.<patch>`, with no prefix (`GH-11` in
   [gh-rules.md](plugins/tc96/skills/git-ship/references/gh-rules.md)).
   `claude plugin tag` always writes `tc96--v<version>`, so it only checks:

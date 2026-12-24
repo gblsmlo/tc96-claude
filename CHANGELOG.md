@@ -1,8 +1,7 @@
 # Changelog
 
-All notable changes to this project are documented here. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the plugin
-follows [Semantic Versioning](https://semver.org/).
+Entries written by hand up to plugin 0.37.0. Do not add entries here: releases
+will generate them.
 
 ## [Unreleased]
 
