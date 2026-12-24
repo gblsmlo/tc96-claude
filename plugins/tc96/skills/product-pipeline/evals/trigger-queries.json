@@ -1,0 +1,13 @@
+[
+  {"query": "customers keep missing contract deadlines, is it worth building something for that?", "should_trigger": true},
+  {"query": "benchmark the competitors for appointment reminders and tell me what is missing in the market", "should_trigger": true},
+  {"query": "read the App Store and Google Play reviews of similar apps and find pains and opportunities", "should_trigger": true},
+  {"query": "set the success metric and the number that makes us stop for the export feature", "should_trigger": true},
+  {"query": "run a pre-mortem on the new onboarding before we commit to it", "should_trigger": true},
+  {"query": "the D+30 numbers are in: 12% adoption against a target of 30%, what now?", "should_trigger": true},
+  {"query": "continue the product at docs/product/deadline-alerts", "should_trigger": true},
+  {"query": "judge the market phase of docs/product/deadline-alerts, round 2", "should_trigger": false},
+  {"query": "write the spec and tasks for the reminders endpoint", "should_trigger": false},
+  {"query": "saving an order returns 500, find out why", "should_trigger": false},
+  {"query": "measure why the dashboard renders slowly", "should_trigger": false}
+]

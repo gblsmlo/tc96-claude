@@ -1,0 +1,12 @@
+[
+  {"query": "judge the problem phase of docs/product/deadline-alerts with a fresh context", "should_trigger": true},
+  {"query": "run the product gate on the market phase, round 2", "should_trigger": true},
+  {"query": "do these product metrics hold? I need a reader who did not write metrics.md", "should_trigger": true},
+  {"query": "check market.md against the gate rows and search for competitors we missed", "should_trigger": true},
+  {"query": "is the learn phase honest about why the target was missed? pass or fail per row", "should_trigger": true},
+  {"query": "fix market.md so it passes the gate", "should_trigger": false},
+  {"query": "judge tasks.md and criteria.md before we build", "should_trigger": false},
+  {"query": "does the build meet its criteria?", "should_trigger": false},
+  {"query": "disprove the claim that no module imports the database client", "should_trigger": false},
+  {"query": "who are the competitors for appointment reminders?", "should_trigger": false}
+]
