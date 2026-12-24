@@ -38,7 +38,9 @@ follows [Semantic Versioning](https://semver.org/).
   A Variant changes paint only. Behaviors need a user event; checks that only
   measure go to `measures.stories.tsx`, out of the sidebar. A play proves one
   flow, never what a contract test or the component under it proves.
-  `review.md` gains rows 30 to 33 and judges every story with its evidence.
+  `review.md` gains rows 30 to 34 and judges every story with its evidence.
+  A new group, Compositions, holds the same shell with another body made of
+  the component's own parts, such as a list or metric tiles.
   RecordGroup is an eval case.
   What a project must change: run a review of its stories; many Layouts and
   States have no group under the new questions.

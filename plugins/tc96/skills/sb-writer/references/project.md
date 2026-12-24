@@ -59,7 +59,7 @@ Read each once and write it down.
 | Accessibility level | `parameters.a11y.test` in `preview.*` | Not `'error'`, or `@storybook/addon-a11y` missing: a green run does not cover accessibility. Note 4. |
 | Accessibility tags | `parameters.a11y.options.runOnly` in `preview.*` | Missing, or without `wcag22aa`: axe skips the WCAG 2.2 rules, `target-size` among them (`A11Y-10`). Note 4. |
 | Pseudo-states addon | `storybook-addon-pseudo-states` in `addons` | Hover, focus and active looks are not delivered. Note 5. |
-| Sidebar order | `storySorts` in `main.*`, or `parameters.options.storySort` in `preview.*` | Anything but the five groups in order: note 6. |
+| Sidebar order | `storySorts` in `main.*`, or `parameters.options.storySort` in `preview.*` | Anything but the six groups in order: note 6. |
 | Preview tags | `tags` in `preview.*` | They remove `dev`: note 7. |
 | Project tags | `tags` in `main.*` | `needs-work` not declared when a file gets it: note 11. |
 
@@ -127,7 +127,7 @@ order, with its text.
    shows `storybook: ^<version>`). On CSF 4 it is also a call in
    `definePreview({ addons: [...] })`.
 6. Sidebar order: no comparator: the snippet of architecture.md § Sidebar
-   order. A list of groups that differs: its `file:line` and the five
+   order. A list of groups that differs: its `file:line` and the six
    names. A comparator of another shape: its lines, the order they give
    today and the wanted order.
 7. Preview tags remove `dev`: `file:line`.

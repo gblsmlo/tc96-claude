@@ -1,6 +1,6 @@
 ---
 name: sb-writer
-description: 'Writes, reviews or adjusts the Storybook stories of a component: each story in its group (Default, Layouts, Variants, Sizes, States, Behaviors), one file per group, proved by the story tests. Use whenever a request is about a Storybook story or a *.stories.tsx file, even if Storybook is not named: "write the stories for Button", "add a disabled story", "review these stories", "why is this story not in the sidebar", "split this stories file", "run the story tests", "prove this play can fail", a play function that fails or proves nothing, or a migration of stories to CSF 4. A review reads and reports, and changes nothing. Not for writing or fixing the component itself (react), browser journeys of a spec (playwright-bdd) or unit tests written as code (bun-test).'
+description: 'Writes, reviews or adjusts the Storybook stories of a component: each story in its group (Default, Compositions, Layouts, Variants, Sizes, States, Behaviors), one file per group, proved by the story tests. Use whenever a request is about a Storybook story or a *.stories.tsx file, even if Storybook is not named: "write the stories for Button", "add a disabled story", "review these stories", "why is this story not in the sidebar", "split this stories file", "run the story tests", "prove this play can fail", a play function that fails or proves nothing, or a migration of stories to CSF 4. A review reads and reports, and changes nothing. Not for writing or fixing the component itself (react), browser journeys of a spec (playwright-bdd) or unit tests written as code (bun-test).'
 tags:
   - skill
   - storybook
@@ -11,7 +11,7 @@ tags:
 # sb-writer
 
 Write the stories of one component, or review the ones it has: a `Default`
-story at the root and up to five groups under it, one file per group, each
+story at the root and up to six groups under it, one file per group, each
 story proven by the tests. The skill needs no other skill: its rules are in
 `references/` and its scripts in `scripts/`.
 
@@ -53,7 +53,8 @@ of them only.
    uses, or the package's `exports`) and write down:
    - its look, scale and placement props, with their values and defaults;
    - the states of decision-matrix.md § 8 it ships, and how each is set;
-   - its optional parts, and each part's own look props;
+   - its optional parts, each part's own look props, and the parts its body
+     can be made of (decision-matrix.md § 7, Compositions);
    - what it repeats, or its regions, and the props that move them
      (decision-matrix.md § 7);
    - whether it fetches;

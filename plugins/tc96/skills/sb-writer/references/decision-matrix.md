@@ -17,7 +17,7 @@ the story looks or what a prop is called.
 4. No story
 5. The name
 6. The plan
-7. Layouts: the placement test
+7. Layouts: the placement test, and Compositions
 8. States: the closed list
 9. Often confused
 10. Sources
@@ -27,6 +27,7 @@ the story looks or what a prop is called.
 | Group | It is | It is not |
 | --- | --- | --- |
 | Default | the component with the args most callers pass | a demo of every prop |
+| Compositions | the same shell with **another body made of the component's own parts** (rows, items, tiles) | product data, a body made of another component, one part added to the body `Default` has |
 | States | a condition that changes **while the component is on the page**, by the user or by a process, and leaves it the same component | a value the caller declares once |
 | Sizes | the same drawing at another scale, set by a prop that names a scale (`size`, `density`) even when it only changes the width | another number of columns, a width set by another prop |
 | Variants | the same parts in the same places with **another paint**: color, border, background, shadow, radius | a part that appears, goes or moves |
@@ -49,7 +50,7 @@ has the one meaning of the table.
 
 ## 2. The questions, in order
 
-Ask from 0 to 6 and stop at the first that decides.
+Ask from 0 to 7 and stop at the first that decides.
 
 | # | Ask | Yes | No |
 | --- | --- | --- | --- |
@@ -59,7 +60,8 @@ Ask from 0 to 6 and stop at the first that decides.
 | 3 | Is it a value of a prop that names a scale (`size`, `density`), whatever it scales? | Sizes | go on |
 | 4 | Is it a value of a prop with a closed set, and does it change color, border, background, shadow or radius while the same parts stay in the same places? A value that changes only a width is a no. | Variants | go on |
 | 5 | Does it pass the three checks of § 7? | Layouts | go on |
-| 6 | None of the above | — | no story: § 4 |
+| 6 | Does only the body change (`children` or the slot of the content), and does it pass the three checks of § 7, Compositions? | Compositions | go on |
+| 7 | None of the above | — | no story: § 4 |
 
 - **Whose prop.** For questions 3 to 5 the prop belongs to the component of the
   title, or to one of its parts, so not to a second component
@@ -116,7 +118,7 @@ Not a second difference:
 | The default value of a prop | `Default` shows it |
 | A part left out or added by a prop (`title`, `count`, `footer`, `icon`, `collapsible`) | a control of `Default`. What it changes in role, name or presence is a contract test (below) |
 | An alignment, a gap, a number of columns, a side of a label | a control of `Default` |
-| Another body: other `children`, another slot content, other records | none here; the block or page that has this content |
+| Another body that is not a composition of § 7: other records, a body made of another component, product content | none here; the block or page that has this content |
 | A difference drawn by another component (a filter trigger with a count, a badge with a color, a disabled button) | a story of that component when it has its own folder (architecture.md § A second component, or a part); a contract test when it has none |
 | Sections or headings between the same items | `Default` or the block that has them: the items keep their placement (§ 7) |
 | A prop the reader only changes: `as`, `render`, `asChild`, the `type` of an input | a control of `Default` |
@@ -138,7 +140,8 @@ delivered", with the prop and what to check.
 | Group | Name it | Examples | Never |
 | --- | --- | --- | --- |
 | Default | `Default` | | `Primary`, `Basic`, `Playground` |
-| Layouts | the placement, from the list of § 7; a region that moved: region, then where | `Grid`, `Columns`, `PanelOnRight` | `Without<Part>`, `With<Part>`, `Untitled`, an alignment, a purpose (`LaunchChecklist`), a kind of content (`Metrics`) |
+| Compositions | the kind of body, by the part that repeats in it | `List`, `Metrics`, `Fields` | a purpose (`LinkedDocuments`), the part's full name (`RecordGroupItems`), an amount |
+| Layouts | the placement, from the list of § 7; a region that moved: region, then where | `Grid`, `Columns`, `PanelOnRight` | `Without<Part>`, `With<Part>`, `Untitled`, an alignment, a purpose (`LaunchChecklist`), a kind of content (`Metrics` is a composition) |
 | Variants | the value; part then value for a part | `Secondary`, `FooterOutline` | the component (`ButtonSecondary`) |
 | Sizes | the value | `Small`, `Large` | |
 | States | the name of § 8; part then state for a part | `Disabled`, `Open`, `Hover`, `DisabledOption` | any name out of § 8, the prop (`DefaultOpen`, `IsDisabled`) |
@@ -164,9 +167,10 @@ the question and the evidence; a row without evidence is not decided.
 | `disabled` | 2: `disabled` on the root `button` | States | `Disabled` |
 | Tab skips the disabled button | 1: needs Tab | Behaviors | `DisabledIsSkippedByTab` |
 | hover look, no pseudo-states addon | 2 | — | not delivered: needs the addon |
-| `title` left out | 6: a part goes | — | control of `Default`; contract test owed: no `region` role |
+| metric tiles in place of rows | 6: the pattern exports the tile, `core.ts:210`; `children` takes it | Compositions | `Metrics` |
+| `title` left out | 7: a part goes | — | control of `Default`; contract test owed: no `region` role |
 
-## 7. Layouts: the placement test
+## 7. Layouts: the placement test, and Compositions
 
 **A Layout is about the shell.** The shell is the element of the component that
 holds the items and places them: a grid shell puts its children in a grid, a
@@ -206,6 +210,23 @@ A Layout passes the three:
   alignment inside the item is not a second Layout.
 - The placement `Default` already has gets no story.
 - No candidate passes: no Layouts file, and the plan says so.
+
+**A Composition is about the body.** The shell stays the one of `Default` and
+only the body is swapped. It passes the three:
+
+| # | Check | How |
+| --- | --- | --- |
+| 1 | The shell takes a body: `children`, or the slot that holds the content | the source, `file:line` |
+| 2 | The body is made of parts of this component: its own source folder exports them, and `subcomponents` lists them | the exports; a body made of another component is a no |
+| 3 | The part that repeats is another one than in `Default` | the parts of both bodies: rows and tiles are two bodies, three rows and nine rows are one |
+
+- One story per kind of body, on the facts `Default` shows, so the reader
+  compares the parts and not the data. The description says when to choose it.
+- The shell keeps the args of `Default`. A composition has no `play`: what a
+  part does on an event is a Behaviors story.
+- The kind of body `Default` has gets no story. The same body filled by a
+  schema or by props is that body: no second story.
+- No candidate passes: no Compositions file, and the plan says so.
 
 ## 8. States: the closed list
 
@@ -249,7 +270,7 @@ A name out of this list is not a State.
 
 | The case | Looks like | It is | Decided by |
 | --- | --- | --- | --- |
-| no title, no header, no footer | State, Layout | no story | 6: a part left out |
+| no title, no header, no footer | State, Layout | no story | 7: a part left out |
 | cannot be folded (`collapsible={false}`) | State | no story | § 8: declared, not reached |
 | values aligned to the end | Layout, Variant | no story | § 7 check 2: the rows did not move |
 | one column of tiles in place of two | Layout | no story | § 7: a number of columns |
@@ -259,7 +280,8 @@ A name out of this list is not a State.
 | a filter with values chosen | State | no story here | 0: the filter draws it |
 | records in sections | Layout | no story | § 7: still one per line |
 | the same records in tiles side by side, by `layout="grid"` | Variant | Layout `Grid` | § 7: the component moved them |
-| tiles, a list or a table put in `children` in place of rows | Layout | no story | § 7 check 3: content of the caller |
+| tiles or a list put in `children` in place of rows, all parts of the component | Layout | Compositions | 6: the caller put them there, the shell placed nothing |
+| a checklist, a chart or a form put in `children` | Composition | no story | § 7, Compositions check 2: another component |
 | the same lines drawn from a schema | Layout | no story | § 7: the placement `Default` has |
 | a long label cut before its value | Behavior | Measures | 1: no user event |
 | a panel with a background in place of none | Layout | Variant | 4: paint |
@@ -291,6 +313,11 @@ A name out of this list is not a State.
 - Grouping is not a layout there: React Aria makes it a section of the
   [GridList](https://react-aria.adobe.com/GridList), and UIKit a list
   [appearance](https://developer.apple.com/documentation/uikit/uicollectionlayoutlistconfiguration-swift.struct/appearance-swift.enum).
+- Composition: [Storybook, Stories for multiple
+  components](https://storybook.js.org/docs/writing-stories/stories-for-multiple-components)
+  is about components "designed to work together", with `subcomponents` for the
+  child that lives "only as part of the parent component". A group of its own,
+  limited to the parts of the component, is a decision of this skill.
 - `Row`, `Columns`, `Tree`, `Calendar` and `Timeline` are this skill's names
   for placements those sources do not list.
 - Variant: no standard defines it. [MUI](https://mui.com/material-ui/react-button/)

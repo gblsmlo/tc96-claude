@@ -69,7 +69,7 @@ select's trigger) stays closed.
 
 | Group | JSDoc above the export |
 | --- | --- |
-| Layouts, Variants | one line: when to choose it (`/** For an action that deletes or cannot be undone. */`) |
+| Compositions, Layouts, Variants | one line: when to choose it (`/** For an action that deletes or cannot be undone. */`) |
 | States | one line: what the user can still do in that state |
 | Default, Sizes, Behaviors, Measures | none |
 
