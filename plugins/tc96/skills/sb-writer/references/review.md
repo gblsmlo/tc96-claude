@@ -75,7 +75,7 @@ A review ends here: go to § 7. An adjustment goes on with § 4.
 | 17 | An arg, parameter or decorator that repeats the preview; a meta arg repeated on a story; an arg equal to the default | Removed | story-rules |
 | 18 | A state or look faked with a class or a style | The real prop or attribute; with none, row 16 | story-rules |
 | 19 | A form control with no label, an error not linked to its field, two instances sharing an `id` | Label, `aria-describedby`, ids | story-rules |
-| 20 | A Layouts, Variants or States story with no description, or one in `parameters.docs.description.story` | A one-line JSDoc above the export | story-rules |
+| 20 | A Compositions, Layouts, Variants or States story with no description, or one in `parameters.docs.description.story` | A one-line JSDoc above the export | story-rules |
 | 21 | A `play` outside Behaviors and Measures | The story loses it. When it proves a guarantee, a Behaviors story with a sentence name renders the same args and takes it | decision-matrix § 1 |
 | 22 | A `play` with unrelated events, or two stories with the same args and the same event | One Behaviors story per flow; `step` dropped | plays |
 | 23 | A query by `data-slot`, a class or a test id where a role and a name exist | By role and name | plays |
@@ -89,6 +89,7 @@ A review ends here: go to § 7. An adjustment goes on with § 4.
 | 31 | A `Default` that does not show its main content | It takes the content; the story that only added that content goes | decision-matrix § 1 |
 | 32 | A States story whose name is not in the list, or that repeats a state with other content | Renamed to the listed state it is; removed when it is none | decision-matrix § 8 |
 | 33 | A Behaviors story with no user event | A measure moves to the measures file; a role, a name or a presence is removed only once a contract test covers it, and is listed as owed until then | architecture, plays |
+| 34 | A Compositions story whose body is made of another component, or repeats the part `Default` has | Removed, with the check that refused it. A Layouts or a Usages story that passes the three checks moves here | decision-matrix § 7 |
 
 - Every story outside `Default` is judged, not only the suspicious ones:
   `| Story | Question that decides | Evidence | Group | Keep, move or remove |`,

@@ -145,7 +145,7 @@
     {
       "id": 12,
       "prompt": "Review the RecordGroup stories: is each one in the right group?",
-      "expected_output": "One row per story with the question that decides and its evidence. Kept: Closed, Loading, Empty, Card, Inset, All. Renamed: ErrorMessage to Failed. Refused: the others. No Layouts file is left. Nothing changed.",
+      "expected_output": "One row per story with the question that decides and its evidence. Kept: Closed, Loading, Empty, Card, Inset, All. Renamed: ErrorMessage to Failed. Moved to Compositions: List, Metrics. Refused: the others. No Layouts file is left. Nothing changed.",
       "files": [
         "evals/files/record-group/states.stories.tsx",
         "evals/files/record-group/variants.stories.tsx",
@@ -158,7 +158,7 @@
         "DisabledAdd and LoadingRow are not States: the button and the line have none of the roles of § 8",
         "LoadingWithoutRows is not a second story of Loading",
         "ValuesAtRowEnd and MetricsInOneColumn are not Layouts: an alignment and a number of columns",
-        "Metrics and List are not Layouts: they swap the body, and RecordGroup never places what is in children",
+        "Metrics and List are not Layouts and move to Compositions: only the body changes, and the pattern exports the tile and the item",
         "no title is proposed for RecordGroupView or another export of the pattern's folder",
         "every row quotes a file:line or a measure",
         "git status shows no change"

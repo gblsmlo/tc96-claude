@@ -22,6 +22,7 @@ sidebar. Which group a story belongs to is decision-matrix.md.
 ```text
 <stories root>/<layer>/<component>/
   <component>.stories.tsx   <Layer>/<Component>             Default; the docs page
+  compositions.stories.tsx  <Layer>/<Component>/Compositions
   layouts.stories.tsx       <Layer>/<Component>/Layouts
   variants.stories.tsx      <Layer>/<Component>/Variants
   sizes.stories.tsx         <Layer>/<Component>/Sizes
@@ -143,13 +144,20 @@ are stories of the root; its states only for the roles of decision-matrix.md
 
 ## Sidebar order
 
-The groups appear in this order under each component: `Layouts`,
-`Variants`, `Sizes`, `States`, `Behaviors`. The order is set once in the
+The groups appear in this order under each component: `Compositions`,
+`Layouts`, `Variants`, `Sizes`, `States`, `Behaviors`. The order is set once in the
 configuration, never in a story file. A project with no comparator adds
 this one to `main.*`:
 
 ```ts
-const storyGroups = ['Layouts', 'Variants', 'Sizes', 'States', 'Behaviors']
+const storyGroups = [
+  'Compositions',
+  'Layouts',
+  'Variants',
+  'Sizes',
+  'States',
+  'Behaviors',
+]
 
 const byStoryGroup = (a: { title: string }, b: { title: string }) => {
   const partsA = a.title.split('/')
@@ -176,7 +184,7 @@ storySorts: [byStoryGroup],
 ```
 
 A project that already has a comparator changes its list of group names
-to these five; it does not add a second one. Where the installed
+to these six; it does not add a second one. Where the installed
 Storybook has no `storySorts` (search `node_modules/storybook/dist`), the
 comparator goes in `parameters.options.storySort` of the preview.
 
