@@ -24,6 +24,11 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- User rules (`home/AGENTS.md`, "Evidence before decisions"): a decision rests
+  on a fact, a reference or concrete research, never on a guess; a hypothesis
+  is labeled and decides nothing until confirmed. In doubt Claude asks, or,
+  when autonomous, researches the codebase and external sources; what no
+  source settles stays open and is reported.
 - Plugin 0.36.0: `sb-writer` defines what a Layout of a pattern is, another way
   to read or operate the same data, and puts a gate of four questions before
   each one (`decision-matrix.md` § 7). An optional part turned on or off is a

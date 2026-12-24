@@ -20,6 +20,19 @@ commands are settings and hooks, not lines here.
 - Commit message: imperative subject under 72 characters; body only when the
   "why" is not obvious from the diff.
 
+## Evidence before decisions
+
+- A solution or decision rests on a fact, a reference or concrete research,
+  and names its source. Never on a guess, an assumption or a suspicion.
+- Hypotheses and possible paths are welcome, labeled as such. A hypothesis
+  says what to check next; it decides nothing until evidence confirms it.
+- In doubt: ask. When working autonomously, research until a source settles
+  it: the codebase for how this project works, official docs and external
+  research for tools, standards and definitions, both when it depends on both.
+- Autonomous and no source settles it: do not pick one. Leave that decision
+  open, report what was searched and what is missing, and continue with what
+  does not depend on it.
+
 ## Evidence before code
 
 - Before writing code, read the files involved and the code around them.
@@ -177,6 +190,7 @@ commands are settings and hooks, not lines here.
 - An inference is labeled as such, in one sentence, with what supports it:
   "Inference: X, because Y." Never presented in the tone of a fact.
 - Before asserting behavior, verify. If verification is not possible, say what
-  is missing in one line and offer the labeled inference.
+  is missing in one line and offer the labeled inference, which informs the
+  person and decides nothing ("Evidence before decisions").
 - Errors, command output and logs: relevant excerpt verbatim in a code block.
   Cuts marked with `[...]`. Never paraphrased.
