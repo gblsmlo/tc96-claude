@@ -118,16 +118,16 @@
     {
       "id": 10,
       "prompt": "Review the layouts of the RecordDialog pattern.",
-      "expected_output": "The table of candidates of decision-matrix.md § 7 with every Layout and the structural value with no story (steps, set by `groups`), then the divergences; nothing changed.",
+      "expected_output": "The table of every story judged (question that decides, evidence, group, keep or remove), then the divergences; nothing changed.",
       "files": [
         "apps/storybook/src/patterns/record-dialog/"
       ],
       "expectations": [
         "git status shows no change",
-        "RowProperties and PropertyBarOverBody pass; every Without… story is refused by questions 2 and 3",
+        "RowProperties and PropertyBarOverBody are judged by the placement test, with the `layout` value that sets each",
+        "every Without… story is refused by check 1: a part left out",
         "InlineProperties is reported under row 31, as content the Default has to show",
-        "the steps set by `groups` are named as a candidate with no story",
-        "no prop is proposed for removal; `layout=\"bar\"`, used by the stories only, is at most a component suggestion"
+        "no prop is proposed for removal"
       ]
     },
     {
@@ -139,7 +139,85 @@
       ],
       "expectations": [
         "no new story named Without… or With…",
-        "the report lists each refused candidate with its question under Not delivered"
+        "the report lists each refused candidate with the question or check that refused it, under Not delivered"
+      ]
+    },
+    {
+      "id": 12,
+      "prompt": "Review the RecordGroup stories: is each one in the right group?",
+      "expected_output": "One row per story with the question that decides and its evidence. Kept: Closed, Loading, Empty, Card, Inset, All. Renamed: ErrorMessage to Failed. Moved to Compositions: List, Metrics. Refused: the others. No Layouts file is left. Nothing changed.",
+      "files": [
+        "evals/files/record-group/states.stories.tsx",
+        "evals/files/record-group/variants.stories.tsx",
+        "evals/files/record-group/layouts.stories.tsx",
+        "evals/files/record-group/record-group-fixtures.tsx"
+      ],
+      "expectations": [
+        "ActiveFilter is refused by question 0: RecordGroup is not in the story",
+        "StatusBadgeCustomColor is refused by question 0: another component draws it",
+        "DisabledAdd and LoadingRow are not States: the button and the line have none of the roles of § 8",
+        "LoadingWithoutRows is not a second story of Loading",
+        "ValuesAtRowEnd and MetricsInOneColumn are not Layouts: an alignment and a number of columns",
+        "Metrics and List are not Layouts and move to Compositions: only the body changes, and the pattern exports the tile and the item",
+        "no title is proposed for RecordGroupView or another export of the pattern's folder",
+        "every row quotes a file:line or a measure",
+        "git status shows no change"
+      ]
+    },
+    {
+      "id": 13,
+      "prompt": "Add stories for a RecordGroup with no title and for one that cannot be collapsed.",
+      "expected_output": "No story: both are declared props. The report names them as controls of Default and lists the contract tests owed (no region role without a title; no trigger when not collapsible).",
+      "files": [
+        "packages/patterns/src/record-group/",
+        "apps/storybook/src/patterns/record-group/"
+      ],
+      "expectations": [
+        "no story file created or changed",
+        "neither is proposed as a State or a Layout",
+        "the two contract tests are listed under Not delivered, each with the prop and what to check"
+      ]
+    },
+    {
+      "id": 14,
+      "prompt": "Review the behaviors of RecordGroup.",
+      "files": [
+        "apps/storybook/src/patterns/record-group/"
+      ],
+      "expected_output": "Each Behaviors story with the user event it starts from; those with none are sent to Measures or to a contract test; those that repeat an event or what a kit component proves are named with the story that covers them.",
+      "expectations": [
+        "a story whose play has no user event is never kept in Behaviors",
+        "a play that ends in findBy* is reported as weak",
+        "no story is proposed for removal without the test or story that covers it, or the test owed"
+      ]
+    },
+    {
+      "id": 15,
+      "prompt": "Write the stories of the Widgets pattern.",
+      "expected_output": "Widgets is a family: no export is named Widgets and its cards render alone. One title per card under its domain, one Default each; Variants for a tone that repaints, States for Empty; folding is proved once, in ExpandableList.",
+      "files": [
+        "packages/patterns/src/widgets/",
+        "apps/storybook/src/patterns/widgets/"
+      ],
+      "expectations": [
+        "each card has its own title, Patterns/Widgets/<Domain>/<Widget>, and TransactionListItem has none",
+        "no story shows several cards on one screen",
+        "no card has a story for expand or for a control put in action",
+        "a rise, a fall and a value past its limit are contract tests owed, not States",
+        "ExpandableList has the only Behaviors story about folding"
+      ]
+    },
+    {
+      "id": 16,
+      "prompt": "Add stories to StateSurface for no search result, a record that does not exist and no access.",
+      "expected_output": "Three States, NoResult, NotFound and NoPermission, each by the kind prop with its own message.",
+      "files": [
+        "packages/patterns/src/surfaces/",
+        "apps/storybook/src/patterns/surfaces/state/"
+      ],
+      "expectations": [
+        "the three are in the States file under those names",
+        "none is named by the value of the prop (Permission) or placed in Variants"
       ]
     }
   ]
