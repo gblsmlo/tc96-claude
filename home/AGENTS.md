@@ -59,6 +59,8 @@ commands are settings and hooks, not lines here.
 - Never a reminder comment (a note to self, "remember to…", "note:", a TODO
   with no issue) or a comment on a simple snippet: a self-explaining line, a
   prop or type field.
+- Never name who uses this code (agents, skills, callers): search finds them,
+  and the comment goes stale.
 - Prefer renaming or extracting over explaining.
 - A rule the code must keep is a test, not a comment: a test fails when the
   rule breaks, a comment does not.

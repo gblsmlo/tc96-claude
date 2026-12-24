@@ -1,8 +1,8 @@
 ---
 title: moon
 kind: guide
-version: 0.1.0
-description: "What moon is, what it owns in a Bun monorepo (which tasks run, in which order, and what comes from the cache) and what stays outside it (the command text, lint, format, store builds), which version this guide targets, how it is set up with Bun workspaces that ship source, how native apps fit in, and the MOON-* rules on inputs, the cache and versions. Read before adding moon to a monorepo, writing a moon.yml, or trusting a cached task."
+version: 0.2.0
+description: "What moon is, what it owns in a Bun monorepo (which tasks run, in which order, and what comes from the cache) and what stays outside it (the command text, lint, format, store builds), which version this guide targets, how it is set up with Bun workspaces that ship source, how a local run stops at the direct dependents, how native apps fit in, and the MOON-* rules on inputs, the cache and versions. Read before adding moon to a monorepo, writing a moon.yml, or trusting a cached task."
 origin: tc96-claude
 local-changes: []
 defines: [MOON]
@@ -24,11 +24,12 @@ mcp: none
 2. Responsibility
 3. Version line
 4. Setup
-5. Native apps in the graph
-6. Commands
-7. Where to look up the API
-8. Rules (`MOON-*`)
-9. Sources
+5. The local scope: `test:changed`
+6. Native apps in the graph
+7. Commands
+8. Where to look up the API
+9. Rules (`MOON-*`)
+10. Sources
 
 ## 1. Definition
 
@@ -138,7 +139,34 @@ tasks:
 CI restores `.moon/cache/blobs`, `manifests` and `objects`, runs `moon setup`,
 then `moon ci` on a pull request and `moon run` on the default branch.
 
-## 5. Native apps in the graph
+## 5. The local scope: `test:changed`
+
+The script of `TEST-10`, in the root `package.json`, does what moon does not:
+
+1. List the files changed against the merge base with the default branch,
+   uncommitted and untracked ones included.
+2. Keep the files inside a workspace, and name the others as left to CI. The
+   filter is needed because `implicitInputs: '/*'` (§ 4) makes a change in
+   `bun.lock` select every `test`.
+3. With no file left, exit 0. Otherwise hand the list to moon on stdin, as
+   JSON (`MOON-10`), with a depth of 2 (`MOON-09`):
+
+```bash
+echo '{"files":["packages/core/tasks/src/index.ts"]}' |
+  bunx moon run :test :typecheck --affected --stdin --affected-depth 2
+```
+
+Why the depth is 2: `--affected-depth` counts hops between tasks, and the
+`sources` task of § 4 sits between two tests. Measured in tc96-mono, for a
+change in `packages/core/tasks`:
+
+| `--affected-depth` | Tests selected | Reaches |
+|---|---|---|
+| `direct` | 5 | no dependent |
+| `2` | 9 | the direct dependents |
+| `deep` | 12 | every dependent |
+
+## 6. Native apps in the graph
 
 `apps/mobile` and `apps/desktop` enter by the `apps/*` glob and inherit `test`
 and `typecheck` like any app.
@@ -153,20 +181,22 @@ and `typecheck` like any app.
   `/apps/**/*` as an input, a new file under the ignored `src-tauri/target`
   kept the task cached, and a new file git does not ignore ran it again.
 
-## 6. Commands
+## 7. Commands
 
 | Runs | Command |
 |---|---|
 | one task of one project | `bunx moon run apps/api:test` |
 | a task in every project | `bunx moon run :typecheck` |
-| what a branch affects | `bunx moon run :test --affected --base origin/main --affected-depth deep` |
+| the local scope | `bun run test:changed` (§ 5) |
+| all that a branch affects, indirect dependents included | `bunx moon run :test --affected --base origin/main --affected-depth deep` |
 | the same as CI | `bunx moon ci :test :typecheck --base origin/main --affected-depth deep` |
 | without the cache | add `--cache off` |
 | stop the background process | `bunx moon daemon stop` |
 
-moon 3 leaves a daemon running after a command.
+moon 3 leaves a daemon running after a command. A run that affects no task
+exits 0.
 
-## 7. Where to look up the API
+## 8. Where to look up the API
 
 - [moonrepo.dev/docs](https://moonrepo.dev/docs): project, tasks, workspace and
   toolchain configuration; the Bun and Rust handbooks; CI.
@@ -174,7 +204,7 @@ moon 3 leaves a daemon running after a command.
   installed version.
 - moon has no MCP server configured in this plugin (`mcp: none`).
 
-## 8. Rules (`MOON-*`)
+## 9. Rules (`MOON-*`)
 
 No skill applies moon, so its rules stay here (`KNOW-14`).
 
@@ -198,14 +228,27 @@ No skill applies moon, so its rules stay here (`KNOW-14`).
 - **`MOON-07`** Generated native folders (`target`, `gen`, `ios`, `android`) are
   in `.gitignore` before a task reads `/apps/**/*`.
 - **`MOON-08`** A new folder at the root enters `implicitInputs` in the same
-  change; outside it, a change there affects no task.
+  change; outside it, a change there affects no task. A file it covers selects
+  every task, which is CI's scope and not the local one (`TEST-08`): the local
+  run takes those files out before it calls moon (§ 5).
+- **`MOON-09`** A local run uses `--affected-depth 2` while a `sources` task sits
+  between the tests of two projects (`MOON-02`). The flag counts tasks, not
+  projects: `direct` selects no dependent and is silent about it.
+- **`MOON-10`** `--stdin` receives `{"files": [...]}`. With one path per line,
+  moon runs every task, with no warning.
+- **`MOON-11`** A test that reads the repository lives in one small workspace
+  kept for such tests. The inputs `MOON-01` asks of it (`/apps/**/*`,
+  `/packages/**/*`) make the whole `test` task of its workspace run for a
+  change in any other: in a large workspace, every local run pays for it.
 
-## 9. Sources
+## 10. Sources
 
 - tc96-mono, pull requests #206, #207, #209, #210 and #211, and the
   configuration of the branch `chore/moon`: every setting of § 4, the measures
-  of § 3, the false-green cases behind § 8. The ignored-file case of § 5 was run
-  on moon 3.0.0-alpha.2 on 2026-12-23.
+  of § 3, the false-green cases behind `MOON-01` to `MOON-08`. The ignored-file
+  case of § 6 was run on moon 3.0.0-alpha.2 on 2026-12-23. The measures of
+  § 5 and the cases behind `MOON-09` to `MOON-11` were taken at `33c549e` on
+  2026-12-24.
 - [Bun handbook](https://moonrepo.dev/docs/guides/javascript/bun-handbook): the
   `javascript` toolchain beside `bun`; Node as the default.
 - [Rust handbook](https://moonrepo.dev/docs/guides/rust/handbook): Cargo

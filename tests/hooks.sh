@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Proves the three type-check layers of TOOL-12 on a Bun workspace built in a temporary
 # directory: the file layer (hooks/bun-format.sh), the scope layer (hooks/bun-verify.sh) and
-# the project layer (`bun check` at the root, as pre-push and CI run it).
+# the project layer (`bun check` at the root, as CI runs it).
 set -uo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -49,6 +49,11 @@ write packages/c/tsconfig.json "$tsconfig"
 write packages/c/src/broken.ts 'export const wrong: string = 1 as unknown as number;'
 write packages/c/src/index.ts 'import { wrong } from "./broken";
 export const w: string = wrong;'
+# e declares b, not a: an indirect dependent of a. Its error shows whenever it is in scope.
+write packages/e/package.json '{ "name": "e", "version": "0.0.0", "scripts": { "typecheck": "bun check" }, "dependencies": { "b": "workspace:*" } }'
+write packages/e/tsconfig.json "$tsconfig"
+write packages/e/src/index.ts 'import { s } from "b";
+export const wrong: string = s;'
 write packages/d/package.json '{ "name": "d", "version": "0.0.0", "scripts": { "typecheck": "tsc --noEmit" } }'
 write packages/d/tsconfig.json "$tsconfig"
 write packages/d/src/index.ts 'export const ok = 1;'
@@ -137,23 +142,30 @@ else bad "scope layer checks again once the code changed" "$out"; fi
 rm -f "$P/packages/b/src/extra.mts"
 stop_hook s2 >/dev/null
 
-# Scope layer (TEST-08): a root config change widens the scope to every package, and says so.
+# Scope layer (TEST-08): an indirect dependent and a root config change stay out of the scope,
+# and the log names the config left to CI.
 write tsconfig.json '{ "compilerOptions": { "strict": true, "noEmit": true, "module": "esnext", "moduleResolution": "bundler", "target": "esnext", "lib": ["ESNext"], "skipLibCheck": true, "noImplicitReturns": true }, "exclude": ["node_modules", "**/*.test.ts"] }'
 edit_hook s2 tsconfig.json >/dev/null
-out=$(stop_hook s2)
-r=$(reason "$out")
-if [[ "$r" == *"widened to every package by tsconfig.json"* && "$r" == *'$ (cd packages/c && bun run typecheck)'* ]]; then
-  ok "scope layer widens to every package on a root config change"
-else bad "scope layer widens to every package on a root config change" "$out"; fi
+out=$(BUN_VERIFY_LOG="$FIX/config.log" stop_hook s2)
+if [ -z "$out" ] && grep -q 'scope=packages/a packages/b left_to_ci=tsconfig.json ' "$FIX/config.log" 2>/dev/null; then
+  ok "scope layer leaves indirect dependents and a root config change to CI"
+else bad "scope layer leaves indirect dependents and a root config change to CI" "$out"$'\n'"$(cat "$FIX/config.log" 2>/dev/null)"; fi
+
+# Scope layer: a block names the files left to CI too.
+write packages/a/src/index.ts 'export const n: string = "x";'
+r=$(reason "$(stop_hook s2)")
+if [[ "$r" == *"scope: packages/a packages/b; left to CI: tsconfig.json)"* && "$r" != *"packages/c"* && "$r" != *"packages/e"* ]]; then
+  ok "scope layer names in its report the files left to CI"
+else bad "scope layer names in its report the files left to CI" "$r"; fi
 write tsconfig.json "$tsconfig"
 
-# Scope layer: a root file that is not config (a README) does not widen the scope.
+# Scope layer: a root file that is not config (a README) is not named.
 write README.md '# fixture'
 write packages/a/src/index.ts 'export const n: number = 1;
 export const unit = "items";'
 BUN_VERIFY_LOG="$FIX/readme.log" stop_hook s2 >/dev/null
-if grep -q 'scope=packages/a packages/b  *widened= ' "$FIX/readme.log" 2>/dev/null; then ok "scope layer does not widen on a root file that is not config"
-else bad "scope layer does not widen on a root file that is not config" "$(cat "$FIX/readme.log" 2>/dev/null)"; fi
+if grep -q 'scope=packages/a packages/b left_to_ci= ' "$FIX/readme.log" 2>/dev/null; then ok "scope layer does not name a root file that is not config"
+else bad "scope layer does not name a root file that is not config" "$(cat "$FIX/readme.log" 2>/dev/null)"; fi
 
 # Scope layer: without origin/HEAD, work committed during the session stays in scope, and a
 # session whose folder is a package still checks from the repository root.
@@ -167,11 +179,68 @@ r=$(reason "$(jq -n --arg c "$P/packages/b" '{session_id: "s6", cwd: $c, stop_ho
 if [[ "$r" == *"scope: packages/a packages/b"* ]]; then ok "scope layer checks from the repository root"
 else bad "scope layer checks from the repository root" "$r"; fi
 
-# Project layer: `bun check` at the root, the command pre-push and CI run, finds c's error,
+# Scope layer (TEST-08): a root config change alone checks no package.
+write bunfig.toml '[install]'
+edit_hook s7 bunfig.toml >/dev/null
+out=$(BUN_VERIFY_LOG="$FIX/alone.log" stop_hook s7)
+if [ -z "$out" ] && grep -q 'skip: no workspace package changed; left to CI: bunfig.toml$' "$FIX/alone.log" 2>/dev/null; then
+  ok "scope layer checks no package for a root config change alone"
+else bad "scope layer checks no package for a root config change alone" "$out"$'\n'"$(cat "$FIX/alone.log" 2>/dev/null)"; fi
+rm -f "$P/bunfig.toml"
+
+# Project layer: `bun check` at the root, the command CI runs, finds c's error,
 # which the scope of a's change left out.
 out=$(cd "$P" && bun check --no-script --no-pretty 2>&1)
 if [[ "$out" == *"packages/c/src/broken.ts"* && "$out" == *"TS2322"* ]]; then ok "project layer finds what the scope left out"
 else bad "project layer finds what the scope left out" "$out"; fi
+
+# Scope layer with a `test:changed` script (TEST-10): the project's command runs in place of the
+# loop over packages. Each package's own scripts fail here, so a run of the loop shows.
+D="$FIX/delegated"
+mkdir -p "$D/packages/a/src"
+printf '%s\n' '{ "name": "delegated", "private": true, "workspaces": ["packages/*"], "scripts": { "test:changed": "sh ./changed.sh" } }' > "$D/package.json"
+printf '%s\n' '{ "name": "a", "scripts": { "typecheck": "exit 1", "test": "exit 1" } }' > "$D/packages/a/package.json"
+printf '%s\n' 'export const n = 1;' > "$D/packages/a/src/index.ts"
+printf '%s\n' '' > "$D/packages/a/src/a.test.ts"
+: > "$D/bunfig.toml"
+# shellcheck disable=SC2016 # the variables are the script's own
+printf '%s\n' 'pwd -P >> "$RUNS"' 'cat "$OUTPUT"' 'exit "$CODE"' > "$D/changed.sh"
+(cd "$D" && git init -q && git add -A && git -c user.name=t -c user.email=t@t commit -qm init)
+printf '%s\n' 'export const n = 2;' > "$D/packages/a/src/index.ts"
+RUNS="$FIX/runs"; : > "$RUNS"
+delegated_stop() {  # session, exit code of test:changed, its output
+  printf '%s\n' "$3" > "$FIX/output"
+  jq -n --arg s "$1" --arg c "$D/packages/a" '{session_id: $s, cwd: $c, stop_hook_active: false}' |
+    RUNS="$RUNS" OUTPUT="$FIX/output" CODE="$2" bash "$HOOKS/bun-verify.sh"
+}
+mark_delegated() { jq -n --arg s "$1" --arg f "$D/packages/a/src/index.ts" '{session_id: $s, tool_name: "Edit", tool_input: {file_path: $f}}' | bash "$HOOKS/bun-format.sh" >/dev/null; }
+mark_delegated d1
+out=$(delegated_stop d1 0 'left to CI: bun.lock')
+if [ -z "$out" ] && [ "$(cat "$RUNS")" = "$(cd "$D" && pwd -P)" ]; then ok "scope layer runs test:changed once, from the root, silent when it passes"
+else bad "scope layer runs test:changed once, from the root, silent when it passes" "$out"$'\n'"runs: $(cat "$RUNS")"; fi
+delegated_stop d1 0 '' >/dev/null
+if [ "$(wc -l < "$RUNS" | tr -d ' ')" = 1 ]; then ok "scope layer does not run test:changed again on unchanged code"
+else bad "scope layer does not run test:changed again on unchanged code" "runs: $(cat "$RUNS")"; fi
+
+# A failure blocks with the command to rerun, both rules, and the first and last diagnostics of a
+# long output, in about 60 lines (TOOL-10).
+mark_delegated d2
+noise() { local i=0; while [ "$i" -lt 100 ]; do i=$((i + 1)); echo "a:test | (pass) handles an error $1$i"; done; }
+r=$(reason "$(delegated_stop d2 1 "$(noise x)"$'\n''a:test | (fail) adds two numbers'$'\n'"$(noise y)"$'\n''Tasks: 1 failed')")
+if [[ "$r" == *'$ bun run test:changed'* && "$r" == *"TOOL-12"* && "$r" == *"TEST-08"* && "$r" != *"cd packages"* ]]; then
+  ok "scope layer blocks when test:changed fails, with the command to rerun"
+else bad "scope layer blocks when test:changed fails, with the command to rerun" "$r"; fi
+if [[ "$r" == *"(fail) adds two numbers"* && "$r" == *"Tasks: 1 failed"* && "$r" != *"error x50"* && "$(wc -l <<<"$r")" -le 70 ]]; then
+  ok "scope layer keeps the failures of a long test:changed output"
+else bad "scope layer keeps the failures of a long test:changed output" "$(wc -l <<<"$r") lines"$'\n'"$r"; fi
+mark_delegated d3
+first=$(BUN_VERIFY_MAX_FAILS=1 delegated_stop d3 1 'x'); second=$(BUN_VERIFY_MAX_FAILS=1 delegated_stop d3 1 'x')
+if [[ "$first" == *"test:changed"* && -z "$second" ]]; then ok "scope layer stops blocking after MAX_FAILS with test:changed"
+else bad "scope layer stops blocking after MAX_FAILS with test:changed" "first: $first"$'\n'"second: $second"; fi
+mark_delegated d4
+r=$(reason "$(delegated_stop d4 124 'x')")
+if [[ "$r" == *"stopped at the limit of 840 s"* ]]; then ok "scope layer says when test:changed ran out of time"
+else bad "scope layer says when test:changed ran out of time" "$r"; fi
 
 # File layer: with a format and a lint config, the edited file is formatted, safe fixes are
 # applied, and what the linter cannot fix reaches Claude (TOOL-02).
@@ -209,6 +278,13 @@ printf '%s\n' '{ "name": "single", "private": true }' > "$S/package.json"
 r=$(reason "$(single_stop s3)")
 if [[ "$r" == *'$ (cd . && bun check --no-script --no-pretty)'* ]]; then ok "scope layer falls back to bun check without a typecheck script"
 else bad "scope layer falls back to bun check without a typecheck script" "$r"; fi
+
+# A single package with `test:changed` runs it too.
+printf '%s\n' '{ "name": "single", "private": true, "scripts": { "test:changed": "echo own command; exit 1", "typecheck": "bun check" } }' > "$S/package.json"
+r=$(reason "$(single_stop s3)")
+if [[ "$r" == *'$ bun run test:changed'* && "$r" == *"own command"* && "$r" != *"(cd ."* ]]; then ok "scope layer runs test:changed in a single package"
+else bad "scope layer runs test:changed in a single package" "$r"; fi
+printf '%s\n' '{ "name": "single", "private": true }' > "$S/package.json"
 
 # After MAX_FAILS blocks the stop is allowed, so a failure that cannot be fixed never loops.
 mark s4 "$S/src/x.ts"

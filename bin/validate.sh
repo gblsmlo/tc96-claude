@@ -149,7 +149,7 @@ check_rule_ids() {
 # KNOW-12: a rule ID has one definition. Several files may share a prefix, never an ID.
 check_one_definer() {
   local allowed=" " tab id files
-  # Known duplicates the owner has not resolved. Do not add to this list.
+  # Do not add an ID here: resolve the duplicate instead.
   allowed="$(printf '%s' "$allowed" | tr -s '\n ' '  ') "
   tab="$(printf '\t')"
   while IFS="$tab" read -r id files; do

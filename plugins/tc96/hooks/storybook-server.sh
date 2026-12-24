@@ -10,10 +10,10 @@
 #   storybook-server.sh status       say whether a managed server is running.
 #   storybook-server.sh stop         stop the server this script started (whole process
 #                                    tree), if any. Silent no-op otherwise.
-#   storybook-server.sh stop --hook  same, reading the hook event JSON on stdin. Declared
-#                                    as the Stop hook (SubagentStop) of the storybook-check
-#                                    agent, so the server dies with the agent even when
-#                                    the agent forgets, fails or runs in the background.
+#   storybook-server.sh stop --hook  same, reading the hook event JSON on stdin. As an
+#                                    agent's Stop hook (SubagentStop), the server dies
+#                                    with the agent even when the agent forgets, fails or
+#                                    runs in the background.
 #
 # Command and port, in this order:
 #   1. STORYBOOK_CMD / STORYBOOK_PORT;

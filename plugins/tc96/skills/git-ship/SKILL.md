@@ -1,7 +1,7 @@
 ---
 name: git-ship
 description: 'Commits the pending work as Conventional Commits and opens its pull request, with text written for a human or an agent reader (--for) and its issue closed; optionally merges: --auto-approve turns on auto-merge when CI passes, --merge merges at once. Never pushes to the default branch. Use when someone asks to commit, ship, push or open a PR for finished work, or to merge or clean up the PR it opened. Not for fixing a failing check or a conflict (it returns the output) or for other gh work such as releases and retargeting (gh-rules.md).'
-version: 1.1.0
+version: 1.2.0
 defines: [CC, GH]
 rules:
   - TOOL@^1
@@ -135,10 +135,15 @@ $ARGUMENTS
    [conventional-commit-rules.md](references/conventional-commit-rules.md).
    - A git hook (lefthook) fails the commit: stop and return its output
      (`TOOL-07`). Never `--no-verify`, never change `core.hooksPath`.
-3. **Checks.** `bun run check`, then the tests of what changed, when `package.json` has them.
-   - Tests: the scoped command in the project's `AGENTS.md`, for the changed packages
-     (`TEST-08`). `bun run test` runs the full suite: only when the project has no scoped
-     command and the change crosses packages, or the person asks; say which before running.
+3. **Checks.**
+   - `package.json` has `test:changed` (`TEST-10`): `bun run test:changed`, and no other
+     check. `bun run check` can hold the full suite, which is CI's (`TEST-08`).
+   - Without it: `bun run check`, then the tests of what changed with the scoped command in
+     the project's `AGENTS.md`. `bun run test` runs the full suite: only when the project has
+     no scoped command and the change crosses packages; say so before running.
+   - The person asks for the full suite: run it.
+   - The request shows the same command passing on the commit now at `HEAD`, and
+     `git status --short` is empty: report that result, do not run it again.
    - One fails: stop and return the output. Never run a fixing script.
    - A script the project lacks is "not run".
 4. **Push.** `git push -u origin <branch>`.
@@ -162,7 +167,7 @@ $ARGUMENTS
 Commits:     <hash  header>, one per line
 PR:          <#n  url  draft | ready>
 Issue:       Closes #<n> | Refs #<n> | <board> [<id>](<href>) | none
-Checks:      <check / test / git-commit-check / CI as reported> | not run
+Checks:      <test:changed, or check / test; git-commit-check; CI as reported; each: ran | passed before on <sha>> | not run
 Auto-merge:  on (<method>) | off | refused: <reason>
 Merged:      yes (<method>) | no | refused: <reason>
 Cleanup:     branch and worktree removed | kept: <reason> | not merged
