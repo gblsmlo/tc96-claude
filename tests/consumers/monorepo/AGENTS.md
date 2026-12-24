@@ -5,7 +5,9 @@
 ## Commands
 - Install: `bun install`
 - Dev: `bun run ...`
-- Test all: `bun test` · One package: `bun test <package path>`
+- Test what changed: `bun run test:changed` · One package: `bun test <package path>`
+- Test all: `bun test`, run by CI (`TEST-08`)
+<!-- `test:changed`: the root script of `TEST-10`. Until the project has it, write its scoped command here. -->
 - Typecheck / lint: `bun run ...`
 
 ## Conventions

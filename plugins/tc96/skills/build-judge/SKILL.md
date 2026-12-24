@@ -1,7 +1,7 @@
 ---
 name: build-judge
 description: 'Judges a finished build of one delivery in a fresh, read-only context: a verdict per row of criteria.md with file:line or command evidence, a placement check of the diff against the Write paths of tasks.md, and code-rule findings from the review skill of each touched layer, then one judge line. Gathers its own evidence, never fixes and never suggests a fix. Use when the build of a run folder is committed and needs a reader who did not write it, e.g. "judge this build", "does the build meet its criteria", "run the build judge, round 2". Not for judging the plan (plan-gate), disproving one claim (claim-challenger) or a standalone code review with no run folder (mono-review, react-review, tanstack-review).'
-version: 1.3.0
+version: 1.4.0
 rules:
   - PLAN@^1
   - ARCH@^1
@@ -34,6 +34,7 @@ allowed-tools:
   - "Bash(bun run bdd*)"
   - "Bash(bunx bddgen*)"
   - "Bash(bunx playwright test*)"
+  - "Bash(bun run test:changed*)"
   - "Bash(bun run typecheck*)"
   - "Bash(bun run lint*)"
 ---
@@ -79,7 +80,7 @@ Five parts: the run folder (`docs/runs/<slug>/`, with `criteria.md`, `tasks.md`,
    | UI steps, fixtures, `playwright.config.ts` | `playwright-bdd` |
 
    Single app with no monorepo: placement of code follows the project's `ARCHITECTURE.md` and the `ARCH-*` rows. Each finding keeps what the review skill returns: file:line, the quoted line, the rule ID. The review skill's severity `critical` is reported as `blocking`; `high`, `medium`, `low` stay. A layer with no changed file is not loaded and is not listed.
-7. **Run the checks.** The scoped commands named in `Done when` and the project's typecheck and lint, to observe. A failing check is evidence for the row that names it, and a finding when no row does.
+7. **Run the checks.** The scoped commands named in `Done when`, `bun run test:changed` when the root `package.json` has it (`TEST-10`), else the project's typecheck, and the lint, to observe. A failing check is evidence for the row that names it, and a finding when no row does.
 8. **Write nothing and propose no fix.** Report every failure of a row, not the first only.
 
 ## Answer

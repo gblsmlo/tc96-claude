@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Stop hook, the scope layer of the task-end point: before Claude finishes, type check and test
-# the changed packages and their declared dependents in a Bun + TypeScript project.
-# Rules: TOOL-12 (the scope layer of type checking), TEST-08 (the scope that changed, with its
-# declared dependents, widened by a config change), TOOL-02 (the project's scripts), TOOL-10
-# (silent when it passes, the command to rerun when it fails).
+# the changed packages and their direct dependents in a Bun + TypeScript project.
+# Rules: TOOL-12 (the scope layer of type checking), TEST-08 (the local scope), TEST-10 (the
+# project's own command for it), TOOL-02 (the project's scripts), TOOL-10 (silent when it passes,
+# the command to rerun when it fails).
 #
 #   - The project is the root of the git repository holding the session's folder, or that
 #     folder when it is not in a repository or the root has no package.json.
@@ -11,12 +11,14 @@
 #     bun-format.sh); no package.json in the project; not a Bun project (no bun.lock,
 #     bun.lockb or bunfig.toml); no bun; no TypeScript file; or the code and config unchanged
 #     since the last pass.
+#   - A root package.json with a `test:changed` script -> that script, once, from the root; the
+#     scope is the script's. Without it, the next three points.
 #   - Workspace monorepo -> the packages the branch touched (diff against the merge base with
 #     origin/HEAD, or, without origin/HEAD, against the commit of the session's first edit;
-#     plus untracked files) and, transitively, every workspace package whose package.json declares
-#     one of them with a `workspace:` version. A changed config file outside every package
-#     (JSON, TOML, the lockfile, a *.config.* or .*rc file) widens the scope to every package,
-#     and the report says which file; other root files (a README) change nothing.
+#     plus untracked files) and every workspace package whose package.json declares one of them
+#     directly with a `workspace:` version. A changed config file outside every package (JSON,
+#     TOML, the lockfile, a *.config.* or .*rc file) adds no package: the log and the report
+#     name it as left to CI.
 #   - Single package -> the root.
 #   - Per package: typecheck with its `typecheck` script, else `bun check` (Bun 1.5+) when a
 #     tsconfig.json sits in the package or at the project root; tests, when it has a test file
@@ -84,27 +86,24 @@ workspace_packages() {
           | to_entries | map(select(.value | tostring | startswith("workspace:"))) | map(.key) | join(" "))] | @tsv' "$pj" 2>/dev/null
     done
 }
-# The seed packages plus every package that declares one already in scope, until none is added.
-with_dependents() {  # seeds file, packages file
+with_direct_dependents() {  # seeds file, packages file
   awk -F '\t' '
-    FILENAME == ARGV[1] { if ($1 != "") inscope[$1] = 1; next }
+    FILENAME == ARGV[1] { if ($1 != "") seed[$1] = 1; next }
     { k++; dir[k] = $1; name[k] = $2; deps[k] = " " $3 " " }
     END {
-      for (i = 1; i <= k; i++) if (dir[i] in inscope) names[name[i]] = 1
-      grew = 1
-      while (grew) {
-        grew = 0
-        for (i = 1; i <= k; i++) {
-          if (dir[i] in inscope) continue
-          for (n in names) if (n != "" && index(deps[i], " " n " ")) { inscope[dir[i]] = 1; names[name[i]] = 1; grew = 1; break }
-        }
+      for (i = 1; i <= k; i++) if (dir[i] in seed) names[name[i]] = 1
+      for (d in seed) print d
+      for (i = 1; i <= k; i++) {
+        if (dir[i] in seed) continue
+        for (n in names) if (n != "" && index(deps[i], " " n " ")) { print dir[i]; break }
       }
-      for (d in inscope) print d
     }' "$1" "$2" | sort
 }
 
-scope="."; widened=""
-if jq -e '.workspaces' package.json >/dev/null 2>&1 && git rev-parse --git-dir >/dev/null 2>&1; then
+scope="."; left_to_ci=""; delegated=0
+if jq -e '.scripts["test:changed"]' package.json >/dev/null 2>&1; then
+  delegated=1; scope="test:changed"
+elif jq -e '.workspaces' package.json >/dev/null 2>&1 && git rev-parse --git-dir >/dev/null 2>&1; then
   base=$(git merge-base HEAD origin/HEAD 2>/dev/null)
   [ -n "$base" ] || base=$(awk -F '\t' -v t="$PWD" '$1 == t { print $2; exit }' "$mark")
   [ -n "$base" ] || base=$(git rev-parse HEAD 2>/dev/null)
@@ -122,13 +121,10 @@ if jq -e '.workspaces' package.json >/dev/null 2>&1 && git rev-parse --git-dir >
     fi
   done | sort -u > "$seeds"
   workspace_packages > "$pkgs"
-  if [ -s "$outside" ]; then
-    widened=$(paste -sd ' ' "$outside")
-    cut -f1 "$pkgs" > "$seeds"
-  fi
-  if [ -s "$seeds" ]; then scope=$(with_dependents "$seeds" "$pkgs"); else scope=""; fi
+  left_to_ci=$(paste -sd ' ' "$outside")
+  if [ -s "$seeds" ]; then scope=$(with_direct_dependents "$seeds" "$pkgs"); else scope=""; fi
   rm -f "$seeds" "$pkgs" "$outside"
-  [ -n "$scope" ] || { log "skip: no workspace package changed"; exit 0; }
+  [ -n "$scope" ] || { log "skip: no workspace package changed${left_to_ci:+; left to CI: $left_to_ci}"; exit 0; }
 fi
 
 typecheck_cmd() {  # dir
@@ -141,22 +137,48 @@ test_cmd() {  # dir
 }
 has_tests() { [ -n "$(find "$1" -type f \( -name '*.test.*' -o -name '*_test.*' -o -name '*.spec.*' -o -name '*_spec.*' \) -not -name '*.snap' -not -path '*/node_modules/*' 2>/dev/null | head -1)" ]; }
 
+# A task runner prints failures between the output of the tasks that passed and a summary at the
+# end: a long output keeps its first 35 diagnostics and its last 25 lines.
+excerpt() {
+  sed $'s/\x1b\\[[0-9;]*m//g' | awk '
+    { line[NR] = substr($0, 1, 240) }
+    END {
+      tail = NR > 60 ? NR - 25 : 0
+      for (i = 1; i <= tail && kept < 35; i++) {
+        l = line[i]
+        if (l !~ /\(fail\)|[Ee]rror|Expected|Received|[1-9][0-9]* fail/ || l ~ /\(pass\)|(^|[^0-9])0 (fail|error)/) continue
+        print l; kept++
+      }
+      if (tail) print "[...]"
+      for (i = tail + 1; i <= NR; i++) print line[i]
+    }'
+}
+
 tsc_ok=1; test_ok=1; tsc_out=""; test_out=""
-while IFS= read -r pkg; do
-  cmd=$(typecheck_cmd "$pkg")
-  # shellcheck disable=SC2086 # cmd is one of the fixed commands above, split on purpose
-  if [ -n "$cmd" ] && ! out=$(cd "$pkg" && to 120 $cmd 2>&1); then
-    tsc_ok=0; tsc_out+="\$ (cd $pkg && $cmd)"$'\n'"$(printf '%s\n' "$out" | head -20)"$'\n'
+if [ "$delegated" = 1 ]; then
+  out=$(to 840 bun run test:changed </dev/null 2>&1); status=$?
+  if [ "$status" != 0 ]; then
+    tsc_ok=0; test_ok=0
+    test_out="\$ bun run test:changed"$'\n'"$(printf '%s\n' "$out" | excerpt)"$'\n'
+    [ "$status" = 124 ] && test_out+="stopped at the limit of 840 s"$'\n'
   fi
-  if has_tests "$pkg"; then
-    cmd=$(test_cmd "$pkg")
-    # shellcheck disable=SC2086
-    if ! out=$(cd "$pkg" && to 300 $cmd 2>&1); then
-      test_ok=0; test_out+="\$ (cd $pkg && $cmd)"$'\n'"$(printf '%s\n' "$out" | grep -E '\(fail\)|error|Error|expect|[0-9]+ (pass|fail)$' | head -20)"$'\n'
+else
+  while IFS= read -r pkg; do
+    cmd=$(typecheck_cmd "$pkg")
+    # shellcheck disable=SC2086 # cmd is one of the fixed commands above, split on purpose
+    if [ -n "$cmd" ] && ! out=$(cd "$pkg" && to 120 $cmd 2>&1); then
+      tsc_ok=0; tsc_out+="\$ (cd $pkg && $cmd)"$'\n'"$(printf '%s\n' "$out" | head -20)"$'\n'
     fi
-  fi
-done <<<"$scope"
-log "ran: tsc_ok=$tsc_ok test_ok=$test_ok scope=$(printf '%s' "$scope" | tr '\n' ' ') widened=$widened $PWD"
+    if has_tests "$pkg"; then
+      cmd=$(test_cmd "$pkg")
+      # shellcheck disable=SC2086
+      if ! out=$(cd "$pkg" && to 300 $cmd 2>&1); then
+        test_ok=0; test_out+="\$ (cd $pkg && $cmd)"$'\n'"$(printf '%s\n' "$out" | grep -E '\(fail\)|error|Error|expect|[0-9]+ (pass|fail)$' | head -20)"$'\n'
+      fi
+    fi
+  done <<<"$scope"
+fi
+log "ran: tsc_ok=$tsc_ok test_ok=$test_ok scope=$(printf '%s' "$scope" | tr '\n' ' ') left_to_ci=$left_to_ci $PWD"
 
 if [ "$tsc_ok" = 1 ] && [ "$test_ok" = 1 ]; then
   write_state passed "$hash"; write_state fails 0
@@ -169,12 +191,12 @@ if [ -n "$state" ] && [ "$fails" -gt "$MAX_FAILS" ]; then
   log "allow: $fails consecutive failures"; exit 0
 fi
 detail=""; rules=""
-[ "$tsc_ok" = 0 ] && { detail+=$'\n'"$tsc_out"; rules="TOOL-12 (docs/foundations/tooling.md)"; }
+[ "$tsc_ok" = 0 ] && { detail+="${tsc_out:+$'\n'$tsc_out}"; rules="TOOL-12 (docs/foundations/tooling.md)"; }
 [ "$test_ok" = 0 ] && { detail+=$'\n'"$test_out"; rules="${rules:+$rules, }TEST-08 (docs/foundations/testing.md)"; }
 scope_line=$(printf '%s' "$scope" | tr '\n' ' ' | sed 's/ $//')
-[ -n "$widened" ] && scope_line="$scope_line; widened to every package by $widened"
+[ -n "$left_to_ci" ] && scope_line="$scope_line; left to CI: $left_to_ci"
 jq -n --arg s "$scope_line" --arg r "$rules" --arg d "$detail" --arg n "$fails" --arg m "$MAX_FAILS" '{
   decision: "block",
-  reason: ("Blocked: the checks of the changed packages and their dependents failed (attempt \($n) of \($m); scope: \($s)). Rule \($r). Fix: correct them and rerun the commands below, or say in your reply why they cannot pass.\n" + $d)
+  reason: ("Blocked: the checks of the changed packages and their direct dependents failed (attempt \($n) of \($m); scope: \($s)). Rule \($r). Fix: correct them and rerun the commands below, or say in your reply why they cannot pass.\n" + $d)
 }'
 exit 0
