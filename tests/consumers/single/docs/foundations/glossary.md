@@ -1,7 +1,7 @@
 ---
 title: Glossary
 kind: foundation
-version: 1.3.0
+version: 1.4.0
 description: "The words the foundations and maps use, each with the foundation section that defines it."
 origin: tc96-claude
 local-changes: []
@@ -62,6 +62,12 @@ a project's business terms under "Domain language".
 | Example | one concrete case of a rule, in Given/When/Then steps, tagged `@AC-n`; "scenario" in the tools | [bdd.md § 3](bdd.md#3-rules-bdd-), `BDD-03` |
 | Feature file | the `.feature` beside a spec that holds its story, rules and examples; its `Feature:` keyword names a feature in the sense above | [bdd.md § 3](bdd.md#3-rules-bdd-), `BDD-10` |
 | Step definition | the code a step's text is matched to; it drives the level that proves the rule | [bdd.md § 3](bdd.md#3-rules-bdd-), `BDD-08` |
+
+## Testing
+
+| Term | Means | Defined in |
+|---|---|---|
+| Local scope | the changed workspaces and the workspaces that declare one of them directly; what a local step checks | [testing.md § 2](testing.md#2-rules-test-), `TEST-08` |
 
 ## Continuous Integration
 

@@ -1,5 +1,5 @@
 {
-  "description": "Denies a command with a remote database URL; type checks in two layers (TOOL-12): the edited file, formatted and linted with the project's Bun toolchain, and the changed packages with their dependents before Claude finishes",
+  "description": "Denies a command with a remote database URL; type checks in two layers (TOOL-12): the edited file, formatted and linted with the project's Bun toolchain, and, before Claude finishes, the project's test:changed or, without it, the changed packages with their direct dependents (TEST-08)",
   "hooks": {
     "PreToolUse": [
       {

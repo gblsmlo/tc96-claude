@@ -69,7 +69,7 @@ Read at step 5. Pick the template for `--for`.
 - unchanged: <what must keep working>
 
 ## Validation
-- check: passed | failed | skipped | not run  cmd: `bun run check`
+- check: passed | failed | skipped | not run  cmd: <`bun run test:changed` or `bun run check`>
 - test: passed (<n>) | failed | skipped | not run  cmd: <scoped command>
 - review: <verdict> | none
 

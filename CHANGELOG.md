@@ -1,13 +1,15 @@
 # Changelog
 
-All notable changes to this project are documented here. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the plugin
-follows [Semantic Versioning](https://semver.org/).
+Entries written by hand up to plugin 0.37.0. Do not add entries here: releases
+will generate them.
 
 ## [Unreleased]
 
 ### Fixed
 
+- Plugin 0.36.1: the comments of `biome-format.sh` and `storybook-server.sh` no
+  longer name agents that do not exist, and the user rules (`home/AGENTS.md`,
+  "Code comments") forbid naming who uses the code.
 - Plugin 0.30.1: the template `.claude/settings.json` no longer blocks
   `.env.example` and `.env.local`, for reading or writing; `.env` and every
   other `.env.<name>` stay blocked. `project-audit` compares the new denies.
@@ -24,29 +26,22 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
-- User rules (`home/AGENTS.md`, "Evidence before decisions"): a decision rests
-  on a fact, a reference or concrete research, never on a guess; a hypothesis
-  is labeled and decides nothing until confirmed. In doubt Claude asks, or,
-  when autonomous, researches the codebase and external sources; what no
-  source settles stays open and is reported.
-- Plugin 0.37.0: `sb-writer` replaces the Layouts gate of 0.36.0 and gives each
-  story group one definition, with its source, and one yes-or-no question
-  (`decision-matrix.md`). A State is one of a closed list taken from WAI-ARIA
-  states and HTML pseudo-classes, on the component's own element. A Layout is
-  another placement of the same items (list, row, grid, columns, table, tree,
-  calendar), read from their boxes; an optional part, an alignment or a number
-  of columns is a control of `Default`. A Variant changes paint only. Behaviors
-  need a user event; checks that only measure go to `measures.stories.tsx`, out
-  of the sidebar. A play proves one flow, never what a contract test or the
-  component under it proves. `review.md` gains rows 30 to 34 and judges every
-  story with its evidence. A new group, Compositions, holds the same shell with
-  another body made of the component's own parts, such as a list or metric
-  tiles. The States list takes the outcomes of a request (`Empty`, `NoResult`,
-  `NotFound`, `NoPermission`, `Failed`). A pattern with no component of its own
-  name is a family: each of its components gets its own title. RecordGroup,
-  Widgets and StateSurface are eval cases. What a project must change: run a
-  review of its stories; many Layouts and States have no group under the new
-  questions.
+- Plugin 0.37.0: a delivery checks only what it changed. The local scope is the
+  changed workspaces and the ones that declare one of them directly
+  (`TEST-08`, Testing 1.1.0); indirect dependents and a change of the lockfile
+  or a root config are CI's. One command holds it, `test:changed` in the root
+  `package.json` (`TEST-10`): the stop hook `bun-verify.sh` runs it when the
+  project has it, and so do `git-ship` 1.2.0, `build-judge` 1.4.0 and
+  `fullstack-solo`. Without it, the hook keeps its loop over packages with the
+  new scope and names the files left to CI. Pre-push checks the same scope and
+  no longer the whole project (`TOOL-12`, Tooling 1.2.0; `lefthook.md` 1.1.0).
+  `git-ship` does not repeat a check that passed on the same commit.
+  `moon.md` 0.2.0 adds the local run and `MOON-09` to `MOON-11`. Plan:
+  `docs/reviews/2026-12-24-scoped-delivery-checks.md`.
+  What a project must change: declare `test:changed`, call it from the
+  pre-push hook in place of the type check of the project, take the full suite
+  out of the steps before a pull request, and check that CI runs the indirect
+  dependents, and everything on a change outside the workspaces.
 - Plugin 0.36.0: `sb-writer` defines what a Layout of a pattern is, another way
   to read or operate the same data, and puts a gate of four questions before
   each one (`decision-matrix.md` § 7). An optional part turned on or off is a
