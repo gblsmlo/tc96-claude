@@ -68,7 +68,7 @@ A review ends here: go to § 7. An adjustment goes on with § 4.
 | 10 | A project tag `main.*` does not declare | Removed, and named in the report | architecture |
 | 11 | A side-by-side story (`All`, or one named after its group: `Variants`, `Sizes`) without `!test` and `!manifest`, or not first | Renamed `All`, tags added, moved first in its group file; each value it shows gets its own story (row 28) | architecture, decision-matrix § 4 |
 | 12 | A story in the wrong group | Moved and renamed | decision-matrix §§ 1-2 |
-| 13 | A story that differs from `Default` by two things | Split or moved | decision-matrix § 3 |
+| 13 | A story that differs from `Default` by two things, other than a Layout of a pattern that passes row 30 | Split or moved | decision-matrix § 3 |
 | 14 | A name after a prop (`DefaultOpen`, `ScrollFadeOff`), the component, a number, `Test`, `Demo`, a purpose | Renamed | decision-matrix § 5 |
 | 15 | A Behaviors name after a prop or a step (`Controlled`, `ClickTest`), or one that promises more than its proof | A sentence that matches the proof | decision-matrix § 5, plays |
 | 16 | A story whose difference is a mark or state only the story draws | Removed; a component suggestion | decision-matrix § 4 |
@@ -83,9 +83,14 @@ A review ends here: go to § 7. An adjustment goes on with § 4.
 | 25 | An attribute assertion that mirrors an arg, other than the mirrors plays.md § The rules of a play allows | Removed. A story left with nothing to prove is removed and its look becomes a States story of the part | plays |
 | 26 | A measure read while something moves | Waited for | plays |
 | 27 | A module-level `fn()` the play asserts | A story-only arg | plays, csf |
-| 28 | A prop value or a state the component ships with no story | Written with steps 2, 4 and 5 of SKILL.md § Write. A guarantee with no Behaviors story is listed under "Not adjusted", for a write request | decision-matrix § 2 |
+| 28 | A prop value or a state the component ships with no story; for a pattern, a Layout only when it passes the gate | Written with steps 2, 4 and 5 of SKILL.md § Write. A guarantee with no Behaviors story is listed under "Not adjusted", for a write request | decision-matrix § 2 |
 | 29 | An `.mdx` page attached to the component | Kept, and listed in the report | — |
+| 30 | A Layouts story of a pattern that the gate refuses | Moved or removed as the gate says, with the question that refused it. The report names the Behaviors story that still renders that case, or says none does: a removed story takes its accessibility check with it | decision-matrix § 7 |
+| 31 | A `Default` of a pattern that does not show its main content | It takes the content; the story that only added that content goes | decision-matrix § 7 |
 
+- A pattern with a Layouts story gets the table of candidates of
+  decision-matrix.md § 7 beside the divergences, with every Layout it has and
+  every structural prop value it lacks.
 - A divergence from one of the files that is not in this table is
   adjusted the same way, with the file named. Anything the files do not
   decide is reported, not adjusted.
@@ -97,7 +102,7 @@ never changed. In this order, so each step works on files already in place.
 
 1. Files and titles: rows 1, 2, 4, 5.
 2. Fixtures: rows 6, 7.
-3. Groups and names: rows 3, 12-16.
+3. Groups and names: rows 3, 12-16, 30, 31.
 4. Plays: rows 21-27.
 5. Args, accessibility, descriptions and tags: rows 8-11, 17-20, 29.
 6. Missing stories: row 28.

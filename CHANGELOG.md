@@ -24,6 +24,12 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Plugin 0.36.0: `sb-writer` defines what a Layout of a pattern is, another way
+  to read or operate the same data, and puts a gate of four questions before
+  each one (`decision-matrix.md` § 7). An optional part turned on or off is a
+  control of `Default`, not a story; the plan and the review show the table of
+  candidates; more than five stop and ask. `review.md` gains rows 30 and 31.
+  Components of other layers keep their rules.
 - Plugin 0.35.0: the foundation Evidence (`EVID-01` to `EVID-07`): a cause is
   shown by a proof and a counterproof made the same way, the outputs are kept
   outside the repository, and only a judge who did not make the claim says

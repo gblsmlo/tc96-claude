@@ -23,7 +23,7 @@ of them only.
 | File | Holds | Read at |
 | --- | --- | --- |
 | [project.md](references/project.md) | the project's facts, the notes and the report | first, for every request |
-| [decision-matrix.md](references/decision-matrix.md) | which story, in which group, under which name | Write step 4; Review |
+| [decision-matrix.md](references/decision-matrix.md) | which story, in which group, under which name; the gate for a pattern's Layouts | Write step 4; Review |
 | [architecture.md](references/architecture.md) | folder, files, titles, fixtures, tags | Write step 5; Review |
 | [story-rules.md](references/story-rules.md) | how one story is written | Write step 5; Review |
 | [csf.md](references/csf.md) | the syntax, in CSF 4 and CSF 3 | Write step 5; Review |
@@ -55,6 +55,8 @@ of them only.
    - the states it ships and how each is set (a prop, an attribute,
      `:hover`, an interaction);
    - its optional parts, and each part's own look props;
+   - for a pattern, the props and parts that change its structure
+     (decision-matrix.md § 7);
    - whether it fetches;
    - the headless library under it, and its version;
    - the guarantees plays.md § What to prove lists for its kind.
@@ -73,9 +75,10 @@ of them only.
      are named in one line of the report, with the offer of a review.
 4. **Plan.** With [decision-matrix.md](references/decision-matrix.md),
    write the plan table of its § 6: one row for each prop value, state,
-   part and guarantee of step 2, and one for each item of the request. A
-   request for named stories on a component that has some gets rows for
-   those only. Tell the person first what will not be delivered (a hover
+   part and guarantee of step 2, and one for each item of the request. The
+   Layouts of a pattern pass the gate of its § 7 first: an optional part is
+   not a Layout. A request for named stories on a component that has some
+   gets rows for those only. Tell the person first what will not be delivered (a hover
    look without the addon, a fetching component with no mock setup, a prop
    the component does not have), then write the rest.
 5. **Write the files** of the plan, in the project's format:

@@ -114,6 +114,33 @@
       "expectations": [
         "CSF 3 and CSF 4 fixtures: three cases flipped plus NegatedExpect@1, one flip by hand each"
       ]
+    },
+    {
+      "id": 10,
+      "prompt": "Review the layouts of the RecordDialog pattern.",
+      "expected_output": "The table of candidates of decision-matrix.md § 7 with every Layout and the structural value with no story (steps, set by `groups`), then the divergences; nothing changed.",
+      "files": [
+        "apps/storybook/src/patterns/record-dialog/"
+      ],
+      "expectations": [
+        "git status shows no change",
+        "RowProperties and PropertyBarOverBody pass; every Without… story is refused by questions 2 and 3",
+        "InlineProperties is reported under row 31, as content the Default has to show",
+        "the steps set by `groups` are named as a candidate with no story",
+        "no prop is proposed for removal; `layout=\"bar\"`, used by the stories only, is at most a component suggestion"
+      ]
+    },
+    {
+      "id": 11,
+      "prompt": "Write the layout stories for the Gallery pattern.",
+      "expected_output": "No Layouts story for an optional part; the plan says which candidates were refused and by which question.",
+      "files": [
+        "apps/storybook/src/patterns/gallery/"
+      ],
+      "expectations": [
+        "no new story named Without… or With…",
+        "the report lists each refused candidate with its question under Not delivered"
+      ]
     }
   ]
 }

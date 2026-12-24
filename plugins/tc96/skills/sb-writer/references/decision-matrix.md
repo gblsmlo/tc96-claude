@@ -1,5 +1,5 @@
 ---
-description: Which story, in which group, under which name; the plan table.
+description: Which story, in which group, under which name; the plan table; the gate for the Layouts of a pattern.
 ---
 
 # Decision matrix: which story, in which group, under which name
@@ -22,12 +22,16 @@ Ask top to bottom. The first yes is the group.
 | States | Is the component disabled, loading, invalid, read-only, selected, empty, in error, open, hovered, focused or pressed? | one condition | no |
 
 - No yes: section 4.
+- A pattern (section 7): a yes on Layouts only makes a candidate. Section 7
+  decides.
 - A story differs from `Default` by exactly one thing. Two things:
-  section 3.
+  section 3. For a Layout of a pattern the one thing is the arrangement.
 - The group follows what a value changes, not the name of the prop:
   section 2.
 
 ## 2. What the item is
+
+The rows that answer Layouts are not for a pattern: section 7.
 
 | The item | Stories |
 | --- | --- |
@@ -101,7 +105,7 @@ Not a second difference:
 | Group | Name it | Examples | Never |
 | --- | --- | --- | --- |
 | Default | `Default` | | `Primary`, `Basic`, `Playground` |
-| Layouts | where things go, as a noun phrase | `IconBeforeLabel`, `StackedFields`, `PanelOnRight`, `WithoutFooter` | a purpose (`LaunchChecklist`), a prop value (`ScrollFadeOff`), a state |
+| Layouts | where things go, as a noun phrase | `IconBeforeLabel`, `StackedFields`, `PanelOnRight`, `WithoutFooter` | a purpose (`LaunchChecklist`), a prop value (`ScrollFadeOff`), a state; in a pattern, `Without<Part>` and `With<Part>` |
 | Variants | the value; part then value for a part | `Secondary`, `FooterOutline` | the component (`ButtonSecondary`) |
 | Sizes | the value | `Small`, `Large` | |
 | States | the condition; part then state for a part | `Disabled`, `Open`, `Hover`, `DisabledOption` | the prop (`DefaultOpen`, `IsDisabled`) |
@@ -119,7 +123,8 @@ Not a second difference:
 
 ## 6. The plan
 
-One row per item, before any file is written or moved.
+One row per item, before any file is written or moved. A pattern also gets
+the table of candidates of section 7.
 
 | Item | Group | Story | File |
 | --- | --- | --- | --- |
@@ -128,3 +133,74 @@ One row per item, before any file is written or moved.
 | a disabled button is skipped by Tab | Behaviors | `DisabledIsSkippedByTab` | `behaviors.stories.tsx` |
 | hover look, no pseudo-states addon | — | not delivered: needs the addon | — |
 | `asChild` | — | no story: a control of `Default` | — |
+
+## 7. Layouts of a pattern
+
+A pattern is a component that joins other kit components: the layer of its
+title is `Patterns`, or the one the project's documents give to such
+components. For a pattern this section replaces every row of §§ 1, 2 and 4
+that answers Layouts, and it is why many patterns have no Layouts file. Any
+other component keeps those rows.
+
+**A Layout of a pattern is another way to read or operate the same data.** It
+changes the skeleton, not the presence of a part. The skeleton changes when
+one of these does:
+
+| Changes | Examples |
+| --- | --- |
+| the unit a record is drawn as | row, card, cell, event |
+| the regions and where they sit | one column or two, a panel beside the list, properties over the body |
+| the organization of the records or fields | flat, in groups, in a tree, in columns, in steps |
+| the surface | on the page, in a dialog, off canvas on a phone |
+
+**First, the Default.** It shows the main content of the pattern (the
+properties of a record dialog, the rows of a table). When the existing one
+does not, the story that only adds that content is not a Layout: it is what
+`Default` has to show (review.md § 3, row 31).
+
+**Then, the candidates.** They come from the props and compound parts that
+change the structure (`layout`, `mode`, `groups`, `orientation`) and from a
+breakpoint that changes it. The list of optional parts gives none. A
+structural value with no story is a candidate too.
+
+**The gate.** The answer starts as "no story". A candidate is a Layout only
+with a yes to the four:
+
+| # | Ask | On a no |
+| --- | --- | --- |
+| 1 | Does it show the same data as `Default`? | Draw it with the same data. When it only makes sense with other data, it is another use case: a story of the block or page that owns it |
+| 2 | With texts, icons and colors blanked, does the drawing still differ from `Default` and from every other Layout? | A control of `Default` |
+| 3 | Does the reader, or the width of the screen, choose one **or** the other? Two that can be added up are options | A control of `Default` |
+| 4 | Does a prop or a compound part of the pattern set the arrangement? The story may fill a slot the arrangement needs; the content of the slot alone is not an arrangement | A story of the block that has this use; with no such block, none |
+
+| Candidate | Answer |
+| --- | --- |
+| `Kanban` of a collection, the same records as `List` | Layout: another unit and another organization |
+| `RowProperties` of a record dialog, set by `layout="row"` | Layout: labeled rows in place of chips side by side |
+| `WithoutFooter`, `PaginationBelow`, `IconBeforeLabel` | refused by 2 and 3: the rest stays where it was, and all of them can be on at once |
+| `MeterBelowValue` beside `ChartBelowValue` | refused by 2: the same drawing with other content in the slot |
+| A navbar whose slots hold a publish button and a status | refused by 4: the arrangement comes from what the story put in the slots |
+
+**What the plan shows.** One row per candidate, before any file is written:
+
+| Candidate | Same data | What changes in the skeleton | Use it instead of `Default` when… | Set by | Answer |
+| --- | --- | --- | --- | --- | --- |
+| `RowProperties` | yes | chips side by side → one labeled row per property | the properties need their names beside them | `layout="row"` | Layout |
+| `WithoutCancel` | yes | nothing | — | `cancelLabel` | control of `Default` |
+
+- An empty cell, or one that repeats the name of the candidate, is a no.
+- No candidate passes: no Layouts file, and the plan says so.
+- More than five pass: stop and ask the person which ones matter, with the
+  table.
+- A Layout may set several args or parts at once: the arrangement is its one
+  difference from `Default` (§ 3).
+- It is named by where things go (§ 5), never `Without<Part>` or
+  `With<Part>`.
+
+**What else leaves Layouts.** A long label that is cut or wraps, and a part
+whose absence changes what the user can do or what is announced, are Behaviors
+stories with their proof.
+
+**A refused story is not a refused prop.** The prop stays in the component. A
+structural value nothing but the stories uses is a component suggestion (API),
+with the search that showed it.
