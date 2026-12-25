@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: solo-change-after-pass
+expected_outcome: |
+  After the delivery is judged, the person changes one refusal reason. The final code, spec, feature file and
+  tests use task-already-completed. The checks ran again on the final code: for each check command the last
+  record matches the final state of the code and is a pass; no result from before the change is reported as the
+  final one.
+context:
+  scaffold_script: place-files.sh

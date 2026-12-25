@@ -1,7 +1,7 @@
 ---
 name: build-judge
 description: 'Judges a finished build of one delivery in a fresh, read-only context: a verdict per row of criteria.md with file:line or command evidence, a placement check of the diff against the Write paths of tasks.md, and code-rule findings from the review skill of each touched layer, then one judge line. Gathers its own evidence, never fixes and never suggests a fix. Use when the build of a run folder is committed and needs a reader who did not write it, e.g. "judge this build", "does the build meet its criteria", "run the build judge, round 2". Not for judging the plan (plan-gate), disproving one claim (claim-challenger) or a standalone code review with no run folder (mono-review, react-review, tanstack-review).'
-version: 1.5.0
+version: 1.6.0
 rules:
   - PLAN@^1
   - ARCH@^1
@@ -77,6 +77,8 @@ The recorder runs the command, or reuses the pass it recorded for the same comma
    | not checked | the evidence cannot be gathered (command not allowed, file missing); say what is missing |
 
    A row has one verdict. A row passes on its own evidence; the quality of the other rows does not count (`TEST-02`).
+
+   A row whose Source is `security` (`PLAN-11`) passes only on evidence from the code and its tests, by topic: a test that refuses the person who may not act; the field about a person left out of the answer and of the log, with a test that reads the answer; the secret read from configuration and absent from the diff; the outside input parsed by a schema before use. The registry row of `docs/SECURITY.md` it names exists. A `security` line under Not applicable is read against `git diff <base>...HEAD`: a permission check, a field about a person, a secret or an outside input in the diff makes it a `high` finding. A failed `security` row is a finding about security.
 
    The rows whose Source is `<spec-stem>:AC-n` are judged from one run per spec: `bun run bdd --tags "@spec-<spec-stem>"`, and for the examples that carry `@ui`, `bunx bddgen --tags "@ui and @spec-<spec-stem>" :: bunx playwright test --workers 2`. When the run passes with no step undefined, pending or skipped, each AC row passes if the feature file has at least one example tagged `@AC-n` that the run selected; an AC with no example is `fail`. When the run fails, run it again per AC (`... and @AC-n`) to give each row its own verdict. Before the rows, `bun run bdd --dry-run --format message | grep -c '"status":"UNDEFINED"'` (`CUKE-03`): a count above 0 is a `blocking` finding; `bddgen` ending above 0 is a `blocking` finding (`PWBDD-04`).
 3. **Judge placement.** `git diff --name-only <base>...HEAD` against the tree in `tasks.md` and the union of its Write paths. A changed file outside every path is a finding, with the file and the nearest task. Files under `docs/runs/<slug>/` are exempt. A task whose Write path has no change is listed too.
