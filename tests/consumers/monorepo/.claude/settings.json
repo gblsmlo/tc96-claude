@@ -11,7 +11,17 @@
       "Bash(yarn *)",
       "Bash(pnpm *)",
       "Bash(bun install --force*)",
-      "Bash(bun pm cache rm*)"
+      "Bash(bun pm cache rm*)",
+      "Bash(git push --force)",
+      "Bash(git push --force *)",
+      "Bash(git push * --force)",
+      "Bash(git push * --force *)",
+      "Bash(git push -f)",
+      "Bash(git push -f *)",
+      "Bash(git push * -f)",
+      "Bash(git push * -f *)",
+      "Bash(gh pr merge * --admin*)",
+      "Bash(gh pr merge --admin*)"
     ]
   }
 }

@@ -1,5 +1,5 @@
 {
-  "description": "Denies a command with a remote database URL; type checks in two layers (TOOL-12): the edited file, formatted and linted with the project's Bun toolchain, and, before Claude finishes, the project's test:changed or, without it, the changed packages with their direct dependents (TEST-08)",
+  "description": "Denies a command with a remote database URL; denies a push to the default branch (GH-10), a forced push (GH-13) and a merge with --admin (GH-07); type checks in two layers (TOOL-12): the edited file, formatted and linted with the project's Bun toolchain, and, before Claude finishes, the project's test:changed or, without it, the changed packages with their direct dependents (TEST-08); a pass recorded on the same code is reused, and an open delivery defers this check until it is pushed or closed (TEST-11)",
   "hooks": {
     "PreToolUse": [
       {
@@ -30,6 +30,20 @@
             "type": "command",
             "if": "Bash(*mongodb*://*)",
             "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/hooks/block-remote-db.py\"",
+            "timeout": 15,
+            "onFailure": "block"
+          },
+          {
+            "type": "command",
+            "if": "Bash(git *push*)",
+            "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/hooks/block-push-default.py\"",
+            "timeout": 15,
+            "onFailure": "block"
+          },
+          {
+            "type": "command",
+            "if": "Bash(gh *--admin*)",
+            "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/hooks/block-push-default.py\"",
             "timeout": 15,
             "onFailure": "block"
           }

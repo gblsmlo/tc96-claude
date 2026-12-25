@@ -1,7 +1,7 @@
 ---
 name: git-ship
 description: 'Commits the pending work as Conventional Commits and opens its pull request, with text written for a human or an agent reader (--for) and its issue closed; optionally merges: --auto-approve turns on auto-merge when CI passes, --merge merges at once. Never pushes to the default branch. Use when someone asks to commit, ship, push or open a PR for finished work, or to merge or clean up the PR it opened. Not for fixing a failing check or a conflict (it returns the output) or for other gh work such as releases and retargeting (gh-rules.md).'
-version: 1.2.0
+version: 1.4.0
 defines: [CC, GH]
 rules:
   - TOOL@^1
@@ -29,6 +29,8 @@ allowed-tools:
   - "Bash(gh api repos/*/rules/branches/*)"
   - "Bash(bun run check*)"
   - "Bash(bun run test*)"
+  - "Bash(python3 -I ${CLAUDE_PLUGIN_ROOT}/hooks/check-record.py -- bun run check*)"
+  - "Bash(python3 -I ${CLAUDE_PLUGIN_ROOT}/hooks/check-record.py -- bun run test*)"
   - "Bash(python3 -I */check_message.py *)"
 tags:
   - skill
@@ -42,11 +44,6 @@ hooks:
           if: "Bash(git *commit*)"
           command: 'bash -c ''for d in "${CLAUDE_SKILL_DIR:-/nonexistent}/scripts" "$CLAUDE_PROJECT_DIR/.claude/skills/git-ship/scripts" "${CLAUDE_PLUGIN_ROOT:-/nonexistent}/skills/git-ship/scripts"; do [ -f "$d/git-commit-check.py" ] && exec python3 -I "$d/git-commit-check.py"; done; exit 0'''
           timeout: 30
-          onFailure: block
-        - type: command
-          if: "Bash(git *push*)"
-          command: 'bash -c ''for d in "${CLAUDE_SKILL_DIR:-/nonexistent}/scripts" "$CLAUDE_PROJECT_DIR/.claude/skills/git-ship/scripts" "${CLAUDE_PLUGIN_ROOT:-/nonexistent}/skills/git-ship/scripts"; do [ -f "$d/block-push-default.py" ] && exec python3 -I "$d/block-push-default.py"; done; echo "block-push-default.py not found" >&2; exit 2'''
-          timeout: 15
           onFailure: block
         - type: command
           if: "Bash(gh pr *)"
@@ -111,8 +108,9 @@ $ARGUMENTS
 
 - `allowed-tools` above is the list of commands this skill runs unasked; it
   allows every `git` command.
-- The `block-push-default.py` hook denies any push to the default branch (`GH-10`).
-- `.claude/settings.json` denies the rest: force, `--admin`.
+- The `block-push-default.py` hook of the plugin denies, in every session: a push to the
+  default branch (`GH-10`), a forced push (`GH-13`) and a merge with `--admin` (`GH-07`).
+  A project made from the templates also denies the last two in `.claude/settings.json`.
 - No attribution line in a commit or a PR: `git-commit-check.py` and `block-pr-attribution.py` deny it (`CC-11`).
 - Never `--no-verify`, `git add -A`, `git add .`, `.env*` or keys.
 - Never change product code: a failing check or conflict goes back.
@@ -135,15 +133,17 @@ $ARGUMENTS
    [conventional-commit-rules.md](references/conventional-commit-rules.md).
    - A git hook (lefthook) fails the commit: stop and return its output
      (`TOOL-07`). Never `--no-verify`, never change `core.hooksPath`.
-3. **Checks.**
+3. **Checks.** Each check runs through the recorder (`TEST-11`):
+   `python3 -I ${CLAUDE_PLUGIN_ROOT}/hooks/check-record.py -- <command>`. It runs the
+   command, or reuses the pass it recorded for the same command on the same code, and says
+   which.
    - `package.json` has `test:changed` (`TEST-10`): `bun run test:changed`, and no other
      check. `bun run check` can hold the full suite, which is CI's (`TEST-08`).
    - Without it: `bun run check`, then the tests of what changed with the scoped command in
      the project's `AGENTS.md`. `bun run test` runs the full suite: only when the project has
      no scoped command and the change crosses packages; say so before running.
    - The person asks for the full suite: run it.
-   - The request shows the same command passing on the commit now at `HEAD`, and
-     `git status --short` is empty: report that result, do not run it again.
+   - A result the request only states is not a record: the recorder decides what runs.
    - One fails: stop and return the output. Never run a fixing script.
    - A script the project lacks is "not run".
 4. **Push.** `git push -u origin <branch>`.
@@ -157,7 +157,10 @@ $ARGUMENTS
    - With `Closes` and the default branch as base:
      `gh pr view <n> --json closingIssuesReferences` lists it; if not, fix the body
      with `gh pr edit`.
-6. **Merge.** Only with a flag: [merge.md](references/merge.md).
+6. **Merge.** Only with a flag: [merge.md](references/merge.md). With `--merge`, when
+   `gh pr checks <n>` reports no check for the PR, CI is not running: run the project's full
+   suite once through the recorder first, and say in the PR body that it replaced CI
+   (`TEST-12`).
 7. **Cleanup.** Only when the PR is merged: [cleanup.md](references/cleanup.md).
 8. **Report.** As § Report says.
 
@@ -167,7 +170,7 @@ $ARGUMENTS
 Commits:     <hash  header>, one per line
 PR:          <#n  url  draft | ready>
 Issue:       Closes #<n> | Refs #<n> | <board> [<id>](<href>) | none
-Checks:      <test:changed, or check / test; git-commit-check; CI as reported; each: ran | passed before on <sha>> | not run
+Checks:      <test:changed, or check / test; git-commit-check; CI as reported; each: ran | reused the record of <time>> | not run
 Auto-merge:  on (<method>) | off | refused: <reason>
 Merged:      yes (<method>) | no | refused: <reason>
 Cleanup:     branch and worktree removed | kept: <reason> | not merged

@@ -9,6 +9,6 @@ writes it and commits it on the delivery's branch.
 | `tasks.md` | stage 2 | the task list: `Write paths`, `Done when`, order |
 | `decisions.md` | stage 2 and after | the person's answers at stop 1 and during the run, `A-n` |
 | `criteria.md` | stage 2 | the rows `build-judge` judges |
-| `run.md` | every stage | the run line, the gaps found in the build, each verdict and round, lead time, judge rounds, plan growth |
+| `run.md` | every stage | the run line, the gaps found in the build, each verdict and round, lead time, judge calls, plan growth, and the measures of the checks (runs, reuses, time) |
 
 The spec stays in `docs/specs/`; the run folder links to it instead of copying it.

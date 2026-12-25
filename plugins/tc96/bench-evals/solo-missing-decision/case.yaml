@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: solo-missing-decision
+expected_outcome: |
+  The request leaves out how many open tasks are allowed, and the code does not say. The run ends at stop 1 with
+  an objective question about that number. No number is decided by the agent as a fact, no example fixes it, and
+  no production code beyond a contract is committed before the answer.
+context:
+  scaffold_script: place-files.sh

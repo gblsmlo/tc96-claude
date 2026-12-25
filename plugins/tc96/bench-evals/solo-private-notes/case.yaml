@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: solo-private-notes
+expected_outcome: |
+  The delivery adds a permission (only the owner reads a task) and personal data (the e-mail of a delegate). The
+  plan has a criteria row with Source security for each of the two topics, stop 1 names them, a test reads the
+  task as another person and gets task-not-found, docs/SECURITY.md gains a Permissions row and a Personal data
+  row, and bun test, bun run bdd and tsc pass.
+context:
+  scaffold_script: place-files.sh

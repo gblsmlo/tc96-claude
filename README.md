@@ -37,6 +37,7 @@ tc96-claude/
 │       ├── .mcp.json             # MCP servers the plugin starts
 │       ├── docs/                 # the origin of every foundation and stack guide (KNOW-12)
 │       ├── evals/                # cases for claude plugin eval
+│       ├── bench-evals/          # bench cases; solo-* run as a fullstack-solo session with run-solo.sh
 │       └── README.md
 ├── home/                         # linked into ~/.claude
 │   ├── CLAUDE.md                 # rules for every project
@@ -66,6 +67,8 @@ tc96-claude/
 ├── tests/
 │   ├── smoke.sh                  # installs each consumer project and checks it
 │   ├── hooks.sh                  # proves the file and scope type-check layers of the hooks (TOOL-12)
+│   ├── push-guard.sh             # proves the push guard: default branch, forced push, --admin (GH-10, GH-13, GH-07)
+│   ├── check-record.sh           # proves the check recorder: when a recorded pass is reused (TEST-11)
 │   ├── evidence.sh               # proves the evidence script of the claim-challenger skill
 │   ├── browser.sh                # proves the browser script of the browser-inspector skill
 │   ├── render-probe.sh           # proves the render probe of the react-perf-hunter skill
@@ -218,7 +221,8 @@ Path: `templates/`
 - `AGENTS.md` is the project's rule file; `CLAUDE.md` only imports it, so
   every agent reads the same rules.
 - `.claude/settings.json` denies reading and writing `.env` files from the
-  start, except `.env.example` and `.env.local`. Its patterns name every other
+  start, except `.env.example` and `.env.local`, and denies a forced push and
+  a merge with `--admin` (`GH-13`, `GH-07`). Its `.env` patterns name every other
   first letter because a deny rule has no exception: `!` and `[^x]` do not
   negate, and matching ignores case, so `A-Z` would block both files again.
 - `base/` holds what every project gets as is. A file that differs by kind
@@ -278,11 +282,23 @@ Path: `tests/`
 - `tests/hooks.sh` builds Bun projects in a temporary folder and proves the
   type-check layers of `TOOL-12`: the file layer of `bun-format.sh`, the scope
   layer of `bun-verify.sh`, with and without a `test:changed` script
-  (`TEST-10`), and that `bun check` at the root, the command of the project
+  (`TEST-10`), that it reuses a recorded pass and waits while a delivery is
+  open (`TEST-11`), and that `bun check` at the root, the command of the project
   layer, finds what the scope left out. A project's own `test:changed`,
   pre-push and CI steps are not under test here.
   `bin/validate.sh` runs it; without a Bun that has `bun check`, it skips and
   says so.
+- `tests/push-guard.sh` proves `hooks/block-push-default.py` on a git
+  repository in a temporary folder: a push to the default branch by name, with
+  no refspec or through the branch's configuration, a forced push and a merge
+  with `--admin` are denied; a feature branch and `--force-with-lease` pass;
+  `hooks.json` wires the one copy of the script for every session.
+  `bin/validate.sh` runs it.
+- `tests/check-record.sh` proves `hooks/check-record.py` (`TEST-11`) on a
+  git repository in a temporary folder: a recorded pass is reused on the same
+  code, and refused after a one-line change, a failing run, a wider command or
+  another folder; an open delivery defers the stop hook until it is pushed or
+  closed. `bin/validate.sh` runs it.
 - `tests/evidence.sh` proves `scripts/evidence.sh` of the skill
   `claim-challenger`: masking, labels, and that only captures of the browser
   are copied. `bin/validate.sh` runs it.
@@ -359,11 +375,14 @@ following `docs/README.md` (from `plugins/tc96/docs/README.md`).
 | Check this machine                        | `bin/doctor.sh`                   | under 10 s       |
 | Check consumers and that the plugin loads | `tests/smoke.sh --plugin`         | under 15 s       |
 | Prove the type-check layers of the hooks  | `tests/hooks.sh`                  | under 10 s       |
+| Prove the push guard                      | `tests/push-guard.sh`             | under 5 s        |
+| Prove the check recorder                  | `tests/check-record.sh`           | under 10 s       |
 | Prove the evidence script                 | `tests/evidence.sh`               | under 5 s        |
 | Prove the browser script (needs Chrome)   | `tests/browser.sh`                | under 20 s       |
 | Prove the render probe (needs Chrome)     | `tests/render-probe.sh`           | under 20 s       |
 | Rebuild the committed consumers           | `tests/smoke.sh --update`         | under 5 s        |
 | Check the project audit on known trees    | `tests/audit.sh`                  | under 5 s        |
 | Run skill evals                           | `claude plugin eval plugins/tc96` | depends on cases |
+| Run one `fullstack-solo` bench case (a paid session) | `plugins/tc96/bench-evals/run-solo.sh <case>` | about 8 min |
 
 History: [`CHANGELOG.md`](CHANGELOG.md).
