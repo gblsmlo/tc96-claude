@@ -23,7 +23,7 @@ Contract: <sha>
 - Serves: ids `<spec file name without .md>:AC-<n>`, comma separated.
 - Write paths: files or globs, comma separated; `(new)` after a new file.
 - Waits for: task ids, comma separated, or `—`.
-- Done when: one command in backticks and the result it shows.
+- Done when: one command in backticks and the result it shows; the command names the test files of the task and the type check (`PLAN-06`).
 
 ## decisions.md
 

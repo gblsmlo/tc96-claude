@@ -66,6 +66,7 @@ tc96-claude/
 ├── tests/
 │   ├── smoke.sh                  # installs each consumer project and checks it
 │   ├── hooks.sh                  # proves the file and scope type-check layers of the hooks (TOOL-12)
+│   ├── check-record.sh           # proves the check recorder: when a recorded pass is reused (TEST-11)
 │   ├── evidence.sh               # proves the evidence script of the claim-challenger skill
 │   ├── browser.sh                # proves the browser script of the browser-inspector skill
 │   ├── render-probe.sh           # proves the render probe of the react-perf-hunter skill
@@ -278,11 +279,17 @@ Path: `tests/`
 - `tests/hooks.sh` builds Bun projects in a temporary folder and proves the
   type-check layers of `TOOL-12`: the file layer of `bun-format.sh`, the scope
   layer of `bun-verify.sh`, with and without a `test:changed` script
-  (`TEST-10`), and that `bun check` at the root, the command of the project
+  (`TEST-10`), that it reuses a recorded pass and waits while a delivery is
+  open (`TEST-11`), and that `bun check` at the root, the command of the project
   layer, finds what the scope left out. A project's own `test:changed`,
   pre-push and CI steps are not under test here.
   `bin/validate.sh` runs it; without a Bun that has `bun check`, it skips and
   says so.
+- `tests/check-record.sh` proves `hooks/check-record.py` (`TEST-11`) on a
+  git repository in a temporary folder: a recorded pass is reused on the same
+  code, and refused after a one-line change, a failing run, a wider command or
+  another folder; an open delivery defers the stop hook until it is pushed or
+  closed. `bin/validate.sh` runs it.
 - `tests/evidence.sh` proves `scripts/evidence.sh` of the skill
   `claim-challenger`: masking, labels, and that only captures of the browser
   are copied. `bin/validate.sh` runs it.
@@ -359,6 +366,7 @@ following `docs/README.md` (from `plugins/tc96/docs/README.md`).
 | Check this machine                        | `bin/doctor.sh`                   | under 10 s       |
 | Check consumers and that the plugin loads | `tests/smoke.sh --plugin`         | under 15 s       |
 | Prove the type-check layers of the hooks  | `tests/hooks.sh`                  | under 10 s       |
+| Prove the check recorder                  | `tests/check-record.sh`           | under 10 s       |
 | Prove the evidence script                 | `tests/evidence.sh`               | under 5 s        |
 | Prove the browser script (needs Chrome)   | `tests/browser.sh`                | under 20 s       |
 | Prove the render probe (needs Chrome)     | `tests/render-probe.sh`           | under 20 s       |

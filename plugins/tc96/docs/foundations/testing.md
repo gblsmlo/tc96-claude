@@ -1,8 +1,8 @@
 ---
 title: Testing
 kind: foundation
-version: 1.1.0
-description: "What each test level proves, how to pick the lowest level that proves a rule, doubles, flaky tests, scoped local runs and the full suite in CI: the TEST-* rules, tool-agnostic."
+version: 1.2.0
+description: "What each test level proves, how to pick the lowest level that proves a rule, doubles, flaky tests, scoped local runs, recorded results that are reused and the full suite in CI: the TEST-* rules, tool-agnostic."
 origin: tc96-claude
 local-changes: []
 defines: TEST
@@ -75,6 +75,24 @@ Where each level lives in a project, its commands and its registries:
   - names in one line the files it left to CI;
   - exits 0 when nothing in a workspace changed, and non-zero when a check
     fails.
+- **`TEST-11` A check that passed is not run again on the same code.** A
+  local step of an agent (a task, the end of a build, a judge, the stop hook,
+  the check before a pull request) runs its command through a recorder, a
+  script that runs the command and writes a record: the command, the folder it
+  ran in, the state of the code, the exit code, the time, the counts and the
+  path of the output. The state of the code is every tracked and untracked
+  file that is not ignored, uncommitted ones included, the run log of a
+  delivery aside. A record is reused only when it is a pass, the state of the
+  code is the same and it holds the same command in the same folder: a
+  narrower command never stands for a wider one, and a failed run is never
+  reused. Anything else runs again. A record is written only by the recorder,
+  never by hand, so whoever reads it reads what a command produced. In the
+  tc96 plugin the recorder is `hooks/check-record.py`.
+- **`TEST-12` Without the CI gate, the full suite runs once locally before
+  the merge.** The local scope of `TEST-08` and the reuse of `TEST-11` rest on
+  `TEST-09`. When CI does not run for a project or for a pull request (no
+  workflow, checks that never start), the full suite runs once on the final
+  code before the merge, and the pull request says that it replaced CI.
 
 ## 3. Choosing a level
 
@@ -96,8 +114,22 @@ Does it need the whole system, through the UI?        → end-to-end
 | Retrying a failing test in CI until it passes | quarantine it (`TEST-06`) |
 | Running the full suite on every local edit, or before a pull request | the scope that changed (`TEST-08`) |
 | Each local step with its own idea of what changed | one command (`TEST-10`) |
+| Each stage of a delivery running the same suite on the same code | one recorded run, reused (`TEST-11`) |
+| A result copied into a log by hand | the record the recorder wrote (`TEST-11`) |
 
 ## 5. History
+
+### 1.2.0
+
+`TEST-11`: a check that passed is recorded by a script and reused while the
+code and the command are the same. `TEST-12`: when CI does not run, the full
+suite runs once locally before the merge.
+
+#### What a project must change
+
+1. Nothing in code. An agent of the tc96 plugin runs its checks through the
+   recorder by itself.
+2. A project whose CI is off: expect one full local run before each merge.
 
 ### 1.1.0
 
