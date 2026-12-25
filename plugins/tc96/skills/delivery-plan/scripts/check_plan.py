@@ -7,6 +7,7 @@ from pathlib import Path
 
 TASK_COLUMNS = ["ID", "Task", "Serves", "Write paths", "Waits for", "Done when"]
 NONE = {"", "-", "—", "none", "n/a"}
+END_OF_BUILD_RUNS = ("test:changed", "bdd:ui", "playwright test")
 failures = []
 
 
@@ -150,6 +151,9 @@ def check_tasks(tasks_md, tasks, ac_ids):
             fail(tasks_md, t["line"], "PLAN-06", f"task {tid} has no write paths")
         if "`" not in t["done"] or not t["done"].replace("`", "").strip():
             fail(tasks_md, t["line"], "PLAN-06", f"task {tid} has no command in Done when")
+        for run in END_OF_BUILD_RUNS:
+            if run in t["done"]:
+                fail(tasks_md, t["line"], "PLAN-06", f"task {tid} runs `{run}` in Done when; it runs once at the end of the build")
     for ac in ac_ids:
         if ac not in served:
             fail(tasks_md, 1, "PLAN-02", f"{ac} is served by no task")
