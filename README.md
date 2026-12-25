@@ -67,6 +67,7 @@ tc96-claude/
 ├── tests/
 │   ├── smoke.sh                  # installs each consumer project and checks it
 │   ├── hooks.sh                  # proves the file and scope type-check layers of the hooks (TOOL-12)
+│   ├── push-guard.sh             # proves the push guard: default branch, forced push, --admin (GH-10, GH-13, GH-07)
 │   ├── check-record.sh           # proves the check recorder: when a recorded pass is reused (TEST-11)
 │   ├── evidence.sh               # proves the evidence script of the claim-challenger skill
 │   ├── browser.sh                # proves the browser script of the browser-inspector skill
@@ -220,7 +221,8 @@ Path: `templates/`
 - `AGENTS.md` is the project's rule file; `CLAUDE.md` only imports it, so
   every agent reads the same rules.
 - `.claude/settings.json` denies reading and writing `.env` files from the
-  start, except `.env.example` and `.env.local`. Its patterns name every other
+  start, except `.env.example` and `.env.local`, and denies a forced push and
+  a merge with `--admin` (`GH-13`, `GH-07`). Its `.env` patterns name every other
   first letter because a deny rule has no exception: `!` and `[^x]` do not
   negate, and matching ignores case, so `A-Z` would block both files again.
 - `base/` holds what every project gets as is. A file that differs by kind
@@ -286,6 +288,12 @@ Path: `tests/`
   pre-push and CI steps are not under test here.
   `bin/validate.sh` runs it; without a Bun that has `bun check`, it skips and
   says so.
+- `tests/push-guard.sh` proves `hooks/block-push-default.py` on a git
+  repository in a temporary folder: a push to the default branch by name, with
+  no refspec or through the branch's configuration, a forced push and a merge
+  with `--admin` are denied; a feature branch and `--force-with-lease` pass;
+  `hooks.json` wires the one copy of the script for every session.
+  `bin/validate.sh` runs it.
 - `tests/check-record.sh` proves `hooks/check-record.py` (`TEST-11`) on a
   git repository in a temporary folder: a recorded pass is reused on the same
   code, and refused after a one-line change, a failing run, a wider command or
@@ -367,6 +375,7 @@ following `docs/README.md` (from `plugins/tc96/docs/README.md`).
 | Check this machine                        | `bin/doctor.sh`                   | under 10 s       |
 | Check consumers and that the plugin loads | `tests/smoke.sh --plugin`         | under 15 s       |
 | Prove the type-check layers of the hooks  | `tests/hooks.sh`                  | under 10 s       |
+| Prove the push guard                      | `tests/push-guard.sh`             | under 5 s        |
 | Prove the check recorder                  | `tests/check-record.sh`           | under 10 s       |
 | Prove the evidence script                 | `tests/evidence.sh`               | under 5 s        |
 | Prove the browser script (needs Chrome)   | `tests/browser.sh`                | under 20 s       |

@@ -221,6 +221,10 @@ check_hooks() {
   "$REPO_DIR/tests/hooks.sh" || fail "type-check layers of the hooks (tests/hooks.sh)"
 }
 
+check_push_guard() {
+  "$REPO_DIR/tests/push-guard.sh" || fail "push guard (tests/push-guard.sh)"
+}
+
 check_check_record() {
   "$REPO_DIR/tests/check-record.sh" || fail "check recorder (tests/check-record.sh)"
 }
@@ -266,6 +270,7 @@ check_templates_index
 check_consumers
 check_audit
 check_hooks
+check_push_guard
 check_check_record
 check_evidence
 check_browser

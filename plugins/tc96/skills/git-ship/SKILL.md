@@ -1,7 +1,7 @@
 ---
 name: git-ship
 description: 'Commits the pending work as Conventional Commits and opens its pull request, with text written for a human or an agent reader (--for) and its issue closed; optionally merges: --auto-approve turns on auto-merge when CI passes, --merge merges at once. Never pushes to the default branch. Use when someone asks to commit, ship, push or open a PR for finished work, or to merge or clean up the PR it opened. Not for fixing a failing check or a conflict (it returns the output) or for other gh work such as releases and retargeting (gh-rules.md).'
-version: 1.3.0
+version: 1.4.0
 defines: [CC, GH]
 rules:
   - TOOL@^1
@@ -44,11 +44,6 @@ hooks:
           if: "Bash(git *commit*)"
           command: 'bash -c ''for d in "${CLAUDE_SKILL_DIR:-/nonexistent}/scripts" "$CLAUDE_PROJECT_DIR/.claude/skills/git-ship/scripts" "${CLAUDE_PLUGIN_ROOT:-/nonexistent}/skills/git-ship/scripts"; do [ -f "$d/git-commit-check.py" ] && exec python3 -I "$d/git-commit-check.py"; done; exit 0'''
           timeout: 30
-          onFailure: block
-        - type: command
-          if: "Bash(git *push*)"
-          command: 'bash -c ''for d in "${CLAUDE_SKILL_DIR:-/nonexistent}/scripts" "$CLAUDE_PROJECT_DIR/.claude/skills/git-ship/scripts" "${CLAUDE_PLUGIN_ROOT:-/nonexistent}/skills/git-ship/scripts"; do [ -f "$d/block-push-default.py" ] && exec python3 -I "$d/block-push-default.py"; done; echo "block-push-default.py not found" >&2; exit 2'''
-          timeout: 15
           onFailure: block
         - type: command
           if: "Bash(gh pr *)"
@@ -113,8 +108,9 @@ $ARGUMENTS
 
 - `allowed-tools` above is the list of commands this skill runs unasked; it
   allows every `git` command.
-- The `block-push-default.py` hook denies any push to the default branch (`GH-10`).
-- `.claude/settings.json` denies the rest: force, `--admin`.
+- The `block-push-default.py` hook of the plugin denies, in every session: a push to the
+  default branch (`GH-10`), a forced push (`GH-13`) and a merge with `--admin` (`GH-07`).
+  A project made from the templates also denies the last two in `.claude/settings.json`.
 - No attribution line in a commit or a PR: `git-commit-check.py` and `block-pr-attribution.py` deny it (`CC-11`).
 - Never `--no-verify`, `git add -A`, `git add .`, `.env*` or keys.
 - Never change product code: a failing check or conflict goes back.
