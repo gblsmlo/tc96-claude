@@ -37,6 +37,7 @@ tc96-claude/
 │       ├── .mcp.json             # MCP servers the plugin starts
 │       ├── docs/                 # the origin of every foundation and stack guide (KNOW-12)
 │       ├── evals/                # cases for claude plugin eval
+│       ├── bench-evals/          # bench cases; solo-* run as a fullstack-solo session with run-solo.sh
 │       └── README.md
 ├── home/                         # linked into ~/.claude
 │   ├── CLAUDE.md                 # rules for every project
@@ -373,5 +374,6 @@ following `docs/README.md` (from `plugins/tc96/docs/README.md`).
 | Rebuild the committed consumers           | `tests/smoke.sh --update`         | under 5 s        |
 | Check the project audit on known trees    | `tests/audit.sh`                  | under 5 s        |
 | Run skill evals                           | `claude plugin eval plugins/tc96` | depends on cases |
+| Run one `fullstack-solo` bench case (a paid session) | `plugins/tc96/bench-evals/run-solo.sh <case>` | about 8 min |
 
 History: [`CHANGELOG.md`](CHANGELOG.md).
