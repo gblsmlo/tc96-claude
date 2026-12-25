@@ -22,7 +22,7 @@ prompt=$(awk 'f == 2 && NF { p = 1 } f == 2 && p && !NF { exit } f == 2 && p { p
 turn() {  # number, message, resume arguments...
   local n=$1 message=$2; shift 2
   (cd "$proj" && claude -p "$message" "$@" --agent tc96:fullstack-solo --plugin-dir "$plugin" --allowedTools "$tools" --output-format json > "$res/turn$n.json" 2> "$res/turn$n.err")
-  jq -r '"turn '"$n"': \(.duration_ms / 60000 | . * 10 | round / 10) min, $\(.total_cost_usd * 100 | round / 100), \(.num_turns) steps"' "$res/turn$n.json"
+  jq -r '"turn '"$n"': \(.duration_ms / 60000 | . * 10 | round / 10) min, $\(.total_cost_usd * 100 | round / 100) so far, \(.num_turns) steps"' "$res/turn$n.json"
 }
 turn 1 "$prompt"
 session=$(jq -r '.session_id' "$res/turn1.json")
@@ -31,9 +31,10 @@ while [ -f "$case_dir/turns/$n.md" ]; do
   turn "$n" "$(cat "$case_dir/turns/$n.md")" --resume "$session"
   n=$((n + 1))
 done
-jq -s -r '"total: \(map(.duration_ms) | add / 60000 | . * 10 | round / 10) min, $\(map(.total_cost_usd) | add * 100 | round / 100)"' "$res"/turn*.json
+# A resumed session reports its cost so far, so the last turn holds the total.
+jq -s -r '"total: \(map(.duration_ms) | add / 60000 | . * 10 | round / 10) min, $\(map(.total_cost_usd) | max * 100 | round / 100)"' "$res"/turn*.json
 if [ -d "$res/memory-before" ] && ! diff -rq "$res/memory-before" "$memory" > "$res/memory.diff"; then
-  echo "the run changed the agent's memory, review it (copy from before the run: $res/memory-before):"
+  echo "the agent's memory changed during the run (another session may have written it), review it (copy from before the run: $res/memory-before):"
   sed 's/^/  /' "$res/memory.diff"
 fi
 echo "project: $proj"
