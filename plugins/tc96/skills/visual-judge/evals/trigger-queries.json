@@ -1,0 +1,16 @@
+[
+  { "query": "validate the UI of the settings page I just changed, it runs on localhost:3000", "should_trigger": true },
+  { "query": "does the new header look right on mobile? check it before I open the PR", "should_trigger": true },
+  { "query": "did the spacing fix on the orders table work? look at the screen, not the code", "should_trigger": true },
+  { "query": "compare the checkout page before and after my change and tell me if anything else moved", "should_trigger": true },
+  { "query": "check visually that the empty and error states of /invoices are right", "should_trigger": true },
+  { "query": "valida visualmente a tela de perfil, o botão tinha que ficar alinhado à direita", "should_trigger": true },
+  { "query": "the new card should match the existing one on /products, confirm that it does", "should_trigger": true },
+  { "query": "take a screenshot of the settings page on localhost", "should_trigger": false },
+  { "query": "what shows up in the console when I open http://localhost:3000/orders?", "should_trigger": false },
+  { "query": "the modal opens behind the sidebar, find out why", "should_trigger": false },
+  { "query": "review the components in this PR", "should_trigger": false },
+  { "query": "add a loading story for the Button", "should_trigger": false },
+  { "query": "write a Playwright test for the login screen", "should_trigger": false },
+  { "query": "make the dashboard look better", "should_trigger": false }
+]
