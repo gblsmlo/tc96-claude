@@ -1,17 +1,26 @@
 ---
 title: Testing
 kind: foundation
-version: 1.0.0
-description: "What each test level proves, how to pick the lowest level that proves a rule, doubles, flaky tests, scoped local runs and the full suite in CI: the TEST-* rules, tool-agnostic."
+version: 1.2.0
+description: "What each test level proves, how to pick the lowest level that proves a rule, doubles, flaky tests, scoped local runs, recorded results that are reused and the full suite in CI: the TEST-* rules, tool-agnostic."
 origin: tc96-claude
 local-changes: []
 defines: TEST
+rules: [CI, TOOL]
 ---
 # Testing
 
 Where each level lives in a project, its commands and its registries:
 `TESTING.md`. How a tool writes and runs them:
 `stack/`.
+
+## Contents
+
+1. Levels
+2. Rules (`TEST-*`)
+3. Choosing a level
+4. Antipatterns
+5. History
 
 ## 1. Levels
 
@@ -45,11 +54,45 @@ Where each level lives in a project, its commands and its registries:
   until green. Quarantine is a registry row with a deadline to fix or delete.
 - **`TEST-07` Tests are independent.** No order, no shared state, no
   dependence on the clock or the network unless the test controls them.
-- **`TEST-08` Locally, run the scope that changed; in CI, the full suite.** A
-  scope is the folder edited and its declared dependents. A change to a
-  config file or a shared package widens the scope and says so.
+- **`TEST-08` Locally, run the scope that changed; CI runs the rest.** The
+  local scope is the changed workspaces and the workspaces that declare one of
+  them directly; in a project of one package, the folders edited. Indirect
+  dependents are CI's (`CI-03`). A change outside every workspace (the
+  lockfile, a root config) never widens the local scope: the run names those
+  files as left to CI. The full suite is not a step before the pull request;
+  a person may ask for it. While editing, a smaller run (the folder edited)
+  is enough.
 - **`TEST-09` Every level runs in the CI gate** and blocks a merge on failure,
   except load, which runs on a schedule.
+- **`TEST-10` One command holds the local scope.** `test:changed`, a script of
+  the root `package.json`, runs the type check and the tests of the scope of
+  `TEST-08`; when a project declares it, every local step (a git hook, an
+  agent's stop hook, the check before a pull request) calls it and computes no
+  scope of its own (`TOOL-02`). The script:
+  - compares with the merge base with the default branch, uncommitted and
+    untracked files included, and fails when it finds no merge base: an
+    unknown scope is not a pass;
+  - names in one line the files it left to CI;
+  - exits 0 when nothing in a workspace changed, and non-zero when a check
+    fails.
+- **`TEST-11` A check that passed is not run again on the same code.** A
+  local step of an agent (a task, the end of a build, a judge, the stop hook,
+  the check before a pull request) runs its command through a recorder, a
+  script that runs the command and writes a record: the command, the folder it
+  ran in, the state of the code, the exit code, the time, the counts and the
+  path of the output. The state of the code is every tracked and untracked
+  file that is not ignored, uncommitted ones included, the run log of a
+  delivery aside. A record is reused only when it is a pass, the state of the
+  code is the same and it holds the same command in the same folder: a
+  narrower command never stands for a wider one, and a failed run is never
+  reused. Anything else runs again. A record is written only by the recorder,
+  never by hand, so whoever reads it reads what a command produced. In the
+  tc96 plugin the recorder is `hooks/check-record.py`.
+- **`TEST-12` Without the CI gate, the full suite runs once locally before
+  the merge.** The local scope of `TEST-08` and the reuse of `TEST-11` rest on
+  `TEST-09`. When CI does not run for a project or for a pull request (no
+  workflow, checks that never start), the full suite runs once on the final
+  code before the merge, and the pull request says that it replaced CI.
 
 ## 3. Choosing a level
 
@@ -69,4 +112,40 @@ Does it need the whole system, through the UI?        → end-to-end
 | Mocking the module under test | test the real module; double only its outside edge |
 | Snapshot of a whole page as the only assertion | assert the outcome a person sees |
 | Retrying a failing test in CI until it passes | quarantine it (`TEST-06`) |
-| Running the full suite on every local edit | the scope that changed (`TEST-08`) |
+| Running the full suite on every local edit, or before a pull request | the scope that changed (`TEST-08`) |
+| Each local step with its own idea of what changed | one command (`TEST-10`) |
+| Each stage of a delivery running the same suite on the same code | one recorded run, reused (`TEST-11`) |
+| A result copied into a log by hand | the record the recorder wrote (`TEST-11`) |
+
+## 5. History
+
+### 1.2.0
+
+`TEST-11`: a check that passed is recorded by a script and reused while the
+code and the command are the same. `TEST-12`: when CI does not run, the full
+suite runs once locally before the merge.
+
+#### What a project must change
+
+1. Nothing in code. An agent of the tc96 plugin runs its checks through the
+   recorder by itself.
+2. A project whose CI is off: expect one full local run before each merge.
+
+### 1.1.0
+
+`TEST-08`: the local scope stops at the direct dependents, and a change
+outside every workspace no longer widens it; CI runs both. `TEST-10`: one
+command, `test:changed`, holds that scope for every local step.
+
+#### What a project must change
+
+1. Declare `test:changed` in the root `package.json` as `TEST-10` says, and
+   call it from the pre-push hook. A project without it keeps its scoped
+   commands.
+2. Check that CI runs the indirect dependents, and everything on a change of
+   the lockfile or a root config (`CI-03`): no local step does any more.
+3. Remove the full suite from the steps before a pull request.
+
+### 1.0.0
+
+First version.

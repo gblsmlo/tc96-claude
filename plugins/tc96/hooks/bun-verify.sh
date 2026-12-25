@@ -2,8 +2,8 @@
 # Stop hook, the scope layer of the task-end point: before Claude finishes, type check and test
 # the changed packages and their direct dependents in a Bun + TypeScript project.
 # Rules: TOOL-12 (the scope layer of type checking), TEST-08 (the local scope), TEST-10 (the
-# project's own command for it), TOOL-02 (the project's scripts), TOOL-10 (silent when it passes,
-# the command to rerun when it fails).
+# project's own command for it), TEST-11 (a recorded pass on the same code is reused), TOOL-02
+# (the project's scripts), TOOL-10 (silent when it passes, the command to rerun when it fails).
 #
 #   - The project is the root of the git repository holding the session's folder, or that
 #     folder when it is not in a repository or the root has no package.json.
@@ -11,8 +11,12 @@
 #     bun-format.sh); no package.json in the project; not a Bun project (no bun.lock,
 #     bun.lockb or bunfig.toml); no bun; no TypeScript file; or the code and config unchanged
 #     since the last pass.
-#   - A root package.json with a `test:changed` script -> that script, once, from the root; the
-#     scope is the script's. Without it, the next three points.
+#   - Silent exit while a delivery is open in this worktree (check-record.py delivery open) and
+#     its last commit is not pushed: the delivery runs its own checks at each task and at the end
+#     of the build. Once it is pushed or closed, this hook checks the code like any other session.
+#   - A root package.json with a `test:changed` script -> that script, once, from the root,
+#     through check-record.py: a pass recorded on the same code is reused. The scope is the
+#     script's. Without it, the next three points.
 #   - Workspace monorepo -> the packages the branch touched (diff against the merge base with
 #     origin/HEAD, or, without origin/HEAD, against the commit of the session's first edit;
 #     plus untracked files) and every workspace package whose package.json declares one of them
@@ -55,6 +59,9 @@ mark="$state_dir/edited-$(printf '%s' "$session" | sha | cut -c1-32)"
 [ -f package.json ] || { log "skip: no package.json in $cwd"; exit 0; }
 [ -e bun.lock ] || [ -e bun.lockb ] || [ -e bunfig.toml ] || { log "skip: not a Bun project"; exit 0; }
 command -v bun >/dev/null 2>&1 || { log "skip: no bun"; exit 0; }
+record="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/check-record.py"
+command -v python3 >/dev/null 2>&1 || record=""
+if [ -n "$record" ] && why=$(python3 -I "$record" delivery deferring 2>/dev/null); then log "skip: $why"; exit 0; fi
 
 prune=(-not -path '*/node_modules/*' -not -path './.git/*' -not -path './.claude/*')
 [ -n "$(find . -type f \( -name '*.ts' -o -name '*.tsx' -o -name '*.mts' -o -name '*.cts' \) "${prune[@]}" 2>/dev/null | head -1)" ] ||
@@ -156,7 +163,8 @@ excerpt() {
 
 tsc_ok=1; test_ok=1; tsc_out=""; test_out=""
 if [ "$delegated" = 1 ]; then
-  out=$(to 840 bun run test:changed </dev/null 2>&1); status=$?
+  if [ -n "$record" ]; then out=$(python3 -I "$record" --timeout 840 -- bun run test:changed </dev/null 2>&1); status=$?
+  else out=$(to 840 bun run test:changed </dev/null 2>&1); status=$?; fi
   if [ "$status" != 0 ]; then
     tsc_ok=0; test_ok=0
     test_out="\$ bun run test:changed"$'\n'"$(printf '%s\n' "$out" | excerpt)"$'\n'

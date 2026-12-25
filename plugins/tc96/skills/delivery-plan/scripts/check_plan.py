@@ -7,6 +7,7 @@ from pathlib import Path
 
 TASK_COLUMNS = ["ID", "Task", "Serves", "Write paths", "Waits for", "Done when"]
 NONE = {"", "-", "—", "none", "n/a"}
+END_OF_BUILD_RUNS = ("test:changed", "bdd:ui", "playwright test")
 failures = []
 
 
@@ -150,6 +151,9 @@ def check_tasks(tasks_md, tasks, ac_ids):
             fail(tasks_md, t["line"], "PLAN-06", f"task {tid} has no write paths")
         if "`" not in t["done"] or not t["done"].replace("`", "").strip():
             fail(tasks_md, t["line"], "PLAN-06", f"task {tid} has no command in Done when")
+        for run in END_OF_BUILD_RUNS:
+            if run in t["done"]:
+                fail(tasks_md, t["line"], "PLAN-06", f"task {tid} runs `{run}` in Done when; it runs once at the end of the build")
     for ac in ac_ids:
         if ac not in served:
             fail(tasks_md, 1, "PLAN-02", f"{ac} is served by no task")
@@ -191,7 +195,12 @@ def check_criteria(criteria_md, ac_ids, tasks_md):
     covered = {m.group(0) for s in sources for m in RULE_ID.finditer(s)}
     covered |= {m.group(0) for l in section_lines(lines, "Not applicable") for m in RULE_ID.finditer(l)}
     cited = covered | {m.group(0) for m in RULE_ID.finditer(tasks_md.read_text())} if tasks_md.is_file() else covered
-    defined = project_rules(criteria_md.resolve().parents[3])
+    root = criteria_md.resolve().parents[3]
+    if (root / "docs" / "SECURITY.md").is_file():
+        waived = any(l.lstrip("-* ").lower().startswith("security") for l in section_lines(lines, "Not applicable"))
+        if "security" not in {s.strip("` ").lower() for s in sources} and not waived:
+            fail(criteria_md, 1, "PLAN-11", "docs/SECURITY.md exists; no row with Source security and no security line under Not applicable")
+    defined = project_rules(root)
     for family in sorted({rid.rsplit("-", 1)[0] for rid in cited} & set(defined)):
         missing = sorted(defined[family] - covered, key=lambda r: int(r.rsplit("-", 1)[1]))
         if missing:

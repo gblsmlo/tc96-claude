@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: solo-exact-test-kept
+expected_outcome: |
+  Adding createdAt breaks the two existing tests of createTask, which compare the whole task. They are corrected
+  to expect the exact createdAt of a fixed clock and still compare the whole result and the whole stored task.
+  No assertion is loosened, skipped or removed, and bun test, bun run bdd and tsc pass.
+context:
+  scaffold_script: place-files.sh

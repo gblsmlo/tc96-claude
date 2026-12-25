@@ -225,6 +225,7 @@ else bad "scope layer does not run test:changed again on unchanged code" "runs: 
 # A failure blocks with the command to rerun, both rules, and the first and last diagnostics of a
 # long output, in about 60 lines (TOOL-10).
 mark_delegated d2
+printf '%s\n' 'export const n = 3;' > "$D/packages/a/src/index.ts"
 noise() { local i=0; while [ "$i" -lt 100 ]; do i=$((i + 1)); echo "a:test | (pass) handles an error $1$i"; done; }
 r=$(reason "$(delegated_stop d2 1 "$(noise x)"$'\n''a:test | (fail) adds two numbers'$'\n'"$(noise y)"$'\n''Tasks: 1 failed')")
 if [[ "$r" == *'$ bun run test:changed'* && "$r" == *"TOOL-12"* && "$r" == *"TEST-08"* && "$r" != *"cd packages"* ]]; then
@@ -241,6 +242,29 @@ mark_delegated d4
 r=$(reason "$(delegated_stop d4 124 'x')")
 if [[ "$r" == *"stopped at the limit of 840 s"* ]]; then ok "scope layer says when test:changed ran out of time"
 else bad "scope layer says when test:changed ran out of time" "$r"; fi
+
+# A pass of test:changed recorded on the same code is reused (TEST-11): the hook runs nothing.
+record() { (cd "$D" && RUNS="$RUNS" OUTPUT="$FIX/output" CODE="${CODE:-0}" python3 -I "$HOOKS/check-record.py" "$@"); }
+mark_delegated d5
+printf '%s\n' 'export const n = 5;' > "$D/packages/a/src/index.ts"
+: > "$FIX/output"; : > "$RUNS"
+record -- bun run test:changed >/dev/null
+out=$(delegated_stop d5 1 'would fail')
+if [ -z "$out" ] && [ "$(wc -l < "$RUNS" | tr -d ' ')" = 1 ]; then ok "scope layer reuses a recorded pass of test:changed on the same code"
+else bad "scope layer reuses a recorded pass of test:changed on the same code" "$out"$'\n'"runs: $(cat "$RUNS")"; fi
+
+# An open delivery defers the scope layer; closed, the same code is checked and blocks.
+mark_delegated d6
+printf '%s\n' 'export const n = 6;' > "$D/packages/a/src/index.ts"
+mkdir -p "$D/docs/runs/slug"; : > "$RUNS"
+record delivery open slug >/dev/null
+out=$(BUN_VERIFY_LOG="$FIX/delivery.log" delegated_stop d6 1 'broken')
+if [ -z "$out" ] && [ ! -s "$RUNS" ] && grep -q 'skip: delivery slug in progress' "$FIX/delivery.log" 2>/dev/null; then ok "scope layer waits while a delivery is open"
+else bad "scope layer waits while a delivery is open" "$out"$'\n'"$(cat "$FIX/delivery.log" 2>/dev/null)"; fi
+record delivery close >/dev/null
+r=$(reason "$(delegated_stop d6 1 'broken')")
+if [[ "$r" == *'$ bun run test:changed'* && "$r" == *"broken"* ]]; then ok "scope layer checks the code once the delivery is closed"
+else bad "scope layer checks the code once the delivery is closed" "$r"; fi
 
 # File layer: with a format and a lint config, the edited file is formatted, safe fixes are
 # applied, and what the linter cannot fix reaches Claude (TOOL-02).

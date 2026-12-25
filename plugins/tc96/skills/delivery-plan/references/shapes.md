@@ -23,7 +23,7 @@ Contract: <sha>
 - Serves: ids `<spec file name without .md>:AC-<n>`, comma separated.
 - Write paths: files or globs, comma separated; `(new)` after a new file.
 - Waits for: task ids, comma separated, or `—`.
-- Done when: one command in backticks and the result it shows.
+- Done when: one command in backticks and the result it shows; the command names the test files of the task and the type check (`PLAN-06`).
 
 ## decisions.md
 
@@ -51,13 +51,15 @@ Contract: <sha>
 | ID | Row | Source | How checked |
 |---|---|---|---|
 | C-1 | <sentence that can be false> | <spec-stem>:AC-1 | <command, or file and what to read> |
+| C-2 | <who may do it, or what is kept out of the answer and the log> | security | <the test that refuses, and the row of `docs/SECURITY.md` § Permissions> |
 
 ## Not applicable
 
 - `DF-01`, `DF-02` — <why the tasks do not touch them, with the source>
+- security — <why the delivery touches no permission, personal data, secret or outside input>
 ```
 
-Source holds one of: `<spec-stem>:AC-n`, `D-n`, `A-n`, a project-doc rule ID, or `placement`.
+Source holds one of: `<spec-stem>:AC-n`, `D-n`, `A-n`, a project-doc rule ID, `security` (`PLAN-11`), or `placement`.
 A rule family cited anywhere in `criteria.md` or `tasks.md` is settled whole: each of its IDs is a row's Source or is listed under Not applicable.
 How checked, for a `<spec-stem>:AC-n` row: `bun run bdd --tags "@spec-<spec-stem> and @AC-n"` passes.
 
@@ -74,6 +76,7 @@ Suggested requirements: <n>
 Deviations from search.md: <request word vs code word, or none>
 Interface per screen:
 - <screen> — copies <existing screen file>   |   <screen> — no example: question below
+Security: <topic — what the delivery does to it, one per topic touched | none — why>
 Decisions: <D-n one line each>
 Tasks: <count>
 Questions:
