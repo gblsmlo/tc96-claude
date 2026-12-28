@@ -77,6 +77,25 @@ const router = createRouter({
 })
 createRoot(document.getElementById('root')).render(<RouterProvider router={router} />)
 JSX
+# No TanStack Router: a click draws a large side menu at once, and the content comes later or is smaller.
+cat >"$FIX/app/other.html" <<'HTML'
+<!doctype html><html lang="en"><title>Other</title>
+<nav><a href="/slow">Slow</a> <a href="/quick">Quick</a></nav>
+<aside><p id="menu">Menu</p></aside><div id="tree">Tree</div><main><h1>Start</h1></main>
+<script>
+const main = document.querySelector('main')
+document.querySelector('nav').onclick = (event) => {
+  event.preventDefault()
+  const path = event.target.getAttribute('href')
+  history.pushState(null, '', path)
+  document.getElementById('menu').outerHTML = `<p id="menu" style="font-size: ${path === '/slow' ? 48 : 20}px">The menu of ${path} has these items to open</p>`
+  document.getElementById('tree').innerHTML = `<p style="font-size: ${path === '/slow' ? 44 : 20}px">The tree of ${path} is a plain block with no role</p>`
+  if (path === '/quick') { main.innerHTML = '<p style="font-size: 40px">The quick page shows its text at once, larger than the menu.</p>'; return }
+  main.innerHTML = '<div class="animate-pulse" style="height: 40px; background: #ddd"></div>'
+  setTimeout(() => { main.innerHTML = '<p>The list is here.</p>' }, 2500)
+}
+</script>
+HTML
 cat >"$FIX/app/server.js" <<'JS'
 const server = Bun.serve({
   hostname: '127.0.0.1',
@@ -88,6 +107,7 @@ const server = Bun.serve({
       return new Response('done')
     }
     const file = Bun.file(`dist${pathname}`)
+    if (pathname === '/other') return new Response(Bun.file('other.html'))
     if (pathname === '/report') return new Response(Bun.file('dist/report.html'), { headers: { 'content-type': 'text/html' } })
     if (pathname.endsWith('.js') && (await file.exists())) return new Response(file)
     const script = pathname === '/plain' ? '' : '<script type="module" src="/main.js"></script>'
@@ -189,6 +209,28 @@ has "removing the widget gives the router back" "$out" '[true,"function"]'
 a load 1 "$URL/plain" >/dev/null
 sleep 1.5
 has "a page with no router says so" "$(a routes 1)" "router: none found"
+
+a load 1 "$URL/other" >/dev/null
+sleep 1.5
+out=$(a go 1 /slow)
+[ -n "${SHOW:-}" ] && printf '%s\n' "$out"
+has "the menu is never the content, with another router" "$out" "content not measured"
+wait_s=$(printf '%s\n' "$out" | sed -n 's/.*loading marks on the screen until \([0-9]\)\.[0-9]* s.*/\1/p')
+if [ "$wait_s" = 2 ] || [ "$wait_s" = 3 ]; then ok "a skeleton is waited for and timed"; else bad "a skeleton is waited for and timed" "$out"; fi
+out=$(a go 1 /quick)
+[ -n "${SHOW:-}" ] && printf '%s\n' "$out"
+has "the content is still measured with another router" "$out" " on main > p;"
+lacks "a page with no skeleton has no loading time" "$out" "loading marks"
+a report 1 other >/dev/null
+out=$(printf '{"title":"T","language":"en","conditions":"c","pages":[{"name":"app","loads":["other"],"use":["other"]}],"findings":[]}' | a result other-audit)
+has "an audit with a loading time is saved" "$out" "saved: "
+out=$(python3 -I -c 'import json, sys; print(*[row["name"] for row in json.load(open(sys.argv[1]))["pages"][0]["routes"]])' "$XDG_STATE_HOME/tc96/audits/other-audit/result.json" 2>&1)
+has "a route that kept loading comes before a quick one" "$out" "/slow /quick"
+a page other-audit >/dev/null
+
+cp "$XDG_STATE_HOME/tc96/audits/other-audit/index.html" "$FIX/app/dist/report.html"
+a navigate_page 1 --url "$URL/report" >/dev/null
+has "the page shows the loading time" "$(a take_snapshot 1)" "loading until"
 
 cp "$XDG_STATE_HOME/tc96/audits/pass-audit/index.html" "$FIX/app/dist/report.html"
 a navigate_page 1 --url "$URL/report" >/dev/null

@@ -63,12 +63,21 @@ def visits_of(reports):
     return visits
 
 
+def wait_of(change):
+    """From the click to the end of the wait: the content, or the last loading mark when it left later. None when neither was seen."""
+    loading = change.get("loading")
+    if loading and loading["until"] is None:
+        return float("inf")
+    known = [value for value in (change["content"], loading and loading["until"]) if value is not None]
+    return max(known) if known else None
+
+
 def by_route(use, repeats):
-    """One row per route: the visit in the middle by time to content. Repeats begin with an empty cache, so a route that has them ignores its other visits."""
+    """One row per route: the visit in the middle by its wait. Repeats begin with an empty cache, so a route that has them ignores its other visits."""
     visits = {**visits_of(use), **visits_of(repeats)}
     routes = {}
     for name, rows in visits.items():
-        measured = sorted((row for row in rows if row["change"]["content"] is not None), key=lambda row: row["change"]["content"])
+        measured = sorted((row for row in rows if wait_of(row["change"]) is not None), key=lambda row: wait_of(row["change"]))
         middle = measured[len(measured) // 2] if measured else rows[-1]
         interactions = [row["inp"] for row in rows if row["inp"] is not None]
         routes[name] = {
@@ -80,14 +89,14 @@ def by_route(use, repeats):
 
 
 def during(change):
-    end = max(change["content"] or 0, change["resolved"] or 0)
+    end = max(change["content"] or 0, change["resolved"] or 0, wait_of(change) or 0)
     return [step for step in change["steps"] if step["from"] <= end]
 
 
 def route_rows(before, after):
     old, new = by_route(*before), by_route(*after)
     rows = [{"name": name, **new.get(name, row), "before": row["content"] if name in new else None} for name, row in {**new, **old}.items()]
-    return sorted(rows, key=lambda row: (row["content"] is None, -(row["content"] or 0)))
+    return sorted(rows, key=lambda row: (wait_of(row) is None, -(wait_of(row) or 0)))
 
 
 def check_finding(number, finding):

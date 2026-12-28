@@ -96,7 +96,7 @@ const EN = {
   good: 'good', improve: 'to improve', poor: 'poor', stops: 'stops someone', none: 'not measured',
   numbers: 'The numbers', findings: 'What to fix first', noFindings: 'Nothing to fix was found.', details: 'What was measured', hand: 'Checked by hand', unknown: 'Not known',
   all: 'All', performance: 'Performance', accessibility: 'Accessibility', react: 'React', routes: 'Routes',
-  routeTimes: 'Changes of route', routeGuide: 'From the click to the main content, slowest first. The line is the 2.5 s that web.dev gives for the LCP.', visits: (n) => `${n} visits`, step: { beforeLoad: 'guard', loader: 'data', code: 'code' }, content: 'content', files: 'files', inARow: (n) => `${n} in a row`, preloaded: 'began before the click', router: 'router done in',
+  routeTimes: 'Changes of route', routeGuide: 'From the click to the main content, slowest first. The line is the 2.5 s that web.dev gives for the LCP.', visits: (n) => `${n} visits`, step: { beforeLoad: 'guard', loader: 'data', code: 'code' }, content: 'content', files: 'files', inARow: (n) => `${n} in a row`, preloaded: 'began before the click', router: 'router done in', loading: 'loading until', stillLoading: 'still loading when the reading ended',
   effect: 'Effect', where: 'Where', change: 'Change', expected: 'Expected', measured: 'Measured', rule: 'Rule', source: 'Source', hypothesis: 'hypothesis, the code was not opened', fixed: 'fixed', undone: 'tried and undone',
   range: (n, a, b) => `${n} measurements, ${a} to ${b}`, once: 'one measurement', was: (value) => `was ${value}`, window: 'window',
   lcp: 'main content on the screen', inp: 'answer to a click or key', cls: 'movement of the page', fcp: 'first thing on the screen', ttfb: 'first byte of the server', blocking: 'time stuck while loading',
@@ -110,7 +110,7 @@ const PT = {
   good: 'bom', improve: 'a melhorar', poor: 'ruim', stops: 'impede alguém', none: 'não medido',
   numbers: 'Os números', findings: 'O que corrigir primeiro', noFindings: 'Nada a corrigir foi encontrado.', details: 'O que foi medido', hand: 'Conferido à mão', unknown: 'O que não se sabe',
   all: 'Tudo', performance: 'Performance', accessibility: 'Acessibilidade', react: 'React', routes: 'Rotas',
-  routeTimes: 'Trocas de rota', routeGuide: 'Do clique até o conteúdo principal, da mais lenta para a mais rápida. O traço são os 2,5 s que o web.dev dá para o LCP.', visits: (n) => `${n} visitas`, step: { beforeLoad: 'guard', loader: 'dados', code: 'código' }, content: 'conteúdo', files: 'arquivos', inARow: (n) => `${n} em fila`, preloaded: 'começou antes do clique', router: 'roteador pronto em',
+  routeTimes: 'Trocas de rota', routeGuide: 'Do clique até o conteúdo principal, da mais lenta para a mais rápida. O traço são os 2,5 s que o web.dev dá para o LCP.', visits: (n) => `${n} visitas`, step: { beforeLoad: 'guard', loader: 'dados', code: 'código' }, content: 'conteúdo', files: 'arquivos', inARow: (n) => `${n} em fila`, preloaded: 'começou antes do clique', router: 'roteador pronto em', loading: 'carregando até', stillLoading: 'ainda carregando no fim da leitura',
   effect: 'Efeito', where: 'Onde', change: 'Mudança', expected: 'Esperado', measured: 'Medido', rule: 'Regra', source: 'Fonte', hypothesis: 'hipótese, o código não foi aberto', fixed: 'corrigido', undone: 'tentado e desfeito',
   range: (n, a, b) => `${n} medições, de ${a} a ${b}`, once: 'uma medição', was: (value) => `era ${value}`, window: 'janela',
   lcp: 'conteúdo principal na tela', inp: 'resposta a um clique ou tecla', cls: 'movimento da página', fcp: 'primeira coisa na tela', ttfb: 'primeiro byte do servidor', blocking: 'tempo travado ao carregar',
@@ -249,6 +249,7 @@ const routeCard = (route, end) => {
   const facts = [
     ...route.steps.map((step) => `${step.route} ${t.step[step.step]} ${step.to === null ? '…' : show('ms', step.to - step.from)}`),
     content === null && route.resolved !== null ? `${t.router} ${show('ms', route.resolved)}` : '',
+    route.loading ? (route.loading.until === null ? t.stillLoading : `${t.loading} ${show('lcp', route.loading.until)}`) : '',
     route.codeFiles ? `${route.codeFiles} ${t.files}, ${number(route.codeKb, 0)} kB` : '',
     route.requests ? `${number(route.requests, 0)} ${route.requests === 1 ? t.requestOne : t.requests}${route.inARow > 1 ? `, ${t.inARow(route.inARow)}` : ''}` : '',
     route.preloaded.length ? `${t.preloaded}: ${route.preloaded.join(', ')}` : '',
@@ -284,7 +285,7 @@ const report = document.getElementById('report')
 report.append(heading(2, t.numbers), ...result.pages.map((page) => make('section', 'page', heading(3, page.name), make('p', 'small soft', `${page.address} · ${t.window} ${page.viewport.replace('@1', '')}`), make('ul', 'metrics', ...Object.keys(LABELS).map((key) => metricCard(page, key))))))
 
 for (const page of result.pages.filter(({ routes }) => routes?.length)) {
-  const end = Math.max(LCP_GOOD * 1.1, ...page.routes.flatMap((route) => [route.content ?? 0, ...route.steps.map((step) => step.to ?? 0)]))
+  const end = Math.max(LCP_GOOD * 1.1, ...page.routes.flatMap((route) => [route.content ?? 0, route.loading?.until ?? 0, ...route.steps.map((step) => step.to ?? 0)]))
   report.append(heading(2, result.pages.length > 1 ? `${t.routeTimes}: ${page.name}` : t.routeTimes), make('p', 'small soft', t.routeGuide), make('div', 'panel', ...page.routes.map((route) => routeCard(route, end))))
 }
 

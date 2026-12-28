@@ -118,7 +118,7 @@
     }
   }
   // kind: how the page came to it (push, replace, traverse); empty for the address that was loaded.
-  const newRoute = (kind = '') => ({ path: location.pathname, kind, at: performance.now(), shifts: shiftWindow(), worst: 0, longTasks: 0, commits: 0, start: null, interaction: null, first: null, resolved: null, matches: [], titleBefore: document.title, title: null, focus: null, scroll: null, settled: false })
+  const newRoute = (kind = '') => ({ path: location.pathname, kind, at: performance.now(), shifts: shiftWindow(), worst: 0, longTasks: 0, commits: 0, start: null, interaction: null, first: null, resolved: null, loading: null, matches: [], titleBefore: document.title, title: null, focus: null, scroll: null, settled: false })
 
   const state = {
     lcp: null, fcp: null, firstInput: Infinity, firstTouch: null, lastInput: -Infinity, shifts: shiftWindow(), biggestShifts: [], longTasks: [],
@@ -316,10 +316,33 @@
     row.interaction = entry.interactionId
     row.first = entry.presentationTime || entry.paintTime || entry.startTime + entry.duration
   })
+  const MAIN = 'main, [role=main]'
+  // The menu marks its new item at once, and that paint can be the largest or the only one.
+  const isAroundContent = (element) => {
+    if (!element?.isConnected) return false
+    if (element.closest('nav, aside, [role=navigation], [role=complementary], [role=banner], [role=tree], [role=menu], [role=menubar]')) return true
+    const header = element.closest('header')
+    if (header && !header.closest('article') && (element.closest('a, button') || !header.closest(`${MAIN}, section`))) return true
+    return document.querySelector(MAIN) !== null && !element.closest(`${MAIN}, dialog, [role=dialog], [role=alertdialog]`)
+  }
+  // A small mark that pulses, such as a dot of status, is not a page that loads.
+  const isLoadingMark = (element) => {
+    const box = element.getBoundingClientRect()
+    return box.width >= 40 && box.height >= 8 && box.bottom > 0 && box.top < innerHeight && element.checkVisibility({ visibilityProperty: true })
+  }
+  const loadingMarks = () => [...document.querySelectorAll('[aria-busy=true], [role=progressbar]:not([aria-valuenow]), [data-slot=skeleton], [class*=skeleton i], .animate-pulse')].filter(isLoadingMark)
+  const watchLoading = (row, before = new Set(loadingMarks())) => {
+    if (row.settled || row !== route() || !window.__tc96Audit) return
+    const isLoading = loadingMarks().some((element) => !before.has(element))
+    if (isLoading) row.loading = { until: null }
+    else if (row.loading?.until === null) row.loading.until = performance.now()
+    setTimeout(watchLoading, 100, row, before)
+  }
+
   // The entry of the change itself holds only its first paint, often a menu: the content comes in these.
   observe('interaction-contentful-paint', {}, (entry) => {
     const paint = entry.largestContentfulPaint ?? entry
-    if (host && isSmallAndHidden(paint)) return
+    if ((host && isSmallAndHidden(paint)) || isAroundContent(paint.element)) return
     const kept = state.paints.get(entry.interactionId)
     if (kept && kept.size >= paint.size) return
     state.paints.set(entry.interactionId, { size: paint.size, at: paint.renderTime || paint.startTime, element: paint.element, where: describe(paint.element) })
@@ -419,6 +442,7 @@
     return {
       kind: row.kind,
       content: after(content?.at), contentWhere: content?.where ?? '', first: after(row.first), resolved: after(row.resolved),
+      loading: row.loading && { until: after(row.loading.until) },
       steps: steps.map((step) => ({ route: step.route, step: step.step, from: after(step.start), to: after(step.end) })),
       preloaded: [...new Set(early.map((step) => `${step.route} ${step.step}`))],
       codeFiles: code.length, codeKb: round(code.reduce((sum, entry) => sum + entry.decodedBodySize, 0) / 1024),
@@ -431,9 +455,9 @@
   const settle = (row) => {
     if (row.settled || !window.__tc96Audit) return
     const now = performance.now()
-    const latest = Math.max(row.at, state.paints.get(row.interaction)?.at ?? 0, ...resourcesBetween(row.at, Infinity).map((entry) => entry.responseEnd))
+    const latest = Math.max(row.at, state.paints.get(row.interaction)?.at ?? 0, row.loading?.until ?? 0, ...resourcesBetween(row.at, Infinity).map((entry) => entry.responseEnd))
     const isLast = row === route()
-    if (isLast && now - row.at < 15000 && (state.router?.state.isLoading || now - latest < 1000)) {
+    if (isLast && now - row.at < 15000 && (state.router?.state.isLoading || row.loading?.until === null || now - latest < 1000)) {
       setTimeout(settle, 250, row)
       return
     }
@@ -1023,6 +1047,7 @@
     if (location.pathname === route().path) return
     const row = newRoute(event.navigationType ?? 'push')
     state.routes.push(row)
+    watchLoading(row)
     setTimeout(settle, 1000, row)
   }, { signal: quiet.signal })
   performance.setResourceTimingBufferSize(3000)

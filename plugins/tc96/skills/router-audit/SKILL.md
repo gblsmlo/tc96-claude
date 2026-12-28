@@ -63,7 +63,7 @@ Which route is slow, opened directly or reached by a link, and what holds it. It
 
 Each rule: the kind (a project **decision**, or a **trap** that fails silently), the rule, and why.
 
-- **`ROUTER-AUDIT-01`** trap. The time of a change is `content`, from the click to the largest paint it caused; never `first paint`, and `router done` only when there was no click, named as such. Why: the first paint is often the menu that marks the new item, some 20 ms after the click, while the content is still loading.
+- **`ROUTER-AUDIT-01`** trap. The time of a change is `content`, from the click to the largest paint it caused, or the end of the `loading marks` when that is later; never `first paint`, and `router done` only when there was no click, named as such. Why: the first paint is often the menu that marks the new item, some 20 ms after the click, while the content is still loading.
 - **`ROUTER-AUDIT-02`** decision. First every kind of route once, one address per pattern, at most 15; then only the three worst are repeated. Why: the slow route is rarely the one people suspect, and repeating all of them takes an hour.
 - **`ROUTER-AUDIT-03`** trap. A repeat begins with `reload`. Why: on the second visit the code and often the data are already there, so the route looks fast.
 - **`ROUTER-AUDIT-04`** trap. A click of the script has no time to preload; the report says so, and the gain of preload is measured apart, with `hover` one second before. Why: a person rests on the link before the click, so the plain number is the worst case, not the usual one.

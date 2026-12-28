@@ -30,6 +30,9 @@ def change_text(route):
         + (f" on {change['contentWhere']}" if change["contentWhere"] else "")
         + f"; first paint {ms(change['first'])}" + (f"; router done {ms(change['resolved'])}" if change["resolved"] is not None else "")
     )
+    if change.get("loading"):
+        until = change["loading"]["until"]
+        yield f"    loading marks {'still on the screen when the reading ended' if until is None else 'on the screen until ' + show('lcp', until)}"
     for step in change["steps"]:
         yield f"    step: {step['route']} {step['step']} from {step['from']} to {'still running' if step['to'] is None else step['to']} ms"
     if change["preloaded"]:

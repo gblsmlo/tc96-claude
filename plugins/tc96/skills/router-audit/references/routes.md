@@ -18,6 +18,7 @@ description: How to read a change of route measured by the audit widget, the cau
 | `content` | from the click to the largest paint that click caused: what a person waits. Chrome calls it the LCP of a soft navigation; this audit uses the limits of the LCP, 2.5 s and 4 s |
 | `first paint` | the first thing the click changed, often only the menu |
 | `router done` | when the router had guard, loader and code; the content can come later, from a query inside the component |
+| `loading marks` | how long a skeleton or a busy mark stayed on the screen, read every 0.1 s. When it is later than `content`, the person waits until then: `content` is only the frame of the page |
 | `step: <route> beforeLoad` | the guard. Guards run one after the other, from the root down, before any loader |
 | `step: <route> loader` | the data of the route. Loaders of one change run together; one longer than `content` is a refresh behind data already shown |
 | `step: <route> code` | the download of the code of the route |
@@ -62,7 +63,9 @@ A redirect, a loader error and an aborted change also end a step: open the route
 ## 4. What this measurement cannot say
 
 - The list of routes comes from `window.__TSR_ROUTER__`, which TanStack Router sets and does not document: a later version can take it away. Checked in `@tanstack/router-core` 1.168, 1.171 and 1.172.
-- With no click there is no `content`: a route no link shows has only `router done`. The browser can also lose the click behind a late paint; the widget then says `not measured`, never the time of the menu. With a router other than TanStack it cannot tell: read what `content` names, and repeat when it is an item of the menu.
+- With no click there is no `content`: a route no link shows has only `router done`. The browser can also lose the click behind a late paint, or see nothing larger than what the click drew first; the widget then says `not measured`, never the time of the menu.
+- The menu is what is in a `nav`, an `aside`, a tree, the header of the page, or outside `main` when the page has one. On a page with none of these marks the widget cannot tell: read what `content` names, and repeat when it is an item of the menu.
+- A skeleton is known by `aria-busy`, `role=progressbar` with no value, or the word skeleton or `animate-pulse` in its class. A page that marks its wait another way has no `loading marks` line.
 - `search` says the route validates its search, not that it does it well.
 - Content drawn long after, by a timer or a socket, can be left out of the click that caused it.
 - A route that is quick here can be slow with more data: say how many rows it had.
