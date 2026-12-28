@@ -58,7 +58,7 @@ import { createRootRoute, createRoute, createRouter, Link, Outlet, RouterProvide
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 const get = (path) => fetch(path).then((answer) => answer.text())
-const root = createRootRoute({ component: () => <><nav><Link to="/">Home</Link> <Link to="/orders" search={{ token: 'PLANTED' }}>Orders</Link> <Link to="/reports">Reports</Link></nav><Outlet /></> })
+const root = createRootRoute({ component: () => <><nav><Link to="/">Home</Link> <Link to="/orders" search={{ token: 'PLANTED' }}>Orders</Link> <Link to="/reports">Reports</Link> <Link to="/people" style={{ position: 'fixed', right: 60, bottom: 60 }}>People</Link></nav><Outlet /></> })
 const page = (path, title, text, options = {}) => createRoute({ getParentRoute: () => root, path, component: () => <main><h1>{title}</h1><p style={{ fontSize: 40 }}>{text}</p></main>, ...options })
 const Settings = () => {
   useEffect(() => { document.title = 'Settings' }, [])
@@ -135,6 +135,16 @@ has "a route with no link is reached by the router" "$out" "no link to it here"
 has "with no click there is no time to content" "$out" "content not measured"
 has "the router still says when it was done" "$out" "router done"
 has "a new title is seen" "$out" "after: title new"
+
+out=$(a go 1 /people)
+has "a link under the widget is reached by a click" "$out" "content "
+a go 1 / >/dev/null
+uid=$(a take_snapshot 1 | sed -n 's/.*uid=\([0-9_]*\) link "People".*/\1/p' | head -1)
+a click 1 "$uid" >/dev/null
+has "a click reaches what is under the widget" "$(a evaluate_script '() => location.pathname' --pageId 1)" "/people"
+sleep 3.2
+uid=$(a take_snapshot 1 | sed -n 's/.*uid=\([0-9_]*\) button "Check again".*/\1/p' | head -1)
+lacks "the widget can be clicked again after it stood aside" "$(a click 1 "$uid" 2>&1)" "rror"
 
 a go 1 / >/dev/null
 uid=$(a take_snapshot 1 | sed -n 's/.*uid=\([0-9_]*\) link "Orders".*/\1/p' | head -1)

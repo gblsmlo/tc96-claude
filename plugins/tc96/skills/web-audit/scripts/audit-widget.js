@@ -1041,6 +1041,7 @@
   }
   timer = setInterval(mountWhenPainted, 100)
 
+  let back
   const api = {
     report,
     step(text) {
@@ -1072,8 +1073,16 @@
       while (performance.now() < until && (state.router?.state.isLoading || performance.now() - last() < 1000)) await new Promise((resolve) => setTimeout(resolve, 200))
       return 'quiet'
     },
+    aside() {
+      if (!host) return 'no panel'
+      clearTimeout(back)
+      host.style.pointerEvents = 'none'
+      back = setTimeout(() => host?.style.removeProperty('pointer-events'), 3000)
+      return 'aside'
+    },
     remove() {
       clearInterval(timer)
+      clearTimeout(back)
       state.undo.forEach((undo) => undo())
       quiet.abort()
       observers.forEach((observer) => observer.disconnect())

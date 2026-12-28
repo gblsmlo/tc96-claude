@@ -55,6 +55,10 @@ in_page() {  # page, script
   browser_whole evaluate_script "$2" --pageId "$1"
 }
 
+aside() {  # page; the panel lets the mouse through for 3 s
+  in_page "$1" "() => window.__tc96Audit?.aside() ?? 'no widget'"
+}
+
 load() {  # page, url or empty for a reload with no cache, options
   local page="$1" url="$2" file setup="" probe=""
   shift 2
@@ -136,6 +140,7 @@ case "$command" in
     uid="$(browser_whole take_snapshot "$1" | python3 -I "$HERE/report.py" link "$2")"
     if [ -n "$uid" ]; then
       printf 'by a click on its link\n'
+      aside "$1" >/dev/null
       browser click "$1" "$uid" >/dev/null || die "the link could not be clicked"
     else
       printf 'no link to it here, so by the router: the time to content is not measured\n'
@@ -166,5 +171,13 @@ case "$command" in
     fi ;;
   results) python3 -I "$HERE/result.py" list "$SAVED" ;;
   "" | -h | --help) sed -n '2,39s/^# \{0,1\}//p' "${BASH_SOURCE[0]}" ;;
+  click | hover | drag)
+    if out="$(browser "$command" "$@" 2>&1)"; then
+      printf '%s\n' "$out"
+    elif [ -n "${1:-}" ] && [[ "$(aside "$1" 2>/dev/null)" == *'"aside"'* ]]; then
+      browser "$command" "$@"
+    else
+      printf '%s\n' "$out" >&2; exit 1
+    fi ;;
   *) browser "$command" "$@" ;;
 esac

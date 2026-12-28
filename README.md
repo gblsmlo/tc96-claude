@@ -393,7 +393,7 @@ following `docs/README.md` (from `plugins/tc96/docs/README.md`).
 | Prove the browser script (needs Chrome)   | `tests/browser.sh`                | under 20 s       |
 | Prove the render probe (needs Chrome)     | `tests/render-probe.sh`           | under 20 s       |
 | Prove the audit widget (needs Chrome)     | `tests/audit-widget.sh`           | under 40 s       |
-| Prove the changes of route (needs Chrome) | `tests/audit-router.sh`           | under 70 s       |
+| Prove the changes of route (needs Chrome) | `tests/audit-router.sh`           | under 90 s       |
 | Rebuild the committed consumers           | `tests/smoke.sh --update`         | under 5 s        |
 | Check the project audit on known trees    | `tests/audit.sh`                  | under 5 s        |
 | Run skill evals                           | `claude plugin eval plugins/tc96` | depends on cases |
