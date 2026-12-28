@@ -25,8 +25,10 @@ the page number `new_page` prints; the first page opened is 2, since 1 is
 | is the app up | `browser.sh up <url>` |
 | start, stop, is one running | `browser.sh start`, `browser.sh stop`, `browser.sh status` |
 | start with one more origin | `browser.sh start --allow https://staging.example.com` |
+| start with a window a person can see and use | `browser.sh start --headed` |
+| let the pages load files from any origin, for an audit | `browser.sh start --resources` |
 
-A session ends by itself after 10 minutes without a command. The next command
+A session ends by itself after 10 minutes without a command, 60 with a window. The next command
 then says `no browser is running`: start again and follow the path again.
 
 ## 2. Follow a path
@@ -106,7 +108,7 @@ server was measured.
   person. It is reported under `Open`, not as an error of the app.
 - `navigate_page` ends with exit code 0 when the page did not load; read its text.
 - `emulate --networkConditions` is refused while addresses are limited, which
-  is always; § 5 makes a request fail instead.
+  is always except with `--resources`; § 5 makes a request fail instead.
 - Masking covers headers, query values, JSON fields and bearer tokens by name.
   A screenshot is not masked.
 - `evaluate_script` ends with the value of the function; it waits for a Promise.

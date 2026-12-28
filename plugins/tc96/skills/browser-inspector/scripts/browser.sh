@@ -2,8 +2,12 @@
 # One headless Chrome at a time, for the skill browser-inspector.
 #
 #   browser.sh up <url>                      the HTTP status of the page, or a refusal.
-#   browser.sh start [--allow <origin>]...   start Chrome with a temporary profile. It opens local
+#   browser.sh start [--allow <origin>]... [--headed] [--resources]
+#                                            start Chrome with a temporary profile. It opens local
 #                                            addresses and each --allow origin, nothing else.
+#                                            --headed shows the window and waits 60 minutes, not 10,
+#                                            before stopping by itself. --resources lets the pages
+#                                            load files from any origin, for an audit.
 #   browser.sh <tool> [arguments]            one command of the chrome-devtools CLI, from the list
 #                                            in TOOLS, with secrets masked in what it prints.
 #   browser.sh save <name> <text>            write a file into the captures folder (a fake body).
@@ -16,7 +20,8 @@ set -uo pipefail
 
 VERSION=1.17.0
 IDLE=10m
-MAX_CHARS=20000
+IDLE_HEADED=60m
+MAX_CHARS="${TC96_BROWSER_MAX_CHARS:-20000}"
 MIN_CHROME=149   # --allowedUrlPattern does nothing before this version
 TOOLS=" new_page navigate_page list_pages select_page close_page resize_page emulate handle_dialog \
 click fill hover drag press_key type_text \
@@ -81,13 +86,15 @@ install_cli() {
 }
 
 start() {
-  local id origin major out args=() origins=()
+  local id origin major out headed="" resources="" idle="$IDLE" args=() origins=()
   while [ $# -gt 0 ]; do
     case "$1" in
       --allow)
         [[ "${2:-}" =~ ^https?://[A-Za-z0-9.-]+(:[0-9]+)?$ ]] ||
           die "--allow takes an origin with no path, like https://staging.example.com"
         origins+=("$2"); shift 2 ;;
+      --headed) headed=1; idle="$IDLE_HEADED"; shift ;;
+      --resources) resources=1; shift ;;
       *) die "unknown option of start: $1" ;;
     esac
   done
@@ -115,9 +122,12 @@ start() {
     done
   fi
 
+  [ -z "$resources" ] || args=()
+  if [ -n "$headed" ]; then args+=(--headless=false); else args+=(--headless); fi
+
   id="$(node -p 'crypto.randomUUID()')"
   printf '%s\n%s\n' "$id" "$PWD" >"$STATE/session"
-  out="$(cli start --sessionId="$id" --headless --isolated --idleTimeout="$IDLE" --workspace="$CAPTURES" \
+  out="$(cli start --sessionId="$id" --isolated --idleTimeout="$idle" --workspace="$CAPTURES" \
     --no-usage-statistics --no-performance-crux --redactNetworkHeaders "${args[@]}" 2>&1)" ||
     { stop >/dev/null; die "Chrome did not start: $out"; }
 
@@ -128,8 +138,10 @@ start() {
     stop >/dev/null
     die "Chrome $major cannot limit the addresses it opens; update it to $MIN_CHROME or later"
   fi
-  printf 'started: Chrome %s, headless, temporary profile\ncaptures: %s\nallowed: local addresses' "$major" "$CAPTURES"
+  printf 'started: Chrome %s, %s, temporary profile\ncaptures: %s\nallowed: local addresses' \
+    "$major" "$([ -n "$headed" ] && echo 'with a window' || echo headless)" "$CAPTURES"
   [ "${#origins[@]}" -gt 0 ] && printf ', %s' "${origins[@]}"
+  [ -z "$resources" ] || printf '; pages load files from any origin'
   printf '\n'
 }
 
@@ -210,6 +222,6 @@ tool() {
 
 case "${1:-}" in
   up | start | stop | status | save) command="$1"; shift; "$command" "$@" ;;
-  "" | -h | --help) sed -n '2,16s/^# \{0,1\}//p' "${BASH_SOURCE[0]}" ;;
+  "" | -h | --help) sed -n '2,21s/^# \{0,1\}//p' "${BASH_SOURCE[0]}" ;;
   *) tool "$@" ;;
 esac
