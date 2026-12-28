@@ -72,6 +72,8 @@ tc96-claude/
 │   ├── evidence.sh               # proves the evidence script of the claim-challenger skill
 │   ├── browser.sh                # proves the browser script of the browser-inspector skill
 │   ├── render-probe.sh           # proves the render probe of the react-perf-hunter skill
+│   ├── audit-widget.sh           # proves the widget and the script of the web-audit skill
+│   ├── audit-router.sh           # proves how the audit widget reads changes of route (router-audit)
 │   ├── audit.sh                  # runs the project-audit skill on known trees and compares its report
 │   ├── fixtures/                 # legacy-monorepo and the expected reports of the audit
 │   └── consumers/
@@ -312,6 +314,16 @@ Path: `tests/`
   `react-perf-hunter` on a small React page with planted defects, in a
   development and a production build. `bin/validate.sh` runs it; without
   Chrome, or when React cannot be installed, it skips and says so.
+- `tests/audit-widget.sh` proves the widget, the script and the report of the
+  skill `web-audit` on pages with planted defects and a strict content policy:
+  each metric, each finding, React commits by route, and that the widget does
+  not measure itself. `bin/validate.sh` runs it; without Chrome, or when React
+  cannot be installed, it skips and says so.
+- `tests/audit-router.sh` proves the commands of the skill `router-audit` on a
+  production build with TanStack Router: the list of routes, the time from the
+  click to the content, guard, loader and code apart, and preload.
+  `bin/validate.sh` runs it; without Chrome, or when the router cannot be
+  installed, it skips and says so.
 
 ## New machine
 
@@ -380,6 +392,8 @@ following `docs/README.md` (from `plugins/tc96/docs/README.md`).
 | Prove the evidence script                 | `tests/evidence.sh`               | under 5 s        |
 | Prove the browser script (needs Chrome)   | `tests/browser.sh`                | under 20 s       |
 | Prove the render probe (needs Chrome)     | `tests/render-probe.sh`           | under 20 s       |
+| Prove the audit widget (needs Chrome)     | `tests/audit-widget.sh`           | under 40 s       |
+| Prove the changes of route (needs Chrome) | `tests/audit-router.sh`           | under 70 s       |
 | Rebuild the committed consumers           | `tests/smoke.sh --update`         | under 5 s        |
 | Check the project audit on known trees    | `tests/audit.sh`                  | under 5 s        |
 | Run skill evals                           | `claude plugin eval plugins/tc96` | depends on cases |

@@ -241,6 +241,14 @@ check_render_probe() {
   "$REPO_DIR/tests/render-probe.sh" || fail "render probe of react-perf-hunter (tests/render-probe.sh)"
 }
 
+check_audit_widget() {
+  "$REPO_DIR/tests/audit-widget.sh" || fail "audit widget of web-audit (tests/audit-widget.sh)"
+}
+
+check_audit_router() {
+  "$REPO_DIR/tests/audit-router.sh" || fail "changes of route of the audit widget (tests/audit-router.sh)"
+}
+
 check_shell() {
   if command -v shellcheck >/dev/null 2>&1; then
     shellcheck -x "$REPO_DIR"/bin/*.sh "$REPO_DIR"/tests/*.sh "$REPO_DIR"/plugins/tc96/hooks/*.sh "$REPO_DIR"/plugins/tc96/skills/*/scripts/*.sh || fail "shellcheck"
@@ -275,6 +283,8 @@ check_check_record
 check_evidence
 check_browser
 check_render_probe
+check_audit_widget
+check_audit_router
 check_links
 check_rule_ids
 check_one_definer

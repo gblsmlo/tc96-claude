@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Audit</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --plane: light-dark(#f9f9f9, #0b0b0b); --surface: light-dark(#fff, #191919);
+    --ink: light-dark(#191919, #efefef); --soft: light-dark(#5c5c5c, #a8a8a8);
+    --line: light-dark(#e7e7e7, #303030); --axis: light-dark(#8a8a8a, #7a7a7a); --track: light-dark(#ececec, #303030);
+    --bar: light-dark(#257de0, #338ced); --link: light-dark(#1757ac, #7db4f5);
+    --good: #0aac23; --improve: #fbb315; --poor: #dc3c3d;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--plane); color: var(--ink); font: 16px/1.55 system-ui, sans-serif; }
+  main, header, footer { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+  header { padding-top: 48px; }
+  h1 { font-size: 32px; line-height: 1.2; margin: 0 0 8px; text-wrap: balance; }
+  h2 { font-size: 22px; line-height: 1.3; margin: 56px 0 16px; }
+  h3 { font-size: 17px; line-height: 1.4; margin: 0; }
+  .inside h3 { font-size: 15px; margin: 24px 0 8px; }
+  p { margin: 0 0 8px; max-width: 72ch; }
+  a { color: var(--link); }
+  :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 4px; }
+  .soft { color: var(--soft); }
+  .small { font-size: 14px; }
+  code { font: 13px/1.5 ui-monospace, monospace; overflow-wrap: anywhere; }
+  .lead { font-size: 18px; margin-top: 16px; }
+  .page + .page { margin-top: 40px; }
+  .page > .small { margin-bottom: 12px; }
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1px; padding: 0; margin: 0; list-style: none; background: var(--line); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .metric { background: var(--surface); padding: 16px 20px; }
+  .metric .name { font-weight: 600; }
+  .metric .value { font-size: 28px; line-height: 1.3; font-weight: 650; }
+  .rating { display: inline-flex; gap: 6px; align-items: baseline; font-size: 14px; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; align-self: center; }
+  .good { background: var(--good); } .improve { background: var(--improve); border-radius: 2px; } .poor { background: var(--poor); border-radius: 0; transform: rotate(45deg); }
+  .strip { position: relative; height: 24px; margin: 8px 6px 0; }
+  .strip .track { position: absolute; inset: 10px -6px; height: 4px; border-radius: 2px; background: var(--track); }
+  .strip .limit { position: absolute; top: 4px; width: 1px; height: 16px; background: var(--axis); }
+  .strip .run { position: absolute; top: 7px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--bar); box-shadow: 0 0 0 2px var(--surface); }
+  .strip .run.before { background: var(--surface); border: 2px solid var(--axis); }
+  .scale { position: relative; height: 18px; margin: 0 6px; font-size: 12px; color: var(--soft); }
+  .scale span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .filters button { font: inherit; font-size: 14px; min-height: 36px; padding: 4px 14px; color: var(--ink); background: var(--surface); border: 1px solid var(--axis); border-radius: 18px; cursor: pointer; }
+  .filters button[aria-pressed=true] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+  .findings { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .finding { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+  .finding .tags { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 6px; font-size: 14px; color: var(--soft); }
+  .finding .tags .rating { color: var(--ink); font-weight: 600; }
+  .finding dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 12px 0 0; }
+  .finding dt { color: var(--soft); font-size: 14px; }
+  .finding dd { margin: 0; overflow-wrap: anywhere; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+  details.panel + details.panel { margin-top: 8px; }
+  summary { padding: 14px 20px; cursor: pointer; font-weight: 600; }
+  .inside { padding: 0 20px 20px; }
+  .parts { display: grid; grid-template-columns: max-content 1fr max-content; gap: 8px 16px; align-items: center; }
+  .parts .track { position: relative; height: 12px; background: var(--track); border-radius: 4px; }
+  .parts .fill { height: 12px; min-width: 2px; background: var(--bar); border-radius: 0 4px 4px 0; }
+  .parts .limit { position: absolute; top: -3px; width: 2px; height: 18px; background: var(--ink); }
+  .route { padding: 14px 20px; border-top: 1px solid var(--line); }
+  .route:first-child { border-top: 0; }
+  .route .line { display: flex; flex-wrap: wrap; gap: 4px 16px; justify-content: space-between; align-items: baseline; }
+  .route .track { position: relative; height: 12px; margin: 8px 0 6px; background: var(--track); border-radius: 4px; }
+  .route .fill { position: absolute; top: 0; height: 12px; min-width: 2px; background: var(--bar); border-radius: 0 4px 4px 0; }
+  .route .fill.rest { opacity: .35; }
+  .route .limit { position: absolute; top: -3px; width: 2px; height: 18px; background: var(--ink); }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 16px 8px 0; border-bottom: 1px solid var(--line); }
+  th { color: var(--soft); font-weight: 500; }
+  td.number, th.number { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  ul.plain { padding-left: 20px; margin: 0; }
+  ul.plain li { margin-bottom: 6px; max-width: 72ch; }
+  footer { padding: 48px 24px; }
+  [hidden] { display: none !important; }
+  @media (max-width: 560px) { main, header, footer { padding-left: 16px; padding-right: 16px; } .finding dl { grid-template-columns: 1fr; gap: 2px; } .finding dd { margin-bottom: 8px; } }
+  @media print { .filters { display: none; } .finding, .metric { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<header id="top"></header>
+<main id="report"></main>
+<footer id="end" class="small soft"></footer>
+<script type="application/json" id="result">__RESULT__</script>
+<script>
+const result = JSON.parse(document.getElementById('result').textContent)
+
+const EN = {
+  good: 'good', improve: 'to improve', poor: 'poor', stops: 'stops someone', none: 'not measured',
+  numbers: 'The numbers', findings: 'What to fix first', noFindings: 'Nothing to fix was found.', details: 'What was measured', hand: 'Checked by hand', unknown: 'Not known',
+  all: 'All', performance: 'Performance', accessibility: 'Accessibility', react: 'React', routes: 'Routes',
+  routeTimes: 'Changes of route', routeGuide: 'From the click to the main content, slowest first. The line is the 2.5 s that web.dev gives for the LCP.', visits: (n) => `${n} visits`, step: { beforeLoad: 'guard', loader: 'data', code: 'code' }, content: 'content', files: 'files', inARow: (n) => `${n} in a row`, preloaded: 'began before the click', router: 'router done in',
+  effect: 'Effect', where: 'Where', change: 'Change', expected: 'Expected', measured: 'Measured', rule: 'Rule', source: 'Source', hypothesis: 'hypothesis, the code was not opened', fixed: 'fixed', undone: 'tried and undone',
+  range: (n, a, b) => `${n} measurements, ${a} to ${b}`, once: 'one measurement', was: (value) => `was ${value}`, window: 'window',
+  lcp: 'main content on the screen', inp: 'answer to a click or key', cls: 'movement of the page', fcp: 'first thing on the screen', ttfb: 'first byte of the server', blocking: 'time stuck while loading',
+  lcpParts: 'What the LCP is made of', guide: 'The line is the share web.dev gives as a guide.', inpParts: 'The slowest interaction', wait: 'waiting', handlers: 'code of the event', paint: 'drawing',
+  scripts: 'Slowest scripts', file: 'File and function', time: 'Time', times: 'Times', layout: 'Forced layout', shifts: 'Largest movements', route: 'Route', interaction: 'Slowest interaction', tasks: 'Long tasks', commits: 'Commits', weight: 'Weight', requests: 'requests', requestOne: 'request', transferred: 'transferred', script: 'of script', elements: 'elements',
+  checks: 'Automatic checks', check: 'Check', kind: 'Result', count: 'Places', place: 'Where', fail: 'to fix', look: 'to look at', limits: 'Limits of this measurement',
+  how: 'Measured on one machine: it finds causes. What visitors get comes from real visits, at the 75th percentile. The limits are those of web.dev.', before: 'before', now: 'now',
+  'load delay': 'wait to download', 'load time': 'download', 'render delay': 'wait to draw', TTFB: 'server',
+}
+const PT = {
+  good: 'bom', improve: 'a melhorar', poor: 'ruim', stops: 'impede alguém', none: 'não medido',
+  numbers: 'Os números', findings: 'O que corrigir primeiro', noFindings: 'Nada a corrigir foi encontrado.', details: 'O que foi medido', hand: 'Conferido à mão', unknown: 'O que não se sabe',
+  all: 'Tudo', performance: 'Performance', accessibility: 'Acessibilidade', react: 'React', routes: 'Rotas',
+  routeTimes: 'Trocas de rota', routeGuide: 'Do clique até o conteúdo principal, da mais lenta para a mais rápida. O traço são os 2,5 s que o web.dev dá para o LCP.', visits: (n) => `${n} visitas`, step: { beforeLoad: 'guard', loader: 'dados', code: 'código' }, content: 'conteúdo', files: 'arquivos', inARow: (n) => `${n} em fila`, preloaded: 'começou antes do clique', router: 'roteador pronto em',
+  effect: 'Efeito', where: 'Onde', change: 'Mudança', expected: 'Esperado', measured: 'Medido', rule: 'Regra', source: 'Fonte', hypothesis: 'hipótese, o código não foi aberto', fixed: 'corrigido', undone: 'tentado e desfeito',
+  range: (n, a, b) => `${n} medições, de ${a} a ${b}`, once: 'uma medição', was: (value) => `era ${value}`, window: 'janela',
+  lcp: 'conteúdo principal na tela', inp: 'resposta a um clique ou tecla', cls: 'movimento da página', fcp: 'primeira coisa na tela', ttfb: 'primeiro byte do servidor', blocking: 'tempo travado ao carregar',
+  lcpParts: 'Do que o LCP é feito', guide: 'O traço é a parcela que o web.dev dá como guia.', inpParts: 'A interação mais lenta', wait: 'espera', handlers: 'código do evento', paint: 'desenho',
+  scripts: 'Scripts mais lentos', file: 'Arquivo e função', time: 'Tempo', times: 'Vezes', layout: 'Layout forçado', shifts: 'Maiores movimentos', route: 'Rota', interaction: 'Interação mais lenta', tasks: 'Tarefas longas', commits: 'Commits', weight: 'Peso', requests: 'requisições', requestOne: 'requisição', transferred: 'transferidos', script: 'de script', elements: 'elementos',
+  checks: 'Checagens automáticas', check: 'Checagem', kind: 'Resultado', count: 'Lugares', place: 'Onde', fail: 'a corrigir', look: 'a olhar', limits: 'Limites desta medição',
+  how: 'Medido em uma máquina: serve para achar causas. O que os visitantes sentem vem das visitas reais, no percentil 75. Os limites são os do web.dev.', before: 'antes', now: 'agora',
+  'load delay': 'espera para baixar', 'load time': 'download', 'render delay': 'espera para desenhar', TTFB: 'servidor',
+}
+const CHECKS_PT = {
+  'route-title': 'o título não muda com a rota', 'route-focus': 'o foco se perde ao trocar de rota', 'router-guard': 'o beforeLoad segura os dados da rota', 'router-split': 'rotas vêm no script principal', 'router-preload': 'os links não adiantam a rota', 'router-preload-stale': 'o roteador guarda dados que o Query deveria julgar', 'router-error': 'um loader não tem tela de erro própria', 'router-pending': 'a tela de espera pode piscar',
+  'lcp-lazy': 'a imagem do LCP é lazy', 'lcp-priority': 'a imagem do LCP não tem fetchpriority="high"', 'lcp-part': 'uma parte do LCP passa da guia', 'render-blocking': 'um arquivo segura a primeira pintura', redirect: 'o endereço redireciona antes', 'not-compressed': 'arquivo de texto sem compressão', 'img-size': 'imagem sem espaço reservado', 'img-heavy': 'imagem muito maior que o lugar dela', 'img-below': 'imagem lá embaixo carrega na hora', 'font-display': 'fonte pode esconder o texto enquanto carrega', 'layout-animation': 'animação move o layout', 'dom-size': 'elementos demais na página',
+  'react-development': 'React em modo de desenvolvimento', 'react-idle': 'React muda a página sem ninguém tocar', 'react-late': 'o widget chegou depois do React',
+  'page-lang': 'a página não tem lang', 'page-title': 'a página não tem título', 'page-main': 'a página não tem um único main', 'page-h1': 'a página não tem um único h1', 'heading-skip': 'um título pula um nível', 'zoom-blocked': 'a página bloqueia o zoom', 'side-scroll': 'a página rola para o lado', 'img-alt': 'imagem sem alt', 'iframe-title': 'iframe sem título', 'control-name': 'controle sem nome', 'field-label': 'campo sem rótulo', 'tab-order': 'tabindex positivo muda a ordem do Tab', 'hidden-focus': 'o Tab chega a algo escondido do leitor de tela', 'small-target': 'alvo com menos de 24 px e perto de outro', 'click-no-key': 'clique sem caminho pelo teclado', contrast: 'texto com pouco contraste', 'contrast-unsure': 'texto sobre imagem, gradiente ou transparência', captions: 'vídeo sem faixa de legendas', 'endless-motion': 'animação sem fim',
+}
+const LIMITS_PT = [
+  [/^no interaction yet.*/, 'sem interação nesta carga: o INP precisa de um clique, toque ou tecla'], [/^iframes.*/, 'os iframes da página não são medidos'], [/^contrast read on the first (\d+).*/, 'contraste lido só nos primeiros $1 elementos'],
+  [/^the widget came after.*/, 'o widget chegou depois da carga: interações curtas antes dele não aparecem'], [/^the page loaded in a hidden tab.*/, 'a página carregou em aba escondida: LCP e FCP não contam'], [/^no LCP.*/, 'sem LCP nesta carga: a página foi tocada antes, ou o navegador não registrou'], [/^this browser does not report: /, 'este navegador não informa: '],
+]
+const locale = result.language
+const t = locale.startsWith('pt') ? PT : EN
+const LABELS = { lcp: 'LCP', inp: 'INP', cls: 'CLS', fcp: 'FCP', ttfb: 'TTFB', blocking: 'Blocking' }
+
+const number = (value, digits) => new Intl.NumberFormat(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value)
+const show = (key, value) => {
+  if (value === null || value === undefined) return t.none
+  if (key === 'cls') return number(value, 3)
+  return value >= 1000 ? `${number(value / 1000, 2)} s` : `${number(value, 0)} ms`
+}
+// Text from the audited page only ever enters as text.
+const make = (tag, className, ...children) => {
+  const element = document.createElement(tag)
+  if (className) element.className = className
+  element.append(...children.filter((child) => child !== null && child !== undefined && child !== ''))
+  return element
+}
+const ratingOf = (rating, word) => make('span', 'rating', make('span', `dot ${rating}`), word ?? t[rating])
+const heading = (level, text) => make(`h${level}`, '', text)
+const table = (columns, rows) => {
+  const head = make('tr', '', ...columns.map(([label, kind]) => {
+    const cell = make('th', kind ?? '', label)
+    cell.scope = 'col'
+    return cell
+  }))
+  const body = rows.map((row) => make('tr', '', ...row.map((cell, i) => make('td', columns[i][1] ?? '', cell))))
+  return make('div', 'scroll', make('table', '', make('thead', '', head), make('tbody', '', ...body)))
+}
+
+const metricCard = (page, key) => {
+  const before = page.metrics[key]
+  const now = page.after ? page.after[key] : before
+  const { good, poor } = page.limits[key]
+  const card = make('li', 'metric', make('div', '', make('span', 'name', LABELS[key]), make('span', 'soft small', ` · ${t[key]}`)), make('div', 'value', show(key, now?.value)))
+  if (!now) return card
+  card.append(make('div', '', ratingOf(now.rating), page.after && before ? make('span', 'soft small', ` · ${t.was(show(key, before.value))}`) : ''))
+  const old = page.after && before ? before.values : []
+  const end = Math.max((poor ?? good * 2) * 1.2, ...now.values, ...old)
+  const strip = make('div', 'strip', make('div', 'track'))
+  strip.setAttribute('aria-hidden', 'true')
+  const put = (className, value) => {
+    const mark = make('div', className)
+    mark.style.left = `${(value / end) * 100}%`
+    mark.title = show(key, value)
+    strip.append(mark)
+  }
+  const scale = make('div', 'scale')
+  scale.setAttribute('aria-hidden', 'true')
+  for (const limit of [good, poor].filter((value) => value !== null)) {
+    put('limit', limit)
+    const label = make('span', '', show(key, limit))
+    label.style.left = `${(limit / end) * 100}%`
+    if (limit === good || (limit - good) / end > 0.22) scale.append(label)
+  }
+  old.forEach((value) => put('run before', value))
+  now.values.forEach((value) => put('run', value))
+  card.append(strip, scale, make('div', 'soft small', now.values.length > 1 ? t.range(now.values.length, show(key, now.min), show(key, now.max)) : t.once))
+  return card
+}
+
+const findingCard = (finding) => {
+  const rating = { stops: 'poor', poor: 'poor', improve: 'improve' }[finding.severity]
+  const done = finding.status !== 'open'
+  const card = make('li', 'finding', make('div', 'tags', done ? ratingOf(finding.status === 'fixed' ? 'good' : 'improve', t[finding.status]) : ratingOf(rating, t[finding.severity]), make('span', '', t[finding.area]), finding.page ? make('span', '', finding.page) : ''), heading(3, finding.title))
+  card.dataset.area = finding.area
+  const list = make('dl')
+  const line = (label, ...content) => content.some(Boolean) && list.append(make('dt', '', label), make('dd', '', ...content))
+  line(t.effect, finding.effect)
+  line(t.measured, finding.measured)
+  line(t.where, make('code', '', finding.where), finding.hypothesis ? make('span', 'soft small', ` (${t.hypothesis})`) : '')
+  line(t.change, finding.change)
+  line(t.expected, finding.expected)
+  line(t.rule, finding.rule)
+  if (finding.source) {
+    const link = make('a', '', finding.source.replace(/^https:\/\//, ''))
+    link.href = finding.source
+    link.rel = 'noreferrer'
+    line(t.source, link)
+  }
+  card.append(list)
+  return card
+}
+
+const inLanguage = (limit) => {
+  const found = t === PT && LIMITS_PT.find(([pattern]) => pattern.test(limit))
+  return found ? limit.replace(found[0], found[1]) : limit
+}
+const parts = (rows) => make('div', 'parts', ...rows.flatMap(({ name, ms, share, target }) => {
+  const fill = make('div', 'fill')
+  fill.style.width = `${share}%`
+  const track = make('div', 'track', fill)
+  if (target) {
+    const limit = track.appendChild(make('div', 'limit'))
+    limit.style.left = `${target}%`
+  }
+  return [make('span', 'small', t[name] ?? name), track, make('span', 'small', `${show('ms', ms)} · ${number(share, 0)}%`)]
+}))
+
+const LCP_GOOD = 2500
+const routeCard = (route, end) => {
+  const { content, before } = route
+  const place = (element, from, to) => {
+    element.style.left = `${(from / end) * 100}%`
+    if (to !== undefined) element.style.width = `${(Math.max(0, to - from) / end) * 100}%`
+    return element
+  }
+  const track = make('div', 'track')
+  track.setAttribute('aria-hidden', 'true')
+  if (content !== null) track.append(place(make('div', 'fill rest'), 0, content))
+  route.steps.filter((step) => step.to !== null).forEach((step) => {
+    const fill = place(make('div', 'fill'), step.from, step.to)
+    fill.title = `${step.route} ${t.step[step.step]} ${show('ms', step.to - step.from)}`
+    track.append(fill)
+  })
+  track.append(place(make('div', 'limit'), LCP_GOOD))
+  const rating = content === null ? null : content <= LCP_GOOD ? 'good' : content > 4000 ? 'poor' : 'improve'
+  const facts = [
+    ...route.steps.map((step) => `${step.route} ${t.step[step.step]} ${step.to === null ? '…' : show('ms', step.to - step.from)}`),
+    content === null && route.resolved !== null ? `${t.router} ${show('ms', route.resolved)}` : '',
+    route.codeFiles ? `${route.codeFiles} ${t.files}, ${number(route.codeKb, 0)} kB` : '',
+    route.requests ? `${number(route.requests, 0)} ${route.requests === 1 ? t.requestOne : t.requests}${route.inARow > 1 ? `, ${t.inARow(route.inARow)}` : ''}` : '',
+    route.preloaded.length ? `${t.preloaded}: ${route.preloaded.join(', ')}` : '',
+    route.visits > 1 ? t.visits(route.visits) : '',
+  ].filter(Boolean)
+  return make('div', 'route', make('div', 'line', make('code', '', route.name), make('span', '', make('strong', '', show('lcp', content)), ' ', rating ? ratingOf(rating) : '', before === null ? '' : make('span', 'soft small', ` · ${t.was(show('lcp', before))}`))), track, make('div', 'small soft', facts.join(' · ')))
+}
+const pageDetails = (page) => {
+  const { load, last } = page
+  const inside = make('div', 'inside')
+  if (load.lcp?.parts) inside.append(heading(3, t.lcpParts), make('p', 'small', make('code', '', load.lcp.where), load.lcp.file ? ` · ${load.lcp.file}` : ''), parts(load.lcp.parts), make('p', 'small soft', t.guide))
+  if (last.inp) {
+    const { wait, handlers, paint } = last.inp
+    const sum = Math.max(1, wait + handlers + paint)
+    inside.append(heading(3, t.inpParts), make('p', 'small', `${last.inp.event} · `, make('code', '', last.inp.where)), parts([['wait', wait], ['handlers', handlers], ['paint', paint]].map(([name, ms]) => ({ name, ms, share: (ms / sum) * 100 }))))
+  }
+  if (last.shifts.length) inside.append(heading(3, t.shifts), table([['CLS', 'number'], [t.where]], last.shifts.map((shift) => [number(shift.value, 4), make('code', '', shift.where)])))
+  if (last.scripts.length) inside.append(heading(3, t.scripts), table([[t.file], [t.time, 'number'], [t.times, 'number'], [t.layout, 'number']], last.scripts.map((row) => [make('code', '', row.where), show('ms', row.ms), String(row.times), show('ms', row.layout)])))
+  if (last.routes.length > 1) inside.append(heading(3, t.routes), table([[t.route], [t.interaction, 'number'], ['CLS', 'number'], [t.tasks, 'number'], [t.commits, 'number']], last.routes.map((row) => [make('code', '', row.path), show('ms', row.inp), number(row.cls, 3), String(row.longTasks), String(row.commits)])))
+  const { weight } = load
+  inside.append(heading(3, t.weight), make('p', 'small', `${number(weight.requests, 0)} ${t.requests} · ${number(weight.transferKb, 0)} kB ${t.transferred} · ${number(weight.scriptKb, 0)} kB ${t.script} · ${number(weight.elements, 0)} ${t.elements}`))
+  if (last.checks.length) inside.append(heading(3, t.checks), table([[t.check], [t.kind], [t.count, 'number'], [t.place]], last.checks.map((check) => [`${(t === PT && CHECKS_PT[check.id]) || check.what} (${check.id})`, ratingOf(check.level === 'fail' ? 'poor' : 'improve', t[check.level]), String(check.count), make('div', '', ...check.items.slice(0, 3).map((item) => make('div', '', make('code', '', [item.where, item.note].filter(Boolean).join(' — ')))))])))
+  const limits = [...new Set([...load.limits, ...last.limits])]
+  if (limits.length) inside.append(heading(3, t.limits), make('ul', 'plain small', ...limits.map((limit) => make('li', '', inLanguage(limit)))))
+  return make('details', 'panel', make('summary', '', page.name), inside)
+}
+
+document.documentElement.lang = locale
+document.title = result.title
+document.getElementById('top').append(heading(1, result.title), make('p', 'soft', `${new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeStyle: 'short' }).format(new Date(result.at))} · ${result.conditions}`), result.summary ? make('p', 'lead', result.summary) : '')
+
+const report = document.getElementById('report')
+report.append(heading(2, t.numbers), ...result.pages.map((page) => make('section', 'page', heading(3, page.name), make('p', 'small soft', `${page.address} · ${t.window} ${page.viewport.replace('@1', '')}`), make('ul', 'metrics', ...Object.keys(LABELS).map((key) => metricCard(page, key))))))
+
+for (const page of result.pages.filter(({ routes }) => routes?.length)) {
+  const end = Math.max(LCP_GOOD * 1.1, ...page.routes.flatMap((route) => [route.content ?? 0, ...route.steps.map((step) => step.to ?? 0)]))
+  report.append(heading(2, result.pages.length > 1 ? `${t.routeTimes}: ${page.name}` : t.routeTimes), make('p', 'small soft', t.routeGuide), make('div', 'panel', ...page.routes.map((route) => routeCard(route, end))))
+}
+
+report.append(heading(2, t.findings))
+if (result.findings.length === 0) report.append(make('p', '', t.noFindings))
+else {
+  const cards = result.findings.map(findingCard)
+  const areas = [...new Set(result.findings.map((finding) => finding.area))]
+  if (areas.length > 1) {
+    const buttons = ['all', ...areas].map((area) => {
+      const count = area === 'all' ? cards.length : cards.filter((card) => card.dataset.area === area).length
+      const button = make('button', '', `${t[area]} (${count})`)
+      button.type = 'button'
+      button.setAttribute('aria-pressed', String(area === 'all'))
+      button.addEventListener('click', () => {
+        buttons.forEach((other) => other.setAttribute('aria-pressed', String(other === button)))
+        cards.forEach((card) => (card.hidden = area !== 'all' && card.dataset.area !== area))
+      })
+      return button
+    })
+    report.append(make('div', 'filters', ...buttons))
+  }
+  report.append(make('ul', 'findings', ...cards))
+}
+report.append(heading(2, t.details), ...result.pages.map(pageDetails))
+if (result.byHand.length) report.append(heading(2, t.hand), make('ul', 'plain', ...result.byHand.map((line) => make('li', '', line))))
+if (result.notKnown.length) report.append(heading(2, t.unknown), make('ul', 'plain', ...result.notKnown.map((line) => make('li', '', line))))
+document.getElementById('end').append(t.how)
+</script>
+</body>
+</html>

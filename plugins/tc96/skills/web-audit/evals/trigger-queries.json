@@ -1,0 +1,15 @@
+[
+  { "query": "audit the performance of https://example.com, I only have the address", "should_trigger": true },
+  { "query": "is our landing page accessible? run an audit", "should_trigger": true },
+  { "query": "improve the Core Web Vitals of this Astro site", "should_trigger": true },
+  { "query": "why is the LCP of our home page so bad on phones?", "should_trigger": true },
+  { "query": "show me LCP, INP and CLS on the screen while I click around the site", "should_trigger": true },
+  { "query": "audita a performance e a acessibilidade desse site", "should_trigger": true },
+  { "query": "compare the web vitals of the page before and after my change", "should_trigger": true },
+  { "query": "audit our React dashboard and improve its indices", "should_trigger": false },
+  { "query": "typing in this React search lags, find out why", "should_trigger": false },
+  { "query": "what shows in the console on localhost:3000/orders?", "should_trigger": false },
+  { "query": "add axe checks to the end-to-end tests", "should_trigger": false },
+  { "query": "audit how this monorepo follows the harness", "should_trigger": false },
+  { "query": "the orders endpoint takes 3 seconds", "should_trigger": false }
+]
