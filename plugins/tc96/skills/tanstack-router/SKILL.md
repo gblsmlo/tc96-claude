@@ -1,7 +1,7 @@
 ---
 name: tanstack-router
 description: 'Writes or fixes TanStack Router v1 code in React (route files and the route tree, layouts, Link and navigate, redirect and route guards, typed search params with validateSearch, loader, beforeLoad, loaderDeps, pending and error screens, router context, code splitting, virtual file routes), against the TSR-* rules it holds and the SCH-* rules. Use whenever a change or bug is about routing or URL state, even if the router is not named: a child page that never appears, a filter lost on refresh or on the back button, ?page=banana reaching a component, a guard that runs after the protected data loaded, a redirect that does nothing, a login that sends the user to another site, data stale after a save while the query cache is right, a spinner that flickers on every navigation. Not for the query cache itself (tanstack-query) or a review or audit (tanstack-review).'
-version: 1.0.0
+version: 1.1.0
 defines: [TSR-ROUTE, TSR-FILE, TSR-TREE, TSR-MATCH, TSR-VIRTUAL, TSR-NAV, TSR-SEARCH, TSR-LOAD, TSR-CTX, TSR-SPLIT]
 rules:
   - SCH@^1
@@ -123,6 +123,8 @@ missing from a series were removed in 2.0.0; each is listed in
 - **`TSR-NAV-15`** decision. A form with unsaved changes blocks both channels: in-app navigation (`useBlocker` with `shouldBlockFn`) and leaving the document (`enableBeforeUnload`); the flow's own navigation after saving passes `ignoreBlocker: true`.
 - **`TSR-NAV-17`** trap. A route mask never hides sensitive data from the URL. Why: a shared link opens the real, unmasked route.
 - **`TSR-NAV-18`** trap. A navigation object declared outside JSX (a menu, a constant, config) goes through `linkOptions`. Why: otherwise its destination is checked only at the spread, or never.
+- **`TSR-NAV-19`** trap. An app that scrolls inside an element, not the window, names it in `scrollToTopSelectors`, and turns on `scrollRestoration`. Why: by default only the window goes to the top, so a new route opens in the middle, and back loses the place.
+- **`TSR-NAV-20`** trap. Each route a person can open gives its own `title` in `head`, the root renders `<HeadContent />`, and `index.html` has no `<title>`. Why: without them the tab, the history and a screen reader say the same name for every route.
 
 ### Search params (`TSR-SEARCH-*`)
 
@@ -171,6 +173,7 @@ missing from a series were removed in 2.0.0; each is listed in
 - **`TSR-SPLIT-02`** trap. A `.lazy.tsx` exports only `component`, `errorComponent`, `pendingComponent` and `notFoundComponent`: `createLazyFileRoute` takes only these four, and everything else is critical (`TSR-SPLIT-01`).
 - **`TSR-SPLIT-06`** decision. The `loader` never goes in a chunk of its own, through `codeSplittingOptions` or `lazyFn`; grouping it with `component` is allowed. Why: the chunk must download before the data can start, which also defeats hover preload.
 - **`TSR-SPLIT-07`** trap. Code-based routes split with `createLazyRoute` and `.lazy(() => import(...).then((d) => d.Route))`. Why: `autoCodeSplitting` works only with file-based routing and does nothing here.
+- **`TSR-SPLIT-08`** trap. With `autoCodeSplitting`, a route file exports only `Route`; its component, loader and error, pending and not-found screens are never exported. Why: an exported one goes into the main bundle, with no warning, so the route is no longer split.
 
 ## Report
 
