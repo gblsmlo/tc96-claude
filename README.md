@@ -69,6 +69,7 @@ tc96-claude/
 │   ├── hooks.sh                  # proves the file and scope type-check layers of the hooks (TOOL-12)
 │   ├── push-guard.sh             # proves the push guard: default branch, forced push, --admin (GH-10, GH-13, GH-07)
 │   ├── check-record.sh           # proves the check recorder: when a recorded pass is reused (TEST-11)
+│   ├── check-plan.sh             # proves the plan check of the delivery-plan skill: one unit per task, waits, waves (PLAN-12, PLAN-13)
 │   ├── evidence.sh               # proves the evidence script of the claim-challenger skill
 │   ├── browser.sh                # proves the browser script of the browser-inspector skill
 │   ├── render-probe.sh           # proves the render probe of the react-perf-hunter skill
@@ -299,6 +300,12 @@ Path: `tests/`
   code, and refused after a one-line change, a failing run, a wider command or
   another folder; an open delivery defers the stop hook until it is pushed or
   closed. `bin/validate.sh` runs it.
+- `tests/check-plan.sh` proves `scripts/check_plan.py` of the skill
+  `delivery-plan` on a plan in a temporary folder: a task of more than one
+  unit, a wait the files do not ask for, a file read with no wait and a row
+  with no file to read are refused (`PLAN-12` to `PLAN-14`), and `--waves`
+  puts the tasks that wait for nothing in the first wave. `bin/validate.sh`
+  runs it.
 - `tests/evidence.sh` proves `scripts/evidence.sh` of the skill
   `claim-challenger`: masking, labels, and that only captures of the browser
   are copied. `bin/validate.sh` runs it.
@@ -377,6 +384,7 @@ following `docs/README.md` (from `plugins/tc96/docs/README.md`).
 | Prove the type-check layers of the hooks  | `tests/hooks.sh`                  | under 10 s       |
 | Prove the push guard                      | `tests/push-guard.sh`             | under 5 s        |
 | Prove the check recorder                  | `tests/check-record.sh`           | under 10 s       |
+| Prove the plan check                      | `tests/check-plan.sh`             | under 5 s        |
 | Prove the evidence script                 | `tests/evidence.sh`               | under 5 s        |
 | Prove the browser script (needs Chrome)   | `tests/browser.sh`                | under 20 s       |
 | Prove the render probe (needs Chrome)     | `tests/render-probe.sh`           | under 20 s       |
