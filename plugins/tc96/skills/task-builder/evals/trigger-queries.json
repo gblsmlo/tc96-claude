@@ -1,0 +1,13 @@
+[
+  {"query": "build T-3 of docs/runs/complete-task: run folder, task id, root, load bun-test", "should_trigger": true},
+  {"query": "you are the worker of task T-2 of this run, write the unit and its tests and return the commit header", "should_trigger": true},
+  {"query": "the plan passed its gate; build the use-case task of tasks.md inside its Write paths and run its Done when", "should_trigger": true},
+  {"query": "retry T-4 of docs/runs/rename-task: the task round found a blank title accepted, fix only that", "should_trigger": true},
+  {"query": "build one task of the wave without committing: T-5, the store query, with drizzle-query", "should_trigger": true},
+  {"query": "which rule says how many workers a wave of the build may run at once?", "should_trigger": true},
+  {"query": "write the spec, the tasks and the criteria for this request", "should_trigger": false},
+  {"query": "write the step definitions for the examples of the spec and run them red", "should_trigger": false},
+  {"query": "judge the commit of task T-3 against its Write paths and the code rules", "should_trigger": false},
+  {"query": "add a retry to this fetch helper, there is no run folder", "should_trigger": false},
+  {"query": "commit this work and open the pull request", "should_trigger": false}
+]
