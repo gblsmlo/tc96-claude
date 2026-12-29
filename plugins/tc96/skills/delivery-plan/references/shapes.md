@@ -15,15 +15,19 @@ Contract: <sha>
 
 ## Tasks
 
-| ID | Task | Serves | Write paths | Waits for | Done when |
-|---|---|---|---|---|---|
-| T-1 | <imperative> | <spec-stem>:AC-1, <spec-stem>:AC-2 | `<path>` (new), `<glob>` | — | `<scoped command>` shows <result> |
+| ID | Task | Serves | Write paths | Reads | Waits for | Done when |
+|---|---|---|---|---|---|---|
+| T-1 | <one sentence: what the unit does> | <spec-stem>:AC-1, <spec-stem>:AC-2 | `<file>` (new), `<its test file>` (new) | `<contract file>`, `<existing file it follows>` | — | `<scoped command>` shows <result> |
 ```
 
-- Serves: ids `<spec file name without .md>:AC-<n>`, comma separated.
-- Write paths: files or globs, comma separated; `(new)` after a new file.
-- Waits for: task ids, comma separated, or `—`.
+- Task: one imperative sentence that names the unit and what it does (`PLAN-14`).
+- Serves: ids `<spec file name without .md>:AC-<n>`, comma separated; `—` for a task that only joins others (a registry, a barrel).
+- Write paths: one file that is not a test, its test files, and a glob only for files a tool generates (`PLAN-12`); comma separated, `(new)` after a new file. A test file sits in a folder named `test`, `tests`, `__tests__` or `e2e`, or is named `*.test.*` or `*.spec.*`.
+- Reads: the files the worker opens before it writes, comma separated, never a glob (`PLAN-14`).
+- Waits for: the ids of the tasks that write a file this task reads or writes, comma separated, or `—` (`PLAN-13`).
 - Done when: one command in backticks and the result it shows; the command names the test files of the task and the type check (`PLAN-06`).
+
+The waves are not written in `tasks.md`: `check_plan.py --waves <run folder>` computes them from `Waits for`. A task is in the first wave whose earlier waves hold every task it waits for.
 
 ## decisions.md
 
@@ -78,7 +82,7 @@ Interface per screen:
 - <screen> — copies <existing screen file>   |   <screen> — no example: question below
 Security: <topic — what the delivery does to it, one per topic touched | none — why>
 Decisions: <D-n one line each>
-Tasks: <count>
+Tasks: <count> in <n> waves, widest <n>
 Questions:
 1. <objective question>
 Defaults picked: <question number> — <default taken if no answer>

@@ -229,6 +229,10 @@ check_check_record() {
   "$REPO_DIR/tests/check-record.sh" || fail "check recorder (tests/check-record.sh)"
 }
 
+check_check_plan() {
+  "$REPO_DIR/tests/check-plan.sh" || fail "plan check of delivery-plan (tests/check-plan.sh)"
+}
+
 check_evidence() {
   "$REPO_DIR/tests/evidence.sh" || fail "evidence script of claim-challenger (tests/evidence.sh)"
 }
@@ -272,6 +276,7 @@ check_audit
 check_hooks
 check_push_guard
 check_check_record
+check_check_plan
 check_evidence
 check_browser
 check_render_probe
