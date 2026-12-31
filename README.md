@@ -68,7 +68,7 @@ tc96-claude/
 │   ├── smoke.sh                  # installs each consumer project and checks it
 │   ├── hooks.sh                  # proves the file and scope type-check layers of the hooks (TOOL-12)
 │   ├── push-guard.sh             # proves the push guard: default branch, forced push, --admin (GH-10, GH-13, GH-07)
-│   ├── check-record.sh           # proves the check recorder: when a recorded pass is reused (TEST-11)
+│   ├── check-record.sh           # proves the check recorder: when a recorded pass is reused (TEST-11), one check at a time, the memory and time limits
 │   ├── check-plan.sh             # proves the plan check of the delivery-plan skill: one unit per task, waits, waves (PLAN-12, PLAN-13)
 │   ├── evidence.sh               # proves the evidence script of the claim-challenger skill
 │   ├── browser.sh                # proves the browser script of the browser-inspector skill

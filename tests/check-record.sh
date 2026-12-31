@@ -25,6 +25,10 @@ printf '%s\n' 'echo "$*" >> "$RUNS"' 'echo " 3 pass"' 'echo " 0 fail"' 'exit "${
 echo 'export const n = 1;' > "$P/src/a.ts"
 (cd "$P" && git init -q && git add -A && git -c user.name=t -c user.email=t@t commit -qm init) || { bad "fixture: git init failed"; report; exit 1; }
 export RUNS
+# A lock of its own and no wait for memory: a check of another session never delays these tests.
+export TC96_CHECK_LOCK="$FIX/machine.lock" TC96_CHECK_FREE_MB=0
+# Set when the recorder runs this file: the runs below would take themselves for part of that check.
+unset TC96_CHECK_HELD
 check() { (cd "$P" && python3 -I "$SCRIPT" "$@"); }
 runs() { if [ -f "$RUNS" ]; then wc -l < "$RUNS" | tr -d ' '; else echo 0; fi; }
 defers() {  # expected exit of `delivery deferring`, name
@@ -96,6 +100,72 @@ if [ "$status" = 7 ]; then expect_runs "$before" "a chain stops at its first fai
 out=$(check --timeout 1 -- sleep 20); status=$?
 if [ "$status" = 124 ] && [[ "$out" == *"stopped at the limit"* ]]; then ok "a run past its limit ends with 124"
 else bad "a run past its limit ends with 124" "status $status"$'\n'"$out"; fi
+
+# The limit stops the whole tree: a child that keeps the output open, and one that ignores SIGTERM.
+since=$(date +%s)
+out=$(check --timeout 1 -- sh -c 'sleep 31 & wait'); status=$?
+took=$(( $(date +%s) - since ))
+if [ "$status" = 124 ] && [ "$took" -lt 8 ] && ! pgrep -f '^sleep 31$' >/dev/null; then ok "the limit stops the children of the command too"
+else bad "the limit stops the children of the command too" "status $status after ${took}s"$'\n'"$out"; fi
+pkill -f '^sleep 31$'
+since=$(date +%s)
+out=$(check --timeout 1 -- sh -c 'trap "" TERM; sleep 32 & wait'); status=$?
+took=$(( $(date +%s) - since ))
+if [ "$status" = 124 ] && [ "$took" -lt 8 ] && ! pgrep -f '^sleep 32$' >/dev/null; then ok "the limit stops a command that ignores SIGTERM"
+else bad "the limit stops a command that ignores SIGTERM" "status $status after ${took}s"$'\n'"$out"; fi
+pkill -f '^sleep 32$'
+
+(cd "$P" && exec python3 -I "$SCRIPT" -- sh -c 'sleep 33 & wait') >/dev/null 2>&1 &
+recorder=$!
+for _ in $(seq 1 50); do pgrep -f '^sleep 33$' >/dev/null && break; sleep 0.1; done
+kill -TERM "$recorder"; wait "$recorder"; status=$?
+if [ "$status" = 143 ] && ! pgrep -f '^sleep 33$' >/dev/null; then ok "a stopped recorder takes its command with it"
+else bad "a stopped recorder takes its command with it" "status $status"; fi
+pkill -f '^sleep 33$'
+
+# One check at a time on the machine, whatever the repository.
+check -- sh check.sh kept >/dev/null
+Q="$FIX/other"; mkdir -p "$Q"; (cd "$Q" && git init -q)
+(cd "$Q" && exec python3 -I "$SCRIPT" -- sh -c 'sleep 3; echo "first $(date +%s%N)" >> "$0"' "$FIX/order") >/dev/null 2>&1 &
+holder=$!
+for _ in $(seq 1 50); do [ -s "$TC96_CHECK_LOCK" ] && break; sleep 0.1; done
+before=$(runs)
+out=$(TC96_CHECK_WAIT=0.5 check -- sh check.sh busy); status=$?
+if [ "$status" = 75 ] && [[ "$out" == *"did not run"* && "$out" == *"sleep 3"* && "$out" == *"$Q"* ]]; then expect_runs "$before" "a check that waited too long does not run, and names what holds the machine" "$out"
+else bad "a check that waited too long does not run, and names what holds the machine" "status $status"$'\n'"$out"; fi
+out=$(TC96_CHECK_WAIT=0.5 check -- sh check.sh kept); status=$?
+if [ "$status" = 0 ] && [[ "$out" == *"reused the pass"* ]]; then ok "a recorded pass is reused with no wait"
+else bad "a recorded pass is reused with no wait" "status $status"$'\n'"$out"; fi
+wait "$holder"
+(cd "$Q" && exec python3 -I "$SCRIPT" -- sh -c 'sleep 1; echo first >> "$0"' "$FIX/order2") >/dev/null 2>&1 &
+holder=$!
+for _ in $(seq 1 50); do [ -s "$TC96_CHECK_LOCK" ] && break; sleep 0.1; done
+check -- sh -c 'echo second >> "$0"' "$FIX/order2" >/dev/null
+wait "$holder"
+if [ "$(paste -sd ' ' "$FIX/order2")" = "first second" ]; then ok "checks of two repositories run one after the other"
+else bad "checks of two repositories run one after the other" "$(cat "$FIX/order2")"; fi
+out=$(check -- python3 -I "$SCRIPT" --fresh -- sh check.sh nested); status=$?
+if [ "$status" = 0 ]; then ok "a check started by a check does not wait for itself"
+else bad "a check started by a check does not wait for itself" "status $status"$'\n'"$out"; fi
+
+eat='x = bytearray(400 * 1024 * 1024); print("survived")'
+if systemd-run --user --scope -q --collect -p MemoryMax=64M -- true 2>/dev/null; then
+  out=$(TC96_CHECK_MEMORY_MB=150 check -- python3 -c "$eat"); status=$?
+  if [ "$status" = 137 ] && [[ "$out" == *"memory limit of 150 MB"* ]] && ! grep -qx survived <<<"$out"; then ok "a command past the memory limit is stopped, and the report says so"
+  else bad "a command past the memory limit is stopped, and the report says so" "status $status"$'\n'"$out"; fi
+  out=$(TC96_CHECK_MEMORY_MB=150 check -- sh -c 'python3 -c "$0"; exit 1' "$eat"); status=$?
+  if [ "$status" = 137 ] && [[ "$out" == *"memory limit of 150 MB"* ]]; then ok "a child past the memory limit is reported as such, whatever its parent answers"
+  else bad "a child past the memory limit is reported as such, whatever its parent answers" "status $status"$'\n'"$out"; fi
+  out=$(TC96_CHECK_MEMORY_MB=1000 check -- sh -c 'python3 -c "import time; $0; time.sleep(1.5)"; exit 6' "$eat"); status=$?
+  record=$(sed -n 's/^  record: //p' <<<"$out")
+  if [ "$status" = 6 ] && jq -e '.peak_mb >= 380 and .peak_mb < 600' "$record" >/dev/null; then ok "under the limit the exit code is the command's, and the record holds the peak"
+  else bad "under the limit the exit code is the command's, and the record holds the peak" "status $status"$'\n'"$out"$'\n'"$(cat "$record")"; fi
+else
+  printf 'skip     check-record: no systemd user scope, the memory limit is not tested\n'
+fi
+out=$(TC96_CHECK_FREE_MB=99999999 TC96_CHECK_WAIT=1 check --fresh -- sh check.sh low); status=$?
+if [ "$status" = 0 ] && [[ "$out" == *"MB free"* ]]; then ok "a check waits for free memory, then runs under its limit"
+else bad "a check waits for free memory, then runs under its limit" "status $status"$'\n'"$out"; fi
 
 if [[ "$(cd "$P" && git status --short)" != *tc96-checks* ]]; then ok "records stay out of the working tree"
 else bad "records stay out of the working tree" "$(cd "$P" && git status --short)"; fi
