@@ -1,7 +1,7 @@
 ---
 name: visual-judge
 description: 'Judges whether a UI change reached its goal by looking at the running local app, in a fresh context that never reads the code: takes screenshots of each state and width, looks for signs that the change failed, and returns achieved, partial, not achieved or not checked per goal, with the image that shows it, then one verdict. Never fixes. Use when a screen or component was built or changed and someone who did not write it must confirm how it looks: "validate this UI", "does the new header look right on mobile", "did the spacing fix work", "compare the page before and after", "check the empty and error states visually", "valida a tela", "ficou certo?". Not for facts from the page or one screenshot with no verdict (browser-inspector), why something looks wrong (bug-hunter), Storybook stories (sb-writer), a review of the code (react-review), or a browser test that stays in the project (playwright-bdd).'
-version: 1.0.0
+version: 1.1.0
 defines: [VISUAL]
 rules:
   - BROWSE@^1
@@ -78,6 +78,7 @@ Its commands are in [commands.md](../browser-inspector/references/commands.md) a
    | hover, open and disabled looks of what changed | the action, then an image |
    | a broken dark theme, when the app has one | `emulate <p> --colorScheme dark --viewport <same>`, or the app's switch |
    | something near the change that moved | the before image, at the same width |
+   | a process in steps, or a confirm and cancel pair, that works against the person (`VISUAL-08`) | the rows of [flows-and-buttons.md](references/flows-and-buttons.md), read with the Read tool only when the screen has one |
 
 6. **Give the verdicts**, then `stop`.
 
@@ -101,6 +102,7 @@ Each rule: the kind (a project **decision**, or a **trap** that fails silently),
 - **`VISUAL-05`** trap. Before and after have the same path, data, state and viewport, and the difference must be the one that was asked. Why: "it looks different" is not "it looks right".
 - **`VISUAL-06`** decision. Taste is not a finding: a fault breaks a goal, the reference, an `A11Y-*` rule, or the use of the screen. Why: a judge with opinions sends the builder in circles.
 - **`VISUAL-07`** trap. A font or an image from another site is blocked in this browser: what it changes is reported under `Open`, not as a fault. Why: a person sees it load.
+- **`VISUAL-08`** decision. A process in steps and a confirm and cancel pair are read against [flows-and-buttons.md](references/flows-and-buttons.md): a row marked fault breaks the use of the screen and goes to `Found`; a row marked question goes to `Open` and changes no verdict, unless a goal or the reference asks for it. Why: the first group stops or misleads a person; the second is advice, or the sources disagree on it.
 
 ## Report
 
@@ -111,10 +113,10 @@ visual-judge: <url>; states <list>; widths <list>
 | Goal | Verdict | What the image shows | Image |
 | --- | --- | --- | --- |
 | G1 <goal> | achieved / partial / not achieved / not checked | <what is seen, where, with the measure> | <file> |
-Found:    <new | old | unknown> — <state, width> — <what is seen> — <image> — <A11Y ID, if one>
+Found:    <new | old | unknown> — <state, width> — <what is seen> — <image> — <A11Y ID or row W/B, if one>
 Tried:    <signs of step 5 looked for and not found>
 Written:  <records the path created or changed, or none>
-Open:     <missing input, blocked font or image, ignored argument, question>
+Open:     <missing input, blocked font or image, ignored argument, question, row W/B marked question>
 Captures: <folder>; emptied when the next browser starts
 Browser:  <stopped | still running: why>
 Visual verdict: achieved | partial | not achieved
