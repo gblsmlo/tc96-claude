@@ -88,7 +88,7 @@ commands are settings and hooks, not lines here.
   running.
 - Before starting tests or a server (Storybook, dev server, browser), check
   whether one is already running. If it is, reuse it or ask; never start a
-  second one.
+  second one (a wave's workers aside: "Parallel sessions and machine load").
 - Know how long the run should take (the project's guide states it). Run it
   with the shell tool's timeout; past it, stop it and report what is stuck.
 - At most two workers locally. The full matrix runs in CI.
@@ -121,6 +121,7 @@ commands are settings and hooks, not lines here.
 
 - One heavy run per machine at a time: a test suite, a build, Storybook, a
   container or a new agent. If another session holds one, wait for it or ask.
+  Not heavy: up to five workers of one wave, each on the tests of its own task.
 - Before starting a heavy run, a server, a browser or a worktree, check what
   already runs: processes, open ports, `git worktree list`, and whether the
   machine is already short on memory or CPU. If it is, wait or ask.

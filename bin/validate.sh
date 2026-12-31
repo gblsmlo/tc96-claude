@@ -229,6 +229,10 @@ check_check_record() {
   "$REPO_DIR/tests/check-record.sh" || fail "check recorder (tests/check-record.sh)"
 }
 
+check_check_plan() {
+  "$REPO_DIR/tests/check-plan.sh" || fail "plan check of delivery-plan (tests/check-plan.sh)"
+}
+
 check_evidence() {
   "$REPO_DIR/tests/evidence.sh" || fail "evidence script of claim-challenger (tests/evidence.sh)"
 }
@@ -247,6 +251,10 @@ check_audit_widget() {
 
 check_audit_router() {
   "$REPO_DIR/tests/audit-router.sh" || fail "changes of route of the audit widget (tests/audit-router.sh)"
+}
+
+check_visual_consistency() {
+  "$REPO_DIR/tests/visual-consistency.sh" || fail "measures of visual-consistency (tests/visual-consistency.sh)"
 }
 
 check_shell() {
@@ -280,11 +288,13 @@ check_audit
 check_hooks
 check_push_guard
 check_check_record
+check_check_plan
 check_evidence
 check_browser
 check_render_probe
 check_audit_widget
 check_audit_router
+check_visual_consistency
 check_links
 check_rule_ids
 check_one_definer

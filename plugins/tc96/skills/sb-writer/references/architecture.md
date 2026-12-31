@@ -1,5 +1,5 @@
 ---
-description: What gets stories, the folder, files, titles, tags and sidebar of a component's stories.
+description: What gets stories, the folder, files, titles, tags and sidebar of a component's stories, and what the fixtures and the harness hold.
 ---
 
 # Architecture: where stories live
@@ -29,11 +29,13 @@ sidebar. Which group a story belongs to is decision-matrix.md.
   states.stories.tsx        <Layer>/<Component>/States
   behaviors.stories.tsx     <Layer>/<Component>/Behaviors
   measures.stories.tsx      <Layer>/<Component>/Measures  tests only, not in the sidebar
-  <component>-fixtures.ts   shared args and compositions (.tsx when it holds JSX)
+  <component>-fixtures.ts   sample data (.tsx when it holds JSX)
+  <component>-harness.tsx   components only Behaviors and Measures render
 ```
 
 - The root file holds `Default` and nothing else. A group file exists only
   when its group has a story.
+- The two helper files exist only when they have something to hold.
 - Paths are kebab case (`ui/date-picker/date-picker.stories.tsx`).
 - The folder holds these files only. A helper another folder imports stays
   where it is.
@@ -74,26 +76,34 @@ sidebar. Which group a story belongs to is decision-matrix.md.
 | `component` | the component | the component |
 | `subcomponents` | its parts | — |
 | `tags` | `['autodocs']` | `['!autodocs']` |
-| `args` | `{ ...<component>Args, onClick: fn() }` | the same args and callbacks |
+| `args` | each prop by its name, callbacks as `fn()` | the same args and callbacks |
 | Stories | `Default` only | the stories of the group |
 
 The syntax is csf.md.
 
-## Fixtures
+## Where the render lives
 
-`<component>-fixtures` is the one helper file of the folder.
+The story file holds the render: the component, every part it composes, the
+state the caller keeps, and any small component the composition needs. The
+person who installs the component and the agent that reads the story copy that
+code, and `./<component>-fixtures` does not exist in their project: a story
+that renders `<ComposedSidebar />` from it teaches nothing.
 
-| It holds | It never holds |
-| --- | --- |
-| the args every file shares, as literals and JSX only: `export const buttonArgs = { children: 'Save' }` | a call such as `fn()` |
-| compositions, as components: `ComposedSidebar`, `SelectInForm` | a `render` function |
-| a decorator that sizes the canvas: `AlertCanvas`, a width | a decorator that repeats the preview |
-| sample data, option lists, mock handlers | another file's story |
+| File | It holds | It never holds |
+| --- | --- | --- |
+| a story file | the `render`, and the small components it uses, above the story | an import from the harness, except in Behaviors and Measures |
+| `<component>-fixtures` | sample data, option lists, plain functions over them, mock handlers, the `include` list of the controls, a decorator that only sizes the canvas (`AlertCanvas`) | a component that renders the component, its parts or another UI component; a `render` function; an args object the metas spread; a call to `fn()`; a decorator that repeats the preview |
+| `<component>-harness` | a component only a `play` or a measure needs: a button that moves the component through its props, a select inside a form | anything a Default, Compositions, Layouts, Variants, Sizes or States story renders |
 
-Why: the manifest builds each story's code example from the story file,
-and drops an imported args object that holds a call and an imported
-`render` function. So each meta spreads the shared args and writes its own
-callbacks.
+- An icon or a short node inside sample data is data. A component that places
+  parts is not, whatever its file is called.
+- Compositions repeat the code they need: each one is read alone. What
+  repeats is moved to the fixtures only when it is data.
+- A `fixtures/` folder follows the row of `<component>-fixtures`.
+
+Why, on the tooling side: the manifest builds each story's code example from
+the story file, and drops an imported args object that holds a call and an
+imported `render` function.
 
 ## Tags
 

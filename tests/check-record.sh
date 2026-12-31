@@ -82,7 +82,7 @@ expect_runs $((before + 1)) "--fresh runs even with a valid record"
 
 check -- sh -c 'echo x >> src/generated.ts' >/dev/null
 out=$(check -- sh -c 'echo x >> src/generated.ts')
-if [[ "$out" == *"the command changed files"* && "$out" != *"reused the pass"* ]]; then ok "a command that changes files is never reused"
+if [[ "$out" == *"the code changed while the command ran"* && "$out" != *"reused the pass"* ]]; then ok "a command that changes files is never reused"
 else bad "a command that changes files is never reused" "$out"; fi
 
 before=$(runs)

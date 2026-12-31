@@ -61,8 +61,8 @@ A review ends here: go to § 7. An adjustment goes on with § 4.
 | 3 | A `Playground`, or a story that only sets `render`, `as` or `asChild` | Removed | decision-matrix § 4 |
 | 4 | A `title` missing, inferred or not unique | Written | architecture |
 | 5 | A second public component titled under the first | Its own folder and title beside it; every id changes | architecture |
-| 6 | A helper file under another name (`<x>-layouts.tsx`, `<x>-frame.tsx`) | Merged into `<component>-fixtures`. An export nothing imports is dropped; a file another folder imports stays. Both named in the report | architecture |
-| 7 | A fixtures args object with `fn()`, or a `render` function imported from the fixtures | Literal args spread in each meta, callbacks as `fn()` in each meta, `render` inline | architecture |
+| 6 | A helper file under another name (`<x>-layouts.tsx`, `<x>-frame.tsx`) | Split by what it holds: data to `<component>-fixtures`, a component a visible story renders into that story, one only a play or a measure renders to `<component>-harness`. An export nothing imports is dropped; a file another folder imports stays. Both named in the report | architecture |
+| 7 | An args object of the fixtures spread in a meta, or a `render` function imported from a helper file | Each prop named in each meta, callbacks as `fn()`, `render` inline | architecture, story-rules |
 | 8 | `!dev` on a group file or a story; a measures file without its three tags | Removed; set | architecture |
 | 9 | The root file without `autodocs`, a group file without `!autodocs` | Set | architecture |
 | 10 | A project tag `main.*` does not declare | Removed, and named in the report | architecture |
@@ -82,7 +82,7 @@ A review ends here: go to § 7. An adjustment goes on with § 4.
 | 24 | An assertion on a class, a color, a shadow or a computed style | What a user notices, or removed. For a hover or focus look: row 28 writes the `pseudo` States story and the assertion goes; without the pseudo-states addon its `play` stays as found, under "Not adjusted", while the other rows still apply to the story (file, name, tags) | plays, decision-matrix § 2 |
 | 25 | An attribute assertion that mirrors an arg, other than the mirrors plays.md § The rules of a play allows | Removed. A story left with nothing to prove is removed and its look becomes a States story of the part | plays |
 | 26 | A measure read while something moves | Waited for | plays |
-| 27 | A module-level `fn()` the play asserts | A story-only arg | plays, csf |
+| 27 | A module-level `fn()` the play asserts | A story-only arg of the Behaviors file | plays, csf |
 | 28 | A value, a state or a placement that §§ 2, 7 and 8 give a story and that has none | Written with steps 2, 4 and 5 of SKILL.md § Write. A guarantee with no Behaviors story is listed under "Not adjusted", for a write request | decision-matrix § 2 |
 | 29 | An `.mdx` page attached to the component | Kept, and listed in the report | — |
 | 30 | A Layouts story that fails a check of the placement test | Removed, with the check that refused it. The report names the story that still renders that case, or says none does: a removed story takes its accessibility check with it | decision-matrix § 7 |
@@ -90,6 +90,9 @@ A review ends here: go to § 7. An adjustment goes on with § 4.
 | 32 | A States story whose name is not in the list, or that repeats a state with other content | Renamed to the listed state it is; removed when it is none | decision-matrix § 8 |
 | 33 | A Behaviors story with no user event | A measure moves to the measures file; a role, a name or a presence is removed only once a contract test covers it, and is listed as owed until then | architecture, plays |
 | 34 | A Compositions story whose body is made of another component, or repeats the part `Default` has | Removed, with the check that refused it. A Layouts or a Usages story that passes the three checks moves here | decision-matrix § 7 |
+| 35 | A story outside Behaviors and Measures that renders a component imported from a helper file (`<FilterableFeed />` from the fixtures), or that imports the harness | The markup and its state written in the story. A copy that only a play still needs goes to the harness | architecture, story-rules |
+| 36 | An arg only the story understands (`showFooter`) in a story a reader sees | Removed: the part's look goes in the `render`; a part that comes and goes is no story (row 12) | story-rules, decision-matrix § 4 |
+| 37 | A control that changes nothing, or one that edits data, a node, a callback or the state the `render` keeps | `controls.include` on the meta; `controls: { disable: true }` on a story whose `render` takes no args | story-rules |
 
 - Every story outside `Default` is judged, not only the suspicious ones:
   `| Story | Question that decides | Evidence | Group | Keep, move or remove |`,
@@ -104,10 +107,10 @@ A story that diverges is adjusted, not only reported; the component is
 never changed. In this order, so each step works on files already in place.
 
 1. Files and titles: rows 1, 2, 4, 5.
-2. Fixtures: rows 6, 7.
+2. Fixtures and render: rows 6, 7, 35.
 3. Groups and names: rows 3, 12-16, 30-33.
 4. Plays: rows 21-27.
-5. Args, accessibility, descriptions and tags: rows 8-11, 17-20, 29.
+5. Args, accessibility, descriptions and tags: rows 8-11, 17-20, 29, 36, 37.
 6. Missing stories: row 28.
 
 ## 5. Ids and references

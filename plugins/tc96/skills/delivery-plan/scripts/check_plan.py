@@ -1,11 +1,18 @@
 #!/usr/bin/env python3
-"""Mechanical checks of a delivery plan. Usage: check_plan.py <run folder> <spec path...>"""
+"""Mechanical checks of a delivery plan.
+
+Usage:
+  check_plan.py <run folder> <spec path...>   prints one line per failure
+  check_plan.py --waves <run folder>          prints the waves of tasks.md
+"""
 import fnmatch
 import re
 import sys
 from pathlib import Path
 
-TASK_COLUMNS = ["ID", "Task", "Serves", "Write paths", "Waits for", "Done when"]
+TASK_COLUMNS = ["ID", "Task", "Serves", "Write paths", "Reads", "Waits for", "Done when"]
+TEST_FOLDERS = {"test", "tests", "__tests__", "e2e"}
+TEST_NAME = re.compile(r"[._-](test|spec)\.[^/]+$")
 NONE = {"", "-", "—", "none", "n/a"}
 END_OF_BUILD_RUNS = ("test:changed", "bdd:ui", "playwright test")
 failures = []
@@ -109,21 +116,43 @@ def parse_tasks(tasks_md):
     lines = tasks_md.read_text().splitlines()
     header_line = next((n for n, l in enumerate(lines, 1) if l.lstrip().startswith("|")), None)
     if header_line is None or cells(lines[header_line - 1]) != TASK_COLUMNS:
-        fail(tasks_md, header_line or 1, "PLAN-06", "tasks table lacks the six columns " + " | ".join(TASK_COLUMNS))
+        fail(tasks_md, header_line or 1, "PLAN-06", "tasks table lacks the seven columns " + " | ".join(TASK_COLUMNS))
         return {}
     tasks = {}
     for n, line in enumerate(lines[header_line:], header_line + 1):
         if not line.lstrip().startswith("|") or is_separator(line):
             continue
         c = cells(line)
-        if len(c) != 6:
-            fail(tasks_md, n, "PLAN-06", f"row has {len(c)} cells, expected 6")
+        if len(c) != 7:
+            fail(tasks_md, n, "PLAN-06", f"row has {len(c)} cells, expected 7")
             continue
         tasks[c[0]] = {"line": n, "serves": split_list(c[2]),
                        "paths": [re.sub(r"\s*\(new\)", "", p.replace("`", "")).strip() for p in split_list(c[3])],
-                       "waits": [w for w in split_list(c[4]) if w.lower() not in NONE],
-                       "done": c[5]}
+                       "reads": [r for r in split_list(c[4]) if r.lower() not in NONE],
+                       "waits": [w for w in split_list(c[5]) if w.lower() not in NONE],
+                       "done": c[6]}
     return tasks
+
+
+def is_glob(path):
+    return any(ch in path for ch in "*?[")
+
+
+def is_test(path):
+    parts = path.split("/")
+    return bool(TEST_FOLDERS & set(parts[:-1])) or bool(TEST_NAME.search(parts[-1]))
+
+
+def waves_of(tasks):
+    """The tasks grouped by wave, and the tasks no wave can take (a circle or an unknown ID)."""
+    done, waves = set(), []
+    while len(done) < len(tasks):
+        wave = [t for t in tasks if t not in done and all(w in done for w in tasks[t]["waits"])]
+        if not wave:
+            return waves, [t for t in tasks if t not in done]
+        waves.append(wave)
+        done.update(wave)
+    return waves, []
 
 
 def reaches(tasks, a, b):
@@ -145,10 +174,28 @@ def overlap(p, q):
 
 def check_tasks(tasks_md, tasks, ac_ids):
     served = set()
+    root = tasks_md.resolve().parents[3]
+    written = [p for t in tasks.values() for p in t["paths"]]
     for tid, t in tasks.items():
         served.update(t["serves"])
         if not t["paths"]:
             fail(tasks_md, t["line"], "PLAN-06", f"task {tid} has no write paths")
+        units = [p for p in t["paths"] if not is_glob(p) and not is_test(p)]
+        if len(units) > 1:
+            fail(tasks_md, t["line"], "PLAN-12", f"task {tid} writes {len(units)} files that are not tests "
+                 f"({', '.join(units)}); one unit per task")
+        if not t["reads"]:
+            fail(tasks_md, t["line"], "PLAN-14", f"task {tid} names no file to read")
+        for r in t["reads"]:
+            if is_glob(r):
+                fail(tasks_md, t["line"], "PLAN-14", f"task {tid} reads the glob {r}; name the file")
+            elif not (root / r).is_file() and not any(overlap(r, w) for w in written):
+                fail(tasks_md, t["line"], "PLAN-14", f"task {tid} reads {r}, which is not in the repository and is written by no task")
+        for w in t["waits"]:
+            if w not in tasks:
+                fail(tasks_md, t["line"], "PLAN-05", f"task {tid} waits for {w}, which is not a task")
+            elif not any(overlap(p, q) for p in t["reads"] + t["paths"] for q in tasks[w]["paths"]):
+                fail(tasks_md, t["line"], "PLAN-13", f"task {tid} waits for {w} and reads or writes none of its files")
         if "`" not in t["done"] or not t["done"].replace("`", "").strip():
             fail(tasks_md, t["line"], "PLAN-06", f"task {tid} has no command in Done when")
         for run in END_OF_BUILD_RUNS:
@@ -163,6 +210,13 @@ def check_tasks(tasks_md, tasks, ac_ids):
             shared = [p for p in tasks[a]["paths"] for q in tasks[b]["paths"] if overlap(p, q)]
             if shared and not (reaches(tasks, a, b) or reaches(tasks, b, a)):
                 fail(tasks_md, tasks[b]["line"], "PLAN-05", f"tasks {a} and {b} share {shared[0]} with no Waits for between them")
+            for reader, writer in ((a, b), (b, a)):
+                read = [r for r in tasks[reader]["reads"] for q in tasks[writer]["paths"] if overlap(r, q)]
+                if read and not shared and not reaches(tasks, reader, writer):
+                    fail(tasks_md, tasks[reader]["line"], "PLAN-13", f"task {reader} reads {read[0]}, written by {writer}, and does not wait for it")
+    stuck = waves_of(tasks)[1]
+    if stuck and all(w in tasks for t in stuck for w in tasks[t]["waits"]):
+        fail(tasks_md, tasks[stuck[0]]["line"], "PLAN-05", f"tasks {', '.join(stuck)} wait for each other in a circle")
 
 
 RULE_ID = re.compile(r"\b([A-Z]+(?:-[A-Z]+)*)-(\d+)\b")
@@ -218,9 +272,25 @@ def section_lines(lines, heading):
     return out
 
 
+def print_waves(run):
+    tasks_md = run / "tasks.md"
+    tasks = parse_tasks(tasks_md) if tasks_md.is_file() else {}
+    waves, stuck = waves_of(tasks)
+    for n, wave in enumerate(waves, 1):
+        print(f"Wave {n}: {', '.join(wave)}")
+    if failures or stuck or not tasks:
+        print("\n".join(failures + ([f"{tasks_md}:1 PLAN-05 no wave can take {', '.join(stuck)}"] if stuck else [])
+                        + ([] if tasks or failures else [f"{tasks_md}:1 PLAN-06 no task found"])))
+        return 1
+    print(f"Waves: {len(waves)}, widest {max(len(w) for w in waves)}, tasks {len(tasks)}")
+    return 0
+
+
 def main(argv):
+    if len(argv) == 3 and argv[1] == "--waves":
+        return print_waves(Path(argv[2]))
     if len(argv) < 3:
-        print("usage: check_plan.py <run folder> <spec path...>", file=sys.stderr)
+        print(__doc__, file=sys.stderr)
         return 2
     run = Path(argv[1])
     ac_ids = []

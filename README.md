@@ -69,11 +69,13 @@ tc96-claude/
 │   ├── hooks.sh                  # proves the file and scope type-check layers of the hooks (TOOL-12)
 │   ├── push-guard.sh             # proves the push guard: default branch, forced push, --admin (GH-10, GH-13, GH-07)
 │   ├── check-record.sh           # proves the check recorder: when a recorded pass is reused (TEST-11)
+│   ├── check-plan.sh             # proves the plan check of the delivery-plan skill: one unit per task, waits, waves (PLAN-12, PLAN-13)
 │   ├── evidence.sh               # proves the evidence script of the claim-challenger skill
 │   ├── browser.sh                # proves the browser script of the browser-inspector skill
 │   ├── render-probe.sh           # proves the render probe of the react-perf-hunter skill
 │   ├── audit-widget.sh           # proves the widget and the script of the web-audit skill
 │   ├── audit-router.sh           # proves how the audit widget reads changes of route (router-audit)
+│   ├── visual-consistency.sh     # proves the measures of the visual-consistency skill
 │   ├── audit.sh                  # runs the project-audit skill on known trees and compares its report
 │   ├── fixtures/                 # legacy-monorepo and the expected reports of the audit
 │   └── consumers/
@@ -84,10 +86,12 @@ tc96-claude/
 │   └── reviews/                  # reviews pending or done, one file each
 ├── .github/
 │   ├── ci/plan.json              # which jobs a change runs (tc96-ci-kit planner)
-│   └── workflows/ci.yml          # plan, validate, workflows, ci-ok
+│   └── workflows/ci.yml          # plan, validate, workflows, ci-ok, release
 ├── AGENTS.md                     # rules for agents working in this repo
 ├── CLAUDE.md                     # only "@AGENTS.md"
-├── CHANGELOG.md
+├── CHANGELOG.md                  # written by the releases
+├── release-please-config.json    # what a release reads and writes
+├── .release-please-manifest.json # the last released version
 └── README.md
 ```
 
@@ -154,15 +158,42 @@ Path: `plugins/tc96/`
   and `.mcp.json` sit at the plugin root.
 - Paths inside `hooks.json` and `.mcp.json` start with
   `${CLAUDE_PLUGIN_ROOT}`, never an absolute path.
-- The version lives only in `plugin.json` and follows Semantic Versioning.
-  Every change to the plugin bumps it in the same commit.
-- `CHANGELOG.md` is never edited by hand: releases will generate it.
+- The version follows Semantic Versioning and only a release changes it, in
+  `plugin.json` and `.release-please-manifest.json`. A change to the plugin
+  never bumps it: see [Releases](#releases).
+- `CHANGELOG.md` is never edited by hand: releases generate it.
 - A release tag is `v<major>.<minor>.<patch>`, with no prefix (`GH-11` in
   [gh-rules.md](plugins/tc96/skills/git-ship/references/gh-rules.md)).
   `claude plugin tag` always writes `tc96--v<version>`, so it only checks:
   `claude plugin tag --dry-run plugins/tc96` confirms that `plugin.json` and
-  the marketplace entry agree. The tag is then created with
-  `git tag -a v<version> -m "v<version>"`.
+  the marketplace entry agree. The `release` job creates the tag.
+
+### Releases
+
+Path: `release-please-config.json`, `.release-please-manifest.json`, the
+`release` job of `.github/workflows/ci.yml`
+
+- After `ci-ok` passes on `main`, the job opens or updates one pull request,
+  `chore(main): release <version>`, with the new version and the changelog.
+  Merging it is the release: the next run on `main` creates the tag and the
+  GitHub release.
+- Only commits that touch `plugins/tc96/` count. Their type decides the
+  version, from the last release on:
+
+  | Commit                                   | Below 1.0 | From 1.0 on |
+  | ---------------------------------------- | --------- | ----------- |
+  | `!` or `BREAKING CHANGE:`, of any type   | minor     | major       |
+  | `feat`                                   | minor     | minor       |
+  | `fix`, `perf`, `revert`, `refactor`, `docs` | patch  | patch       |
+  | `chore`, `ci`, `build`, `test`, `style`  | none      | none        |
+
+- A squash merge of several commits counts as one, by the title of the pull
+  request: the title carries the type of its most important change.
+- A commit with `Release-As: <version>` in its body picks the version, such as
+  the first `1.0.0`.
+- The repository setting "Allow GitHub Actions to create and approve pull
+  requests" must be on. The checks of the release pull request wait for
+  "Approve workflows to run", because the default token opened it.
 
 ### Skills
 
@@ -301,6 +332,12 @@ Path: `tests/`
   code, and refused after a one-line change, a failing run, a wider command or
   another folder; an open delivery defers the stop hook until it is pushed or
   closed. `bin/validate.sh` runs it.
+- `tests/check-plan.sh` proves `scripts/check_plan.py` of the skill
+  `delivery-plan` on a plan in a temporary folder: a task of more than one
+  unit, a wait the files do not ask for, a file read with no wait and a row
+  with no file to read are refused (`PLAN-12` to `PLAN-14`), and `--waves`
+  puts the tasks that wait for nothing in the first wave. `bin/validate.sh`
+  runs it.
 - `tests/evidence.sh` proves `scripts/evidence.sh` of the skill
   `claim-challenger`: masking, labels, and that only captures of the browser
   are copied. `bin/validate.sh` runs it.
@@ -324,6 +361,11 @@ Path: `tests/`
   click to the content, guard, loader and code apart, and preload.
   `bin/validate.sh` runs it; without Chrome, or when the router cannot be
   installed, it skips and says so.
+- `tests/visual-consistency.sh` proves `scripts/measure.sh` of the skill
+  `visual-consistency` on a local page with planted defects: uneven cards, parts
+  and trailing icons out of line, a value off the scale, and the fixed versions
+  measured as aligned. `bin/validate.sh` runs it; without Chrome it skips and
+  says so.
 
 ## New machine
 
@@ -389,11 +431,13 @@ following `docs/README.md` (from `plugins/tc96/docs/README.md`).
 | Prove the type-check layers of the hooks  | `tests/hooks.sh`                  | under 10 s       |
 | Prove the push guard                      | `tests/push-guard.sh`             | under 5 s        |
 | Prove the check recorder                  | `tests/check-record.sh`           | under 10 s       |
+| Prove the plan check                      | `tests/check-plan.sh`             | under 5 s        |
 | Prove the evidence script                 | `tests/evidence.sh`               | under 5 s        |
 | Prove the browser script (needs Chrome)   | `tests/browser.sh`                | under 20 s       |
 | Prove the render probe (needs Chrome)     | `tests/render-probe.sh`           | under 20 s       |
 | Prove the audit widget (needs Chrome)     | `tests/audit-widget.sh`           | under 40 s       |
 | Prove the changes of route (needs Chrome) | `tests/audit-router.sh`           | under 90 s       |
+| Prove the consistency measures (needs Chrome) | `tests/visual-consistency.sh` | under 20 s       |
 | Rebuild the committed consumers           | `tests/smoke.sh --update`         | under 5 s        |
 | Check the project audit on known trees    | `tests/audit.sh`                  | under 5 s        |
 | Run skill evals                           | `claude plugin eval plugins/tc96` | depends on cases |

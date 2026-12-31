@@ -101,8 +101,10 @@ class Repo:
             return None
 
     def write_delivery(self, delivery):
-        with open(self.path("delivery.json"), "w") as f:
+        fd, tmp = tempfile.mkstemp(dir=self.dir, prefix="delivery-")
+        with os.fdopen(fd, "w") as f:
             json.dump(delivery, f)
+        os.replace(tmp, self.path("delivery.json"))
 
 
 def counts_of(output):
@@ -177,7 +179,7 @@ def run_check(repo, command, fresh, timeout):
     with open(record_path, "w") as f:
         json.dump(record, f, indent=1)
     repo.event("ran", record)
-    note = "" if record["stable"] else "; the command changed files, so this record is never reused"
+    note = "" if record["stable"] else "; the code changed while the command ran, so this record is never reused"
     limit = f", stopped at the limit of {timeout} s" if exit_code == 124 else ""
     print(f"check-record: ran `{shown}` in {cwd}: exit {exit_code}{limit}, {seconds} s, "
           f"code state {(after or 'unknown')[:12]}{note}")
