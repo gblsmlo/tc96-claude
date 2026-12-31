@@ -1,7 +1,7 @@
 ---
 name: git-ship
 description: 'Commits the pending work as Conventional Commits and opens its pull request, with text written for a human or an agent reader (--for) and its issue closed; optionally merges: --auto-approve turns on auto-merge when CI passes, --merge merges at once. Never pushes to the default branch. Use when someone asks to commit, ship, push or open a PR for finished work, or to merge or clean up the PR it opened. Not for fixing a failing check or a conflict (it returns the output) or for other gh work such as releases and retargeting (gh-rules.md).'
-version: 1.4.0
+version: 1.5.0
 defines: [CC, GH]
 rules:
   - TOOL@^1
@@ -153,7 +153,8 @@ $ARGUMENTS
    - GitHub issue the PR delivers: `Closes #<n>`; one it only relates to: `Refs #<n>` (`GH-12`).
    - Title: one Conventional Commits header with scope that covers the commits.
    - `gh pr create --base <default> --head <branch> --title … --body-file …`
-   - Add `--draft` with no `approve` verdict and neither `--auto-approve` nor `--merge`.
+   - Open it ready for review, with or without a review verdict. Add `--draft` only when the
+     person asks for a draft.
    - With `Closes` and the default branch as base:
      `gh pr view <n> --json closingIssuesReferences` lists it; if not, fix the body
      with `gh pr edit`.
@@ -174,5 +175,5 @@ Checks:      <test:changed, or check / test; git-commit-check; CI as reported; e
 Auto-merge:  on (<method>) | off | refused: <reason>
 Merged:      yes (<method>) | no | refused: <reason>
 Cleanup:     branch and worktree removed | kept: <reason> | not merged
-Left to you: <review, gh pr ready #n, …>
+Left to you: <review, …>
 ```
