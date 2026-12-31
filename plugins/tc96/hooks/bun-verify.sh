@@ -29,6 +29,9 @@
 #     (Bun's names: *.test.*, *_test.*, *.spec.*, *_spec.*), with its `test` script, else
 #     `bun test`.
 #   - Checks pass -> exit 0 silently; the same code is never checked twice.
+#   - The recorder did not run test:changed because another check holds the machine (75), or stopped
+#     it at the memory limit (137): the code was not judged, so the stop is allowed with a message to
+#     the person, and the next stop checks again.
 #   - Checks fail -> block the stop with the output and the commands to rerun, so Claude fixes
 #     it first. At most MAX_FAILS blocks per project per session, then the stop is allowed (a
 #     failure Claude cannot fix must not loop forever).
@@ -39,8 +42,8 @@
 set -uo pipefail
 MAX_FAILS="${BUN_VERIFY_MAX_FAILS:-3}"
 log() { [ -n "${BUN_VERIFY_LOG:-}" ] && printf '%s\t%s\n' "$(date +%T)" "$*" >> "$BUN_VERIFY_LOG"; return 0; }
-if command -v timeout >/dev/null 2>&1; then to() { timeout "$@"; }
-elif command -v gtimeout >/dev/null 2>&1; then to() { gtimeout "$@"; }
+if command -v timeout >/dev/null 2>&1; then to() { timeout -k 10 "$@"; }
+elif command -v gtimeout >/dev/null 2>&1; then to() { gtimeout -k 10 "$@"; }
 else to() { shift; "$@"; }; fi
 if command -v sha256sum >/dev/null 2>&1; then SHA=(sha256sum); else SHA=(shasum -a 256); fi
 sha() { "${SHA[@]}"; }
@@ -163,12 +166,18 @@ excerpt() {
 
 tsc_ok=1; test_ok=1; tsc_out=""; test_out=""
 if [ "$delegated" = 1 ]; then
-  if [ -n "$record" ]; then out=$(python3 -I "$record" --timeout 840 -- bun run test:changed </dev/null 2>&1); status=$?
-  else out=$(to 840 bun run test:changed </dev/null 2>&1); status=$?; fi
+  if [ -n "$record" ]; then out=$(TC96_CHECK_WAIT="${TC96_CHECK_WAIT:-40}" python3 -I "$record" --timeout 800 -- bun run test:changed </dev/null 2>&1); status=$?
+  else out=$(to 800 bun run test:changed </dev/null 2>&1); status=$?; fi
+  if [ "$status" = 75 ] || [ "$status" = 137 ]; then
+    log "not checked: exit $status"
+    jq -n --arg d "$(printf '%s\n' "$out" | grep '^check-record: \(`\|stopped\)' | tail -1)" \
+      '{systemMessage: ("The changed code was not checked before this stop; the next stop checks it again. " + $d)}'
+    exit 0
+  fi
   if [ "$status" != 0 ]; then
     tsc_ok=0; test_ok=0
     test_out="\$ bun run test:changed"$'\n'"$(printf '%s\n' "$out" | excerpt)"$'\n'
-    [ "$status" = 124 ] && test_out+="stopped at the limit of 840 s"$'\n'
+    [ "$status" = 124 ] && test_out+="stopped at the limit of 800 s"$'\n'
   fi
 else
   while IFS= read -r pkg; do

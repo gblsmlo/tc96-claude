@@ -25,6 +25,9 @@ fi
 FIX="$(mktemp -d)"
 if [ -n "${HOOKS_TEST_KEEP:-}" ]; then printf 'keep     hooks: fixture in %s\n' "$FIX"; else trap 'rm -rf "$FIX"' EXIT; fi
 export TMPDIR="$FIX/tmp"; mkdir -p "$TMPDIR"
+export TC96_CHECK_LOCK="$FIX/machine.lock" TC96_CHECK_FREE_MB=0
+# Set when the recorder runs this file: the runs below would take themselves for part of that check.
+unset TC96_CHECK_HELD
 P="$FIX/project"
 
 write() { mkdir -p "$(dirname "$P/$1")"; printf '%s\n' "$2" > "$P/$1"; }
@@ -240,8 +243,28 @@ if [[ "$first" == *"test:changed"* && -z "$second" ]]; then ok "scope layer stop
 else bad "scope layer stops blocking after MAX_FAILS with test:changed" "first: $first"$'\n'"second: $second"; fi
 mark_delegated d4
 r=$(reason "$(delegated_stop d4 124 'x')")
-if [[ "$r" == *"stopped at the limit of 840 s"* ]]; then ok "scope layer says when test:changed ran out of time"
+if [[ "$r" == *"stopped at the limit of 800 s"* ]]; then ok "scope layer says when test:changed ran out of time"
 else bad "scope layer says when test:changed ran out of time" "$r"; fi
+
+# A busy machine and the memory limit say nothing about the code: the stop is allowed, and checked again.
+mark_delegated d7
+printf '%s\n' 'export const n = 7;' > "$D/packages/a/src/index.ts"
+(cd "$FIX" && exec python3 -I "$HOOKS/check-record.py" -- sleep 3) >/dev/null 2>&1 &
+holder=$!
+for _ in $(seq 1 50); do [ -s "$TC96_CHECK_LOCK" ] && break; sleep 0.1; done
+: > "$RUNS"
+out=$(TC96_CHECK_WAIT=0.5 delegated_stop d7 1 'broken')
+if [ ! -s "$RUNS" ] && jq -e '.decision == null and (.systemMessage | contains("not checked") and contains("sleep 3"))' <<<"$out" >/dev/null; then
+  ok "scope layer allows the stop, with a message, while another check holds the machine"
+else bad "scope layer allows the stop, with a message, while another check holds the machine" "$out"; fi
+wait "$holder"
+r=$(reason "$(delegated_stop d7 1 'broken')")
+if [[ "$r" == *"broken"* ]]; then ok "scope layer checks the same code at the next stop"
+else bad "scope layer checks the same code at the next stop" "$r"; fi
+mark_delegated d8
+out=$(delegated_stop d8 137 'x')
+if jq -e '.decision == null and (.systemMessage | contains("not checked"))' <<<"$out" >/dev/null; then ok "scope layer does not block on a run stopped for memory"
+else bad "scope layer does not block on a run stopped for memory" "$out"; fi
 
 # A pass of test:changed recorded on the same code is reused (TEST-11): the hook runs nothing.
 record() { (cd "$D" && RUNS="$RUNS" OUTPUT="$FIX/output" CODE="${CODE:-0}" python3 -I "$HOOKS/check-record.py" "$@"); }
