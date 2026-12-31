@@ -1,9 +1,9 @@
 # Changelog
 
-Entries written by hand up to plugin 0.37.0. Do not add entries here: releases
-will generate them.
+Releases write the entries of this file; do not add one by hand. The entries up
+to 0.37.0 were written by hand, and 0.38.0 to 0.52.0 have none.
 
-## [Unreleased]
+## [0.37.0] and earlier
 
 ### Fixed
 
