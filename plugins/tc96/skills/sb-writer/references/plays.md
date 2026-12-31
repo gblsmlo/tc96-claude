@@ -57,6 +57,7 @@ First, who implements it. Read the component's source:
 | wraps the headless part itself (a `Menu` over the library's menu) | the rows below that the part implements |
 | uses another kit component that has stories (a filter over `Menu`) | the link only: the event reaches the caller with the right values, once per callback. Arrow keys, Escape and focus are the stories of `Menu`. |
 | adds a rule of its own (a group that stays closed while empty) | that rule |
+| is a shell: it draws a frame around what the caller passes in `children` or a slot (a card, a panel, a widget) | what the shell does on an event: its menu reports the choice, its error state retries. What goes inside it (a period toggle in the header, a chart in the body) is proved in the story or the contract test of that component, never through the shell. |
 
 | Component | Guarantees |
 | --- | --- |
@@ -105,6 +106,7 @@ play fails nothing, so it is found by reading.
 | A play that ends in `findBy*` | the `expect` that names the outcome |
 | The same event with the same args as another story | one story |
 | What the kit component under it already proves | removed, with the `file:line` of the story that proves it |
+| What the content inside a shell does (a period toggle clicked in a story of the card) | removed, with the `file:line` of the story or contract test of that content; with none, the test is listed as owed and the play stays until it exists |
 | A guarantee of § What to prove that the component implements and no play of its stories proves | the missing Behaviors story, named |
 
 Not weak: a state or layout story with no `play`; a `pseudo` story, whose

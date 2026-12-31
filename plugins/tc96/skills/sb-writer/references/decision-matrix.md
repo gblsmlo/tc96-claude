@@ -32,7 +32,7 @@ the story looks or what a prop is called.
 | Sizes | the same drawing at another scale, set by a prop that names a scale (`size`, `density`) even when it only changes the width | another number of columns, a width set by another prop |
 | Variants | the same parts in the same places with **another paint**: color, border, background, shadow, radius | a part that appears, goes or moves |
 | Layouts | another **placement of the same items**, done **by the component** through a prop | what the caller puts in the body (`children`, a slot), a part left out, an alignment, a style |
-| Behaviors | what happens **after a user event** | what a render already shows, a measure |
+| Behaviors | what the component itself does **after a user event** | what a render already shows, a measure, what the content placed inside it does (plays.md § What to prove) |
 
 Measures is not a group: it is a test file out of the sidebar
 (architecture.md § The measures file).
