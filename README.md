@@ -73,6 +73,7 @@ tc96-claude/
 │   ├── evidence.sh               # proves the evidence script of the claim-challenger skill
 │   ├── browser.sh                # proves the browser script of the browser-inspector skill
 │   ├── render-probe.sh           # proves the render probe of the react-perf-hunter skill
+│   ├── visual-consistency.sh     # proves the measures of the visual-consistency skill
 │   ├── audit.sh                  # runs the project-audit skill on known trees and compares its report
 │   ├── fixtures/                 # legacy-monorepo and the expected reports of the audit
 │   └── consumers/
@@ -319,6 +320,11 @@ Path: `tests/`
   `react-perf-hunter` on a small React page with planted defects, in a
   development and a production build. `bin/validate.sh` runs it; without
   Chrome, or when React cannot be installed, it skips and says so.
+- `tests/visual-consistency.sh` proves `scripts/measure.sh` of the skill
+  `visual-consistency` on a local page with planted defects: uneven cards, parts
+  and trailing icons out of line, a value off the scale, and the fixed versions
+  measured as aligned. `bin/validate.sh` runs it; without Chrome it skips and
+  says so.
 
 ## New machine
 
@@ -388,6 +394,7 @@ following `docs/README.md` (from `plugins/tc96/docs/README.md`).
 | Prove the evidence script                 | `tests/evidence.sh`               | under 5 s        |
 | Prove the browser script (needs Chrome)   | `tests/browser.sh`                | under 20 s       |
 | Prove the render probe (needs Chrome)     | `tests/render-probe.sh`           | under 20 s       |
+| Prove the consistency measures (needs Chrome) | `tests/visual-consistency.sh` | under 20 s       |
 | Rebuild the committed consumers           | `tests/smoke.sh --update`         | under 5 s        |
 | Check the project audit on known trees    | `tests/audit.sh`                  | under 5 s        |
 | Run skill evals                           | `claude plugin eval plugins/tc96` | depends on cases |

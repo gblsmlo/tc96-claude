@@ -1,0 +1,17 @@
+[
+  { "query": "the cards in this grid are all different heights, line them up", "should_trigger": true },
+  { "query": "the external link icon sits at a different spot on every row of the resources list", "should_trigger": true },
+  { "query": "the spacing on the settings screen feels random, make it consistent", "should_trigger": true },
+  { "query": "find visual inconsistencies in the dashboard, do not change anything yet", "should_trigger": true },
+  { "query": "os cards da tela de planos estão desalinhados, arruma", "should_trigger": true },
+  { "query": "padroniza os espaçamentos e os tamanhos de botão da tela de perfil", "should_trigger": true },
+  { "query": "the amounts in the invoices table do not line up", "should_trigger": true },
+  { "query": "did the spacing fix on the orders table work? look at the screen, not the code", "should_trigger": false },
+  { "query": "does the new header look right on mobile? check it before I open the PR", "should_trigger": false },
+  { "query": "the modal opens behind the sidebar, find out why", "should_trigger": false },
+  { "query": "take a screenshot of the settings page on localhost", "should_trigger": false },
+  { "query": "create a card component for the products page", "should_trigger": false },
+  { "query": "give the landing page a more modern look with a new palette", "should_trigger": false },
+  { "query": "review the hooks in this PR", "should_trigger": false },
+  { "query": "add a story for each size of the Button", "should_trigger": false }
+]
