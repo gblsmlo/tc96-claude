@@ -14,7 +14,7 @@ Read it whole before writing or judging the first `play` of a component.
 | --- | --- |
 | Scope | One flow per story: a user event, what it causes, and the event that undoes it. Two stories with the same args and the same event are one. No `step`. |
 | What it never repeats | What a contract test covers (a role, a name, a part present), and what the component under it already proves (§ What to prove). |
-| What it renders | What `Default`, a layout or a state renders, with the same args. A guarantee that needs more (a select inside a form) renders a fixtures composition that adds only that. |
+| What it renders | What `Default`, a layout or a state renders, with the same args. A guarantee that needs more (a select inside a form) renders a harness component that adds only that (architecture.md § Where the render lives). |
 | Imports | `expect`, `fn`, `fireEvent`, `waitFor`, `screen` from `storybook/test`; `canvas` and `userEvent` from the play context. |
 | Finding elements | By role and accessible name, then label, then text; a test id last. An element with no role (`kbd`) by its text. Content in a portal (dialog, popover, sheet) through `screen`. |
 | A visible element `getByRole` misses | Query it with `{ hidden: true }`, keep it so, and report an accessibility gap with file and line (an `aria-hidden` or `inert` ancestor, a `presentation` role). Still not found: read the roles and names the error prints. |

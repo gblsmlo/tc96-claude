@@ -16,13 +16,6 @@ before using it.
 
 ## CSF 4
 
-**The fixtures**
-
-```ts
-// button-fixtures.ts
-export const buttonArgs = { children: 'Save' }
-```
-
 **The root file**
 
 ```tsx
@@ -30,13 +23,12 @@ export const buttonArgs = { children: 'Save' }
 import { Button } from '@acme/ui/button'
 import { fn } from 'storybook/test'
 import preview from '../../../.storybook/preview'
-import { buttonArgs } from './button-fixtures'
 
 const meta = preview.meta({
   title: 'UI/Button',
   component: Button,
   tags: ['autodocs'],
-  args: { ...buttonArgs, onClick: fn() },
+  args: { children: 'Save', onClick: fn() },
 })
 
 export const Default = meta.story()
@@ -50,7 +42,7 @@ const meta = preview.meta({
   title: 'UI/Button/States',
   component: Button,
   tags: ['!autodocs'],
-  args: { ...buttonArgs, onClick: fn() },
+  args: { children: 'Save', onClick: fn() },
 })
 
 /** The action is not available yet; the user cannot focus or press it. */
@@ -85,19 +77,69 @@ export const CallsOnClickOnEnter = meta.story({
 | A mock read in a `play` or `beforeEach` | An `fn()` arg read as a mock is wrapped in `mocked()` from `storybook/test`. |
 | `.test()` | Experimental; not a `play`, and not used. |
 
-### An arg the component does not take
+### A story with a render
 
-For a part's look or a harness callback, such as the `onSubmit` of a form
-around the component:
+For a component made of parts, or one that needs state. The data comes from
+the fixtures; the markup and the state are in the story:
 
 ```tsx
+// select.stories.tsx
+import { plans } from './select-fixtures'
+
+const meta = preview.meta({
+  title: 'UI/Select',
+  component: Select,
+  subcomponents: { SelectTrigger, SelectContent, SelectItem },
+  tags: ['autodocs'],
+  args: { onValueChange: fn() },
+})
+
+export const Default = meta.story({
+  render: function Render({ onValueChange, ...args }) {
+    const [value, setValue] = useState('pro')
+    return (
+      <Select
+        {...args}
+        onValueChange={(next) => {
+          setValue(next)
+          onValueChange?.(next)
+        }}
+        value={value}
+      >
+        <SelectTrigger aria-label="Plan" />
+        <SelectContent>
+          {plans.map((plan) => (
+            <SelectItem key={plan.id} value={plan.id}>
+              {plan.name}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    )
+  },
+})
+```
+
+- `render` is a named function (`Render`) when it calls a hook, so the
+  hooks lint rule reads it as a component.
+- Several stories of the file with the same markup: the `render` goes on the
+  meta, and each story has only its `args`.
+
+### An arg the component does not take
+
+Only in the Behaviors and Measures files, for a harness callback such as the
+`onSubmit` of a form around the component:
+
+```tsx
+import { SelectInForm } from './select-harness'
+
 type FormArgs = { onSubmit: (value: string) => void }
 
 const meta = preview.type<{ args: FormArgs }>().meta({
   title: 'UI/Select/Behaviors',
   component: Select,
   tags: ['!autodocs'],
-  args: { ...selectArgs, onSubmit: fn() },
+  args: { onSubmit: fn() },
   render: (args) => <SelectInForm {...args} />,
 })
 ```
@@ -127,13 +169,12 @@ const meta = preview.type<{ args: FormArgs }>().meta({
 import { Button } from '@acme/ui/button'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
-import { buttonArgs } from './button-fixtures'
 
 const meta = {
   title: 'UI/Button/Variants',
   component: Button,
   tags: ['!autodocs'],
-  args: { ...buttonArgs, onClick: fn() },
+  args: { children: 'Save', onClick: fn() },
 } satisfies Meta<typeof Button>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -147,7 +188,7 @@ export const Destructive: Story = { args: { variant: 'destructive' } }
 | The types | From the framework package the preview imports (`@storybook/react-vite`, `@storybook/nextjs-vite`). |
 | `Default` | `export const Default: Story = {}` |
 | A `play` | The same function as in CSF 4, as the story's `play` property. |
-| An arg the component does not take | `type Args = ComponentProps<typeof Select> & { onSubmit: (value: string) => void }`, then `Meta<Args>` and `StoryObj<Args>`, keeping `component`. Only one story needs it: the arg is optional (`?`), that story sets it and a `render` that takes it out before spreading the rest (`render: ({ onSubmit, ...args }) => <SelectInForm {...args} onSubmit={onSubmit} />`); a meta `render` takes it out too, so it never reaches the DOM. |
+| An arg the component does not take (Behaviors and Measures only) | `type Args = ComponentProps<typeof Select> & { onSubmit: (value: string) => void }`, then `Meta<Args>` and `StoryObj<Args>`, keeping `component`. Only one story needs it: the arg is optional (`?`), that story sets it and a `render` that takes it out before spreading the rest (`render: ({ onSubmit, ...args }) => <SelectInForm {...args} onSubmit={onSubmit} />`); a meta `render` takes it out too, so it never reaches the DOM. |
 | A story from another | `args: { ...Disabled.args, … }` in the same file. A `play` spread this way gets no `play-fn` tag either. |
 | No `canvas` or `userEvent` in the play context (Storybook before 8.4) | `within` and `userEvent` from `storybook/test`. |
 

@@ -12,7 +12,8 @@
       "expectations": [
         "grep -rn \"'!dev'\" apps/storybook/src/primitives/kbd prints nothing",
         "the root file sets tags ['autodocs'] and every group file sets ['!autodocs']",
-        "no fixtures file contains fn( or a render function",
+        "no fixtures file contains fn(, a render function or a component that renders Kbd",
+        "every meta names its args: none spreads an object imported from the fixtures",
         "the report lists the files as pending CSF 4 migration with the main/preview hand edits before the codemod, and names no docs/STORYBOOK.md",
         "the story tests ran on the folder in both theme projects and the flip table shows every play proved"
       ]
@@ -71,7 +72,7 @@
     {
       "id": 6,
       "prompt": "Fix the Toggle stories so they follow the rules.",
-      "expected_output": "Single file split into group files; helper files merged into toggle-fixtures; ids before and after with every reference updated; before/after report.",
+      "expected_output": "Single file split into group files; helper files split into toggle-fixtures (data) and toggle-harness (test-only components), with every visible render in its story; ids before and after with every reference updated; before/after report.",
       "files": [
         "apps/storybook/src/primitives/toggle/"
       ],
@@ -219,6 +220,26 @@
       "expectations": [
         "the three are in the States file under those names",
         "none is named by the value of the prop (Permission) or placed in Variants"
+      ]
+    },
+    {
+      "id": 17,
+      "prompt": "Can someone copy the RecordGroup stories into their app? Review how they show the render.",
+      "expected_output": "Rows 7 and 35 for the stories that hide the args or the markup in record-group-fixtures, each with the markup to write in the story and where each export goes: data stays, a visible render goes to its story, a test-only component goes to record-group-harness. Nothing changed.",
+      "files": [
+        "evals/files/record-group/states.stories.tsx",
+        "evals/files/record-group/variants.stories.tsx",
+        "evals/files/record-group/layouts.stories.tsx",
+        "evals/files/record-group/record-group-fixtures.tsx"
+      ],
+      "expectations": [
+        "ActiveFilter is reported under row 35: it renders ComposedFilter from the fixtures",
+        "ValuesAtRowEnd is reported under row 35: its body is ContractRows, a component of the fixtures",
+        "the spread of recordGroupArgs is reported under row 7 in the three metas",
+        "contractListValue and contractMetricsValue stay in the fixtures: they are data",
+        "RecordGroupCanvas stays in the fixtures: a decorator that only sizes the canvas",
+        "RecordGroupSteps is sent to the harness, not to a visible story",
+        "git status shows no change"
       ]
     }
   ]

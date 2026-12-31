@@ -24,7 +24,7 @@ of them only.
 | --- | --- | --- |
 | [project.md](references/project.md) | the project's facts, the notes and the report | first, for every request |
 | [decision-matrix.md](references/decision-matrix.md) | what each group is, and the questions that give a story its group and name | Write step 4; Review |
-| [architecture.md](references/architecture.md) | folder, files, titles, fixtures, tags | Write step 5; Review |
+| [architecture.md](references/architecture.md) | folder, files, titles, what the fixtures and the harness hold, tags | Write step 5; Review |
 | [story-rules.md](references/story-rules.md) | how one story is written | Write step 5; Review |
 | [csf.md](references/csf.md) | the syntax, in CSF 4 and CSF 3 | Write step 5; Review |
 | [plays.md](references/plays.md) | how a `play` is written and what to prove | Write steps 2 (§ What to prove) and 6; Review |
@@ -86,8 +86,9 @@ of them only.
    - each story as [story-rules.md](references/story-rules.md) says;
    - the syntax of [csf.md](references/csf.md).
 
-   Order: the fixtures, the root file, then one group file per group that
-   has a row.
+   Order: the sample data, the root file with its render, then one group
+   file per group that has a row. The harness file comes last, only when a
+   `play` or a measure needs one.
 6. **Write the plays** of the Behaviors rows, with
    [plays.md](references/plays.md), and the measures file when a row needs it.
 7. **Check**, in this order. Fix what your files cause; report the rest.
@@ -96,6 +97,7 @@ of them only.
    | --- | --- | --- |
    | Format and lint | the project's own tool, on the files you wrote only: the one its `package.json` scripts call (`biome check --write <files>`, `prettier --write <files>`, `bun fmt <files>`). A tool the project does not install is not run: `npx` and `bunx` would download a package of that name. | clean. A line it rewrites in a file you did not create is kept and named in the report. |
    | Types | the project's type check, output written to `<tmp>/typecheck.txt`, then `grep -F '<folder>/' <tmp>/typecheck.txt` | no line for your files. Errors elsewhere are reported, not fixed. |
+   | Render | read the exports of `<component>-fixtures`, and `grep -lE "harness['\"]" <files>` | the fixtures export no component other than a decorator that sizes the canvas; the grep prints the Behaviors and Measures files only. |
    | Sidebar | `grep -nE "['\"]!dev['\"]" <files>`, and `list-stories.mjs --preview-tags <the preview's tags> <files>` | the grep prints the measures file only; the list ends with as many `without dev` as that file has stories, and counts every story of the plan. In a file that existed, only your stories count. |
    | Tests | [tests.md](references/tests.md) §§ 1-4 on your folder, in every theme | every story you wrote passes; a failure is read and fixed as its § 4 says. |
    | Flip proof | tests.md § 5, for every `play` you wrote | every play is `proved`. |

@@ -108,7 +108,7 @@ Not a second difference:
   Behaviors keeps its own group and gives the `play` to a new Behaviors
   story (review.md § 3, row 21).
 - A play that compares values side by side (each size taller than the
-  last): one story of the measures file on a fixtures composition; each value keeps
+  last): one story of the measures file, on a harness component; each value keeps
   its own story.
 
 ## 4. No story
@@ -122,7 +122,7 @@ Not a second difference:
 | A difference drawn by another component (a filter trigger with a count, a badge with a color, a disabled button) | a story of that component when it has its own folder (architecture.md § A second component, or a part); a contract test when it has none |
 | Sections or headings between the same items | `Default` or the block that has them: the items keep their placement (§ 7) |
 | A prop the reader only changes: `as`, `render`, `asChild`, the `type` of an input | a control of `Default` |
-| A condition only the story's composition sets | none |
+| A condition only the markup of the story sets | none |
 | A mark or state the component does not draw | a component suggestion, with file and line |
 | The opposite of what the headless library does by default | a component suggestion |
 | A screen's arrangement, product data, domain rules | the page or block that owns it |

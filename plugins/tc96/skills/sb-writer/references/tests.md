@@ -63,7 +63,7 @@ its `play` when it has one, and the accessibility check runs after it.
 | --- | --- |
 | a story file | that file or its folder |
 | the component | its stories, and the stories of the components that render it (search the stories for its import) |
-| a fixtures or mocks file | the stories that import it, searched by its full path |
+| a fixtures, harness or mocks file | the stories that import it, searched by its full path |
 | nothing: the request names a story or a folder | that story's file, or that folder; one story alone as § 4 says |
 
 1. A path filter matches by substring: write the folder with its trailing
@@ -136,7 +136,7 @@ allowed, since it restores the file.
 
 | Result | Means | Do |
 | --- | --- | --- |
-| `proved` | the story failed with the flip | Nothing. On a negated check the setup makes trivially true (`not.toHaveBeenCalled()` on a handler nothing calls), prove the setup by hand too: remove what guards it (the arg, or the attribute in a fixtures composition, `required`), run the story alone (§ 4), see it fail, restore, and check `cmp <file> <copy>` exits 0. |
+| `proved` | the story failed with the flip | Nothing. On a negated check the setup makes trivially true (`not.toHaveBeenCalled()` on a handler nothing calls), prove the setup by hand too: remove what guards it (the arg, or the attribute in a harness component, `required`), run the story alone (§ 4), see it fail, restore, and check `cmp <file> <copy>` exits 0. |
 | `not proved` | it passed with the flip | Fix the `play`: its last assertion cannot fail. |
 | `not proved (inside waitFor)` | the flipped `expect` sits in a `waitFor`, which passes at any moment the callback holds | Repeat the same `expect` once right after the `waitFor` and flip that one with `@<n>`. |
 | `fails before the flip` | the story is red already | Read it as a failure (§ 4). |
