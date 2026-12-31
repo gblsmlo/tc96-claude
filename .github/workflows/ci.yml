@@ -85,3 +85,20 @@ jobs:
       - uses: gblsmlo/tc96-ci-kit/actions/ci-ok@128e20e4989a1a012bef4982996d4c6964a94578 # fix/planner-no-workspaces
         with:
           needs: ${{ toJSON(needs) }}
+
+  # A job of this workflow, not one of its own: a separate workflow on the same push would start before `ci-ok` ends.
+  # A tag made with the default token starts no other workflow, so a publish step belongs here, after this one.
+  release:
+    if: github.event_name == 'push' && needs.ci-ok.result == 'success'
+    needs: ci-ok
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    concurrency:
+      group: release
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4

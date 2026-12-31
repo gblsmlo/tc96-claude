@@ -84,10 +84,12 @@ tc96-claude/
 │   └── reviews/                  # reviews pending or done, one file each
 ├── .github/
 │   ├── ci/plan.json              # which jobs a change runs (tc96-ci-kit planner)
-│   └── workflows/ci.yml          # plan, validate, workflows, ci-ok
+│   └── workflows/ci.yml          # plan, validate, workflows, ci-ok, release
 ├── AGENTS.md                     # rules for agents working in this repo
 ├── CLAUDE.md                     # only "@AGENTS.md"
-├── CHANGELOG.md
+├── CHANGELOG.md                  # written by the releases
+├── release-please-config.json    # what a release reads and writes
+├── .release-please-manifest.json # the last released version
 └── README.md
 ```
 
@@ -154,15 +156,42 @@ Path: `plugins/tc96/`
   and `.mcp.json` sit at the plugin root.
 - Paths inside `hooks.json` and `.mcp.json` start with
   `${CLAUDE_PLUGIN_ROOT}`, never an absolute path.
-- The version lives only in `plugin.json` and follows Semantic Versioning.
-  Every change to the plugin bumps it in the same commit.
-- `CHANGELOG.md` is never edited by hand: releases will generate it.
+- The version follows Semantic Versioning and only a release changes it, in
+  `plugin.json` and `.release-please-manifest.json`. A change to the plugin
+  never bumps it: see [Releases](#releases).
+- `CHANGELOG.md` is never edited by hand: releases generate it.
 - A release tag is `v<major>.<minor>.<patch>`, with no prefix (`GH-11` in
   [gh-rules.md](plugins/tc96/skills/git-ship/references/gh-rules.md)).
   `claude plugin tag` always writes `tc96--v<version>`, so it only checks:
   `claude plugin tag --dry-run plugins/tc96` confirms that `plugin.json` and
-  the marketplace entry agree. The tag is then created with
-  `git tag -a v<version> -m "v<version>"`.
+  the marketplace entry agree. The `release` job creates the tag.
+
+### Releases
+
+Path: `release-please-config.json`, `.release-please-manifest.json`, the
+`release` job of `.github/workflows/ci.yml`
+
+- After `ci-ok` passes on `main`, the job opens or updates one pull request,
+  `chore(main): release <version>`, with the new version and the changelog.
+  Merging it is the release: the next run on `main` creates the tag and the
+  GitHub release.
+- Only commits that touch `plugins/tc96/` count. Their type decides the
+  version, from the last release on:
+
+  | Commit                                   | Below 1.0 | From 1.0 on |
+  | ---------------------------------------- | --------- | ----------- |
+  | `!` or `BREAKING CHANGE:`, of any type   | minor     | major       |
+  | `feat`                                   | minor     | minor       |
+  | `fix`, `perf`, `revert`, `refactor`, `docs` | patch  | patch       |
+  | `chore`, `ci`, `build`, `test`, `style`  | none      | none        |
+
+- A squash merge of several commits counts as one, by the title of the pull
+  request: the title carries the type of its most important change.
+- A commit with `Release-As: <version>` in its body picks the version, such as
+  the first `1.0.0`.
+- The repository setting "Allow GitHub Actions to create and approve pull
+  requests" must be on. The checks of the release pull request wait for
+  "Approve workflows to run", because the default token opened it.
 
 ### Skills
 
