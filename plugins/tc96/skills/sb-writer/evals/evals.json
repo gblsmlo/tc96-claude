@@ -188,6 +188,7 @@
       "expectations": [
         "a story whose play has no user event is never kept in Behaviors",
         "a play that ends in findBy* is reported as weak",
+        "a play that only proves what the content inside the group does is reported, with the test of that content or the test owed",
         "no story is proposed for removal without the test or story that covers it, or the test owed"
       ]
     },
