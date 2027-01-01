@@ -1,10 +1,11 @@
 ---
 name: zod
 description: 'Writes, fixes, tests or reviews Zod 4 schemas for request bodies, query strings, env vars, webhooks and forms, against the ZOD-* rules it holds and the SCH-* rules. Use whenever a change, bug or review is about validating or parsing outside input, even if Zod is not named: a flag read wrong ("false" counts as true), blank text turned into 0, unknown fields accepted, a cross-field error on the wrong field, validation that throws instead of returning issues, a ZodError, raw input in logs, tests for rejected input, or "review these schemas". Not for Zod 3 to 4 upgrades (zod-migrate) or schemas generated from a Drizzle table (drizzle-zod).'
-version: 2.1.0
+version: 2.1.1
 defines: [ZOD-ARCH, ZOD-PARSE, ZOD-SCHEMA, ZOD-REFINE, ZOD-ERROR, ZOD-OBSERVE, ZOD-PERF, ZOD-PATTERN]
 rules:
   - SCH@^1
+  - TEST@^1
 ---
 
 # zod
@@ -37,7 +38,7 @@ Get Zod right on trust boundaries, in one of two modes. The rules are below, the
 
    | Mode | Check | Passes when |
    | --- | --- | --- |
-   | write | `scripts.test` and `scripts.typecheck`, else `bun test`, `bunx tsc --noEmit` | exit 0 |
+   | write | the changed test files and the tests of what was changed, one by one (`bun test ./<path>.test.ts`, or the project's runner), then `scripts.typecheck`, else `bun check` (`TEST-08`) | exit 0 |
    | review | every finding has `file:line`, the quoted line, an ID | none without them |
    | review | `git status --short` now and at step 2 | the same |
 
