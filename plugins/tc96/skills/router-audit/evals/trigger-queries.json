@@ -1,0 +1,50 @@
+[
+  {
+    "query": "audit the routes of our TanStack app and tell me which ones are slow",
+    "should_trigger": true
+  },
+  {
+    "query": "router audit of https://example.com/app, I have no code",
+    "should_trigger": true
+  },
+  {
+    "query": "navigation between screens feels slow, measure every page",
+    "should_trigger": true
+  },
+  {
+    "query": "is code splitting really working for each route of the running app?",
+    "should_trigger": true
+  },
+  {
+    "query": "quais telas do sistema demoram mais para abrir quando clico no menu?",
+    "should_trigger": true
+  },
+  {
+    "query": "does hover preload make our pages open faster? measure it",
+    "should_trigger": true
+  },
+  {
+    "query": "audit the performance and accessibility of the home page",
+    "should_trigger": false
+  },
+  {
+    "query": "typing in the filter of the orders screen lags, find why",
+    "should_trigger": false
+  },
+  {
+    "query": "review the routes of this PR against our rules",
+    "should_trigger": false
+  },
+  {
+    "query": "add a guard to the admin route",
+    "should_trigger": false
+  },
+  {
+    "query": "the loader runs twice when I open a post, fix it",
+    "should_trigger": false
+  },
+  {
+    "query": "audita a performance geral do nosso app React",
+    "should_trigger": false
+  }
+]

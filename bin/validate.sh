@@ -245,6 +245,14 @@ check_render_probe() {
   "$REPO_DIR/tests/render-probe.sh" || fail "render probe of react-perf-hunter (tests/render-probe.sh)"
 }
 
+check_audit_widget() {
+  "$REPO_DIR/tests/audit-widget.sh" || fail "audit widget of web-audit (tests/audit-widget.sh)"
+}
+
+check_audit_router() {
+  "$REPO_DIR/tests/audit-router.sh" || fail "changes of route of the audit widget (tests/audit-router.sh)"
+}
+
 check_visual_consistency() {
   "$REPO_DIR/tests/visual-consistency.sh" || fail "measures of visual-consistency (tests/visual-consistency.sh)"
 }
@@ -288,6 +296,8 @@ check_check_plan
 check_evidence
 check_browser
 check_render_probe
+check_audit_widget
+check_audit_router
 check_visual_consistency
 check_test_audit
 check_links
