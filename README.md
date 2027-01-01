@@ -74,6 +74,7 @@ tc96-claude/
 │   ├── browser.sh                # proves the browser script of the browser-inspector skill
 │   ├── render-probe.sh           # proves the render probe of the react-perf-hunter skill
 │   ├── visual-consistency.sh     # proves the measures of the visual-consistency skill
+│   ├── test-audit.sh             # proves the signals script of the test-audit skill
 │   ├── audit.sh                  # runs the project-audit skill on known trees and compares its report
 │   ├── fixtures/                 # legacy-monorepo and the expected reports of the audit
 │   └── consumers/
@@ -354,6 +355,10 @@ Path: `tests/`
   and trailing icons out of line, a value off the scale, and the fixed versions
   measured as aligned. `bin/validate.sh` runs it; without Chrome it skips and
   says so.
+- `tests/test-audit.sh` proves `scripts/signals.sh` of the skill `test-audit` on
+  a git repository in a temporary folder with planted signals: fixes in the
+  history, tests of each size, a skipped and a silent test, a CI step that
+  cannot fail, and that no file changes. `bin/validate.sh` runs it.
 
 ## New machine
 
@@ -424,6 +429,7 @@ following `docs/README.md` (from `plugins/tc96/docs/README.md`).
 | Prove the browser script (needs Chrome)   | `tests/browser.sh`                | under 20 s       |
 | Prove the render probe (needs Chrome)     | `tests/render-probe.sh`           | under 20 s       |
 | Prove the consistency measures (needs Chrome) | `tests/visual-consistency.sh` | under 20 s       |
+| Prove the signals of the test audit       | `tests/test-audit.sh`             | under 5 s        |
 | Rebuild the committed consumers           | `tests/smoke.sh --update`         | under 5 s        |
 | Check the project audit on known trees    | `tests/audit.sh`                  | under 5 s        |
 | Run skill evals                           | `claude plugin eval plugins/tc96` | depends on cases |
