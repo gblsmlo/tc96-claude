@@ -3,6 +3,15 @@
 Releases write the entries of this file; do not add one by hand. The entries up
 to 0.37.0 were written by hand, and 0.38.0 to 0.52.0 have none.
 
+## [0.53.0](https://github.com/gblsmlo/tc96-claude/compare/v0.52.0...v0.53.0) (2027-01-01)
+
+
+### Features
+
+* **git-ship:** open pull requests ready for review by default ([cd52b35](https://github.com/gblsmlo/tc96-claude/commit/cd52b356e1d0282b94c265a8df6291703339066a))
+* **hooks:** run one check at a time under a memory and time limit ([02ef5b2](https://github.com/gblsmlo/tc96-claude/commit/02ef5b2f501111bd79985f1fee6c902268e55807))
+* **test-audit:** audit tests by risk and stop hollow proofs ([#60](https://github.com/gblsmlo/tc96-claude/issues/60)) ([349d139](https://github.com/gblsmlo/tc96-claude/commit/349d139faf6762d01e86582b6a8ff4f390f69810))
+
 ## [0.37.0] and earlier
 
 ### Fixed
