@@ -3,6 +3,13 @@
 Releases write the entries of this file; do not add one by hand. The entries up
 to 0.37.0 were written by hand, and 0.38.0 to 0.52.0 have none.
 
+## [0.54.0](https://github.com/gblsmlo/tc96-claude/compare/v0.53.0...v0.54.0) (2027-01-01)
+
+
+### Features
+
+* **visual-judge:** check step flows and confirm/cancel buttons ([6b7e24e](https://github.com/gblsmlo/tc96-claude/commit/6b7e24edc021b957b91792750ebcbbcff8644551))
+
 ## [0.53.0](https://github.com/gblsmlo/tc96-claude/compare/v0.52.0...v0.53.0) (2027-01-01)
 
 
