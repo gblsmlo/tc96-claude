@@ -126,6 +126,7 @@ pkill -f '^sleep 33$'
 # One check at a time on the machine, whatever the repository.
 check -- sh check.sh kept >/dev/null
 Q="$FIX/other"; mkdir -p "$Q"; (cd "$Q" && git init -q)
+# shellcheck disable=SC2016 # the inner sh expands $0
 (cd "$Q" && exec python3 -I "$SCRIPT" -- sh -c 'sleep 3; echo "first $(date +%s%N)" >> "$0"' "$FIX/order") >/dev/null 2>&1 &
 holder=$!
 for _ in $(seq 1 50); do [ -s "$TC96_CHECK_LOCK" ] && break; sleep 0.1; done
@@ -137,9 +138,11 @@ out=$(TC96_CHECK_WAIT=0.5 check -- sh check.sh kept); status=$?
 if [ "$status" = 0 ] && [[ "$out" == *"reused the pass"* ]]; then ok "a recorded pass is reused with no wait"
 else bad "a recorded pass is reused with no wait" "status $status"$'\n'"$out"; fi
 wait "$holder"
+# shellcheck disable=SC2016 # the inner sh expands $0
 (cd "$Q" && exec python3 -I "$SCRIPT" -- sh -c 'sleep 1; echo first >> "$0"' "$FIX/order2") >/dev/null 2>&1 &
 holder=$!
 for _ in $(seq 1 50); do [ -s "$TC96_CHECK_LOCK" ] && break; sleep 0.1; done
+# shellcheck disable=SC2016 # the inner sh expands $0
 check -- sh -c 'echo second >> "$0"' "$FIX/order2" >/dev/null
 wait "$holder"
 if [ "$(paste -sd ' ' "$FIX/order2")" = "first second" ]; then ok "checks of two repositories run one after the other"
@@ -153,9 +156,11 @@ if systemd-run --user --scope -q --collect -p MemoryMax=64M -- true 2>/dev/null;
   out=$(TC96_CHECK_MEMORY_MB=150 check -- python3 -c "$eat"); status=$?
   if [ "$status" = 137 ] && [[ "$out" == *"memory limit of 150 MB"* ]] && ! grep -qx survived <<<"$out"; then ok "a command past the memory limit is stopped, and the report says so"
   else bad "a command past the memory limit is stopped, and the report says so" "status $status"$'\n'"$out"; fi
+  # shellcheck disable=SC2016 # the inner sh expands $0
   out=$(TC96_CHECK_MEMORY_MB=150 check -- sh -c 'python3 -c "$0"; exit 1' "$eat"); status=$?
   if [ "$status" = 137 ] && [[ "$out" == *"memory limit of 150 MB"* ]]; then ok "a child past the memory limit is reported as such, whatever its parent answers"
   else bad "a child past the memory limit is reported as such, whatever its parent answers" "status $status"$'\n'"$out"; fi
+  # shellcheck disable=SC2016 # the inner sh expands $0
   out=$(TC96_CHECK_MEMORY_MB=1000 check -- sh -c 'python3 -c "import time; $0; time.sleep(1.5)"; exit 6' "$eat"); status=$?
   record=$(sed -n 's/^  record: //p' <<<"$out")
   if [ "$status" = 6 ] && jq -e '.peak_mb >= 380 and .peak_mb < 600' "$record" >/dev/null; then ok "under the limit the exit code is the command's, and the record holds the peak"
