@@ -72,7 +72,9 @@ git -c core.quotePath=false log --since="$SINCE" --no-merges --no-renames --rela
 
 : >"$TMP/hot"
 : >"$TMP/untested"
-awk -v hot="$TMP/hot" -v summary="$TMP/summary" -v untested="$TMP/untested" -v test="$TEST" '
+# The pattern goes by the environment: -v would read its backslashes as escapes.
+TEST_PATTERN="$TEST" awk -v hot="$TMP/hot" -v summary="$TMP/summary" -v untested="$TMP/untested" '
+  BEGIN { test = ENVIRON["TEST_PATTERN"] }
   function close_commit() {
     if (fix && has_source) { fixes_source++; if (!has_test) { without++; print subject >untested } }
     fix = has_source = has_test = 0
