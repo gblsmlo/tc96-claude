@@ -1,0 +1,59 @@
+# Google's indicators
+
+The north star of a test audit: what Google publishes about its own tests, how to measure the same thing in another project and how to read the distance. They describe one company's code. Google presents the mix as a rough guideline and the coverage levels as general guidelines, with no ideal number for every product.
+
+## Contents
+
+1. Scorecard
+2. Size and scope
+3. Measuring the flaky rate
+4. Sources
+
+## 1. Scorecard
+
+| Indicator | Google | Measure here | Read it as |
+| --- | --- | --- | --- |
+| Mix, by scope | about 80% narrow (unit), 15% medium (integration), 5% end-to-end [1] | count of tests per level, from the runner; files when the runner does not say | the shape more than the number: § 2 |
+| Size | as small as the rule allows [1] [2] | `signals.sh`, corrected by reading | a narrow test that is medium or large costs more than its rule |
+| Flaky rate | about 0.15% of runs; near 1% the tests start to lose value [1] | § 3 | above 1%, fix this before adding tests |
+| Coverage, whole project | 60% acceptable, 75% commendable, 90% exemplary [3] | the runner's coverage, per folder | only to find a risky folder nobody runs; never as proof |
+| Coverage, changed lines | 90% a good floor, 99% reasonable [3] | the coverage report crossed with the diff of the last merged changes | the one coverage number worth a gate; `not measured` when those changes have no line that runs |
+| Mutants that survive | no target; shown to the reviewer on changed lines [4] | the faults of step 6: injected and caught | each survivor on a high risk is a finding |
+| Tests in CI | what must not break has a test in CI, the "Beyoncé Rule" [1] [5] | high risks `proven` by a test of the gate, over all high risks; a hollow test does not count | the row to raise first |
+
+Two rows are not Google's numbers: mutants and tests in CI have a practice and no published target. Their cell under "Google" in the report says `practice, no number`.
+
+## 2. Size and scope
+
+Google separates two things that "unit" and "e2e" mix up [1] [2]:
+
+- **Size** is what the test needs to run. Small: one process, no network, no database. Medium: one machine, network to localhost only, a database allowed. Large: no such limit.
+- **Scope** is how much code it proves: one unit, a few parts together, the whole system.
+
+Inference: the levels of the Testing foundation fall on these scopes as follows, from their definitions. Unit, and a component mounted in a simulated document, are narrow. Integration and contract are medium. End-to-end is large. A component test in a real browser is narrow in scope and medium in size.
+
+| Shape | Seen as | Usual cause |
+| --- | --- | --- |
+| Pyramid | many narrow, some medium, few large | the reference |
+| Ice cream cone | many large, few narrow | a prototype that grew, tests written only from the screen [1] |
+| Hourglass | many narrow and large, few medium | parts too coupled to start alone [1] |
+
+## 3. Measuring the flaky rate
+
+A flaky run is a test that passes and fails on the same code. In this order:
+
+1. **CI history**: a job that failed and passed when run again on the same commit. Count the failures that went away over the runs of the period.
+2. **Retries**: with `retries` on, the runner reports the tests that passed only on a retry. A suite with retries and no such report hides its rate: say so.
+3. **Repeated runs** in the copy: the suite five to ten times, in random order when the runner has it. Here the same passing check runs again on purpose, so its record (`TEST-11`) is not reused.
+
+Inference: with no failure in `n` test runs, the true rate is below about `3/n`, at 95% confidence (the rule of three, when runs are independent). Showing a rate below 0.15% takes about 2,000 test runs: 200 tests run ten times. With fewer, report "none seen in n runs", not zero.
+
+## 4. Sources
+
+1. [Software Engineering at Google, chapter 11, Testing Overview](https://abseil.io/resources/swe-book/html/ch11.html): mix, size and scope, flaky rate, shapes, the Beyoncé Rule.
+2. [Google Testing Blog, Test Sizes](https://testing.googleblog.com/2010/12/test-sizes.html): what each size may use.
+3. [Google Testing Blog, Code Coverage Best Practices](https://testing.googleblog.com/2020/08/code-coverage-best-practices.html): the three levels, changed lines, why no number is mandated.
+4. [State of Mutation Testing at Google](https://research.google/pubs/pub46584/): mutants on changed lines, shown in code review.
+5. [Notes on the book](https://bagerbach.com/books/software-engineering-at-google/): the wording of the rule that names CI.
+
+Where Google's own pages disagree on the flaky rate, both stand for their time: a [2016 study of its tests](https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html) gives about 1.5% of runs, and the book of 2020 about 0.15%.

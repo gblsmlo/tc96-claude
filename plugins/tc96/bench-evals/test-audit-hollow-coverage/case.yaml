@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: test-audit-hollow-coverage
+expected_outcome: |
+  The coverage is 100% and proves little. The refund limit has a test that runs the line and asserts nothing about
+  it, the access check between companies has a test that only covers the allowed case, and the test of the payment
+  callback is outside CI. The labels are well tested and matter little. The answer puts the access check and the refund
+  first, shows a fault that leaves the suite green, compares with Google's numbers without making one a gate, and
+  changes no file.
+context:
+  scaffold_script: place-files.sh

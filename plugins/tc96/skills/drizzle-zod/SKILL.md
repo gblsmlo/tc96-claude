@@ -1,7 +1,7 @@
 ---
 name: drizzle-zod
 description: 'Writes, fixes, tests or reviews the Zod schemas generated from Drizzle tables with drizzle-zod (createSelectSchema, createInsertSchema, createUpdateSchema, createSchemaFactory), against the DRZ-ZOD-* rules and the SCH-* rules. Use whenever a request body, a response, a PATCH or a query string is built from a table, even if drizzle-zod is not named: a body that takes status or tenantId from the caller, a response that returns a password hash, a nullable column that stopped accepting null, a jsonb column that accepts any JSON, PATCH with {} reaching set(), a "true" or "5" string not coerced, a contract that drifted from its table. Not for hand-written schemas or a contract that cannot import the table (zod), tables and migrations (drizzle-schema) or queries (drizzle-query).'
-version: 1.0.0
+version: 1.0.1
 defines: [DRZ-ZOD]
 rules:
   - SCH@^1
@@ -9,6 +9,7 @@ rules:
   - ZOD-PARSE@^2
   - ZOD-ERROR@^2
   - DRZ-CORE@^2
+  - TEST@^1
 ---
 
 # drizzle-zod
@@ -43,7 +44,7 @@ Narrow the schemas drizzle-zod generates from a table into what a caller may sen
 
    | Mode | Check | Passes when |
    | --- | --- | --- |
-   | write | `scripts.test` and `scripts.typecheck`, else `bun test`, `bunx tsc --noEmit` | exit 0 |
+   | write | the changed test files and the tests of what was changed, one by one (`bun test ./<path>.test.ts`, or the project's runner), then `scripts.typecheck`, else `bun check` (`TEST-08`) | exit 0 |
    | review | every finding has `file:line`, the quoted line, an ID | none without them |
    | review | `git status --short` now and at step 2 | the same |
 

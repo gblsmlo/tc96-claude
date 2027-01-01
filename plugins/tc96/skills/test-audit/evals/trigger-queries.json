@@ -1,0 +1,14 @@
+[
+  { "query": "audit the tests of this project and tell me what we should do first", "should_trigger": true },
+  { "query": "we have 82% coverage but bugs keep reaching production, can we trust this suite?", "should_trigger": true },
+  { "query": "herdei um projeto sem documentação, por onde começo a testar?", "should_trigger": true },
+  { "query": "faz uma auditoria da cobertura de testes e compara com os números do google", "should_trigger": true },
+  { "query": "our e2e suite takes 40 minutes and fails at random, which tests should we cut or move down?", "should_trigger": true },
+  { "query": "which high-risk flows of the billing package have no test that would catch a failure?", "should_trigger": true },
+  { "query": "write a test for the refund use-case", "should_trigger": false },
+  { "query": "this test passes alone and fails in the suite, fix it", "should_trigger": false },
+  { "query": "review the tests I added in this PR", "should_trigger": false },
+  { "query": "what level of the tc96 harness is this repo at?", "should_trigger": false },
+  { "query": "the total on the orders page is wrong, find out why", "should_trigger": false },
+  { "query": "does the build meet the criteria of its spec?", "should_trigger": false }
+]

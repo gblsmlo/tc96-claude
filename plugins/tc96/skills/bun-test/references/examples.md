@@ -40,18 +40,17 @@ bun test ./src/invoice.test.ts
 
 Rules: `BUN-TEST-28`, `BUN-TEST-24`, `BUN-TEST-25`.
 
-The order of the files is random on every run and the seed is fixed, so a
-failure that depends on order repeats (Bun refuses a `seed` without
-`randomize`). The threshold gates `lines` and `functions`. The DOM preload
-comes before the Testing Library one.
+The order of the files is random on every run. Bun prints the seed of each
+run, and `bun test --seed=<n>` repeats its order; a `seed` in this file would
+give every run the same one. Coverage is reported with no threshold: a project
+that decides on one gates `lines` and `functions`. The DOM preload comes
+before the Testing Library one.
 
 ```toml
 [test]
 preload = ["./test/setup.ts", "./test/happydom.ts", "./test/testing-library.ts"]
 randomize = true
-seed = 20260101
 coverageReporter = ["text", "lcov"]
-coverageThreshold = { lines = 0.85, functions = 0.85 }
 ```
 
 ## 3. Preloads
@@ -60,15 +59,17 @@ Rules: `BUN-TEST-02`, `BUN-TEST-03`, `BUN-TEST-04`, `BUN-TEST-24`,
 `BUN-TEST-25`, `BUN-TEST-26`, `BUN-TEST-34`.
 
 `setup.ts` holds what every file needs: the module mock that stops a
-connection from opening at import, and the hook that undoes spies, the
-frozen clock and fake timers after each test. `mock.restore()` does not undo the module mock,
-which stays for the whole process.
+connection to an outside service from opening at import, and the hook that
+undoes spies, the frozen clock and fake timers after each test.
+`mock.restore()` does not undo the module mock, which stays for the whole
+process. So the project's own database is not mocked here: no test could prove
+a query any more (`TEST-01`, `TEST-05`).
 
 ```ts
 import { afterEach, jest, mock, setSystemTime } from 'bun:test'
 
-mock.module('../src/db', () => ({
-  db: { query: async () => [{ id: 'inv_1', total: 120 }] },
+mock.module('../src/mailer', () => ({
+  mailer: { send: async () => {} },
 }))
 
 afterEach(() => {
@@ -82,8 +83,8 @@ The module the mock replaces throws at load when the environment is missing,
 so a mock registered after the import would be too late.
 
 ```ts
-const url = process.env.DATABASE_URL
-if (!url) throw new Error('DATABASE_URL is not set')
+const url = process.env.SMTP_URL
+if (!url) throw new Error('SMTP_URL is not set')
 ```
 
 The DOM is registered in its own file, and Testing Library, which reads the
@@ -104,28 +105,22 @@ afterEach(cleanup)
 
 ## 4. Isolation: spies and module mocks
 
-Rules: `BUN-TEST-02`, `BUN-TEST-03`, `BUN-TEST-09`.
+Rules: `BUN-TEST-02`, `BUN-TEST-03`, `BUN-TEST-09`, `BUN-TEST-35`.
 
-A spy is created inside the test and restored by the preload hook. The
-module mock is the one the preload registered, global to the process. The
-state a test needs is set up in its own file, not inherited from another.
+A spy is created inside the test and restored by the preload hook. It fixes
+what comes from outside the code, and the assertion is on the result, not on
+the spy. The state a test needs is set up in its own file, not inherited from
+another.
 
 ```ts
-describe('loadTotals', () => {
-  test('reads the totals through the mocked db', async () => {
-    expect(await loadTotals()).toEqual([120])
+describe('createInvoice', () => {
+  test('gives the invoice the generated id', () => {
+    const id = '0b3f6c1e-7f0a-4d59-9a53-2f1d8c4e6a70'
+    spyOn(crypto, 'randomUUID').mockReturnValue(id)
+
+    expect(createInvoice(50).id).toBe(id)
   })
 })
-```
-
-```ts
-  test('calls randomUUID once', () => {
-    const spy = spyOn(crypto, 'randomUUID')
-
-    createInvoice(50)
-
-    expect(spy).toHaveBeenCalledTimes(1)
-  })
 ```
 
 ## 5. Time and time zone

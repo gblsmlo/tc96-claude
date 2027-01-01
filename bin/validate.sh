@@ -249,6 +249,10 @@ check_visual_consistency() {
   "$REPO_DIR/tests/visual-consistency.sh" || fail "measures of visual-consistency (tests/visual-consistency.sh)"
 }
 
+check_test_audit() {
+  "$REPO_DIR/tests/test-audit.sh" || fail "signals of test-audit (tests/test-audit.sh)"
+}
+
 check_shell() {
   if command -v shellcheck >/dev/null 2>&1; then
     shellcheck -x "$REPO_DIR"/bin/*.sh "$REPO_DIR"/tests/*.sh "$REPO_DIR"/plugins/tc96/hooks/*.sh "$REPO_DIR"/plugins/tc96/skills/*/scripts/*.sh || fail "shellcheck"
@@ -285,6 +289,7 @@ check_evidence
 check_browser
 check_render_probe
 check_visual_consistency
+check_test_audit
 check_links
 check_rule_ids
 check_one_definer

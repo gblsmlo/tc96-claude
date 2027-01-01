@@ -1,12 +1,13 @@
 ---
 name: drizzle-query
 description: 'Writes, fixes, tests or reviews Drizzle ORM (PostgreSQL) reads and single-statement writes: select with filters and joins, relational queries, raw sql, insert, update, delete, upsert and batch insert, against the DRZ-QUERY-* rules. Use whenever a change, bug or review is about querying or writing rows, even if Drizzle is not named: an update that reports success but changes nothing, a field that never clears, a filter built from a string, an empty list that throws, a delete without a where, an N+1, or "review this query". Not for tables, columns or migrations (drizzle-schema), multi-statement writes, transactions or read-then-write races (drizzle-transaction, DRZ-TX-*), schemas from tables (drizzle-zod) or Zod schemas (zod).'
-version: 1.0.0
+version: 1.0.1
 defines: [DRZ-QUERY]
 rules:
   - DRZ-CORE@^2
   - DRZ-MIG@^2
   - DRZ-TX@^1
+  - TEST@^1
 ---
 
 # drizzle-query
@@ -40,7 +41,7 @@ Get Drizzle reads and single writes right on PostgreSQL, in one of two modes. Th
 
    | Mode | Check | Passes when |
    | --- | --- | --- |
-   | write | `scripts.test` and `scripts.typecheck`, else `bun test`, `bunx tsc --noEmit` | exit 0 |
+   | write | the changed test files and the tests of what was changed, one by one (`bun test ./<path>.test.ts`, or the project's runner), then `scripts.typecheck`, else `bun check` (`TEST-08`) | exit 0 |
    | review | every finding has `file:line`, the quoted line, an ID | none without them |
    | review | `git status --short` now and at step 2 | the same |
 

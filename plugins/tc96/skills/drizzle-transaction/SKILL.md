@@ -1,11 +1,12 @@
 ---
 name: drizzle-transaction
 description: 'Writes, fixes, tests or reviews Drizzle ORM (PostgreSQL) transactions and writes that depend on a value read earlier (balance, stock, status, version, idempotency key), against the DRZ-TX-* rules it holds. Use whenever a change, bug or review is about doing several writes together or a write after a read, even if "transaction" is not said: a double charge, stock that went negative, a race, a lost update, two clicks paying twice, a retry that repeats the effect, half a change saved, "wrap this in a transaction", "SELECT FOR UPDATE", or "review these transactions". Not for single reads and writes, upserts, filters or batches (drizzle-query), tables, columns or migrations (drizzle-schema), schemas from a table (drizzle-zod).'
-version: 1.0.0
+version: 1.0.1
 defines: [DRZ-TX]
 rules:
   - DRZ-CORE@^2
   - DF-MONO@^1
+  - TEST@^1
 ---
 
 # drizzle-transaction
@@ -40,7 +41,7 @@ Keep a write that depends on an earlier read correct under concurrency, in one o
 
    | Mode | Check | Passes when |
    | --- | --- | --- |
-   | write | `scripts.test` and `scripts.typecheck`, else `bun test`, `bunx tsc --noEmit` | exit 0 |
+   | write | the changed test files and the tests of what was changed, one by one (`bun test ./<path>.test.ts`, or the project's runner), then `scripts.typecheck`, else `bun check` (`TEST-08`) | exit 0 |
    | review | every finding has `file:line`, the quoted line, an ID | none without them |
    | review | `git status --short` now and at step 2 | the same |
 

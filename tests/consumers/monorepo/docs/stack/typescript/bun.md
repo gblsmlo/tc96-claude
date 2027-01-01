@@ -2,7 +2,7 @@
 title: Bun
 kind: guide
 description: "What Bun is, what it owns in a project, how it and its test runner are set up, where to look up its API, and the BUN-* rules for the runtime, the package manager, the bundler and deploy. Read before adding Bun to a project, writing its CI or Dockerfile, or touching bunfig.toml; the bun test rules are in the skill bun-test."
-version: 2.0.2
+version: 2.1.0
 origin: tc96-claude
 local-changes: []
 defines: [BUN-CORE, BUN-RT, BUN-PKG, BUN-BUILD, BUN-SYS, BUN-HTTP, BUN-DATA]
@@ -47,7 +47,7 @@ What Bun owns in a project:
 
 - Running the code: scripts, the server process, workers and subprocesses.
 - Installing packages: `bun.lock`, workspaces, catalogs, lifecycle scripts.
-- Running the tests: `bun test`, its preload and its coverage gate.
+- Running the tests: `bun test`, its preload and its coverage report.
 - Bundling and single-file executables, when the project builds with Bun.
 
 What Bun does not own:
@@ -106,8 +106,10 @@ linker = "isolated"                 # BUN-PKG-10
 [test]
 preload = ["./test/setup.ts"]
 coverageReporter = ["text", "lcov"]
-coverageThreshold = { lines = 0.85, functions = 0.85 }
 ```
+
+No `coverageThreshold`: the number is the project's decision, and the setup
+does not choose one (`BUN-TEST-28`).
 
 **Components under `bun test`.** Install `@happy-dom/global-registrator` and
 the `@testing-library/*` packages as devDependencies; register the DOM in a

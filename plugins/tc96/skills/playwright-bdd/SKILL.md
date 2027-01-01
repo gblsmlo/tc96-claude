@@ -1,7 +1,7 @@
 ---
 name: playwright-bdd
 description: 'Writes, fixes or reviews the step definitions, fixtures, hooks and playwright.config.ts that run the @ui examples of a spec through the browser with playwright-bdd and Playwright Test, beside cucumber-js, against the PWBDD-* rules it holds and the BDD-* rules. Use whenever a change, bug or review is about an end-to-end or browser step of a feature file, even if playwright-bdd is not named: bddgen reporting a missing step, an @ui example that also runs in cucumber-js, a journey that passes alone and fails in parallel, a step that waits with a timeout, a Playwright run that finds no tests under Bun, a step that imports bun:sqlite, a skipped scenario counted as proven, or "review the UI steps". Not for how an example is worded (BDD-*), which examples are journeys (TEST-01), examples without @ui (cucumber) or tests written as code with bun test (bun-test).'
-version: 1.0.0
+version: 1.1.0
 defines: [PWBDD]
 rules:
   - BDD@^1
@@ -48,7 +48,7 @@ is [Behaviour-Driven Development](../../docs/foundations/bdd.md).
    | --- | --- | --- |
    | write | `bunx bddgen` (`PWBDD-04`) | exit 0 |
    | write | `bun run bdd --dry-run --format message \| grep -c '"status":"UNDEFINED"'` (`PWBDD-03`) | prints 0: no `@ui` step leaks into cucumber-js |
-   | write | `bunx bddgen --tags "@ui and @spec-<name> and @AC-<n>" && bunx playwright test --workers 2` per criterion touched | green, or red at the step that reaches the missing behaviour, quoting its error |
+   | write | `bunx bddgen --tags "@ui and @spec-<name> and @AC-<n>" && bunx playwright test --workers 2` per criterion touched | red at the step that reaches the missing behaviour, quoting its error; or green, and seen red at its `Then` with the behaviour broken, then restored (`TEST-03`) |
    | write | `bunx bddgen --tags "@ui and @spec-<name>" && bunx playwright test --workers 2 --repeat-each 2` | the same result as one pass (`PWBDD-11`) |
    | write | `scripts.typecheck`, else `bun check` | exit 0 |
    | review | every finding has `file:line`, the quoted line, an ID | none without them |
