@@ -3,6 +3,13 @@
 Releases write the entries of this file; do not add one by hand. The entries up
 to 0.37.0 were written by hand, and 0.38.0 to 0.52.0 have none.
 
+## [0.55.0](https://github.com/gblsmlo/tc96-claude/compare/v0.54.0...v0.55.0) (2027-01-01)
+
+
+### Features
+
+* **test-audit:** check the CI gate and draw the path to the mix ([#63](https://github.com/gblsmlo/tc96-claude/issues/63)) ([0c31e92](https://github.com/gblsmlo/tc96-claude/commit/0c31e92da6a9a09f2c295f900c25d52b0d2fc39e))
+
 ## [0.54.0](https://github.com/gblsmlo/tc96-claude/compare/v0.53.0...v0.54.0) (2027-01-01)
 
 
